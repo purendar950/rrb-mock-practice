@@ -1,0 +1,88 @@
+{
+  "source": "https://mockmatrixhub.in/",
+  "scope": "Railway only — Exam-wise (dedicated GK & SCIENCE sections + intact NTPC/ALP GK) & Chapter-wise (GK + Science)",
+  "fetch_errors": 0,
+  "examwise": {
+    "exam_count": 7,
+    "mock_count": 318,
+    "question_count": 12603,
+    "unique_question_count": 12603,
+    "by_exam": {
+      "ntpcg": {
+        "mocks_total": 74,
+        "mocks_with_data": 74,
+        "GK": 2990,
+        "Science": 0
+      },
+      "ntpc-ug": {
+        "mocks_total": 90,
+        "mocks_with_data": 90,
+        "GK": 3620,
+        "Science": 0
+      },
+      "group-d": {
+        "mocks_total": 48,
+        "mocks_with_data": 48,
+        "GK": 960,
+        "Science": 1200
+      },
+      "alp": {
+        "mocks_total": 34,
+        "mocks_with_data": 34,
+        "GK": 628,
+        "Science": 0
+      },
+      "rrb-je": {
+        "mocks_total": 23,
+        "mocks_with_data": 23,
+        "GK": 344,
+        "Science": 691
+      },
+      "rrb-technician-gr1": {
+        "mocks_total": 7,
+        "mocks_with_data": 7,
+        "GK": 70,
+        "Science": 0
+      },
+      "rrb-technician-gr3": {
+        "mocks_total": 42,
+        "mocks_with_data": 42,
+        "GK": 420,
+        "Science": 1680
+      },
+      "rrb-section-controller": {
+        "mocks_total": 8,
+        "mocks_with_data": 0,
+        "GK": 0,
+        "Science": 0
+      }
+    }
+  },
+  "chapterwise": {
+    "quiz_count": 324,
+    "total_rows": 19706,
+    "unique_question_count": 9853,
+    "by_subject_year": {
+      "GK_2024": {
+        "quizzes": 115,
+        "total_rows": 8226,
+        "unique_questions": 4113
+      },
+      "GK_2025": {
+        "quizzes": 111,
+        "total_rows": 4492,
+        "unique_questions": 2246
+      },
+      "Science_2024": {
+        "quizzes": 47,
+        "total_rows": 3782,
+        "unique_questions": 1891
+      },
+      "Science_2025": {
+        "quizzes": 51,
+        "total_rows": 3206,
+        "unique_questions": 1603
+      }
+    }
+  }
+}
