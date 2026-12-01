@@ -82,6 +82,8 @@
   .search:focus{border-color:var(--accent-dark)}
 
   .list{display:grid;gap:8px}
+  .list .section-title{margin:14px 2px 2px}
+  .list .section-title:first-child{margin-top:4px}
   .row-card{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line-soft);border-radius:12px;padding:12px 14px;color:var(--ink);font:inherit;cursor:pointer;box-shadow:var(--shadow)}
   .row-card:hover{border-color:var(--accent-dark)}
   .row-card .emoji{font-size:18px;width:26px;text-align:center;flex:0 0 26px}
@@ -613,9 +615,16 @@
     const mocks = window.MMH_EXAMWISE.filter(m => m.eid === eid);
     const meta = EXAMS_ORDER.find(x => x.eid === eid) || { name: eid };
     const hasDedicatedSci = mocks.some(m => m.qs.some(x => x.sb === 'Science'));
-    let year = '', subj = '', tier = '', topicMode = false;
+    let year = '', subj = '', tier = '', topicMode = false, topicCat = '';
     const years = Array.from(new Set(mocks.map(m => m.y))).sort().reverse();
     const tiers = Array.from(new Set(mocks.map(m => m.tr)));
+    const parseTopic = tp => {
+      const raw = (tp || 'Miscellaneous').trim();
+      const idx = raw.indexOf(':');
+      return idx >= 0
+        ? { cat: raw.slice(0, idx).trim() || 'Other', sub: raw.slice(idx + 1).trim() || raw }
+        : { cat: raw, sub: raw };
+    };
 
     function draw() {
       const chipHtml = (items, cur, attr, allLabel) =>
@@ -632,12 +641,13 @@
         <div class="chips" id="subjChips">${subjChipsHtml}<button class="chip ${topicMode?'active':''}" id="topicToggle">Browse by Topic</button></div>
         ${years.length > 1 ? `<div class="chips" id="yrChips">${chipHtml(years, year, 'y', 'All Years')}</div>` : ''}
         ${tiers.length > 1 ? `<div class="chips" id="trChips">${chipHtml(tiers, tier, 't', 'All Tiers')}</div>` : ''}
-        <input class="search" id="exSearch" placeholder="${topicMode ? 'Search topics…' : 'Search shift / mock title…'}">
+        ${topicMode ? '<div class="chips" id="topicCatChips"></div>' : ''}
+        <input class="search" id="exSearch" placeholder="${topicMode ? 'Search topics (Static GK, Polity, History…)' : 'Search shift / mock title…'}">
         <div class="list" id="exList"></div>
       `;
       document.getElementById('backBtn').onclick = renderHome;
       document.querySelectorAll('#subjChips .chip[data-s]').forEach(b => b.onclick = () => { subj = b.dataset.s; updateChips(); paintList(); });
-      document.getElementById('topicToggle').onclick = () => { topicMode = !topicMode; draw(); };
+      document.getElementById('topicToggle').onclick = () => { topicMode = !topicMode; if (!topicMode) topicCat = ''; draw(); };
       document.querySelectorAll('#yrChips .chip').forEach(b => b.onclick = () => { year = b.dataset.y; updateChips(); paintList(); });
       document.querySelectorAll('#trChips .chip').forEach(b => b.onclick = () => { tier = b.dataset.t; updateChips(); paintList(); });
       document.getElementById('exSearch').oninput = paintList;
@@ -686,20 +696,64 @@
           for (const m of filteredMocks) for (const x of m.qs) {
             if (subj && x.sb !== subj) continue;
             const tp = x.tp || 'Miscellaneous';
-            if (!byTopic.has(tp)) byTopic.set(tp, { tp, sb: x.sb, qs: [] });
-            byTopic.get(tp).qs.push({ ...x, __ctx: m.t });
+            if (!byTopic.has(tp)) {
+              const { cat, sub } = parseTopic(tp);
+              byTopic.set(tp, { tp, cat, sub, sbs: new Set(), sb: x.sb, qs: [] });
+            }
+            const rec = byTopic.get(tp);
+            rec.sbs.add(x.sb);
+            rec.qs.push({ ...x, __ctx: m.t });
           }
-          const topics = Array.from(byTopic.values()).filter(t => !q || t.tp.toLowerCase().includes(q)).sort((a, b) => b.qs.length - a.qs.length);
-          listEl.innerHTML = topics.length ? topics.map((t, idx) => {
-            const ak = `topic:${eid}:${subj || 'all'}:${t.tp}`;
-            const ab = attBadgeHtml(ak);
-            return `<button class="row-card" data-ti="${idx}">
-              <span class="txt"><h3>${esc(t.tp)}</h3><p>${esc(t.sb)} · ${t.qs.length} questions</p></span>
-              ${ab || `<span class="badge ${t.sb==='Science'?'badge-sci':'badge-gk'}">${esc(t.sb)}</span>`}
-              <span class="count">${t.qs.length}</span><span class="chev">›</span></button>`;
-          }).join('') : '<div class="empty">No topics found.</div>';
+          const allTopics = Array.from(byTopic.values());
+          const allCats = Array.from(new Set(allTopics.map(t => t.cat))).sort((a, b) => a.localeCompare(b));
+          if (topicCat && !allCats.includes(topicCat)) topicCat = '';
+
+          const catChipsEl = document.getElementById('topicCatChips');
+          if (catChipsEl) {
+            catChipsEl.innerHTML = `<button class="chip ${topicCat===''?'active':''}" data-c="">All Topic Groups (${allCats.length})</button>` +
+              allCats.map(c => `<button class="chip ${topicCat===c?'active':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+            catChipsEl.querySelectorAll('.chip').forEach(b => b.onclick = () => {
+              topicCat = b.dataset.c;
+              paintList();
+            });
+          }
+
+          const matched = allTopics.filter(t =>
+            (!topicCat || t.cat === topicCat) &&
+            (!q || t.tp.toLowerCase().includes(q) || t.cat.toLowerCase().includes(q))
+          );
+          const byCat = new Map();
+          for (const t of matched) {
+            if (!byCat.has(t.cat)) byCat.set(t.cat, []);
+            byCat.get(t.cat).push(t);
+          }
+          const orderedCats = Array.from(byCat.keys()).sort((a, b) => a.localeCompare(b));
+          const orderedTopics = [];
+          const htmlParts = [];
+          for (const cat of orderedCats) {
+            const items = byCat.get(cat).sort((a, b) =>
+              ((a.sub === 'Miscellaneous') - (b.sub === 'Miscellaneous')) ||
+              a.sub.localeCompare(b.sub)
+            );
+            const catQs = items.reduce((sum, it) => sum + it.qs.length, 0);
+            htmlParts.push(`<div class="section-title">${esc(cat)} · ${items.length} topic${items.length===1?'':'s'} · ${catQs} Qs</div>`);
+            for (const t of items) {
+              const idx = orderedTopics.length;
+              orderedTopics.push(t);
+              const ak = `topic:${eid}:${subj || 'all'}:${t.tp}`;
+              const ab = attBadgeHtml(ak);
+              const sbText = t.sbs.size > 1 ? 'GK + Science' : t.sb;
+              const sbBadge = t.sbs.size > 1 ? 'GK+Sci' : t.sb;
+              const badgeCls = (t.sb === 'Science' && t.sbs.size === 1) ? 'badge-sci' : 'badge-gk';
+              htmlParts.push(`<button class="row-card" data-ti="${idx}">
+                <span class="txt"><h3>${esc(t.tp)}</h3><p>${esc(sbText)} · ${t.qs.length} questions</p></span>
+                ${ab || `<span class="badge ${badgeCls}">${esc(sbBadge)}</span>`}
+                <span class="count">${t.qs.length}</span><span class="chev">›</span></button>`);
+            }
+          }
+          listEl.innerHTML = orderedTopics.length ? htmlParts.join('') : '<div class="empty">No topics found.</div>';
           listEl.querySelectorAll('.row-card').forEach(b => b.onclick = () => {
-            const t = topics[Number(b.dataset.ti)];
+            const t = orderedTopics[Number(b.dataset.ti)];
             if (t) promptStartTest(`topic:${eid}:${subj || 'all'}:${t.tp}`, t.tp, `${meta.name} · ${t.tp}`, t.qs, () => openExam(eid));
           });
         }
