@@ -54,7 +54,7 @@
   .section-title{margin:18px 2px 10px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px}
   .section-title:after{content:"";height:1px;background:var(--line-soft);flex:1}
 
-  .mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+  .mode-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-bottom:14px}
   .mode-card{display:flex;align-items:center;gap:11px;background:var(--card);border:2px solid var(--line-soft);border-radius:13px;padding:12px 14px;color:var(--ink);font:inherit;text-align:left;cursor:pointer;box-shadow:var(--shadow)}
   .mode-card.active{border-color:var(--accent-dark);background:var(--accent-soft)}
   .mode-card .ic{font-size:22px;flex:0 0 auto}
@@ -523,7 +523,7 @@
     loadScript('data-chapter-sci.js', () => !!window.MMH_CHAPTER_SCI),
   ]);
 
-  let activeMode = 'examwise', activeChSubj = 'GK', currentBrowseRender = null;
+  let activeMode = 'examwise', activeChSubj = 'GK', activeMergedSubj = 'GK', activeMergedChap = '', currentBrowseRender = null;
   const EXAMS_ORDER = [
     { eid: 'ntpc-ug', name: 'RRB NTPC UG', sub: 'GK section intact (3,620 Qs)', icon: '🚆', badge: '90 mocks' },
     { eid: 'ntpcg', name: 'RRB NTPC Graduate Level', sub: 'GK / General Awareness intact (2,990 Qs)', icon: '🎓', badge: '74 mocks' },
@@ -582,12 +582,19 @@
           <div class="ic">📚</div>
           <div><h2>Chapter-wise PYQ</h2><p>GK (6,359 Qs) &amp; Science (3,494 Qs) · 2024 &amp; 2025</p></div>
         </button>
+        <button class="mode-card ${activeMode==='merged'?'active':''}" id="tabMerged">
+          <div class="ic">🔗</div>
+          <div><h2>Merged Topics (2024+25)</h2><p>Same topic combined in one test · GK + Science (9,853 Qs)</p></div>
+        </button>
       </div>
       <div id="modeBody"></div>
     `);
     document.getElementById('tabExamwise').onclick = () => { activeMode = 'examwise'; renderHome(); };
     document.getElementById('tabChapterwise').onclick = () => { activeMode = 'chapterwise'; renderHome(); };
-    if (activeMode === 'examwise') renderExamwiseHome(); else renderChapterwiseHome();
+    document.getElementById('tabMerged').onclick = () => { activeMode = 'merged'; renderHome(); };
+    if (activeMode === 'examwise') renderExamwiseHome();
+    else if (activeMode === 'chapterwise') renderChapterwiseHome();
+    else renderMergedHome();
   }
 
   function renderExamwiseHome() {
@@ -827,6 +834,167 @@
     });
     document.getElementById('chSearch').oninput = paintChapters;
     paintChapters();
+  }
+
+  let mergedTopicsCache = null;
+  function getMergedTopicIndex() {
+    if (mergedTopicsCache) return mergedTopicsCache;
+    const normStem = q => ((q.en || q.hi || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim().toLowerCase());
+    const map = new Map();
+    const sources = [
+      { bank: window.MMH_CHAPTER_GK, defSb: 'GK' },
+      { bank: window.MMH_CHAPTER_SCI, defSb: 'Science' },
+    ];
+    for (const { bank, defSb } of sources) {
+      if (!bank || !Array.isArray(bank.quizzes)) continue;
+      for (const qz of bank.quizzes) {
+        const sb = qz.sb || defSb;
+        const key = `${sb}::${qz.c}::${qz.st}`;
+        if (!map.has(key)) map.set(key, { key, sb, c: qz.c, st: qz.st, am: !!qz.am, qbank: bank.qbank, quizzes: [] });
+        map.get(key).quizzes.push(qz);
+      }
+    }
+    const items = [];
+    for (const rec of map.values()) {
+      rec.quizzes.sort((a, b) => b.y.localeCompare(a.y));
+      const seenId = new Set();
+      const seenTxt = new Set();
+      const entries = [];
+      let n25 = 0, n24 = 0;
+      for (const qz of rec.quizzes) {
+        for (const p of qz.parts) {
+          for (const id of p.qids) {
+            if (seenId.has(id)) continue;
+            const q = rec.qbank[id];
+            if (!q) continue;
+            const txt = normStem(q);
+            if (txt && seenTxt.has(txt)) continue;
+            seenId.add(id);
+            if (txt) seenTxt.add(txt);
+            entries.push({ id, y: qz.y });
+            if (qz.y === '2025') n25++;
+            else if (qz.y === '2024') n24++;
+          }
+        }
+      }
+      items.push({ key: rec.key, sb: rec.sb, c: rec.c, st: rec.st, am: rec.am, qbank: rec.qbank, entries, n25, n24, qidsSet: seenId });
+    }
+    mergedTopicsCache = items;
+    return items;
+  }
+
+  async function renderMergedHome() {
+    const body = document.getElementById('modeBody');
+    body.innerHTML = '<div class="panel loading">Merging 2024 &amp; 2025 topics…</div>';
+    try { await ensureChapters(); } catch (e) {
+      body.innerHTML = `<div class="panel">Failed to load chapter bundles: ${esc(e.message)}</div>`;
+      return;
+    }
+    const allMerged = getMergedTopicIndex();
+    let subjFilter = activeMergedSubj !== undefined ? activeMergedSubj : 'GK';
+    let chapFilter = activeMergedChap || '';
+
+    function paintMerged() {
+      const bySubj = allMerged.filter(it => !subjFilter || it.sb === subjFilter);
+      const availChaps = Array.from(new Set(bySubj.map(it => it.c))).sort((a, b) => a.localeCompare(b));
+      if (chapFilter && !availChaps.includes(chapFilter)) { chapFilter = ''; activeMergedChap = ''; }
+
+      const chapBar = document.getElementById('mgChapChips');
+      if (chapBar) {
+        chapBar.innerHTML = `<button class="chip ${chapFilter===''?'active':''}" data-c="">All Chapters (${availChaps.length})</button>` +
+          availChaps.map(c => `<button class="chip ${chapFilter===c?'active':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+        chapBar.querySelectorAll('.chip').forEach(b => b.onclick = () => {
+          chapFilter = b.dataset.c; activeMergedChap = chapFilter;
+          paintMerged();
+        });
+      }
+
+      const q = (document.getElementById('mgSearch')?.value || '').trim().toLowerCase();
+      const matched = bySubj.filter(it =>
+        (!chapFilter || it.c === chapFilter) &&
+        (!q || it.st.toLowerCase().includes(q) || it.c.toLowerCase().includes(q) || it.sb.toLowerCase().includes(q))
+      );
+
+      // Group strictly by (Subject, Chapter) so topics from different chapters never mix
+      const groups = new Map();
+      for (const it of matched) {
+        const gk = `${it.sb}::${it.c}`;
+        if (!groups.has(gk)) groups.set(gk, { sb: it.sb, c: it.c, items: [], uniq: new Set() });
+        const g = groups.get(gk);
+        g.items.push(it);
+        for (const id of it.qidsSet) g.uniq.add(id);
+      }
+      const orderedGroups = Array.from(groups.values()).sort((a, b) =>
+        a.sb.localeCompare(b.sb) || a.c.localeCompare(b.c)
+      );
+
+      const idxMap = getAttemptIdx();
+      const orderedItems = [];
+      const htmlParts = [];
+      for (const g of orderedGroups) {
+        g.items.sort((a, b) =>
+          (b.am - a.am) ||
+          ((a.st === 'Miscellaneous') - (b.st === 'Miscellaneous')) ||
+          a.st.localeCompare(b.st)
+        );
+        const specCount = g.items.filter(it => !it.am).length;
+        const countLabel = specCount ? `${specCount} topic${specCount===1?'':'s'}` : `${g.items.length} set`;
+        htmlParts.push(`<div class="section-title">${esc(g.sb)} · ${esc(g.c)} · ${countLabel} · ${g.uniq.size.toLocaleString()} unique Qs</div>`);
+        for (const it of g.items) {
+          const idx = orderedItems.length;
+          orderedItems.push(it);
+          const ak = `merged:${it.key}`;
+          const a = idxMap[ak];
+          const yrLabel = (it.n25 && it.n24) ? '2025 + 2024' : (it.n25 ? '2025 only' : '2024 only');
+          const splitDesc = (it.n25 && it.n24)
+            ? `2025: ${it.n25} + 2024: ${it.n24} merged in one`
+            : `${it.n25 ? '2025: ' + it.n25 : '2024: ' + it.n24} (single year)`;
+          const badge = a?.status === 'in_progress'
+            ? `<span class="badge badge-resume">▶ RESUME (${a.answered}/${a.total})</span>`
+            : (a?.status === 'completed'
+              ? `<span class="badge badge-done">✓ ${a.score}/${a.total}</span>`
+              : `<span class="badge ${it.sb==='Science'?'badge-sci':'badge-gk'}">${esc(yrLabel)}</span>`);
+          const titleTxt = it.am ? `ALL MIXED · Full Chapter (${yrLabel})` : `${it.st} (${yrLabel})`;
+          htmlParts.push(`<button class="row-card" data-mi="${idx}">
+            <span class="emoji">${it.am ? '📦' : '🔗'}</span>
+            <span class="txt"><h3>${esc(titleTxt)}</h3><p>${esc(it.sb)} · ${esc(it.c)} · ${esc(splitDesc)}</p></span>
+            ${badge}
+            <span class="count">${it.entries.length} Qs</span><span class="chev">›</span></button>`);
+        }
+      }
+
+      const listEl = document.getElementById('mgList');
+      listEl.innerHTML = orderedItems.length ? htmlParts.join('') : '<div class="empty">No matching merged topics.</div>';
+      listEl.querySelectorAll('.row-card').forEach(b => b.onclick = () => {
+        const it = orderedItems[Number(b.dataset.mi)];
+        if (!it) return;
+        const qs = it.entries.map(e => ({ ...it.qbank[e.id], qid: e.id, __ctx: `${it.c} · ${e.y}` }));
+        const yrTag = (it.n25 && it.n24) ? '2024+2025' : (it.n25 ? '2025' : '2024');
+        const label = it.am ? `${it.c} · Full Chapter (${yrTag})` : `${it.c}: ${it.st} (${yrTag})`;
+        promptStartTest(`merged:${it.key}`, label, label, qs, () => {
+          activeMode = 'merged';
+          renderHome();
+        });
+      });
+    }
+
+    body.innerHTML = `
+      <div class="chips" id="mgSubjChips">
+        <button class="chip ${subjFilter==='GK'?'active':''}" data-s="GK">General Knowledge (GK)</button>
+        <button class="chip ${subjFilter==='Science'?'active':''}" data-s="Science">Science</button>
+        <button class="chip ${subjFilter===''?'active':''}" data-s="">All (GK + Science)</button>
+      </div>
+      <div class="chips" id="mgChapChips"></div>
+      <input class="search" id="mgSearch" placeholder="Search merged 2024+2025 topics (Indus Valley, Polity, Cell, Static GK…)">
+      <div class="list" id="mgList"></div>
+    `;
+    document.querySelectorAll('#mgSubjChips .chip').forEach(b => b.onclick = () => {
+      subjFilter = b.dataset.s; activeMergedSubj = subjFilter;
+      document.querySelectorAll('#mgSubjChips .chip').forEach(x => x.classList.toggle('active', x.dataset.s === subjFilter));
+      paintMerged();
+    });
+    document.getElementById('mgSearch').oninput = paintMerged;
+    paintMerged();
   }
 
   function openChapter(chRec) {
