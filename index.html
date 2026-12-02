@@ -605,7 +605,7 @@
   }
   function boardForTestDesc(td) {
     if (!td) return activeBoard;
-    if (td.board && BOARDS[td.board]) return td.board;
+    if (td.board && (td.board === 'both' || BOARDS[td.board])) return td.board;
     if (td.eid && SSC_EXAM_ID_SET.has(td.eid)) return 'ssc';
     if (td.mockId && /^(CGL|CHSL|MTS|CPO|STENO|SELECTION-POST|GD)-/i.test(td.mockId)) return 'ssc';
     if (td.qzId && /^SSC-/i.test(td.qzId)) return 'ssc';
@@ -616,7 +616,9 @@
   function boardForAttKey(ak, s) {
     if (s && s.td) return boardForTestDesc(s.td);
     if (!ak) return activeBoard;
+    if (ak.startsWith('merged:both:')) return 'both';
     if (ak.startsWith('merged:ssc:')) return 'ssc';
+    if (ak.startsWith('merged:')) return 'rrb';
     if (ak.startsWith('mock:')) {
       const m = ak.slice(5);
       return /^(CGL|CHSL|MTS|CPO|STENO|SELECTION-POST|GD)-/i.test(m) ? 'ssc' : 'rrb';
@@ -1780,10 +1782,10 @@
     return { body: s.slice(0, m.index), tag: m[1].replace(/<br\s*\/?>/gi, '').replace(/^[\s\[]+|[\s\]]+$/g, '') };
   }
 
-  function formatQuestionHtml(en, hi) {
+  function formatQuestionHtml(en, hi, fallbackTag) {
     const pe = splitExamTag(en), ph = splitExamTag(hi);
     const e = sanitizeHtml(pe.body), h = sanitizeHtml(ph.body);
-    const tag = pe.tag || ph.tag;
+    const tag = pe.tag || ph.tag || fallbackTag || '';
     let main = lang === 'hi' ? (h || e) : (lang === 'both' && h && h !== e ? `${e}<div class="hi-block">${h}</div>` : (e || h));
     return main + (tag ? `<div class="qsrc-tag">${esc(tag)}</div>` : '');
   }
@@ -1813,6 +1815,7 @@
     return loadScript(c.examFile, () => Array.isArray(window[c.examGlobal]));
   };
   const ensureChapters = (b = activeBoard) => {
+    if (b === 'both') return Promise.all([ensureChapters('rrb'), ensureChapters('ssc')]);
     const c = boardCfg(b);
     return Promise.all(c.chBanks.map(bk => loadScript(bk.file, () => !!window[bk.globalKey])));
   };
@@ -1823,7 +1826,10 @@
   async function ensureUsedBoards() {
     const need = new Set([activeBoard]);
     const idx = getAttemptIdx();
-    for (const [ak, s] of Object.entries(idx)) need.add(boardForAttKey(ak, s));
+    for (const [ak, s] of Object.entries(idx)) {
+      const b = boardForAttKey(ak, s);
+      if (b === 'both') { need.add('rrb'); need.add('ssc'); } else need.add(b);
+    }
     await Promise.all(Array.from(need).map(b => ensureAllBanks(b)));
     // Also check if any bookmarked/mistaken QID is missing and try loading the other board
     const corp = getGlobalCorpus('both');
@@ -1906,6 +1912,7 @@
     if (attKey === 'rev:saved') return { kind: 'saved' };
     if (attKey.startsWith('rev:mistakes:')) return { kind: 'mistakes', cat: attKey.slice('rev:mistakes:'.length) };
     if (attKey.startsWith('rev:htopic:')) return { kind: 'htopic', cat: attKey.slice('rev:htopic:'.length) };
+    if (attKey.startsWith('merged:both:')) return { kind: 'merged', board: 'both', key: attKey.slice('merged:both:'.length) };
     if (attKey.startsWith('merged:ssc:')) return { kind: 'merged', board: 'ssc', key: attKey.slice('merged:ssc:'.length) };
     if (attKey.startsWith('merged:')) return { kind: 'merged', board: 'rrb', key: attKey.slice('merged:'.length) };
     if (attKey.startsWith('mock:')) {
@@ -1973,9 +1980,9 @@
     }
   }
 
-  let activeMode = 'examwise', activeChSubj = 'GK', activeChYr = '', activeChFolder = '', activeChQ = '', activeMergedSubj = 'GK', activeMergedChap = '', activeMergedQ = '', activeRevTab = 'overview', currentBrowseRender = null;
+  let activeMode = 'examwise', activeChSubj = 'GK', activeChYr = '', activeChFolder = '', activeChQ = '', activeMergedScope = '', activeMergedOverlap = true, activeMergedSubj = 'GK', activeMergedChap = '', activeMergedQ = '', activeRevTab = 'overview', currentBrowseRender = null;
   function saveHomeNav() {
-    saveNav({ v: 'home', board: activeBoard, activeMode, activeChSubj, activeChYr, activeChFolder, activeChQ, activeMergedSubj, activeMergedChap, activeMergedQ, activeRevTab });
+    saveNav({ v: 'home', board: activeBoard, activeMode, activeChSubj, activeChYr, activeChFolder, activeChQ, activeMergedScope, activeMergedOverlap, activeMergedSubj, activeMergedChap, activeMergedQ, activeRevTab });
   }
   function switchBoard(nextBoard) {
     if (!BOARDS[nextBoard] || nextBoard === activeBoard) return;
@@ -1985,6 +1992,7 @@
     activeChYr = '';
     activeChFolder = '';
     activeChQ = '';
+    activeMergedScope = nextBoard;
     activeMergedSubj = 'GK';
     activeMergedChap = '';
     activeMergedQ = '';
@@ -2054,6 +2062,8 @@
       if (init.activeChYr !== undefined) activeChYr = init.activeChYr;
       if (init.activeChFolder !== undefined) activeChFolder = init.activeChFolder;
       if (init.activeChQ !== undefined) activeChQ = init.activeChQ;
+      if (init.activeMergedScope !== undefined) activeMergedScope = init.activeMergedScope;
+      if (init.activeMergedOverlap !== undefined) activeMergedOverlap = !!init.activeMergedOverlap;
       if (init.activeMergedSubj !== undefined) activeMergedSubj = init.activeMergedSubj;
       if (init.activeMergedChap !== undefined) activeMergedChap = init.activeMergedChap;
       if (init.activeMergedQ !== undefined) activeMergedQ = init.activeMergedQ;
@@ -2387,52 +2397,80 @@
     paintChapters();
   }
 
-  const mergedTopicsCache = { rrb: null, ssc: null };
-  function getMergedTopicIndex(board = activeBoard) {
-    if (mergedTopicsCache[board]) return mergedTopicsCache[board];
-    const bCfg = boardCfg(board);
+  const mergedTopicsCache = { rrb: null, ssc: null, both: null };
+  const SCI_CHAPS_SET = new Set(['physics', 'chemistry', 'biology', 'environment']);
+  function getMergedTopicIndex(scope = activeBoard) {
+    if (mergedTopicsCache[scope]) return mergedTopicsCache[scope];
     const normStem = q => ((q.q || q.qh || q.en || q.hi || '').replace(/\[(?:RRB|RPF|SSC|Delhi\s+Police)[^\]]+\]/gi, '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim().toLowerCase());
+    const boardsToScan = scope === 'both' ? ['rrb', 'ssc'] : [scope];
     const map = new Map();
-    for (const bk of bCfg.chBanks) {
-      const bank = window[bk.globalKey];
-      if (!bank || !Array.isArray(bank.quizzes)) continue;
-      for (const qz of bank.quizzes) {
-        const sb = qz.sb || bk.sb;
-        const key = `${sb}::${qz.c}::${qz.st}`;
-        if (!map.has(key)) map.set(key, { key, board, sb, c: qz.c, st: qz.st, am: !!qz.am, qbank: bank.qbank, quizzes: [] });
-        map.get(key).quizzes.push(qz);
+    for (const bId of boardsToScan) {
+      const bCfg = boardCfg(bId);
+      for (const bk of bCfg.chBanks) {
+        const bank = window[bk.globalKey];
+        if (!bank || !Array.isArray(bank.quizzes)) continue;
+        for (const qz of bank.quizzes) {
+          const sb = qz.sb || bk.sb;
+          const cNorm = qz.c.trim().toLowerCase();
+          const stNorm = qz.st.trim().toLowerCase();
+          const key = scope === 'both' ? `${cNorm}::${stNorm}` : `${sb}::${qz.c}::${qz.st}`;
+          if (!map.has(key)) {
+            const dispSt = qz.am ? 'All Mixed' : qz.st;
+            map.set(key, { key, scope, sb, sbs: new Set(), c: qz.c, st: dispSt, am: !!qz.am, quizzes: [] });
+          }
+          const rec = map.get(key);
+          rec.sbs.add(sb);
+          rec.quizzes.push({ qz, bId, qbank: bank.qbank });
+        }
       }
     }
     const items = [];
     for (const rec of map.values()) {
-      rec.quizzes.sort((a, b) => b.y.localeCompare(a.y));
+      rec.quizzes.sort((a, b) => b.qz.y.localeCompare(a.qz.y) || a.bId.localeCompare(b.bId));
       const seenId = new Set();
       const seenTxt = new Set();
       const entries = [];
       const yrCounts = {};
-      for (const qz of rec.quizzes) {
+      const bCounts = { rrb: 0, ssc: 0 };
+      for (const { qz, bId, qbank } of rec.quizzes) {
         for (const p of qz.parts) {
           for (const id of p.qids) {
-            if (seenId.has(id)) continue;
-            const q = rec.qbank[id];
+            const uid = `${bId}:${id}`;
+            if (seenId.has(uid)) continue;
+            const q = qbank[id];
             if (!q) continue;
             const txt = normStem(q);
             if (txt && seenTxt.has(txt)) continue;
-            seenId.add(id);
+            seenId.add(uid);
             if (txt) seenTxt.add(txt);
-            entries.push({ id, y: qz.y });
+            entries.push({ id, y: qz.y, b: bId, qb: qbank });
             yrCounts[qz.y] = (yrCounts[qz.y] || 0) + 1;
+            bCounts[bId] = (bCounts[bId] || 0) + 1;
           }
         }
       }
       const yrs = Object.keys(yrCounts).sort((a, b) => b.localeCompare(a));
-      items.push({ key: rec.key, board, sb: rec.sb, c: rec.c, st: rec.st, am: rec.am, qbank: rec.qbank, entries, yrCounts, yrs, qidsSet: seenId });
+      let dispSb = rec.sb;
+      if (scope === 'both') {
+        if (rec.sbs.has('Computer') && rec.sbs.size === 1) dispSb = 'Computer';
+        else if (rec.sbs.has('Science') || SCI_CHAPS_SET.has(rec.c.trim().toLowerCase())) dispSb = 'Science';
+        else dispSb = 'GK';
+      }
+      items.push({ key: rec.key, scope, sb: dispSb, c: rec.c, st: rec.st, am: rec.am, entries, yrCounts, yrs, bCounts, hasBoth: (bCounts.rrb > 0 && bCounts.ssc > 0), qidsSet: seenId });
     }
-    mergedTopicsCache[board] = items;
+    mergedTopicsCache[scope] = items;
     return items;
   }
 
   function formatMergedYearInfo(it) {
+    if (it.scope === 'both') {
+      const hasR = it.bCounts.rrb > 0, hasS = it.bCounts.ssc > 0;
+      const yrLabel = (hasR && hasS) ? `RRB ${it.bCounts.rrb} + SSC ${it.bCounts.ssc}` : (hasR ? `RRB only (${it.bCounts.rrb})` : `SSC only (${it.bCounts.ssc})`);
+      const splitDesc = (hasR && hasS)
+        ? `SSC: ${it.bCounts.ssc} + RRB: ${it.bCounts.rrb} combined`
+        : `${hasS ? 'SSC: ' + it.bCounts.ssc : 'RRB: ' + it.bCounts.rrb} (single board)`;
+      return { yrLabel, splitDesc, yrTag: (hasR && hasS) ? 'SSC+RRB' : (hasS ? 'SSC' : 'RRB') };
+    }
     const yrs = it.yrs || [];
     if (yrs.length > 1) {
       return {
@@ -2449,21 +2487,51 @@
     };
   }
 
+  function buildMergedTestQs(it) {
+    if (it.scope === 'both') {
+      return it.entries.map(e => ({
+        ...e.qb[e.id],
+        qid: e.id,
+        _board: e.b,
+        sc: it.st,
+        __tag: `${e.b === 'ssc' ? 'SSC' : 'RRB'} · ${e.y}`,
+        __ctx: `${e.b === 'ssc' ? 'SSC' : 'RRB'} · ${it.c} · ${e.y}`,
+      }));
+    }
+    return it.entries.map(e => ({
+      ...e.qb[e.id],
+      qid: e.id,
+      _board: e.b,
+      __ctx: `${it.c} · ${e.y}`,
+    }));
+  }
+
+  function mergedAttKey(scope, key) {
+    if (scope === 'both') return `merged:both:${key}`;
+    if (scope === 'ssc') return `merged:ssc:${key}`;
+    return `merged:${key}`;
+  }
+
   async function renderMergedHome() {
     const body = document.getElementById('modeBody');
-    const board = activeBoard;
-    const bCfg = boardCfg(board);
-    body.innerHTML = `<div class="panel loading">Merging ${esc(bCfg.short)} topic banks…</div>`;
-    try { await ensureChapters(board); } catch (e) {
+    const mgScope = (activeMergedScope === 'rrb' || activeMergedScope === 'ssc' || activeMergedScope === 'both') ? activeMergedScope : activeBoard;
+    activeMergedScope = mgScope;
+    const isBoth = mgScope === 'both';
+    const bCfg = boardCfg(isBoth ? activeBoard : mgScope);
+    body.innerHTML = `<div class="panel loading">${isBoth ? 'Merging SSC + Railway topic banks (both boards)…' : `Merging ${esc(bCfg.short)} topic banks…`}</div>`;
+    try { await ensureChapters(mgScope); } catch (e) {
       body.innerHTML = `<div class="panel">Failed to load chapter bundles: ${esc(e.message)}</div>`;
       return;
     }
-    const allMerged = getMergedTopicIndex(board);
-    let subjFilter = activeMergedSubj !== undefined ? activeMergedSubj : 'GK';
+    const allMerged = getMergedTopicIndex(mgScope);
+    const sharedCount = isBoth ? allMerged.filter(it => it.hasBoth).length : 0;
+    let overlapOnly = isBoth ? activeMergedOverlap : false;
+    let subjFilter = activeMergedSubj !== undefined ? activeMergedSubj : (isBoth ? '' : 'GK');
     let chapFilter = activeMergedChap || '';
 
     function paintMerged() {
-      const bySubj = allMerged.filter(it => !subjFilter || it.sb === subjFilter);
+      const byOverlap = isBoth && overlapOnly ? allMerged.filter(it => it.hasBoth) : allMerged;
+      const bySubj = byOverlap.filter(it => !subjFilter || it.sb === subjFilter);
       const availChaps = Array.from(new Set(bySubj.map(it => it.c))).sort((a, b) => a.localeCompare(b));
       if (chapFilter && !availChaps.includes(chapFilter)) { chapFilter = ''; activeMergedChap = ''; }
       activeMergedQ = document.getElementById('mgSearch')?.value || '';
@@ -2513,15 +2581,16 @@
         for (const it of g.items) {
           const idx = orderedItems.length;
           orderedItems.push(it);
-          const ak = board === 'ssc' ? `merged:ssc:${it.key}` : `merged:${it.key}`;
+          const ak = mergedAttKey(mgScope, it.key);
           const a = idxMap[ak];
           const { yrLabel, splitDesc } = formatMergedYearInfo(it);
+          const badgeCls = (isBoth && it.hasBoth) ? 'badge-done' : sbBadgeCls(it.sb);
           const badge = a?.status === 'in_progress'
             ? `<span class="badge badge-resume">▶ RESUME (${a.answered}/${a.total})</span>`
             : (a?.status === 'completed'
               ? `<span class="badge badge-done">✓ ${a.score}/${a.total}</span>`
-              : `<span class="badge ${sbBadgeCls(it.sb)}">${esc(yrLabel)}</span>`);
-          const titleTxt = it.am ? `ALL MIXED · Full Chapter (${yrLabel})` : `${it.st} (${yrLabel})`;
+              : `<span class="badge ${badgeCls}">${esc(yrLabel)}</span>`);
+          const titleTxt = it.am ? `ALL MIXED · Full Chapter (${isBoth ? 'SSC+RRB' : yrLabel})` : `${it.st}${isBoth ? '' : ` (${yrLabel})`}`;
           htmlParts.push(`<button class="row-card" data-mi="${idx}">
             <span class="emoji">${it.am ? '📦' : '🔗'}</span>
             <span class="txt"><h3>${esc(titleTxt)}</h3><p>${esc(it.sb)} · ${esc(it.c)} · ${esc(splitDesc)}</p></span>
@@ -2535,25 +2604,64 @@
       listEl.querySelectorAll('.row-card').forEach(b => b.onclick = () => {
         const it = orderedItems[Number(b.dataset.mi)];
         if (!it) return;
-        const qs = it.entries.map(e => ({ ...it.qbank[e.id], qid: e.id, _board: board, __ctx: `${it.c} · ${e.y}` }));
+        const qs = buildMergedTestQs(it);
         const { yrTag } = formatMergedYearInfo(it);
         const label = it.am ? `${it.c} · Full Chapter (${yrTag})` : `${it.c}: ${it.st} (${yrTag})`;
-        const ak = board === 'ssc' ? `merged:ssc:${it.key}` : `merged:${it.key}`;
+        const ak = mergedAttKey(mgScope, it.key);
         promptStartTest(ak, label, label, qs, () => {
           activeMode = 'merged';
+          activeMergedScope = mgScope;
           renderHome();
-        }, { kind: 'merged', board, key: it.key });
+        }, { kind: 'merged', board: mgScope, key: it.key });
       });
     }
 
-    const mgSubjBtns = bCfg.chBanks.map(bk => `<button class="chip ${subjFilter===bk.sb?'active':''}" data-s="${esc(bk.sb)}">${esc(bk.label)}</button>`).join('') +
-      `<button class="chip ${subjFilter===''?'active':''}" data-s="">All (GK + ${esc(bCfg.secSbLabel)})</button>`;
+    const scopeBarHtml = `
+      <div class="chips" id="mgScopeChips">
+        <button class="chip ${mgScope==='rrb'?'active':''}" data-ms="rrb">🚂 Railway (2024+25)</button>
+        <button class="chip ${mgScope==='ssc'?'active':''}" data-ms="ssc">🏛️ SSC (2025+26)</button>
+        <button class="chip ${mgScope==='both'?'active':''}" data-ms="both">🔗 Both SSC + Railway</button>
+      </div>`;
+    const overlapBarHtml = isBoth
+      ? `<div class="chips" id="mgOverlapChips">
+          <button class="chip ${overlapOnly?'active':''}" data-ov="1">🤝 Same Topic in Both SSC + RRB (${sharedCount})</button>
+          <button class="chip ${!overlapOnly?'active':''}" data-ov="0">📚 All Topics (${allMerged.length})</button>
+        </div>`
+      : '';
+    const mgSubjBtns = isBoth
+      ? `<button class="chip ${subjFilter===''?'active':''}" data-s="">All Subjects</button>
+         <button class="chip ${subjFilter==='GK'?'active':''}" data-s="GK">General Studies / GK</button>
+         <button class="chip ${subjFilter==='Science'?'active':''}" data-s="Science">Science (Phy/Chem/Bio/Env)</button>
+         <button class="chip ${subjFilter==='Computer'?'active':''}" data-s="Computer">Computer Knowledge</button>`
+      : (bCfg.chBanks.map(bk => `<button class="chip ${subjFilter===bk.sb?'active':''}" data-s="${esc(bk.sb)}">${esc(bk.label)}</button>`).join('') +
+         `<button class="chip ${subjFilter===''?'active':''}" data-s="">All (GK + ${esc(bCfg.secSbLabel)})</button>`);
+    const searchPh = isBoth ? 'Search shared SSC + RRB topics (Indus Valley, Optics, Polity, Cell…)' : `Search ${bCfg.mgHeading} (${bCfg.mgSearchPh})`;
+
     body.innerHTML = `
+      ${scopeBarHtml}
+      ${overlapBarHtml}
       <div class="chips" id="mgSubjChips">${mgSubjBtns}</div>
       <div class="chips" id="mgChapChips"></div>
-      <input class="search" id="mgSearch" placeholder="Search ${esc(bCfg.mgHeading)} (${esc(bCfg.mgSearchPh)})" value="${esc(activeMergedQ)}">
+      <input class="search" id="mgSearch" placeholder="${esc(searchPh)}" value="${esc(activeMergedQ)}">
       <div class="list" id="mgList"></div>
     `;
+    document.querySelectorAll('#mgScopeChips .chip').forEach(b => b.onclick = () => {
+      const next = b.dataset.ms;
+      if (next === mgScope) return;
+      const wasBoth = mgScope === 'both';
+      activeMergedScope = next;
+      activeMergedChap = '';
+      if (next === 'both' || wasBoth) activeMergedSubj = next === 'both' ? '' : 'GK';
+      renderMergedHome();
+    });
+    if (document.getElementById('mgOverlapChips')) {
+      document.querySelectorAll('#mgOverlapChips .chip').forEach(b => b.onclick = () => {
+        overlapOnly = b.dataset.ov === '1';
+        activeMergedOverlap = overlapOnly;
+        document.querySelectorAll('#mgOverlapChips .chip').forEach(x => x.classList.toggle('active', (x.dataset.ov === '1') === overlapOnly));
+        paintMerged();
+      });
+    }
     document.querySelectorAll('#mgSubjChips .chip').forEach(b => b.onclick = () => {
       subjFilter = b.dataset.s; activeMergedSubj = subjFilter;
       document.querySelectorAll('#mgSubjChips .chip').forEach(x => x.classList.toggle('active', x.dataset.s === subjFilter));
@@ -2619,7 +2727,7 @@
       const srcStr = (q._ctxs && q._ctxs.length ? q._ctxs.slice(0, 2).join(' · ') : (q.__ctx || ''));
       return `<div class="rev-card">
         <div class="rev-card-top">
-          <div class="rev-card-q"><b>Q${idx + 1}.</b> ${formatQuestionHtml(q.q, q.qh)}${qImg}${qTbl}</div>
+          <div class="rev-card-q"><b>Q${idx + 1}.</b> ${formatQuestionHtml(q.q, q.qh, q.__tag)}${qImg}${qTbl}</div>
         </div>
         <div class="rev-card-meta">
           ${q.tp ? `<span class="badge badge-gk">${esc(q.tp)}</span>` : ''}
@@ -3858,7 +3966,7 @@
             </div>
           </div>
           <div class="qbox-body">
-            <div class="qtext">${formatQuestionHtml(q.q, q.qh)}${qImgHtml}${qTblHtml}</div>
+            <div class="qtext">${formatQuestionHtml(q.q, q.qh, q.__tag)}${qImgHtml}${qTblHtml}</div>
           </div>
           <div class="cbt-opts">${optsHtml}</div>
           ${mode !== 'solution' ? `<div class="ed-clear-wrap"><button class="btn-clear-red" id="edClearBtn">Clear Response</button></div>` : ''}
@@ -4174,20 +4282,20 @@
       };
     }
     if (desc.kind === 'merged') {
-      const board = boardForTestDesc(desc);
-      await ensureChapters(board);
-      const all = getMergedTopicIndex(board);
+      const scope = boardForTestDesc(desc);
+      await ensureChapters(scope);
+      const all = getMergedTopicIndex(scope);
       const it = all.find(x => x.key === desc.key);
       if (!it) return null;
-      const qs = it.entries.map(e => ({ ...it.qbank[e.id], qid: e.id, _board: board, __ctx: `${it.c} · ${e.y}` }));
+      const qs = buildMergedTestQs(it);
       const { yrTag } = formatMergedYearInfo(it);
       const label = it.am ? `${it.c} · Full Chapter (${yrTag})` : `${it.c}: ${it.st} (${yrTag})`;
       return {
-        attKey: board === 'ssc' ? `merged:ssc:${it.key}` : `merged:${it.key}`,
+        attKey: mergedAttKey(scope, it.key),
         testId: label,
         title: label,
         questions: qs,
-        backFn: () => { activeBoard = board; activeMode = 'merged'; renderHome(); },
+        backFn: () => { if (BOARDS[scope]) activeBoard = scope; activeMergedScope = scope; activeMode = 'merged'; renderHome(); },
       };
     }
     if (desc.kind === 'saved') {
@@ -4284,7 +4392,8 @@
       activeBoard = nav.board;
       try { localStorage.setItem(BOARD_KEY, activeBoard); } catch (_) {}
     } else if (nav.testDesc) {
-      activeBoard = boardForTestDesc(nav.testDesc);
+      const tb = boardForTestDesc(nav.testDesc);
+      if (BOARDS[tb]) activeBoard = tb;
     }
     try {
       if (nav.v === 'search') {
@@ -4293,12 +4402,14 @@
       }
       if (nav.v === 'home') {
         renderHome({
-          board: nav.board || activeBoard,
+          board: (nav.board && BOARDS[nav.board]) ? nav.board : activeBoard,
           activeMode: nav.activeMode || 'examwise',
           activeChSubj: nav.activeChSubj,
           activeChYr: nav.activeChYr,
           activeChFolder: nav.activeChFolder,
           activeChQ: nav.activeChQ,
+          activeMergedScope: nav.activeMergedScope,
+          activeMergedOverlap: nav.activeMergedOverlap,
           activeMergedSubj: nav.activeMergedSubj,
           activeMergedChap: nav.activeMergedChap,
           activeMergedQ: nav.activeMergedQ,
