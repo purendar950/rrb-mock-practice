@@ -101,7 +101,7 @@
   .badge-sci{background:var(--sci-soft);color:var(--sci)}
   .badge-comp{background:#fef3c7;color:#b45309}
   body.dark .badge-comp{background:#422006;color:#fbbf24}
-  .board-bar{display:inline-flex;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:3px;gap:3px;margin-bottom:12px;box-shadow:var(--shadow)}
+  .board-bar{display:inline-flex;flex-wrap:wrap;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:3px;gap:3px;margin-bottom:12px;box-shadow:var(--shadow)}
   .board-bar button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:800;padding:7px 14px;border-radius:9px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background .15s,color .15s}
   .board-bar button.active{background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff;box-shadow:0 2px 8px rgba(37,99,235,.25)}
   .badge-free{background:var(--ok-bg);color:var(--ok)}
@@ -480,7 +480,8 @@
   let savedIface = 'ediquity';
   let savedMode = 'cbt';
   try {
-    if (localStorage.getItem(BOARD_KEY) === 'ssc') activeBoard = 'ssc';
+    const sb0 = localStorage.getItem(BOARD_KEY);
+    if (sb0 === 'ssc' || sb0 === 'both') activeBoard = sb0;
     const sl = localStorage.getItem('mmh_rrb_lang');
     if (sl === 'en' || sl === 'hi' || sl === 'both') lang = sl;
     if (localStorage.getItem('mmh_rrb_theme') === 'dark') document.body.classList.add('dark');
@@ -591,7 +592,36 @@
       ],
     },
   };
+  BOARDS.both = {
+    id: 'both',
+    label: 'Both SSC + Railway',
+    short: 'SSC + RRB',
+    emoji: '🔗',
+    title: 'Railway & SSC PYQ · Dual Engine',
+    sub: 'EDIQUITY & TCS CBT Engines · 14 Exams + Merged Same Topics (EN / HI)',
+    aiTutor: 'SSC & Railway RRB (CGL / CHSL / NTPC / Group D / ALP) GK, Science & Computer exam tutor',
+    aiExamShort: 'SSC & Railway',
+    examsDesc: '14 active RRB + SSC exams · 699 mocks · 22,498 Qs',
+    chDesc: 'All RRB (9,853 Qs) + SSC (11,849 Qs) chapters combined',
+    mgHeading: 'Merged Topics (SSC + RRB)',
+    mgDesc: '147 shared SSC+RRB topics combined cleanly per topic',
+    searchHeading: '26,287 RRB + SSC PYQs',
+    searchPh: 'Article 356, Ohm, MS Excel, मुगल…',
+    chSearchPh: 'Physics, Polity, Biology, MS Excel, Static GK…',
+    mgSearchPh: 'Indus Valley, Optics, Polity, Cell…',
+    examHeading: 'Select Railway or SSC Exam',
+    chYears: ['2026', '2025', '2024'],
+    chFolders: [],
+    secSb: 'Science',
+    secSbLabel: 'Science & Computer',
+    secSbBadge: 'Sci/Comp',
+    secSbBadgeCls: 'badge-sci',
+    secSbEmoji: '🔬',
+    exams: [...BOARDS.rrb.exams, ...BOARDS.ssc.exams],
+    chBanks: [...BOARDS.rrb.chBanks, ...BOARDS.ssc.chBanks],
+  };
   const boardCfg = (b = activeBoard) => BOARDS[b] || BOARDS.rrb;
+  const quizBoardOf = qz => (/^SSC-/i.test(qz?.id || '') || qz?.sb === 'Computer' || qz?.src === 'ssc-sub' || qz?.src === 'exam-ssc-sub') ? 'ssc' : 'rrb';
   const SSC_EXAM_ID_SET = new Set(BOARDS.ssc.exams.map(e => e.eid));
   function sbBadgeCls(sb) {
     if (sb === 'Science') return 'badge-sci';
@@ -1811,6 +1841,7 @@
     return loadedScripts[file];
   }
   const ensureExamwise = (b = activeBoard) => {
+    if (b === 'both') return Promise.all([ensureExamwise('rrb'), ensureExamwise('ssc')]);
     const c = boardCfg(b);
     return loadScript(c.examFile, () => Array.isArray(window[c.examGlobal]));
   };
@@ -1980,20 +2011,19 @@
     }
   }
 
-  let activeMode = 'examwise', activeChSubj = 'GK', activeChYr = '', activeChFolder = '', activeChQ = '', activeMergedScope = '', activeMergedOverlap = true, activeMergedSubj = 'GK', activeMergedChap = '', activeMergedQ = '', activeRevTab = 'overview', currentBrowseRender = null;
+  let activeMode = 'examwise', activeChSubj = 'GK', activeChYr = '', activeChFolder = '', activeChQ = '', activeMergedOverlap = true, activeMergedSubj = 'GK', activeMergedChap = '', activeMergedQ = '', activeRevTab = 'overview', currentBrowseRender = null;
   function saveHomeNav() {
-    saveNav({ v: 'home', board: activeBoard, activeMode, activeChSubj, activeChYr, activeChFolder, activeChQ, activeMergedScope, activeMergedOverlap, activeMergedSubj, activeMergedChap, activeMergedQ, activeRevTab });
+    saveNav({ v: 'home', board: activeBoard, activeMode, activeChSubj, activeChYr, activeChFolder, activeChQ, activeMergedOverlap, activeMergedSubj, activeMergedChap, activeMergedQ, activeRevTab });
   }
   function switchBoard(nextBoard) {
     if (!BOARDS[nextBoard] || nextBoard === activeBoard) return;
     activeBoard = nextBoard;
     try { localStorage.setItem(BOARD_KEY, activeBoard); } catch (_) {}
-    activeChSubj = 'GK';
+    activeChSubj = nextBoard === 'both' ? '' : 'GK';
     activeChYr = '';
     activeChFolder = '';
     activeChQ = '';
-    activeMergedScope = nextBoard;
-    activeMergedSubj = 'GK';
+    activeMergedSubj = nextBoard === 'both' ? '' : 'GK';
     activeMergedChap = '';
     activeMergedQ = '';
     renderHome();
@@ -2062,7 +2092,6 @@
       if (init.activeChYr !== undefined) activeChYr = init.activeChYr;
       if (init.activeChFolder !== undefined) activeChFolder = init.activeChFolder;
       if (init.activeChQ !== undefined) activeChQ = init.activeChQ;
-      if (init.activeMergedScope !== undefined) activeMergedScope = init.activeMergedScope;
       if (init.activeMergedOverlap !== undefined) activeMergedOverlap = !!init.activeMergedOverlap;
       if (init.activeMergedSubj !== undefined) activeMergedSubj = init.activeMergedSubj;
       if (init.activeMergedChap !== undefined) activeMergedChap = init.activeMergedChap;
@@ -2079,6 +2108,7 @@
       <div class="board-bar" id="boardBar" role="tablist" aria-label="Select Exam Board">
         <button type="button" data-board="rrb" class="${activeBoard==='rrb'?'active':''}">🚂 Railway (RRB)</button>
         <button type="button" data-board="ssc" class="${activeBoard==='ssc'?'active':''}">🏛️ SSC (CGL · CHSL · GD)</button>
+        <button type="button" data-board="both" class="${activeBoard==='both'?'active':''}">🔗 Both SSC + Railway</button>
       </div>
       <form class="gsearch-bar" id="homeSearchForm">
         <input type="search" id="homeSearchInp" placeholder="🔍 Global Search · ${esc(b.searchHeading)} (${esc(b.searchPh)})">
@@ -2125,8 +2155,7 @@
 
   function renderExamwiseHome() {
     const body = document.getElementById('modeBody');
-    const b = boardCfg();
-    const cards = b.exams.map(ex => `
+    const examCards = list => list.map(ex => `
       <button class="exam ${ex.locked?'locked':''}" data-eid="${esc(ex.eid)}">
         <div class="ic">${ex.icon}</div>
         <div class="text">
@@ -2135,24 +2164,33 @@
         </div>
         <span class="chev">›</span>
       </button>`).join('');
-    body.innerHTML = `<div class="section-title">${esc(b.examHeading)}</div><div class="exams">${cards}</div>`;
-    body.querySelectorAll('.exam:not(.locked)').forEach(el => el.onclick = () => openExam(el.dataset.eid, { board: activeBoard }));
+    if (activeBoard === 'both') {
+      body.innerHTML = `
+        <div class="section-title">Railway Exams (RRB)</div>
+        <div class="exams">${examCards(BOARDS.rrb.exams)}</div>
+        <div class="section-title">SSC Exams</div>
+        <div class="exams">${examCards(BOARDS.ssc.exams)}</div>`;
+    } else {
+      const b = boardCfg();
+      body.innerHTML = `<div class="section-title">${esc(b.examHeading)}</div><div class="exams">${examCards(b.exams)}</div>`;
+    }
+    body.querySelectorAll('.exam:not(.locked)').forEach(el => el.onclick = () => openExam(el.dataset.eid, { board: SSC_EXAM_ID_SET.has(el.dataset.eid) ? 'ssc' : 'rrb' }));
   }
 
   async function openExam(eid, init) {
-    const board = (init && init.board && BOARDS[init.board]) ? init.board : (SSC_EXAM_ID_SET.has(eid) ? 'ssc' : activeBoard);
-    activeBoard = board;
-    const bCfg = boardCfg(board);
+    const examBoard = SSC_EXAM_ID_SET.has(eid) ? 'ssc' : 'rrb';
+    const bCfg = boardCfg(examBoard);
     let year = init?.year || '', subj = init?.subj || '', tier = init?.tier || '', topicMode = !!init?.topicMode, topicCat = init?.topicCat || '', searchQ = init?.q || '';
-    const saveExamNav = () => saveNav({ v: 'exam', board, eid, year, subj, tier, topicMode, topicCat, q: searchQ });
-    currentBrowseRender = () => openExam(eid, { board, year, subj, tier, topicMode, topicCat, q: searchQ });
+    const saveExamNav = () => saveNav({ v: 'exam', board: activeBoard, eid, year, subj, tier, topicMode, topicCat, q: searchQ });
+    currentBrowseRender = () => openExam(eid, { board: examBoard, year, subj, tier, topicMode, topicCat, q: searchQ });
     saveExamNav();
     browseShell('<div class="panel loading">Loading exam-wise question bank…</div>');
-    try { await ensureExamwise(board); } catch (e) {
+    try { await ensureExamwise(examBoard); } catch (e) {
       document.getElementById('browseBody').innerHTML = `<div class="panel">Failed to load ${esc(bCfg.examFile)}: ${esc(e.message)}</div>`;
       return;
     }
     const mocks = (window[bCfg.examGlobal] || []).filter(m => m.eid === eid);
+    const board = examBoard;
     const meta = bCfg.exams.find(x => x.eid === eid) || { name: eid };
     const secSb = bCfg.secSb;
     const hasDedicatedSec = mocks.some(m => m.qs.some(x => x.sb === secSb));
@@ -2319,13 +2357,14 @@
   async function renderChapterwiseHome() {
     const body = document.getElementById('modeBody');
     const board = activeBoard;
+    const isBoth = board === 'both';
     const bCfg = boardCfg(board);
     body.innerHTML = `<div class="panel loading">Loading ${esc(bCfg.short)} chapter-wise banks…</div>`;
     try { await ensureChapters(board); } catch (e) {
       body.innerHTML = `<div class="panel">Failed to load chapter bundles: ${esc(e.message)}</div>`;
       return;
     }
-    let subjFilter = activeChSubj !== undefined ? activeChSubj : 'GK';
+    let subjFilter = activeChSubj !== undefined ? activeChSubj : (isBoth ? '' : 'GK');
     let yearFilter = activeChYr || '';
     let folderFilter = activeChFolder || '';
     function paintChapters() {
@@ -2335,7 +2374,7 @@
         if (subjFilter && subjFilter !== bk.sb) return [];
         const bank = window[bk.globalKey];
         return (bank && Array.isArray(bank.quizzes)) ? bank.quizzes : [];
-      }).filter(qz => (!yearFilter || qz.y === yearFilter) && matchChapterFolder(qz, folderFilter));
+      }).filter(qz => (!yearFilter || qz.y === yearFilter) && (!isBoth || matchChapterFolder(qz, folderFilter) || folderFilter === 'rrb' && quizBoardOf(qz) === 'rrb' || folderFilter === 'ssc' && quizBoardOf(qz) === 'ssc') && (isBoth || matchChapterFolder(qz, folderFilter)));
 
       const chMap = new Map();
       for (const qz of allQuizzes) {
@@ -2361,13 +2400,24 @@
       listEl.querySelectorAll('.row-card').forEach(b => b.onclick = () => openChapter(chapters[Number(b.dataset.ci)]));
     }
 
-    const subjBtns = bCfg.chBanks.map(bk => `<button class="chip ${subjFilter===bk.sb?'active':''}" data-s="${esc(bk.sb)}">${esc(bk.label)}</button>`).join('') +
-      `<button class="chip ${subjFilter===''?'active':''}" data-s="">All (GK + ${esc(bCfg.secSbLabel)})</button>`;
+    const subjBtns = isBoth
+      ? `<button class="chip ${subjFilter===''?'active':''}" data-s="">All Subjects</button>
+         <button class="chip ${subjFilter==='GK'?'active':''}" data-s="GK">General Knowledge (GK)</button>
+         <button class="chip ${subjFilter==='Science'?'active':''}" data-s="Science">Science (RRB)</button>
+         <button class="chip ${subjFilter==='Computer'?'active':''}" data-s="Computer">Computer (SSC)</button>`
+      : (bCfg.chBanks.map(bk => `<button class="chip ${subjFilter===bk.sb?'active':''}" data-s="${esc(bk.sb)}">${esc(bk.label)}</button>`).join('') +
+         `<button class="chip ${subjFilter===''?'active':''}" data-s="">All (GK + ${esc(bCfg.secSbLabel)})</button>`);
     const yrBtns = `<button class="chip ${yearFilter===''?'active':''}" data-y="">All Years (${esc(bCfg.chYears.slice().reverse().join(' + '))})</button>` +
       bCfg.chYears.map(y => `<button class="chip ${yearFilter===y?'active':''}" data-y="${esc(y)}">${esc(y)}</button>`).join('');
-    const folderBar = bCfg.chFolders.length
-      ? `<div class="chips" id="chFolderChips">${bCfg.chFolders.map(f => `<button class="chip ${folderFilter===f.id?'active':''}" data-f="${esc(f.id)}">${esc(f.label)}</button>`).join('')}</div>`
-      : '';
+    const folderBar = isBoth
+      ? `<div class="chips" id="chFolderChips">
+           <button class="chip ${folderFilter===''?'active':''}" data-f="">All Boards (RRB + SSC)</button>
+           <button class="chip ${folderFilter==='rrb'?'active':''}" data-f="rrb">Railway Only</button>
+           <button class="chip ${folderFilter==='ssc'?'active':''}" data-f="ssc">SSC Only</button>
+         </div>`
+      : (bCfg.chFolders.length
+        ? `<div class="chips" id="chFolderChips">${bCfg.chFolders.map(f => `<button class="chip ${folderFilter===f.id?'active':''}" data-f="${esc(f.id)}">${esc(f.label)}</button>`).join('')}</div>`
+        : '');
 
     body.innerHTML = `
       <div class="chips" id="chSubjChips">${subjBtns}</div>
@@ -2514,10 +2564,9 @@
 
   async function renderMergedHome() {
     const body = document.getElementById('modeBody');
-    const mgScope = (activeMergedScope === 'rrb' || activeMergedScope === 'ssc' || activeMergedScope === 'both') ? activeMergedScope : activeBoard;
-    activeMergedScope = mgScope;
+    const mgScope = activeBoard;
     const isBoth = mgScope === 'both';
-    const bCfg = boardCfg(isBoth ? activeBoard : mgScope);
+    const bCfg = boardCfg(mgScope);
     body.innerHTML = `<div class="panel loading">${isBoth ? 'Merging SSC + Railway topic banks (both boards)…' : `Merging ${esc(bCfg.short)} topic banks…`}</div>`;
     try { await ensureChapters(mgScope); } catch (e) {
       body.innerHTML = `<div class="panel">Failed to load chapter bundles: ${esc(e.message)}</div>`;
@@ -2610,18 +2659,11 @@
         const ak = mergedAttKey(mgScope, it.key);
         promptStartTest(ak, label, label, qs, () => {
           activeMode = 'merged';
-          activeMergedScope = mgScope;
           renderHome();
         }, { kind: 'merged', board: mgScope, key: it.key });
       });
     }
 
-    const scopeBarHtml = `
-      <div class="chips" id="mgScopeChips">
-        <button class="chip ${mgScope==='rrb'?'active':''}" data-ms="rrb">🚂 Railway (2024+25)</button>
-        <button class="chip ${mgScope==='ssc'?'active':''}" data-ms="ssc">🏛️ SSC (2025+26)</button>
-        <button class="chip ${mgScope==='both'?'active':''}" data-ms="both">🔗 Both SSC + Railway</button>
-      </div>`;
     const overlapBarHtml = isBoth
       ? `<div class="chips" id="mgOverlapChips">
           <button class="chip ${overlapOnly?'active':''}" data-ov="1">🤝 Same Topic in Both SSC + RRB (${sharedCount})</button>
@@ -2638,22 +2680,12 @@
     const searchPh = isBoth ? 'Search shared SSC + RRB topics (Indus Valley, Optics, Polity, Cell…)' : `Search ${bCfg.mgHeading} (${bCfg.mgSearchPh})`;
 
     body.innerHTML = `
-      ${scopeBarHtml}
       ${overlapBarHtml}
       <div class="chips" id="mgSubjChips">${mgSubjBtns}</div>
       <div class="chips" id="mgChapChips"></div>
       <input class="search" id="mgSearch" placeholder="${esc(searchPh)}" value="${esc(activeMergedQ)}">
       <div class="list" id="mgList"></div>
     `;
-    document.querySelectorAll('#mgScopeChips .chip').forEach(b => b.onclick = () => {
-      const next = b.dataset.ms;
-      if (next === mgScope) return;
-      const wasBoth = mgScope === 'both';
-      activeMergedScope = next;
-      activeMergedChap = '';
-      if (next === 'both' || wasBoth) activeMergedSubj = next === 'both' ? '' : 'GK';
-      renderMergedHome();
-    });
     if (document.getElementById('mgOverlapChips')) {
       document.querySelectorAll('#mgOverlapChips .chip').forEach(b => b.onclick = () => {
         overlapOnly = b.dataset.ov === '1';
@@ -3261,19 +3293,16 @@
     if (qz.ef === 'cgl') return ' · SSC CGL 2026';
     if (qz.ef === 'selection-post') return ' · SSC Phase 2026';
     if (qz.ef === 'steno') return ' · SSC Steno 2026';
-    if (qz.src === 'ssc-sub') return ' · Combined';
-    return '';
+    if (qz.src === 'ssc-sub') return ' · SSC Combined';
+    return quizBoardOf(qz) === 'ssc' ? ' · SSC' : ' · RRB';
   }
 
   function openChapter(chRec, init) {
-    const board = chRec.board || (chRec.sb === 'Computer' ? 'ssc' : activeBoard);
-    activeBoard = board;
+    const navBoard = chRec.board || activeBoard;
     let searchQ = init?.q || '';
-    const saveChNav = () => saveNav({ v: 'chapter', board, sb: chRec.sb, c: chRec.c, q: searchQ, chSubj: activeChSubj, chYr: activeChYr, chFolder: activeChFolder });
+    const saveChNav = () => saveNav({ v: 'chapter', board: navBoard, sb: chRec.sb, c: chRec.c, q: searchQ, chSubj: activeChSubj, chYr: activeChYr, chFolder: activeChFolder });
     currentBrowseRender = () => openChapter(chRec, { q: searchQ });
     saveChNav();
-    const bank = getChapterQbank(board, chRec.sb);
-    const qbank = (bank && bank.qbank) || {};
     const sorted = chRec.quizzes.slice().sort((a, b) => (b.am - a.am) || b.y.localeCompare(a.y) || a.st.localeCompare(b.st));
     browseShell(`
       <div class="toprow"><button class="back" id="backBtn">← Back</button><div class="where">${esc(chRec.sb)} · ${esc(chRec.c)}</div></div>
@@ -3302,7 +3331,12 @@
           ${badge}
           <span class="count">${tot} Qs</span><span class="chev">›</span></button>`;
       }).join('') : '<div class="empty">No subtopics match.</div>';
-      listEl.querySelectorAll('.row-card').forEach(b => b.onclick = () => openQuizParts(shown[Number(b.dataset.qi)], qbank, () => openChapter(chRec, { q: searchQ }), board));
+      listEl.querySelectorAll('.row-card').forEach(b => b.onclick = () => {
+        const qz = shown[Number(b.dataset.qi)];
+        const qb = quizBoardOf(qz);
+        const qbank = (getChapterQbank(qb, qz.sb) || {}).qbank || {};
+        openQuizParts(qz, qbank, () => openChapter(chRec, { q: searchQ }), qb);
+      });
     }
     document.getElementById('stSearch').oninput = paint;
     paint();
@@ -4295,7 +4329,7 @@
         testId: label,
         title: label,
         questions: qs,
-        backFn: () => { if (BOARDS[scope]) activeBoard = scope; activeMergedScope = scope; activeMode = 'merged'; renderHome(); },
+        backFn: () => { if (BOARDS[scope]) activeBoard = scope; activeMode = 'merged'; renderHome(); },
       };
     }
     if (desc.kind === 'saved') {
@@ -4408,7 +4442,6 @@
           activeChYr: nav.activeChYr,
           activeChFolder: nav.activeChFolder,
           activeChQ: nav.activeChQ,
-          activeMergedScope: nav.activeMergedScope,
           activeMergedOverlap: nav.activeMergedOverlap,
           activeMergedSubj: nav.activeMergedSubj,
           activeMergedChap: nav.activeMergedChap,
@@ -4422,21 +4455,29 @@
         return;
       }
       if (nav.v === 'chapter' || nav.v === 'parts') {
-        const board = (nav.board && BOARDS[nav.board]) ? nav.board : ((/^SSC-/i.test(nav.qzId || '') || nav.sb === 'Computer') ? 'ssc' : activeBoard);
-        activeBoard = board;
+        const viewBoard = (nav.board && BOARDS[nav.board]) ? nav.board : quizBoardOf({ id: nav.qzId || '', sb: nav.sb });
+        activeBoard = viewBoard;
         if (nav.chSubj !== undefined) activeChSubj = nav.chSubj;
         if (nav.chYr !== undefined) activeChYr = nav.chYr;
         if (nav.chFolder !== undefined) activeChFolder = nav.chFolder;
         browseShell('<div class="panel loading">Restoring previous view…</div>');
-        await ensureChapters(board);
-        const bank = getChapterQbank(board, nav.sb);
-        if (!bank) { renderHome(); return; }
-        const quizzes = bank.quizzes.filter(qz => qz.sb === nav.sb && qz.c === nav.c && (!activeChYr || qz.y === activeChYr) && matchChapterFolder(qz, activeChFolder));
-        const chRec = { board, sb: nav.sb, c: nav.c, quizzes: quizzes.length ? quizzes : bank.quizzes.filter(qz => qz.sb === nav.sb && qz.c === nav.c) };
+        await ensureChapters(viewBoard);
+        const qzBoard = quizBoardOf({ id: nav.qzId || '', sb: nav.sb });
+        const banks = viewBoard === 'both'
+          ? BOARDS.both.chBanks.filter(bk => bk.sb === nav.sb).map(bk => window[bk.globalKey]).filter(Boolean)
+          : [getChapterQbank(qzBoard, nav.sb)].filter(Boolean);
+        const allQzs = banks.flatMap(b => b.quizzes || []);
+        const filtered = allQzs.filter(qz => qz.sb === nav.sb && qz.c === nav.c && (!activeChYr || qz.y === activeChYr) && (!activeChFolder || (activeChFolder === 'rrb' || activeChFolder === 'ssc' ? quizBoardOf(qz) === activeChFolder : matchChapterFolder(qz, activeChFolder))));
+        const chRec = { board: viewBoard, sb: nav.sb, c: nav.c, quizzes: filtered.length ? filtered : allQzs.filter(qz => qz.sb === nav.sb && qz.c === nav.c) };
         if (!chRec.quizzes.length) { renderHome(); return; }
         if (nav.v === 'parts' && nav.qzId) {
-          const qz = chRec.quizzes.find(x => x.id === nav.qzId) || bank.quizzes.find(x => x.id === nav.qzId);
-          if (qz) { openQuizParts(qz, bank.qbank, () => openChapter(chRec), board); return; }
+          const qz = chRec.quizzes.find(x => x.id === nav.qzId) || allQzs.find(x => x.id === nav.qzId);
+          if (qz) {
+            const qb = quizBoardOf(qz);
+            const qbank = (getChapterQbank(qb, qz.sb) || {}).qbank || {};
+            openQuizParts(qz, qbank, () => openChapter(chRec), qb);
+            return;
+          }
         }
         openChapter(chRec, nav);
         return;
