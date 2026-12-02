@@ -416,6 +416,18 @@
   .ai-test-out{font-size:12px;padding:8px 10px;border-radius:8px;margin:8px 0;background:var(--bg);border:1px solid var(--line-soft);display:none}
   .ai-test-out.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ok);display:block}
   .ai-test-out.err{background:var(--bad-bg);border-color:var(--bad);color:var(--bad);display:block}
+  .ai-prov-list{display:grid;gap:7px;margin-bottom:10px;max-height:230px;overflow-y:auto}
+  .ai-prov-row{display:flex;align-items:center;gap:9px;padding:9px 11px;border:1.5px solid var(--line-soft);border-radius:11px;background:var(--bg);cursor:pointer;text-align:left;color:var(--ink)}
+  .ai-prov-row.on{border-color:#4f46e5;background:var(--accent-soft)}
+  .ai-prov-dot{width:17px;height:17px;border-radius:50%;border:2px solid var(--line);flex:0 0 17px;display:grid;place-items:center;font-size:10px;font-weight:800}
+  .ai-prov-row.on .ai-prov-dot{border-color:#4f46e5;background:#4f46e5;color:#fff}
+  .ai-prov-info{min-width:0;flex:1}
+  .ai-prov-info strong{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ai-prov-info span{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ai-prov-acts{display:flex;gap:4px;flex:0 0 auto}
+  .ai-pop-switch{display:flex;gap:5px;flex-wrap:wrap;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line-soft);align-items:center}
+  .ai-sw-chip{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:99px;padding:3px 9px;font:700 11px inherit;cursor:pointer}
+  .ai-sw-chip.on{background:#4f46e5;border-color:#4f46e5;color:#fff}
 </style>
 </head>
 <body>
@@ -529,33 +541,78 @@
     return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   }
 
-  /* ── AI Tutor Engine (Free Pollinations + Custom OpenAI-Compatible Provider) ── */
+  /* ── AI Tutor Engine (Free Pollinations + Unlimited Custom OpenAI-Compatible Providers) ── */
   const AI_CFG_KEY = 'mmh_rrb_ai_cfg';
   const AI_PRESETS = {
-    openrouter: { name: 'OpenRouter', baseUrl: 'https://openrouter.ai/api/v1', model: 'google/gemini-2.0-flash-exp:free' },
-    groq: { name: 'Groq', baseUrl: 'https://api.groq.com/openai/v1', model: 'llama-3.1-8b-instant' },
-    opencode: { name: 'OpenCode Zen', baseUrl: 'https://opencode.ai/zen/v1', model: 'big-pickle' },
-    ollama: { name: 'Ollama Local', baseUrl: 'http://127.0.0.1:11434/v1', model: 'llama3.2' },
+    openrouter: { name: 'OpenRouter', baseUrl: 'https://openrouter.ai/api/v1' },
+    groq: { name: 'Groq', baseUrl: 'https://api.groq.com/openai/v1' },
+    cerebras: { name: 'Cerebras', baseUrl: 'https://api.cerebras.ai/v1' },
+    sambanova: { name: 'SambaNova', baseUrl: 'https://api.sambanova.ai/v1' },
+    together: { name: 'Together AI', baseUrl: 'https://api.together.xyz/v1' },
+    mistral: { name: 'Mistral', baseUrl: 'https://api.mistral.ai/v1' },
+    gemini: { name: 'Gemini OpenAI', baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai' },
+    opencode: { name: 'OpenCode Zen', baseUrl: 'https://opencode.ai/zen/v1' },
+    ollama: { name: 'Ollama Local', baseUrl: 'http://127.0.0.1:11434/v1' },
   };
   const aiSessionCache = new Map();
+  function aiHostOf(u) {
+    try { return new URL(u).host; } catch (_) { return String(u || 'Custom').slice(0, 28); }
+  }
   function getAiCfg() {
-    const def = { mode: 'pollinations', baseUrl: '', apiKey: '', model: '', appendChat: true, workingModels: [] };
+    const def = { activeId: 'pollinations', autoFallback: true, providers: [] };
     try {
-      const parsed = JSON.parse(localStorage.getItem(AI_CFG_KEY) || 'null');
-      return parsed && typeof parsed === 'object' ? { ...def, ...parsed, workingModels: Array.isArray(parsed.workingModels) ? parsed.workingModels : [] } : def;
-    } catch (e) { return def; }
+      const p = JSON.parse(localStorage.getItem(AI_CFG_KEY) || 'null');
+      if (!p || typeof p !== 'object') return def;
+      if (Array.isArray(p.providers)) {
+        return {
+          activeId: p.activeId || 'pollinations',
+          autoFallback: p.autoFallback !== false,
+          providers: p.providers.filter(x => x && typeof x === 'object' && x.id).map(x => ({
+            id: String(x.id),
+            name: String(x.name || aiHostOf(x.baseUrl)),
+            baseUrl: String(x.baseUrl || ''),
+            apiKey: String(x.apiKey || ''),
+            model: String(x.model || ''),
+            appendChat: x.appendChat !== false,
+            workingModels: Array.isArray(x.workingModels) ? x.workingModels : [],
+          })),
+        };
+      }
+      // Migrate legacy single-provider object cleanly
+      if (p.baseUrl) {
+        const leg = {
+          id: 'prov_default',
+          name: aiHostOf(p.baseUrl),
+          baseUrl: String(p.baseUrl || ''),
+          apiKey: String(p.apiKey || ''),
+          model: String(p.model || ''),
+          appendChat: p.appendChat !== false,
+          workingModels: Array.isArray(p.workingModels) ? p.workingModels : [],
+        };
+        return {
+          activeId: p.mode === 'custom' ? leg.id : 'pollinations',
+          autoFallback: true,
+          providers: [leg],
+        };
+      }
+    } catch (e) {}
+    return def;
   }
-  function saveAiCfg(cfg) {
-    try { localStorage.setItem(AI_CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
+  function saveAiCfg(store) {
+    try { localStorage.setItem(AI_CFG_KEY, JSON.stringify(store)); } catch (e) {}
   }
-  function aiProviderLabel(cfg) {
-    cfg = cfg || getAiCfg();
-    if (cfg.mode !== 'custom' || !cfg.baseUrl) return 'Pollinations · Free (0 Setup)';
-    try {
-      const u = new URL(cfg.baseUrl);
-      const m = cfg.model || (cfg.workingModels && cfg.workingModels[0]) || '';
-      return `${u.host}${m ? ' · ' + m : ''}`;
-    } catch (e) { return cfg.model || 'Custom Provider'; }
+  function getActiveAiProvider(store) {
+    store = store || getAiCfg();
+    if (!store.activeId || store.activeId === 'pollinations') return null;
+    return store.providers.find(p => p.id === store.activeId) || null;
+  }
+  function aiProviderLabel(store) {
+    store = store || getAiCfg();
+    const active = getActiveAiProvider(store);
+    if (!active || !active.baseUrl) return 'Pollinations · Free (0 Setup)';
+    const nm = active.name || aiHostOf(active.baseUrl);
+    const m = active.model || (active.workingModels && active.workingModels[0]) || '';
+    return m ? `${nm} · ${m}` : nm;
   }
   function resolveAiEndpoint(baseUrl, appendChat) {
     const u = String(baseUrl || '').trim().replace(/\/+$/, '');
@@ -749,64 +806,90 @@
     await Promise.all(Array.from({ length: Math.min(4, shortlist.length) }, worker));
     return { working, total: shortlist.length, noCatalog, authErr };
   }
-  async function callAiChat(messages, cfgOverride, signal) {
-    const cfg = cfgOverride || getAiCfg();
+  async function runSingleCustomProvider(prov, messages, outerSig, allowPersistModel) {
+    const endpoint = resolveAiEndpoint(prov.baseUrl, prov.appendChat !== false);
+    if (!/^https?:\/\//i.test(endpoint)) throw new Error(`Invalid Base URL for ${prov.name || 'provider'}.`);
+    const tryList = [];
+    const addId = id => { const s = String(id || '').trim(); if (s && !tryList.includes(s)) tryList.push(s); };
+    addId(prov.model);
+    if (Array.isArray(prov.workingModels)) prov.workingModels.forEach(addId);
+
+    if (!tryList.length) {
+      const found = await probeWorkingModels(prov, null, outerSig, true);
+      if (found.authErr) throw new Error(found.authErr);
+      if (!found.working.length) throw new Error(`No working model found for ${prov.name || 'custom provider'}.`);
+      found.working.forEach(w => addId(w.id));
+      if (allowPersistModel) {
+        const store = getAiCfg();
+        const target = store.providers.find(x => x.id === prov.id);
+        if (target) { target.model = tryList[0]; target.workingModels = tryList.slice(); saveAiCfg(store); }
+      }
+    }
+
+    let lastErr = null;
+    for (let i = 0; i < tryList.length; i++) {
+      const mId = tryList[i];
+      try {
+        const out = await singleCustomChatCall(endpoint, prov.apiKey, mId, messages, { temperature: 0.4 }, outerSig);
+        if (allowPersistModel && mId !== prov.model) {
+          const store = getAiCfg();
+          const target = store.providers.find(x => x.id === prov.id);
+          if (target) { target.model = mId; saveAiCfg(store); }
+        }
+        return out;
+      } catch (e) {
+        lastErr = e;
+        if (e && e.status === 401) throw e;
+        if (e && e.name === 'AbortError') throw e;
+      }
+    }
+    throw lastErr || new Error('Custom AI request failed.');
+  }
+  async function callPollinations(messages, signal) {
+    const resp = await fetch('https://text.pollinations.ai/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal,
+      body: JSON.stringify({ messages, model: 'openai' }),
+    });
+    const raw = await readRespUtf8(resp);
+    if (!resp.ok) throw new Error(`Pollinations HTTP ${resp.status}: ${raw.slice(0, 160)}`);
+    return extractAiText(raw);
+  }
+  async function callAiChat(messages, providerOverride, signal) {
     const ctrl = new AbortController();
     const tid = setTimeout(() => ctrl.abort(), 30000);
     if (signal) signal.addEventListener('abort', () => ctrl.abort(), { once: true });
     try {
-      if (cfg.mode === 'custom') {
-        const endpoint = resolveAiEndpoint(cfg.baseUrl, cfg.appendChat !== false);
-        if (!/^https?:\/\//i.test(endpoint)) throw new Error('Invalid custom Base URL (must start with http:// or https://).');
-        const tryList = [];
-        const addId = id => { const s = String(id || '').trim(); if (s && !tryList.includes(s)) tryList.push(s); };
-        addId(cfg.model);
-        if (Array.isArray(cfg.workingModels)) cfg.workingModels.forEach(addId);
-
-        if (!tryList.length) {
-          const found = await probeWorkingModels(cfg, null, ctrl.signal, true);
-          if (found.authErr) throw new Error(found.authErr);
-          if (!found.working.length) throw new Error('No working model found for this custom provider. Open Provider Settings.');
-          found.working.forEach(w => addId(w.id));
-          if (!cfgOverride) {
-            cfg.model = tryList[0];
-            cfg.workingModels = tryList.slice();
-            saveAiCfg(cfg);
-          }
-        }
-
-        let lastErr = null;
-        for (let i = 0; i < tryList.length; i++) {
-          const mId = tryList[i];
-          try {
-            const out = await singleCustomChatCall(endpoint, cfg.apiKey, mId, messages, { temperature: 0.4 }, ctrl.signal);
-            if (!cfgOverride && mId !== cfg.model) {
-              cfg.model = mId;
-              saveAiCfg(cfg);
-            }
-            return out;
-          } catch (e) {
-            lastErr = e;
-            if (e && e.status === 401) throw e;
-            if (e && e.name === 'AbortError') throw e;
-          }
-        }
-        throw lastErr || new Error('Custom AI request failed.');
-      } else {
-        const resp = await fetch('https://text.pollinations.ai/', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          signal: ctrl.signal,
-          body: JSON.stringify({ messages, model: 'openai' }),
-        });
-        const raw = await readRespUtf8(resp);
-        if (!resp.ok) throw new Error(`Pollinations HTTP ${resp.status}: ${raw.slice(0, 160)}`);
-        return extractAiText(raw);
+      if (providerOverride) {
+        if (providerOverride.mode === 'pollinations') return await callPollinations(messages, ctrl.signal);
+        return await runSingleCustomProvider(providerOverride, messages, ctrl.signal, false);
       }
+      const store = getAiCfg();
+      const active = getActiveAiProvider(store);
+      const chain = active ? [active] : ['pollinations'];
+      if (store.autoFallback) {
+        for (const p of store.providers) {
+          if (p.baseUrl && (!active || p.id !== active.id)) chain.push(p);
+        }
+        if (active) chain.push('pollinations');
+      }
+      let lastErr = null;
+      for (const item of chain) {
+        try {
+          if (item === 'pollinations') return await callPollinations(messages, ctrl.signal);
+          return await runSingleCustomProvider(item, messages, ctrl.signal, true);
+        } catch (e) {
+          lastErr = e;
+          if (e && e.name === 'AbortError') throw e;
+          if (!store.autoFallback) throw e;
+        }
+      }
+      throw lastErr || new Error('All AI providers failed.');
     } catch (e) {
       if (e && e.name === 'AbortError') {
         if (signal && signal.aborted) throw e;
-        throw new Error('Request timed out (30s). Try again or use a Custom Provider.');
+        throw new Error('Request timed out (30s). Try again or add/switch Custom Provider.');
       }
       throw e;
     } finally {
@@ -877,23 +960,107 @@
     return out;
   }
   function openAiSettingsModal(onSave) {
-    const cur = getAiCfg();
+    let store = getAiCfg();
     const ov = document.createElement('div');
     ov.className = 'dlg-ov';
-    ov.innerHTML = `<div class="dlg-box" style="max-width:460px;max-height:92vh;overflow-y:auto" role="dialog" aria-modal="true" aria-label="AI Provider Settings">
-      <h3>🤖 AI Tutor Settings</h3>
-      <p style="margin-bottom:10px">Use built-in <b>Pollinations</b> (zero setup, no account) or connect any OpenAI-compatible <b>Custom Provider</b> (OpenRouter, Groq, OpenCode Zen, Cloudflare Worker, Ollama). Saved only in your browser.</p>
-      <div class="mip-mode-box" style="margin:0 0 12px">
-        <button type="button" class="mip-mode-btn ${cur.mode!=='custom'?'on':''}" data-am="pollinations">✨ Free Pollinations</button>
-        <button type="button" class="mip-mode-btn ${cur.mode==='custom'?'on':''}" data-am="custom">🔌 Custom URL + API</button>
-      </div>
-      <div id="aiCustomPane" style="display:${cur.mode==='custom'?'block':'none'}">
+    ov.innerHTML = `<div class="dlg-box" style="max-width:480px;max-height:92vh;overflow-y:auto" role="dialog" aria-modal="true" aria-label="AI Provider Settings"></div>`;
+    document.body.appendChild(ov);
+
+    let editingId = null; // null = list view, '__new__' = adding, or existing prov.id
+    let probeAc = null, autoTimer = null, probing = false;
+    function stopProbe() {
+      if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+      if (probeAc) { try { probeAc.abort(); } catch (_) {} probeAc = null; }
+      probing = false;
+    }
+    const closeCfg = () => { stopProbe(); ov.remove(); if (onSave) onSave(getAiCfg()); };
+    ov.onclick = e => { if (e.target === ov) closeCfg(); };
+
+    function renderListView() {
+      stopProbe();
+      store = getAiCfg();
+      const box = ov.firstElementChild;
+      const cardsHtml = store.providers.map(p => {
+        const on = store.activeId === p.id;
+        const wmCnt = Array.isArray(p.workingModels) ? p.workingModels.length : 0;
+        const sub = `${aiHostOf(p.baseUrl)}${p.model ? ' · ' + p.model : ''}${wmCnt ? ` · ${wmCnt} working` : ''}`;
+        return `<div class="ai-prov-row ${on?'on':''}" data-pick="${esc(p.id)}">
+          <span class="ai-prov-dot">${on?'✓':''}</span>
+          <span class="ai-prov-info"><strong>🔌 ${esc(p.name || aiHostOf(p.baseUrl))}</strong><span>${esc(sub)}</span></span>
+          <span class="ai-prov-acts">
+            <button type="button" class="ai-sm-btn" data-ed="${esc(p.id)}" title="Edit">✎</button>
+            <button type="button" class="ai-sm-btn" data-del="${esc(p.id)}" title="Remove">🗑</button>
+          </span>
+        </div>`;
+      }).join('');
+
+      box.innerHTML = `
+        <h3>🤖 AI Providers (${store.providers.length} Custom + Free)</h3>
+        <p style="margin-bottom:10px">Built-in <b>Pollinations</b> needs zero account. Add as many OpenAI-compatible <b>Custom Providers</b> (Groq, OpenRouter, Cerebras, OpenCode Zen, Workers, Ollama) as you want — saved only in your browser.</p>
+        <div class="ai-prov-list">
+          <div class="ai-prov-row ${!getActiveAiProvider(store)?'on':''}" data-pick="pollinations">
+            <span class="ai-prov-dot">${!getActiveAiProvider(store)?'✓':''}</span>
+            <span class="ai-prov-info"><strong>✨ Pollinations · Free (Built-in)</strong><span>0 setup · No account or API key required</span></span>
+          </div>
+          ${cardsHtml}
+        </div>
+        <button type="button" class="btn-ghost" id="aiAddNewBtn" style="width:100%;margin-bottom:10px;border-style:dashed">➕ Add Custom Provider (${store.providers.length} saved)</button>
+        <label style="display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);margin-bottom:12px;cursor:pointer">
+          <input type="checkbox" id="aiFallbackChk" ${store.autoFallback?'checked':''}> Auto-fallback to next saved provider if limit reached
+        </label>
+        <div style="display:flex;gap:8px;justify-content:flex-end">
+          <button type="button" class="btn-blue" id="aiDoneBtn">Done ✓</button>
+        </div>
+      `;
+
+      box.querySelectorAll('[data-pick]').forEach(el => el.onclick = e => {
+        if (e.target.closest('[data-ed]') || e.target.closest('[data-del]')) return;
+        store.activeId = el.dataset.pick;
+        saveAiCfg(store);
+        renderListView();
+      });
+      box.querySelectorAll('[data-ed]').forEach(b => b.onclick = e => {
+        e.stopPropagation();
+        editingId = b.dataset.ed;
+        renderEditorView();
+      });
+      box.querySelectorAll('[data-del]').forEach(b => b.onclick = e => {
+        e.stopPropagation();
+        const id = b.dataset.del;
+        store.providers = store.providers.filter(x => x.id !== id);
+        if (store.activeId === id) store.activeId = store.providers[0]?.id || 'pollinations';
+        saveAiCfg(store);
+        renderListView();
+      });
+      document.getElementById('aiFallbackChk').onchange = e => {
+        store.autoFallback = e.target.checked;
+        saveAiCfg(store);
+      };
+      document.getElementById('aiAddNewBtn').onclick = () => {
+        editingId = '__new__';
+        renderEditorView();
+      };
+      document.getElementById('aiDoneBtn').onclick = closeCfg;
+    }
+
+    function renderEditorView() {
+      stopProbe();
+      store = getAiCfg();
+      const existing = editingId !== '__new__' ? store.providers.find(x => x.id === editingId) : null;
+      const cur = existing || { id: 'prov_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6), name: '', baseUrl: '', apiKey: '', model: '', appendChat: true, workingModels: [] };
+      const box = ov.firstElementChild;
+      box.innerHTML = `
+        <h3>${existing ? `✎ Edit: ${esc(cur.name || aiHostOf(cur.baseUrl))}` : '➕ Add Custom Provider'}</h3>
         <div class="chips" style="margin-bottom:8px">
           ${Object.entries(AI_PRESETS).map(([k, p]) => `<button type="button" class="chip" data-preset="${k}">${esc(p.name)}</button>`).join('')}
         </div>
         <div class="ai-field">
+          <label for="aiNameInp">Provider Name</label>
+          <input type="text" id="aiNameInp" placeholder="e.g. Groq Free / OpenRouter / My Worker" value="${esc(cur.name)}">
+        </div>
+        <div class="ai-field">
           <label for="aiBaseInp">Base URL</label>
-          <input type="url" id="aiBaseInp" placeholder="https://openrouter.ai/api/v1" value="${esc(cur.baseUrl)}">
+          <input type="url" id="aiBaseInp" placeholder="https://api.groq.com/openai/v1" value="${esc(cur.baseUrl)}">
           <div class="hint" id="aiEpPreview"></div>
         </div>
         <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin:-4px 0 10px;cursor:pointer">
@@ -902,7 +1069,7 @@
         <div class="ai-field">
           <label for="aiKeyInp">API Key <span style="font-weight:400;color:var(--muted)">(optional for localhost / Worker)</span></label>
           <div style="display:flex;gap:6px">
-            <input type="password" id="aiKeyInp" placeholder="sk-... / Bearer token" value="${esc(cur.apiKey)}" style="flex:1">
+            <input type="password" id="aiKeyInp" placeholder="sk-... / gsk_... / Bearer token" value="${esc(cur.apiKey)}" style="flex:1">
             <button type="button" class="btn-ghost" id="aiShowKeyBtn" style="padding:6px 10px">👁</button>
           </div>
         </div>
@@ -911,201 +1078,195 @@
             <label for="aiModelSel" style="margin:0">Working Model <span style="font-weight:400;color:var(--muted)">(auto-verified)</span></label>
             <div style="display:flex;gap:6px;align-items:center">
               <button type="button" class="ai-sm-btn" id="aiFetchBtn">🔍 Fetch Working</button>
-              <button type="button" class="ai-sm-btn" id="aiManualBtn" title="Toggle manual Model ID input">✎ Manual</button>
+              <button type="button" class="ai-sm-btn" id="aiManualBtn" title="Toggle manual Model ID">✎ Manual</button>
             </div>
           </div>
           <select id="aiModelSel"></select>
-          <input type="text" id="aiModelInp" placeholder="Manual Model ID (only if provider has no /models)" value="${esc(cur.model)}" style="display:none;margin-top:6px">
+          <input type="text" id="aiModelInp" placeholder="Manual Model ID (if provider has no /models)" value="${esc(cur.model)}" style="display:none;margin-top:6px">
           <div class="hint" id="aiFetchStatus"></div>
         </div>
-      </div>
-      <div class="ai-test-out" id="aiTestOut"></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px">
-        <button type="button" class="btn-ghost" id="aiTestBtn">⚡ Test</button>
-        <button type="button" class="btn-ghost" id="aiCancelBtn">Cancel</button>
-        <button type="button" class="btn-blue" id="aiSaveBtn">Save</button>
-      </div>
-    </div>`;
-    document.body.appendChild(ov);
-    let modeSel = cur.mode === 'custom' ? 'custom' : 'pollinations';
-    const customPane = document.getElementById('aiCustomPane');
-    const baseInp = document.getElementById('aiBaseInp');
-    const appendChk = document.getElementById('aiAppendChk');
-    const keyInp = document.getElementById('aiKeyInp');
-    const modelSel = document.getElementById('aiModelSel');
-    const modelInp = document.getElementById('aiModelInp');
-    const fetchBtn = document.getElementById('aiFetchBtn');
-    const manualBtn = document.getElementById('aiManualBtn');
-    const fetchStatus = document.getElementById('aiFetchStatus');
-    const preview = document.getElementById('aiEpPreview');
-    const testOut = document.getElementById('aiTestOut');
+        <div class="ai-test-out" id="aiTestOut"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px">
+          <button type="button" class="btn-ghost" id="aiTestBtn">⚡ Test</button>
+          <button type="button" class="btn-ghost" id="aiBackListBtn">← Back</button>
+          <button type="button" class="btn-blue" id="aiSaveProvBtn">Save &amp; Use</button>
+        </div>
+      `;
 
-    let workingList = (cur.workingModels || []).map(id => ({ id, ms: null }));
-    const origBase = (cur.baseUrl || '').trim();
-    let manualMode = false;
-    let probeAc = null;
-    let autoTimer = null;
-    let probing = false;
+      const nameInp = document.getElementById('aiNameInp');
+      const baseInp = document.getElementById('aiBaseInp');
+      const appendChk = document.getElementById('aiAppendChk');
+      const keyInp = document.getElementById('aiKeyInp');
+      const modelSel = document.getElementById('aiModelSel');
+      const modelInp = document.getElementById('aiModelInp');
+      const fetchBtn = document.getElementById('aiFetchBtn');
+      const manualBtn = document.getElementById('aiManualBtn');
+      const fetchStatus = document.getElementById('aiFetchStatus');
+      const preview = document.getElementById('aiEpPreview');
+      const testOut = document.getElementById('aiTestOut');
 
-    function syncModelSelect(placeholderTxt) {
-      const want = (modelSel.value || modelInp.value || cur.model || '').trim();
-      if (workingList.length) {
-        modelSel.innerHTML = workingList.map(w =>
-          `<option value="${esc(w.id)}">✓ ${esc(w.id)}${w.ms != null ? ` (${(w.ms / 1000).toFixed(1)}s)` : ''}</option>`
-        ).join('');
-        const match = workingList.find(w => w.id === want);
-        modelSel.value = match ? match.id : workingList[0].id;
-        modelInp.value = modelSel.value;
-      } else {
-        modelSel.innerHTML = `<option value="">${esc(placeholderTxt || (probing ? '⏳ Checking working models…' : 'Enter Base URL & API key to fetch working models'))}</option>`;
-      }
-    }
-    syncModelSelect(workingList.length ? '' : (cur.model ? `Saved: ${cur.model} (click Fetch Working to verify)` : ''));
+      let workingList = (cur.workingModels || []).map(id => ({ id, ms: null }));
+      const origBase = (cur.baseUrl || '').trim();
+      let manualMode = false;
 
-    function stopProbe() {
-      if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
-      if (probeAc) { try { probeAc.abort(); } catch (_) {} probeAc = null; }
-      probing = false;
-      fetchBtn.disabled = false;
-      fetchBtn.textContent = '🔍 Fetch Working';
-    }
-
-    async function runFetchWorking() {
-      if (modeSel !== 'custom') return;
-      const urlVal = baseInp.value.trim();
-      if (!/^https?:\/\/[^/]+/i.test(urlVal)) {
-        fetchStatus.textContent = 'Enter a valid http:// or https:// Base URL first.';
-        return;
-      }
-      stopProbe();
-      probing = true;
-      probeAc = new AbortController();
-      fetchBtn.disabled = true;
-      fetchBtn.textContent = '⏳ Checking…';
-      workingList = [];
-      syncModelSelect('⏳ Fetching & testing models…');
-      fetchStatus.textContent = 'Fetching model list and testing which models work right now…';
-      const probeCfg = {
-        mode: 'custom',
-        baseUrl: urlVal,
-        apiKey: keyInp.value.trim(),
-        model: manualMode ? modelInp.value.trim() : '',
-        appendChat: appendChk.checked,
-      };
-      try {
-        const res = await probeWorkingModels(probeCfg, p => {
-          workingList = p.working;
-          syncModelSelect();
-          fetchStatus.textContent = `Checked ${p.done}/${p.total} · ${p.working.length} working ✓`;
-        }, probeAc.signal, false);
-        if (!ov.isConnected || (probeAc && probeAc.signal.aborted)) return;
-        workingList = res.working;
-        if (res.authErr) {
-          syncModelSelect('Auth error — check API Key');
-          fetchStatus.textContent = `✗ ${res.authErr}`;
-        } else if (workingList.length) {
-          syncModelSelect();
-          fetchStatus.textContent = `✓ Found ${workingList.length} working model${workingList.length === 1 ? '' : 's'} (auto-selected ${modelSel.value})`;
-        } else if (res.noCatalog) {
-          manualMode = true; modelInp.style.display = 'block';
-          syncModelSelect('No /models endpoint — use Manual Model ID');
-          fetchStatus.textContent = 'Endpoint has no /models list. Enter a Model ID manually or test directly.';
+      function syncModelSelect(placeholderTxt) {
+        const want = (modelSel.value || modelInp.value || cur.model || '').trim();
+        if (workingList.length) {
+          modelSel.innerHTML = workingList.map(w =>
+            `<option value="${esc(w.id)}">✓ ${esc(w.id)}${w.ms != null ? ` (${(w.ms / 1000).toFixed(1)}s)` : ''}</option>`
+          ).join('');
+          const match = workingList.find(w => w.id === want);
+          modelSel.value = match ? match.id : workingList[0].id;
+          modelInp.value = modelSel.value;
         } else {
-          syncModelSelect('0 working models found');
-          fetchStatus.textContent = `Checked ${res.total} candidates — none replied (check API key, balance, or CORS).`;
-        }
-      } catch (e) {
-        if (!ov.isConnected || (e && e.name === 'AbortError')) return;
-        syncModelSelect('Could not fetch models');
-        fetchStatus.textContent = `✗ ${e.message || String(e)}`;
-      } finally {
-        probing = false;
-        probeAc = null;
-        if (ov.isConnected) {
-          fetchBtn.disabled = false;
-          fetchBtn.textContent = '🔍 Fetch Working';
+          modelSel.innerHTML = `<option value="">${esc(placeholderTxt || (probing ? '⏳ Checking working models…' : 'Enter Base URL & API key to fetch working models'))}</option>`;
         }
       }
-    }
+      syncModelSelect(workingList.length ? '' : (cur.model ? `Saved: ${cur.model} (click Fetch Working to verify)` : ''));
 
-    function scheduleAutoFetch(delayMs) {
-      if (modeSel !== 'custom') return;
-      if (autoTimer) clearTimeout(autoTimer);
-      autoTimer = setTimeout(() => {
-        if (/^https?:\/\/[^/]+\.[^/]+|^https?:\/\/(localhost|127\.0\.0\.1)/i.test(baseInp.value.trim())) {
-          runFetchWorking();
+      async function runFetchWorking() {
+        const urlVal = baseInp.value.trim();
+        if (!/^https?:\/\/[^/]+/i.test(urlVal)) {
+          fetchStatus.textContent = 'Enter a valid http:// or https:// Base URL first.';
+          return;
         }
-      }, delayMs);
-    }
+        stopProbe();
+        probing = true;
+        probeAc = new AbortController();
+        fetchBtn.disabled = true;
+        fetchBtn.textContent = '⏳ Checking…';
+        workingList = [];
+        syncModelSelect('⏳ Fetching & testing models…');
+        fetchStatus.textContent = 'Fetching model list and testing which models work right now…';
+        const probeCfg = {
+          baseUrl: urlVal,
+          apiKey: keyInp.value.trim(),
+          model: manualMode ? modelInp.value.trim() : '',
+          appendChat: appendChk.checked,
+        };
+        try {
+          const res = await probeWorkingModels(probeCfg, p => {
+            workingList = p.working;
+            syncModelSelect();
+            fetchStatus.textContent = `Checked ${p.done}/${p.total} · ${p.working.length} working ✓`;
+          }, probeAc.signal, false);
+          if (!ov.isConnected || (probeAc && probeAc.signal.aborted)) return;
+          workingList = res.working;
+          if (res.authErr) {
+            syncModelSelect('Auth error — check API Key');
+            fetchStatus.textContent = `✗ ${res.authErr}`;
+          } else if (workingList.length) {
+            syncModelSelect();
+            fetchStatus.textContent = `✓ Found ${workingList.length} working model${workingList.length === 1 ? '' : 's'} (auto-selected ${modelSel.value})`;
+          } else if (res.noCatalog) {
+            manualMode = true; modelInp.style.display = 'block';
+            syncModelSelect('No /models endpoint — use Manual Model ID');
+            fetchStatus.textContent = 'Endpoint has no /models list. Enter a Model ID manually or test directly.';
+          } else {
+            syncModelSelect('0 working models found');
+            fetchStatus.textContent = `Checked ${res.total} candidates — none replied (check API key, balance, or CORS).`;
+          }
+        } catch (e) {
+          if (!ov.isConnected || (e && e.name === 'AbortError')) return;
+          syncModelSelect('Could not fetch models');
+          fetchStatus.textContent = `✗ ${e.message || String(e)}`;
+        } finally {
+          probing = false;
+          probeAc = null;
+          if (ov.isConnected && fetchBtn.isConnected) {
+            fetchBtn.disabled = false;
+            fetchBtn.textContent = '🔍 Fetch Working';
+          }
+        }
+      }
 
-    function syncPreview() {
-      const ep = resolveAiEndpoint(baseInp.value, appendChk.checked);
-      preview.textContent = ep ? `Endpoint: ${ep}` : 'Enter an OpenAI-compatible Base URL or Worker URL';
-    }
-    syncPreview();
-    baseInp.oninput = () => { syncPreview(); workingList = []; syncModelSelect('URL changed — fetching models…'); scheduleAutoFetch(700); };
-    keyInp.oninput = () => { if (baseInp.value.trim()) scheduleAutoFetch(800); };
-    appendChk.onchange = () => { syncPreview(); if (baseInp.value.trim()) scheduleAutoFetch(300); };
-    modelSel.onchange = () => { if (modelSel.value) modelInp.value = modelSel.value; };
-    fetchBtn.onclick = runFetchWorking;
-    manualBtn.onclick = () => {
-      manualMode = !manualMode;
-      modelInp.style.display = manualMode ? 'block' : 'none';
-      manualBtn.textContent = manualMode ? '▾ Dropdown' : '✎ Manual';
-    };
+      function scheduleAutoFetch(delayMs) {
+        if (autoTimer) clearTimeout(autoTimer);
+        autoTimer = setTimeout(() => {
+          if (/^https?:\/\/[^/]+\.[^/]+|^https?:\/\/(localhost|127\.0\.0\.1)/i.test(baseInp.value.trim())) {
+            runFetchWorking();
+          }
+        }, delayMs);
+      }
 
-    ov.querySelectorAll('.mip-mode-btn').forEach(b => b.onclick = () => {
-      modeSel = b.dataset.am;
-      ov.querySelectorAll('.mip-mode-btn').forEach(x => x.classList.toggle('on', x.dataset.am === modeSel));
-      customPane.style.display = modeSel === 'custom' ? 'block' : 'none';
-      testOut.className = 'ai-test-out'; testOut.textContent = '';
-      if (modeSel !== 'custom') stopProbe();
-      else if (baseInp.value.trim() && !workingList.length) scheduleAutoFetch(150);
-    });
-    ov.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => {
-      const p = AI_PRESETS[b.dataset.preset];
-      if (!p) return;
-      baseInp.value = p.baseUrl; appendChk.checked = true; modelInp.value = '';
-      workingList = [];
+      function syncPreview() {
+        const ep = resolveAiEndpoint(baseInp.value, appendChk.checked);
+        preview.textContent = ep ? `Endpoint: ${ep}` : 'Enter an OpenAI-compatible Base URL or Worker URL';
+      }
       syncPreview();
-      runFetchWorking();
-    });
-    document.getElementById('aiShowKeyBtn').onclick = () => {
-      keyInp.type = keyInp.type === 'password' ? 'text' : 'password';
-    };
-    const readFormCfg = () => ({
-      mode: modeSel,
-      baseUrl: baseInp.value.trim(),
-      apiKey: keyInp.value.trim(),
-      model: (modelSel.value || (manualMode ? modelInp.value : '') || (baseInp.value.trim() === origBase ? cur.model : '') || '').trim(),
-      appendChat: appendChk.checked,
-      workingModels: workingList.map(w => w.id),
-    });
-    document.getElementById('aiTestBtn').onclick = async () => {
-      const c = readFormCfg();
-      testOut.className = 'ai-test-out ok';
-      testOut.textContent = 'Testing connection…';
-      try {
-        const reply = await callAiChat([{ role: 'user', content: 'Reply with OK and model name in 6 words.' }], c);
+      baseInp.oninput = () => {
+        syncPreview();
+        workingList = [];
+        syncModelSelect('URL changed — fetching models…');
+        scheduleAutoFetch(700);
+      };
+      keyInp.oninput = () => { if (baseInp.value.trim()) scheduleAutoFetch(800); };
+      appendChk.onchange = () => { syncPreview(); if (baseInp.value.trim()) scheduleAutoFetch(300); };
+      modelSel.onchange = () => { if (modelSel.value) modelInp.value = modelSel.value; };
+      fetchBtn.onclick = runFetchWorking;
+      manualBtn.onclick = () => {
+        manualMode = !manualMode;
+        modelInp.style.display = manualMode ? 'block' : 'none';
+        manualBtn.textContent = manualMode ? '▾ Dropdown' : '✎ Manual';
+      };
+      box.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => {
+        const p = AI_PRESETS[b.dataset.preset];
+        if (!p) return;
+        if (!nameInp.value.trim() || Object.values(AI_PRESETS).some(x => x.name === nameInp.value.trim())) nameInp.value = p.name;
+        baseInp.value = p.baseUrl; appendChk.checked = true; modelInp.value = '';
+        workingList = []; testOut.className = 'ai-test-out'; testOut.textContent = '';
+        syncPreview();
+        runFetchWorking();
+      });
+      document.getElementById('aiShowKeyBtn').onclick = () => {
+        keyInp.type = keyInp.type === 'password' ? 'text' : 'password';
+      };
+      const readProvObj = () => {
+        const bu = baseInp.value.trim();
+        return {
+          id: cur.id,
+          name: (nameInp.value.trim() || aiHostOf(bu)).trim(),
+          baseUrl: bu,
+          apiKey: keyInp.value.trim(),
+          model: (modelSel.value || (manualMode ? modelInp.value : '') || (bu === origBase ? cur.model : '') || '').trim(),
+          appendChat: appendChk.checked,
+          workingModels: workingList.map(w => w.id),
+        };
+      };
+      document.getElementById('aiTestBtn').onclick = async () => {
+        const p = readProvObj();
         testOut.className = 'ai-test-out ok';
-        testOut.textContent = 'Connected ✓ — ' + reply.slice(0, 120);
-      } catch (e) {
-        testOut.className = 'ai-test-out err';
-        testOut.textContent = 'Failed: ' + (e.message || String(e));
-      }
-    };
-    const closeCfg = () => { stopProbe(); ov.remove(); };
-    document.getElementById('aiCancelBtn').onclick = closeCfg;
-    ov.onclick = e => { if (e.target === ov) closeCfg(); };
-    document.getElementById('aiSaveBtn').onclick = () => {
-      const cfg = readFormCfg();
-      saveAiCfg(cfg);
-      closeCfg();
-      if (onSave) onSave(cfg);
-    };
-    if (modeSel === 'custom' && baseInp.value.trim() && !workingList.length) {
-      runFetchWorking();
+        testOut.textContent = 'Testing connection…';
+        try {
+          const reply = await callAiChat([{ role: 'user', content: 'Reply with OK and model name in 6 words.' }], p);
+          testOut.className = 'ai-test-out ok';
+          testOut.textContent = 'Connected ✓ — ' + reply.slice(0, 120);
+        } catch (e) {
+          testOut.className = 'ai-test-out err';
+          testOut.textContent = 'Failed: ' + (e.message || String(e));
+        }
+      };
+      document.getElementById('aiBackListBtn').onclick = () => { editingId = null; renderListView(); };
+      document.getElementById('aiSaveProvBtn').onclick = () => {
+        const p = readProvObj();
+        if (!/^https?:\/\//i.test(p.baseUrl)) {
+          testOut.className = 'ai-test-out err';
+          testOut.textContent = 'Enter a valid http:// or https:// Base URL before saving.';
+          return;
+        }
+        store = getAiCfg();
+        const idx = store.providers.findIndex(x => x.id === p.id);
+        if (idx >= 0) store.providers[idx] = p;
+        else store.providers.push(p);
+        store.activeId = p.id;
+        saveAiCfg(store);
+        editingId = null;
+        renderListView();
+      };
+      if (baseInp.value.trim() && !workingList.length) runFetchWorking();
     }
+
+    renderListView();
   }
 
   function openAiQuestionModal({ q, qNum, showCheck, mode, cacheId, onReveal }) {
@@ -1158,6 +1319,13 @@
       }
 
       const prevInp = ov.querySelector('#aiPopInp')?.value || '';
+      const store = getAiCfg();
+      const switchHtml = store.providers.length
+        ? `<div class="ai-pop-switch">
+            <button type="button" class="ai-sw-chip ${!getActiveAiProvider(store)?'on':''}" data-sw="pollinations">✨ Pollinations</button>
+            ${store.providers.map(p => `<button type="button" class="ai-sw-chip ${store.activeId===p.id?'on':''}" data-sw="${esc(p.id)}">⚡ ${esc(p.name || aiHostOf(p.baseUrl))}</button>`).join('')}
+           </div>`
+        : '';
       ov.innerHTML = `<div class="ai-pop-card" role="dialog" aria-modal="true" aria-label="AI Solution & Fact Tutor">
         <div class="ai-pop-head">
           <div class="ai-pop-ic">✨</div>
@@ -1165,9 +1333,10 @@
             <h3>AI Solution &amp; Fact Tutor</h3>
             <p>Q${qNum}${q.tp ? ' · ' + esc(q.tp) : ''}</p>
           </div>
-          <button type="button" class="ai-prov-chip" id="aiPopProvBtn" title="Configure AI Provider">${esc(aiProviderLabel())}</button>
+          <button type="button" class="ai-prov-chip" id="aiPopProvBtn" title="Configure AI Providers">${esc(aiProviderLabel(store))}</button>
           <button type="button" class="ai-pop-x" id="aiPopClose" aria-label="Close">×</button>
         </div>
+        ${switchHtml}
         <div class="ai-pop-qctx">
           <div class="ai-pop-qstem">${esc(info.stem)}</div>
           ${ansChip}
@@ -1190,6 +1359,12 @@
 
       const box = ov.querySelector('#aiPopMsgs');
       if (box) box.scrollTop = box.scrollHeight;
+      ov.querySelectorAll('[data-sw]').forEach(b => b.onclick = () => {
+        const s = getAiCfg();
+        s.activeId = b.dataset.sw;
+        saveAiCfg(s);
+        renderPop();
+      });
       ov.querySelector('#aiPopClose').onclick = closePop;
       const openCfg = () => openAiSettingsModal(() => renderPop());
       ov.querySelector('#aiPopProvBtn').onclick = openCfg;
