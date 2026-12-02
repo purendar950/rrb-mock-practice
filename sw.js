@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mmh-rrb-cache-v2';
+const CACHE_NAME = 'mmh-rrb-cache-v3';
 const CORE_SHELL = [
   './',
   './index.html',
@@ -9,6 +9,7 @@ const CORE_SHELL = [
   './icon.svg',
   './railway-summary.json',
   './ssc-summary.json',
+  './updates.json',
 ];
 
 self.addEventListener('install', event => {
@@ -35,14 +36,45 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  const isDataBundle = /\/data-[^/]+\.js$/i.test(url.pathname) || /\/icon-|\.(png|svg|webmanifest|json)$/i.test(url.pathname);
-  if (isDataBundle) {
+  // updates.json & summaries: network-first so new releases appear immediately
+  if (/\/(updates|railway-summary|ssc-summary)\.json$/i.test(url.pathname)) {
     event.respondWith(
       caches.open(CACHE_NAME).then(async cache => {
-        const hit = await cache.match(req, { ignoreSearch: true });
+        try {
+          const resp = await fetch(req);
+          if (resp && resp.ok && resp.status === 200) {
+            cache.put(url.origin + url.pathname, resp.clone()).catch(() => {});
+          }
+          return resp;
+        } catch (_) {
+          const hit = await cache.match(req, { ignoreSearch: true });
+          if (hit) return hit;
+          throw _;
+        }
+      })
+    );
+    return;
+  }
+
+  // Versioned data-*.js bundles & static assets: exact search match for ?v= cache-busting, pruning stale ?v= entries
+  const isDataBundle = /\/data-[^/]+\.js$/i.test(url.pathname);
+  const isStaticAsset = /\/icon-|\.(png|svg|webmanifest)$/i.test(url.pathname);
+  if (isDataBundle || isStaticAsset) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then(async cache => {
+        const hit = await cache.match(req, { ignoreSearch: !isDataBundle });
         if (hit) return hit;
         const resp = await fetch(req);
         if (resp && resp.ok && resp.status === 200) {
+          if (isDataBundle) {
+            const existing = await cache.keys();
+            for (const prevReq of existing) {
+              const pu = new URL(prevReq.url);
+              if (pu.pathname === url.pathname && prevReq.url !== req.url) {
+                cache.delete(prevReq).catch(() => {});
+              }
+            }
+          }
           cache.put(req, resp.clone()).catch(() => {});
         }
         return resp;
@@ -51,7 +83,7 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // HTML / shell: network-first so updates land immediately, with instant offline fallback
+  // HTML / shell: network-first so UI updates land immediately, with instant offline fallback
   if (req.mode === 'navigate' || /\/($|index\.html$|quiz\.html$)/i.test(url.pathname)) {
     event.respondWith(
       caches.open(CACHE_NAME).then(async cache => {

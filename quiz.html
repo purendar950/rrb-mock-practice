@@ -615,6 +615,34 @@
   .hm-bar.low{background:var(--bad)}.hm-bar.mid{background:#d97706}.hm-bar.high{background:var(--ok)}
   .off-pill{font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;display:inline-flex;align-items:center;gap:4px}
   .off-on{background:var(--ok-bg);color:var(--ok)}.off-off{background:var(--badge-soon);color:var(--badge-soon-txt)}
+
+  /* ── Auto-Sync & What's New Popup ── */
+  .upd-bell-btn{position:relative}
+  .upd-bell-dot{position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:#ef4444;border:1.5px solid var(--card);animation:updPulse 1.6s infinite}
+  @keyframes updPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.25);opacity:.8}}
+  .upd-card-pill{background:linear-gradient(135deg,#2563eb,#10b981);color:#fff;font-size:9.5px;font-weight:800;border-radius:6px;padding:2px 6px;letter-spacing:.03em;flex:0 0 auto;white-space:nowrap}
+  .upd-ov{position:fixed;inset:0;z-index:2700;background:rgba(15,23,42,.62);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px}
+  .upd-card{width:100%;max-width:560px;max-height:88vh;display:flex;flex-direction:column;background:var(--card);color:var(--ink);border-radius:20px;border:1px solid var(--line-soft);box-shadow:0 24px 64px -12px rgba(15,23,42,.5);overflow:hidden;animation:aiSlide .18s ease-out}
+  .upd-head{background:linear-gradient(135deg,#0f766e,#2563eb 65%,#4338ca);color:#fff;padding:16px 18px;display:flex;align-items:center;gap:12px}
+  .upd-ic{width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:21px;flex:0 0 42px}
+  .upd-head-meta{min-width:0;flex:1}
+  .upd-head-meta h3{margin:0;font-size:16.5px;font-weight:800;letter-spacing:-.01em}
+  .upd-head-meta p{margin:3px 0 0;font-size:11.5px;opacity:.9}
+  .upd-body{flex:1;overflow-y:auto;padding:14px 16px;background:var(--bg);display:grid;gap:12px;align-content:start}
+  .upd-stats-4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .upd-stat{background:var(--card);border:1px solid var(--line-soft);border-radius:11px;padding:9px 6px;text-align:center;box-shadow:var(--shadow)}
+  .upd-stat strong{display:block;font-size:18px;font-weight:800;color:var(--accent-dark);line-height:1.15}
+  .upd-stat small{display:block;font-size:10.5px;color:var(--muted);font-weight:700;margin-top:2px}
+  .upd-sec{background:var(--card);border:1px solid var(--line-soft);border-radius:13px;padding:12px 14px;box-shadow:var(--shadow)}
+  .upd-sec h4{margin:0 0 8px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .upd-list{display:grid;gap:7px}
+  .upd-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:9px;background:var(--bg);border:1px solid var(--line-soft);font-size:13px;text-align:left;color:var(--ink);cursor:pointer;width:100%;font-family:inherit}
+  .upd-item:hover{border-color:var(--accent-dark)}
+  .upd-item.static{cursor:default}
+  .upd-item .u-name{font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .upd-item .u-cnt{font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;background:var(--ok-bg);color:var(--ok);flex:0 0 auto}
+  .upd-foot{background:var(--card);border-top:1px solid var(--line-soft);padding:12px 16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+  @media(max-width:560px){.upd-ov{align-items:flex-end;padding:0}.upd-card{border-radius:20px 20px 0 0;max-height:92vh}.upd-stats-4{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -2575,17 +2603,241 @@
     return e || h;
   }
 
+  const UPD_SEEN_KEY = 'mmh_seen_update_ver';
+  let appUpdates = null;
+  let updatesLoadPromise = null;
+  let latestNewQidSet = new Set();
+  let latestUpdExamSet = new Set();
+  let latestUpdTopicMap = new Map();
+
+  function hasUnseenUpdate() {
+    if (!appUpdates || !appUpdates.latest) return false;
+    let seen = 0;
+    try { seen = Number(localStorage.getItem(UPD_SEEN_KEY) || 0); } catch (_) {}
+    if (Number(appUpdates.version || 0) <= seen) return false;
+    const l = appUpdates.latest, c = l.counts || {};
+    return (c.newQuestions || 0) > 0 || (c.newExams || 0) > 0 || (c.newMocks || 0) > 0 || ((l.appChanges || []).length > 0 && seen > 0);
+  }
+  function markUpdatesSeen() {
+    if (!appUpdates) return;
+    try { localStorage.setItem(UPD_SEEN_KEY, String(appUpdates.version || 1)); } catch (_) {}
+    const dot = document.querySelector('#updBellBtn .upd-bell-dot');
+    if (dot) dot.remove();
+  }
+  function applyUpdatesManifest(d) {
+    if (!d || typeof d !== 'object') return;
+    appUpdates = d;
+    if (d.catalogMeta) {
+      for (const bId of ['rrb', 'ssc']) {
+        const meta = d.catalogMeta[bId];
+        if (!meta) continue;
+        if (Array.isArray(meta.exams) && meta.exams.length) {
+          BOARDS[bId].exams = meta.exams;
+          for (const ex of meta.exams) {
+            if (bId === 'ssc') SSC_EXAM_ID_SET.add(ex.eid);
+            else RRB_EXAM_ID_SET.add(ex.eid);
+          }
+        }
+        if (Array.isArray(meta.chYears) && meta.chYears.length) {
+          BOARDS[bId].chYears = meta.chYears;
+          BOARDS.both.chYears = Array.from(new Set([...(BOARDS.rrb.chYears || []), ...(BOARDS.ssc.chYears || [])])).sort().reverse();
+        }
+      }
+    }
+    if (d.totals) {
+      const t = d.totals;
+      const rrbAct = BOARDS.rrb.exams.filter(e => !e.locked).length;
+      const sscAct = BOARDS.ssc.exams.filter(e => !e.locked).length;
+      if (t.rrbExamQs) {
+        BOARDS.rrb.examsDesc = `${rrbAct} active Railway exams · ${t.rrbExamQs.toLocaleString()} Qs (GK + dedicated Science)`;
+        BOARDS.rrb.searchHeading = `${t.rrbExamQs.toLocaleString()} Unique RRB PYQs`;
+      }
+      if (t.rrbChTotal) {
+        BOARDS.rrb.chDesc = `GK (${(t.rrbChGK || 0).toLocaleString()} Qs) & Science (${(t.rrbChSci || 0).toLocaleString()} Qs) · ${(BOARDS.rrb.chYears || []).slice().reverse().join(' & ')}`;
+        BOARDS.rrb.mgDesc = `Same topic combined in one test · GK + Science (${t.rrbChTotal.toLocaleString()} Qs)`;
+      }
+      if (t.sscExamQs) {
+        BOARDS.ssc.examsDesc = `${sscAct} SSC exams · ${(t.sscExamMocks || 0).toLocaleString()} mocks · ${t.sscExamQs.toLocaleString()} Qs (GK + Computer)`;
+        BOARDS.ssc.searchHeading = `${(t.sscExamQs + (t.sscChTotal ? 0 : 0)).toLocaleString()} Unique SSC PYQs`;
+      }
+      if (t.sscChTotal) {
+        BOARDS.ssc.chDesc = `GK (${(t.sscChGK || 0).toLocaleString()} Qs) & Computer (${(t.sscChComp || 0).toLocaleString()} Qs) · ${(BOARDS.ssc.chYears || []).slice().reverse().join(' & ')}`;
+        BOARDS.ssc.mgDesc = `Deduplicated topics combined cleanly (${t.sscChTotal.toLocaleString()} Qs)`;
+      }
+      const totAct = rrbAct + sscAct;
+      const totMocks = (t.rrbExamMocks || 0) + (t.sscExamMocks || 0);
+      const totExQs = (t.rrbExamQs || 0) + (t.sscExamQs || 0);
+      if (totExQs) {
+        BOARDS.both.examsDesc = `${totAct} active RRB + SSC exams · ${totMocks.toLocaleString()} mocks · ${totExQs.toLocaleString()} Qs`;
+        BOARDS.both.searchHeading = `${(totExQs + (t.sscChComp || 0)).toLocaleString()} RRB + SSC PYQs`;
+      }
+      if (t.rrbChTotal || t.sscChTotal) {
+        BOARDS.both.chDesc = `All RRB (${(t.rrbChTotal || 0).toLocaleString()} Qs) + SSC (${(t.sscChTotal || 0).toLocaleString()} Qs) chapters combined`;
+      }
+    }
+    const l = d.latest || {};
+    latestNewQidSet = new Set([...((l.newQids && l.newQids.rrb) || []), ...((l.newQids && l.newQids.ssc) || [])]);
+    latestUpdExamSet = new Set([...((l.updatedExamIds && l.updatedExamIds.rrb) || []), ...((l.updatedExamIds && l.updatedExamIds.ssc) || [])]);
+    latestUpdTopicMap = new Map();
+    for (const tp of (l.updatedTopics || [])) {
+      const k = tp.mergedKey || `${String(tp.chapter || '').trim().toLowerCase()}::${String(tp.subtopic || '').trim().toLowerCase()}`;
+      latestUpdTopicMap.set(k, (latestUpdTopicMap.get(k) || 0) + Number(tp.addedQs || 0));
+    }
+  }
+  async function ensureUpdatesLoaded() {
+    if (appUpdates) return appUpdates;
+    if (updatesLoadPromise) return updatesLoadPromise;
+    if (typeof fetch !== 'function') return null;
+    updatesLoadPromise = (async () => {
+      try {
+        const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+        const tid = ctrl ? setTimeout(() => ctrl.abort(), 2500) : null;
+        const res = await fetch(`./updates.json?t=${Date.now()}`, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
+        if (tid) clearTimeout(tid);
+        if (res && res.ok) {
+          const data = await res.json();
+          applyUpdatesManifest(data);
+        }
+      } catch (_) {}
+      return appUpdates;
+    })();
+    return updatesLoadPromise;
+  }
+  async function practiceNewQuestionsFromUpdate(ovEl) {
+    const l = appUpdates && appUpdates.latest;
+    const rIds = (l && l.newQids && l.newQids.rrb) || [];
+    const sIds = (l && l.newQids && l.newQids.ssc) || [];
+    const targetIds = [...rIds, ...sIds];
+    if (!targetIds.length) return;
+    if (ovEl) ovEl.remove();
+    markUpdatesSeen();
+    browseShell('<div class="panel loading">Loading newly added PYQs…</div>');
+    const needBoth = rIds.length > 0 && sIds.length > 0;
+    await ensureAllBanks(needBoth ? 'both' : (rIds.length ? 'rrb' : 'ssc'));
+    const corp = getGlobalCorpus('both');
+    const qs = [];
+    const seen = new Set();
+    for (const id of targetIds) {
+      if (seen.has(id)) continue;
+      const q = corp.byQid.get(id);
+      if (q) { seen.add(id); qs.push(q); }
+    }
+    if (!qs.length) { renderHome(); return; }
+    promptStartTest(null, `new-pyqs-v${appUpdates.version || 1}`, `New Added PYQs (v${appUpdates.version || 1} · ${qs.length} Qs)`, qs, () => renderHome(), null);
+  }
+  function openUpdatesModal(isAuto) {
+    ensureUpdatesLoaded().then(() => {
+      const d = appUpdates;
+      if (!d || !d.latest) {
+        const ov = document.createElement('div');
+        ov.className = 'dlg-ov';
+        ov.innerHTML = `<div class="dlg-box"><h3>Up to Date</h3><p>Auto-sync checks MockMatrixHub every 12 hours for new exams, shifts &amp; questions.</p><button class="btn-blue" id="updNoneOk" style="width:100%">Close</button></div>`;
+        document.body.appendChild(ov);
+        document.getElementById('updNoneOk').onclick = () => ov.remove();
+        return;
+      }
+      const l = d.latest;
+      const c = l.counts || {};
+      const newQTotal = ((l.newQids && l.newQids.rrb) ? l.newQids.rrb.length : 0) + ((l.newQids && l.newQids.ssc) ? l.newQids.ssc.length : 0);
+      const dtStr = l.date ? new Date(l.date).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+      const examsRows = [...(l.newExams || []).map(x => ({
+        eid: x.eid, label: `${x.board==='ssc'?'🏛️':'🚂'} ${x.name} (New Exam)`, badge: `+${x.mocks} mocks · ${x.questions} Qs`, board: x.board,
+      })), ...(l.newMocks || []).map(x => ({
+        eid: x.eid, label: `${x.board==='ssc'?'🏛️':'🚂'} ${x.examName}`, badge: `${x.addedMocks?`+${x.addedMocks} mocks · `:''}+${x.addedQs} Qs`, board: x.board,
+      }))];
+      const topicRows = l.updatedTopics || [];
+      const appList = l.appChanges || [];
+      const histList = (d.history || []).slice(1, 5);
+
+      const ov = document.createElement('div');
+      ov.className = 'upd-ov';
+      ov.innerHTML = `<div class="upd-card" role="dialog" aria-modal="true" aria-label="What's New">
+        <div class="upd-head">
+          <div class="upd-ic">🆕</div>
+          <div class="upd-head-meta">
+            <h3>${esc(l.title || "What's New")}</h3>
+            <p>Update v${esc(d.version)}${dtStr ? ` · Synced ${esc(dtStr)}` : ''}</p>
+          </div>
+          <button class="ai-pop-x" id="updCloseX" aria-label="Close">×</button>
+        </div>
+        <div class="upd-body">
+          <div class="upd-stats-4">
+            <div class="upd-stat"><strong>${c.newExams || 0}</strong><small>New Exams</small></div>
+            <div class="upd-stat"><strong>${c.newMocks || 0}</strong><small>New Mocks</small></div>
+            <div class="upd-stat"><strong>${c.newQuestions || 0}</strong><small>New PYQs</small></div>
+            <div class="upd-stat"><strong>${c.updatedTopics || 0}</strong><small>Topics Updated</small></div>
+          </div>
+          ${examsRows.length ? `<div class="upd-sec"><h4>New Exams &amp; Shifts Added</h4><div class="upd-list">${examsRows.map((x, idx) => `
+            <button type="button" class="upd-item" data-uex="${idx}">
+              <span class="u-name">${esc(x.label)}</span><span class="u-cnt">${esc(x.badge)} ›</span>
+            </button>`).join('')}</div></div>` : ''}
+          ${topicRows.length ? `<div class="upd-sec"><h4>Topics With New Questions</h4><div class="upd-list">${topicRows.slice(0, 12).map((t, idx) => `
+            <button type="button" class="upd-item" data-utp="${idx}">
+              <span class="u-name">${t.board==='ssc'?'🏛️':'🚂'} ${esc(t.subtopic)} · <small style="color:var(--muted)">${esc(t.chapter)}</small></span>
+              <span class="u-cnt">+${t.addedQs} Qs ›</span>
+            </button>`).join('')}</div></div>` : ''}
+          ${appList.length ? `<div class="upd-sec"><h4>App &amp; Sync Features</h4><div class="upd-list">${appList.map(txt => `
+            <div class="upd-item static"><span class="u-name" style="white-space:normal">✨ ${esc(txt)}</span></div>`).join('')}</div></div>` : ''}
+          ${histList.length ? `<div class="upd-sec"><h4>Recent Sync History</h4><div class="upd-list">${histList.map(h => `
+            <div class="upd-item static"><span class="u-name">v${esc(h.version)} · ${esc(h.title || 'Synced')}</span><span class="u-cnt" style="background:var(--accent-soft);color:var(--accent-dark)">${h.date ? esc(String(h.date).slice(0, 10)) : ''}</span></div>`).join('')}</div></div>` : ''}
+        </div>
+        <div class="upd-foot">
+          <button type="button" class="btn-ghost" id="updSeenBtn">${isAuto ? 'Got it' : 'Close'}</button>
+          ${newQTotal > 0 ? `<button type="button" class="btn-blue" id="updPracticeNewBtn">⚡ Practice ${newQTotal} New PYQs →</button>` : ''}
+        </div>
+      </div>`;
+      document.body.appendChild(ov);
+      const finishClose = () => { markUpdatesSeen(); ov.remove(); };
+      document.getElementById('updCloseX').onclick = finishClose;
+      document.getElementById('updSeenBtn').onclick = finishClose;
+      ov.onclick = e => { if (e.target === ov) finishClose(); };
+      if (document.getElementById('updPracticeNewBtn')) {
+        document.getElementById('updPracticeNewBtn').onclick = () => practiceNewQuestionsFromUpdate(ov);
+      }
+      ov.querySelectorAll('[data-uex]').forEach(b => b.onclick = () => {
+        const item = examsRows[Number(b.dataset.uex)];
+        finishClose();
+        if (item) openExam(item.eid, { board: item.board });
+      });
+      ov.querySelectorAll('[data-utp]').forEach(b => b.onclick = () => {
+        const tp = topicRows[Number(b.dataset.utp)];
+        finishClose();
+        if (tp) {
+          activeBoard = tp.board || activeBoard;
+          activeMode = 'merged';
+          activeMergedSubj = '';
+          activeMergedChap = tp.chapter;
+          activeMergedQ = tp.subtopic;
+          renderHome();
+        }
+      });
+    });
+  }
+  function maybeAutoShowUpdatesPopup() {
+    if (!appUpdates || !appUpdates.latest) return;
+    if (document.querySelector('.upd-ov,.mip-ov,.dlg-ov')) return;
+    let seen = null;
+    try { seen = localStorage.getItem(UPD_SEEN_KEY); } catch (_) {}
+    if (seen === null && (appUpdates.latest.counts?.newQuestions || 0) === 0 && (appUpdates.latest.counts?.newMocks || 0) === 0 && (appUpdates.latest.counts?.newExams || 0) === 0) {
+      // Mark baseline v1 quietly on first visit; auto-popup opens automatically whenever real new exams/PYQs arrive!
+      markUpdatesSeen();
+      return;
+    }
+    if (hasUnseenUpdate()) openUpdatesModal(true);
+  }
+
   const loadedScripts = {};
   const globalCorpusCache = { rrb: null, ssc: null, both: null };
   function loadScript(file, checkFn) {
     if (checkFn()) return Promise.resolve();
     if (loadedScripts[file]) return loadedScripts[file];
-    loadedScripts[file] = new Promise((res, rej) => {
-      const s = document.createElement('script'); s.src = file;
+    loadedScripts[file] = ensureUpdatesLoaded().then(() => new Promise((res, rej) => {
+      const v = appUpdates && appUpdates.version ? `?v=${appUpdates.version}` : '';
+      const s = document.createElement('script'); s.src = file + v;
       s.onload = () => { globalCorpusCache.rrb = globalCorpusCache.ssc = globalCorpusCache.both = null; res(); };
       s.onerror = () => rej(new Error('Could not load ' + file));
       document.body.appendChild(s);
-    });
+    }));
     return loadedScripts[file];
   }
   const ensureExamwise = (b = activeBoard) => {
@@ -2801,12 +3053,16 @@
             <button type="button" data-l="both" class="${lang==='both'?'active':''}">EN+HI</button>
           </div>
           <button class="icon-btn" id="pwaInstallBtn" style="display:${deferredInstallPrompt?'inline-flex':'none'}" title="Install Android App">📲 App</button>
+          <button class="icon-btn upd-bell-btn" id="updBellBtn" title="What's New &amp; Auto-Sync Updates">🔔${hasUnseenUpdate() ? '<span class="upd-bell-dot"></span>' : ''}</button>
           <button class="icon-btn" id="aiCfgBtn" title="${esc(aiProviderLabel())}">🤖 AI</button>
           <button class="icon-btn" id="themeBtn" title="Toggle theme">◐</button>
         </div>
       </header>
       <div id="browseBody">${innerHtml}</div>
     </div>`;
+    if (document.getElementById('updBellBtn')) {
+      document.getElementById('updBellBtn').onclick = () => openUpdatesModal(false);
+    }
     if (document.getElementById('pwaInstallBtn')) {
       document.getElementById('pwaInstallBtn').onclick = async () => {
         if (!deferredInstallPrompt) return;
@@ -2909,7 +3165,7 @@
       <button class="exam ${ex.locked?'locked':''}" data-eid="${esc(ex.eid)}">
         <div class="ic">${ex.icon}</div>
         <div class="text">
-          <div class="tbar"><h3>${esc(ex.name)}</h3><span class="badge ${ex.locked?'soon':'new'}">${esc(ex.badge)}</span></div>
+          <div class="tbar"><h3>${esc(ex.name)}</h3>${latestUpdExamSet.has(ex.eid) ? '<span class="upd-card-pill">🆕 NEW</span>' : ''}<span class="badge ${ex.locked?'soon':'new'}">${esc(ex.badge)}</span></div>
           <p>${esc(ex.sub)}</p>
         </div>
         <span class="chev">›</span>
@@ -3392,11 +3648,14 @@
             : '';
           const badgeCls = (isBoth && it.hasBoth) ? 'badge-done' : sbBadgeCls(it.sb);
           const badge = progressBadgeHtml(ak, qidsList, `<span class="badge ${badgeCls}">${esc(yrLabel)}</span>`);
+          const topicKeyNorm = `${String(it.c || '').trim().toLowerCase()}::${String(it.st || '').trim().toLowerCase()}`;
+          const newTopicAdd = !it.am ? (latestUpdTopicMap.get(topicKeyNorm) || 0) : 0;
+          const newTopicPill = newTopicAdd > 0 ? `<span class="upd-card-pill">🆕 +${newTopicAdd}</span>` : '';
           const titleTxt = it.am ? `ALL MIXED · Full Chapter (${isBoth ? 'SSC+RRB' : yrLabel})` : `${it.st}${isBoth ? '' : ` (${yrLabel})`}`;
           htmlParts.push(`<button class="row-card" data-mi="${idx}">
             <span class="emoji">${it.am ? '📦' : '🔗'}</span>
             <span class="txt"><h3>${esc(titleTxt)}</h3><p>${esc(it.sb)} · ${esc(it.c)} · ${esc(splitDesc)}${esc(doneTxt)}</p></span>
-            ${badge}
+            ${newTopicPill}${badge}
             <span class="count">${it.entries.length} Qs</span><span class="chev">›</span></button>`);
         }
       }
@@ -5576,6 +5835,15 @@
 
   async function bootApp() {
     const nav = readSavedNav();
+    const isTestRoute = nav && (nav.v === 'test' || nav.v === 'welcome');
+    ensureUpdatesLoaded().then(d => {
+      if (!d || isTestRoute) return;
+      const onBrowse = !document.getElementById('cbtMain') && !document.querySelector('.res-wrap,.ws-wrap');
+      if (onBrowse) {
+        if (currentBrowseRender) currentBrowseRender();
+        maybeAutoShowUpdatesPopup();
+      }
+    });
     if (!nav || !nav.v) { renderHome(); return; }
     if (nav.board && BOARDS[nav.board]) {
       activeBoard = nav.board;

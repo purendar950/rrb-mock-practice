@@ -1,0 +1,236 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-02T13:18:45+05:30",
+  "totals": {
+    "rrbExamMocks": 318,
+    "rrbExamQs": 12603,
+    "rrbChGK": 6359,
+    "rrbChSci": 3494,
+    "rrbChTotal": 9853,
+    "sscExamMocks": 381,
+    "sscExamQs": 9895,
+    "sscChGK": 11204,
+    "sscChComp": 645,
+    "sscChTotal": 11849
+  },
+  "catalogMeta": {
+    "rrb": {
+      "exams": [
+        {
+          "eid": "ntpc-ug",
+          "name": "RRB NTPC UG",
+          "sub": "GK / GA section intact (3,620 Qs)",
+          "icon": "🚆",
+          "badge": "90 mocks",
+          "locked": false,
+          "mockCount": 90,
+          "qCount": 3620
+        },
+        {
+          "eid": "ntpcg",
+          "name": "RRB NTPC Graduate Level",
+          "sub": "GK / GA section intact (2,990 Qs)",
+          "icon": "🎓",
+          "badge": "74 mocks",
+          "locked": false,
+          "mockCount": 74,
+          "qCount": 2990
+        },
+        {
+          "eid": "group-d",
+          "name": "RRB Group D",
+          "sub": "Dedicated GK (960) + Science (1,200) sections",
+          "icon": "👥",
+          "badge": "48 mocks",
+          "locked": false,
+          "mockCount": 48,
+          "qCount": 2160
+        },
+        {
+          "eid": "rrb-technician-gr3",
+          "name": "RRB Technician Grade III",
+          "sub": "Dedicated GK (420) + Science (1,680) sections",
+          "icon": "⚙️",
+          "badge": "42 mocks",
+          "locked": false,
+          "mockCount": 42,
+          "qCount": 2100
+        },
+        {
+          "eid": "alp",
+          "name": "RRB ALP",
+          "sub": "GK / GA section intact (628 Qs)",
+          "icon": "🛠️",
+          "badge": "34 mocks",
+          "locked": false,
+          "mockCount": 34,
+          "qCount": 628
+        },
+        {
+          "eid": "rrb-je",
+          "name": "RRB JE",
+          "sub": "Dedicated GK (344) + Science (691) sections",
+          "icon": "📐",
+          "badge": "23 mocks",
+          "locked": false,
+          "mockCount": 23,
+          "qCount": 1035
+        },
+        {
+          "eid": "rrb-technician-gr1",
+          "name": "RRB Technician Grade I",
+          "sub": "GK / GA section intact (70 Qs)",
+          "icon": "📡",
+          "badge": "7 mocks",
+          "locked": false,
+          "mockCount": 7,
+          "qCount": 70
+        },
+        {
+          "eid": "rrb-section-controller",
+          "name": "RRB Section Controller",
+          "sub": "8 mocks · Math, Reasoning & English only",
+          "icon": "🚦",
+          "badge": "0 GK/Sci",
+          "locked": true,
+          "mockCount": 0,
+          "qCount": 0
+        }
+      ],
+      "chYears": [
+        "2025",
+        "2024"
+      ]
+    },
+    "ssc": {
+      "exams": [
+        {
+          "eid": "cgl",
+          "name": "SSC CGL",
+          "sub": "GK (3,550) + Computer (160) sections",
+          "icon": "🎓",
+          "badge": "142 mocks",
+          "locked": false,
+          "mockCount": 142,
+          "qCount": 3710
+        },
+        {
+          "eid": "gd",
+          "name": "SSC GD Constable",
+          "sub": "GK / GA section (1,200 Qs)",
+          "icon": "🛡️",
+          "badge": "60 mocks",
+          "locked": false,
+          "mockCount": 60,
+          "qCount": 1200
+        },
+        {
+          "eid": "selection-post",
+          "name": "SSC Selection Post",
+          "sub": "GK / GA section (1,400 Qs)",
+          "icon": "🪪",
+          "badge": "56 mocks",
+          "locked": false,
+          "mockCount": 56,
+          "qCount": 1400
+        },
+        {
+          "eid": "chsl",
+          "name": "SSC CHSL",
+          "sub": "GK (1,270) + Computer (15) sections",
+          "icon": "📓",
+          "badge": "51 mocks",
+          "locked": false,
+          "mockCount": 51,
+          "qCount": 1285
+        },
+        {
+          "eid": "mts",
+          "name": "SSC MTS",
+          "sub": "GK / GA section (900 Qs)",
+          "icon": "💼",
+          "badge": "36 mocks",
+          "locked": false,
+          "mockCount": 36,
+          "qCount": 900
+        },
+        {
+          "eid": "steno",
+          "name": "SSC Stenographer",
+          "sub": "GK / GA section (1,000 Qs)",
+          "icon": "⌨️",
+          "badge": "20 mocks",
+          "locked": false,
+          "mockCount": 20,
+          "qCount": 1000
+        },
+        {
+          "eid": "cpo",
+          "name": "SSC CPO",
+          "sub": "GK / GA section (400 Qs)",
+          "icon": "🚓",
+          "badge": "16 mocks",
+          "locked": false,
+          "mockCount": 16,
+          "qCount": 400
+        }
+      ],
+      "chYears": [
+        "2026",
+        "2025"
+      ]
+    }
+  },
+  "latest": {
+    "version": 1,
+    "date": "2026-12-02T13:18:45+05:30",
+    "title": "Auto-Sync & Smart Result Analysis Active",
+    "counts": {
+      "newExams": 0,
+      "newMocks": 0,
+      "newQuestions": 0,
+      "updatedTopics": 0
+    },
+    "newExams": [],
+    "newMocks": [],
+    "updatedTopics": [],
+    "appChanges": [
+      "24/7 Cloud Auto-Sync enabled (checks MockMatrixHub every 12 hours for new exams, shifts & PYQs)",
+      "New SVG Donut Result & Analysis dashboard with Attempt History, Potential Score & Topic/Question drawers",
+      "Railway + SSC Dual-Engine Unified Mode (14 active exams · 147 merged shared topics)"
+    ],
+    "newQids": {
+      "rrb": [],
+      "ssc": []
+    },
+    "updatedExamIds": {
+      "rrb": [],
+      "ssc": []
+    }
+  },
+  "history": [
+    {
+      "version": 1,
+      "date": "2026-12-02T13:18:45+05:30",
+      "title": "Auto-Sync & Smart Result Analysis Active",
+      "counts": {
+        "newExams": 0,
+        "newMocks": 0,
+        "newQuestions": 0,
+        "updatedTopics": 0
+      },
+      "newExams": [],
+      "newMocks": [],
+      "updatedTopics": [],
+      "appChanges": [
+        "24/7 Cloud Auto-Sync enabled (checks MockMatrixHub every 12 hours for new exams, shifts & PYQs)",
+        "New SVG Donut Result & Analysis dashboard with Attempt History, Potential Score & Topic/Question drawers",
+        "Railway + SSC Dual-Engine Unified Mode (14 active exams · 147 merged shared topics)"
+      ],
+      "updatedExamIds": {
+        "rrb": [],
+        "ssc": []
+      }
+    }
+  ]
+}
