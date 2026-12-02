@@ -103,6 +103,8 @@
   .badge-sci{background:var(--sci-soft);color:var(--sci)}
   .badge-comp{background:#fef3c7;color:#b45309}
   body.dark .badge-comp{background:#422006;color:#fbbf24}
+  .badge-math{background:#ede9fe;color:#6d28d9}
+  body.dark .badge-math{background:#2e1065;color:#c4b5fd}
   .board-bar{display:inline-flex;flex-wrap:wrap;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:3px;gap:3px;margin-bottom:12px;box-shadow:var(--shadow)}
   .board-bar button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:800;padding:7px 14px;border-radius:9px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background .15s,color .15s}
   .board-bar button.active{background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff;box-shadow:0 2px 8px rgba(37,99,235,.25)}
@@ -277,7 +279,11 @@
   .qbox-body{padding:14px 14px 12px}
   .qtext{font-weight:500;line-height:1.58;overflow-wrap:break-word}
   .qtext .hi-block{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);color:var(--muted);font-size:.94em}
-  .qtext img,.sol-box img,.qtable img{max-width:100%;height:auto;border-radius:6px;margin-top:8px;display:block}
+  .qtext img,.sol-box img,.qtable img,.rev-card img{max-width:100%;height:auto;border-radius:6px;margin-top:8px;display:block}
+  :is(.qtext,.sol-box,.cbt-opt,.rev-card-q,.rev-sol) svg{max-width:100%;height:auto;display:block;margin:8px 0}
+  body.dark :is(.qtext,.sol-box,.cbt-opt,.rev-card-q,.rev-sol) svg{background:#ffffff;color:#0f172a;padding:8px;border-radius:10px;border:1px solid var(--line)}
+  mjx-container svg,body.dark mjx-container svg{max-width:100%;height:auto;display:inline;margin:0;background:transparent;padding:0;border:0;color:inherit}
+  .opt-img-wrap img{max-width:220px;max-height:140px;height:auto;border-radius:6px;margin-top:6px;display:block;background:#fff}
   .qsrc-tag{text-align:right;font-size:11px;font-style:italic;color:var(--muted);margin-top:6px}
   .qtable{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:.9em}
   .qtable th,.qtable td{border:1px solid var(--line);padding:6px 8px;text-align:left}
@@ -696,15 +702,22 @@
       secSbEmoji: '🔬',
       examGlobal: 'MMH_EXAMWISE',
       examFile: 'data-examwise.js',
+      examMathGlobal: 'MMH_EXAMWISE_MATH',
+      examMathFile: 'data-examwise-math.js',
       chBanks: [
         { sb: 'GK', label: 'General Knowledge (GK)', short: 'GK', file: 'data-chapter-gk.js', globalKey: 'MMH_CHAPTER_GK' },
         { sb: 'Science', label: 'Science', short: 'Science', file: 'data-chapter-sci.js', globalKey: 'MMH_CHAPTER_SCI' },
+        { sb: 'Math', label: 'Mathematics', short: 'Math', file: 'data-chapter-math.js', globalKey: 'MMH_CHAPTER_MATH', lazy: true },
       ],
       offlineGroupLabel: 'Railway Pack (~71 MB · 12,603 Qs)',
       offlineBundles: [
         { file: 'data-examwise.js', label: 'Railway Exam-wise Question Bank (~38 MB)' },
         { file: 'data-chapter-gk.js', label: 'Railway Chapter-wise GK Bank (~22 MB)' },
         { file: 'data-chapter-sci.js', label: 'Railway Chapter-wise Science Bank (~11 MB)' },
+      ],
+      mathOfflineBundles: [
+        { file: 'data-examwise-math.js', label: 'Railway Exam-wise Maths Bank (Lazy Pack)' },
+        { file: 'data-chapter-math.js', label: 'Railway Chapter-wise Maths Bank (Lazy Pack)' },
       ],
       exams: [
         { eid: 'ntpc-ug', name: 'RRB NTPC UG', sub: 'GK section intact (3,620 Qs)', icon: '🚆', badge: '90 mocks' },
@@ -750,15 +763,22 @@
       secSbEmoji: '💻',
       examGlobal: 'MMH_SSC_EXAMWISE',
       examFile: 'data-ssc-examwise.js',
+      examMathGlobal: 'MMH_SSC_EXAMWISE_MATH',
+      examMathFile: 'data-ssc-examwise-math.js',
       chBanks: [
         { sb: 'GK', label: 'General Awareness (GK)', short: 'GK', file: 'data-ssc-chapter-gk.js', globalKey: 'MMH_SSC_CHAPTER_GK' },
         { sb: 'Computer', label: 'Computer Knowledge', short: 'Computer', file: 'data-ssc-chapter-comp.js', globalKey: 'MMH_SSC_CHAPTER_COMP' },
+        { sb: 'Math', label: 'Mathematics', short: 'Math', file: 'data-ssc-chapter-math.js', globalKey: 'MMH_SSC_CHAPTER_MATH', lazy: true },
       ],
       offlineGroupLabel: 'SSC Pack (~73 MB · 13,684 Qs)',
       offlineBundles: [
         { file: 'data-ssc-examwise.js', label: 'SSC Exam-wise Question Bank (~33 MB)' },
         { file: 'data-ssc-chapter-gk.js', label: 'SSC Chapter-wise GK Bank (~38 MB)' },
         { file: 'data-ssc-chapter-comp.js', label: 'SSC Chapter-wise Computer Bank (~2 MB)' },
+      ],
+      mathOfflineBundles: [
+        { file: 'data-ssc-examwise-math.js', label: 'SSC Exam-wise Maths Bank (Lazy Pack)' },
+        { file: 'data-ssc-chapter-math.js', label: 'SSC Chapter-wise Maths Bank (Lazy Pack)' },
       ],
       exams: [
         { eid: 'cgl', name: 'SSC CGL', sub: 'Tier 1 GK (3,350) + Tier 2 GK (200) & Computer (160)', icon: '🎓', badge: '142 mocks' },
@@ -822,11 +842,13 @@
   function sbBadgeCls(sb) {
     if (sb === 'Science') return 'badge-sci';
     if (sb === 'Computer') return 'badge-comp';
+    if (sb === 'Math') return 'badge-math';
     return 'badge-gk';
   }
   function sbEmoji(sb) {
     if (sb === 'Science') return '🔬';
     if (sb === 'Computer') return '💻';
+    if (sb === 'Math') return '🧮';
     return '📖';
   }
   function boardForTestDesc(td) {
@@ -1326,19 +1348,37 @@
     m[qid] = { a: Number(ansIdx), ok: !!isOk, at: Date.now() };
     if (!deferFlush) saveQidLedger();
   }
+  function filterMockQsBySubj(qs, subj) {
+    if (!Array.isArray(qs)) return [];
+    if (subj === '__ALL__') return qs;
+    if (!subj) {
+      const nonMath = qs.filter(x => x.sb !== 'Math');
+      return nonMath.length ? nonMath : qs;
+    }
+    return qs.filter(x => x.sb === subj);
+  }
+  function isMathBankDesc(ak, s) {
+    const k = String(ak || ''), td = s && s.td;
+    if (td && (td.subj === 'Math' || td.sb === 'Math' || /MATH/i.test(td.qzId || '') || td.eid === 'rrb-section-controller')) return true;
+    return /:Math(?::|$)/i.test(k) || /^merged:(?:(?:both|ssc|rrb):)?Math::/i.test(k) || /-MATH-/i.test(k) || /section-controller/i.test(k);
+  }
   function resolveAttemptSyncForLedger(ak, summary) {
     const desc = (summary && summary.td) || testDescFromAttKey(ak, summary);
     if (!desc || !desc.kind) return null;
+    const needMath = isMathBankDesc(ak, summary) || isMathBankDesc(ak, { td: desc });
     if (desc.kind === 'mock') {
       const b = boardForTestDesc(desc);
       const singles = getSingleBoardIds();
       const tryBoards = b === 'both' ? singles : [b, ...singles.filter(x => x !== b)];
       let anyMissing = false;
       for (const bId of tryBoards) {
-        const ew = window[boardCfg(bId).examGlobal];
+        const bC = boardCfg(bId);
+        const ew = window[bC.examGlobal];
         if (!Array.isArray(ew)) { anyMissing = true; continue; }
-        const m = ew.find(x => x.z === desc.mockId && (!desc.eid || x.eid === desc.eid));
-        if (m) return m.qs.filter(x => !desc.subj || x.sb === desc.subj);
+        if (needMath && bC.examMathGlobal && !Array.isArray(window[bC.examMathGlobal])) { anyMissing = true; continue; }
+        const m = getCombinedExamMocks(bId).find(x => x.z === desc.mockId && (!desc.eid || x.eid === desc.eid));
+        if (m) return filterMockQsBySubj(m.qs, desc.subj);
+        if (!needMath && bC.examMathGlobal && !Array.isArray(window[bC.examMathGlobal]) && isMathRepoEnabled()) anyMissing = true;
       }
       return anyMissing ? null : [];
     }
@@ -1349,26 +1389,29 @@
       const tryBoards = [b, ...singles.filter(x => x !== b)];
       let anyMissing = false;
       for (const bId of tryBoards) {
-        const ew = window[boardCfg(bId).examGlobal];
+        const bC = boardCfg(bId);
+        const ew = window[bC.examGlobal];
         if (!Array.isArray(ew)) { anyMissing = true; continue; }
-        const mocks = ew.filter(m => m.eid === desc.eid && (!desc.year || m.y === desc.year) && (!desc.tier || m.tr === desc.tier));
+        if (needMath && bC.examMathGlobal && !Array.isArray(window[bC.examMathGlobal])) { anyMissing = true; continue; }
+        const mocks = getCombinedExamMocks(bId).filter(m => m.eid === desc.eid && (!desc.year || m.y === desc.year) && (!desc.tier || m.tr === desc.tier));
         if (mocks.length) {
           const qs = [];
-          for (const m of mocks) for (const x of m.qs) {
-            if (desc.subj && x.sb !== desc.subj) continue;
+          for (const m of mocks) for (const x of filterMockQsBySubj(m.qs, desc.subj)) {
             if ((x.tp || 'Miscellaneous') === desc.tp) qs.push(x);
           }
-          return qs;
+          if (qs.length || !bC.examMathGlobal || Array.isArray(window[bC.examMathGlobal]) || !isMathRepoEnabled()) return qs;
+          anyMissing = true;
         }
       }
       return anyMissing ? null : [];
     }
     if (desc.kind === 'ch') {
       const b = quizBoardOf({ id: desc.qzId, sb: desc.sb });
+      const chList = boardCfg(b).chBanks || [];
       const tryBanks = [];
       const primary = getChapterQbank(b, desc.sb);
       if (primary) tryBanks.push(primary);
-      for (const bk of boardCfg(b).chBanks) {
+      for (const bk of chList) {
         const bank = window[bk.globalKey];
         if (bank && bank !== primary) tryBanks.push(bank);
       }
@@ -1381,8 +1424,8 @@
           return qids.map(id => bank.qbank[id] ? { ...bank.qbank[id], qid: id } : null).filter(Boolean);
         }
       }
-      const allLoaded = boardCfg(b).chBanks.every(bk => window[bk.globalKey]);
-      return allLoaded ? [] : null;
+      const reqCh = chList.filter(bk => needMath ? true : (!bk.lazy || (isMathRepoEnabled() && desc.sb === 'Math')));
+      return reqCh.every(bk => window[bk.globalKey]) ? [] : null;
     }
     if (desc.kind === 'merged') {
       let sc = boardForTestDesc(desc);
@@ -1396,17 +1439,20 @@
           else sc = 'rrb';
         }
       }
-      const reqBanks = sc === 'both' ? BOARDS.both.chBanks : (boardCfg(sc).chBanks || []);
-      if (reqBanks.some(bk => !window[bk.globalKey])) return null;
+      const allChBanks = sc === 'both' ? BOARDS.both.chBanks : (boardCfg(sc).chBanks || []);
+      const baseBanks = allChBanks.filter(bk => !bk.lazy);
+      if (baseBanks.some(bk => !window[bk.globalKey])) return null;
+      if (needMath && allChBanks.some(bk => bk.lazy && !window[bk.globalKey])) return null;
       const reqExtraEx = sc === 'both'
         ? getSingleBoardIds().filter(id => !(boardCfg(id).chBanks || []).length && boardCfg(id).examGlobal)
         : ((!(boardCfg(sc).chBanks || []).length && boardCfg(sc).examGlobal) ? [sc] : []);
       if (reqExtraEx.some(id => !Array.isArray(window[boardCfg(id).examGlobal]))) return null;
       let it = getMergedTopicIndex(sc).find(x => x.key === desc.key);
       if (!it && desc.key) {
-        const norm = String(desc.key).replace(/^(?:GK|Science|Computer)::/i, '').toLowerCase();
+        const norm = String(desc.key).replace(/^(?:GK|Science|Computer|Math)::/i, '').toLowerCase();
         it = getMergedTopicIndex(sc).find(x => x.key === norm || x.key.toLowerCase() === String(desc.key).toLowerCase());
       }
+      if (!it && allChBanks.some(bk => bk.lazy && !window[bk.globalKey]) && isMathRepoEnabled()) return null;
       return it ? buildMergedTestQs(it) : [];
     }
     return [];
@@ -1462,18 +1508,22 @@
       if (!s || meta[ak] === (s.updatedAt || 1)) continue;
       if (s.status === 'in_progress' && (!s.answered || s.answered === 0)) continue;
       const b = boardForAttKey(ak, s);
+      const wantM = isMathBankDesc(ak, s);
       if (ak.startsWith('mock:') || ak.startsWith('topic:') || (s.td && (s.td.kind === 'mock' || s.td.kind === 'topic'))) {
-        if (b === 'both') for (const sb of getSingleBoardIds()) need.add('ex:' + sb);
-        else need.add('ex:' + b);
+        if (b === 'both') for (const sb of getSingleBoardIds()) { need.add('ex:' + sb); if (wantM) need.add('exm:' + sb); }
+        else { need.add('ex:' + b); if (wantM) need.add('exm:' + b); }
       } else if (ak.startsWith('ch:') || ak.startsWith('merged:') || (s.td && (s.td.kind === 'ch' || s.td.kind === 'merged'))) {
-        if (b === 'both') for (const sb of getSingleBoardIds()) need.add('ch:' + sb);
-        else need.add('ch:' + b);
+        const needChM = wantM || (ak.startsWith('merged:both:') && isMathRepoEnabled());
+        if (b === 'both') for (const sb of getSingleBoardIds()) need.add((needChM ? 'chm:' : 'ch:') + sb);
+        else need.add((needChM ? 'chm:' : 'ch:') + b);
       }
     }
     if (!need.size) return;
     const jobs = [];
     for (const item of need) {
-      if (item.startsWith('ex:')) jobs.push(ensureExamwise(item.slice(3)).catch(() => {}));
+      if (item.startsWith('exm:')) jobs.push(ensureExamMath(item.slice(4), true).catch(() => {}));
+      else if (item.startsWith('ex:')) jobs.push(ensureExamwise(item.slice(3)).catch(() => {}));
+      else if (item.startsWith('chm:')) jobs.push(ensureChapters(item.slice(4), true).catch(() => {}));
       else if (item.startsWith('ch:')) jobs.push(ensureChapters(item.slice(3)).catch(() => {}));
     }
     await Promise.all(jobs);
@@ -1567,7 +1617,7 @@
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v2';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v4';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -2586,8 +2636,8 @@
 
   const ALLOWED_TAGS = new Set([
     'b','strong','i','em','u','br','p','sub','sup','span','small','div','ul','ol','li',
-    'table','thead','tbody','tr','td','th','img',
-    'svg','g','path','circle','rect','line','polygon','polyline','text','ellipse','defs','marker'
+    'table','thead','tbody','tr','td','th','colgroup','col','img',
+    'svg','g','path','circle','rect','line','polygon','polyline','text','ellipse','defs','marker','use','tspan'
   ]);
   const BLOCKED_TAGS = new Set(['script','style','iframe','object','embed','link','meta','form','input','button']);
 
@@ -2740,33 +2790,39 @@
       const sBoards = getSingleBoardIds();
       const rrbAct = BOARDS.rrb.exams.filter(e => !e.locked).length;
       const sscAct = BOARDS.ssc.exams.filter(e => !e.locked).length;
-      if (t.rrbExamQs) {
-        BOARDS.rrb.examsDesc = `${rrbAct} active Railway exams · ${t.rrbExamQs.toLocaleString()} Qs (GK + dedicated Science)`;
-        BOARDS.rrb.searchHeading = `${t.rrbExamQs.toLocaleString()} Unique RRB PYQs`;
+      if (t.rrbExamQs || t.rrbExamMathQs) {
+        const rTot = (t.rrbExamQs || 0) + (t.rrbExamMathQs || 0);
+        BOARDS.rrb.examsDesc = `${rrbAct} active Railway exams · ${rTot.toLocaleString()} Qs (GK + Science${t.rrbExamMathQs ? ` + Math ${t.rrbExamMathQs.toLocaleString()}` : ''})`;
+        BOARDS.rrb.searchHeading = `${rTot.toLocaleString()} Unique RRB PYQs`;
       }
-      if (t.rrbChTotal) {
-        BOARDS.rrb.chDesc = `GK (${(t.rrbChGK || 0).toLocaleString()} Qs) & Science (${(t.rrbChSci || 0).toLocaleString()} Qs) · ${(BOARDS.rrb.chYears || []).slice().reverse().join(' & ')}`;
-        BOARDS.rrb.mgDesc = `Same topic combined in one test · GK + Science (${t.rrbChTotal.toLocaleString()} Qs)`;
+      if (t.rrbChTotal || t.rrbChMath) {
+        const rChAll = (t.rrbChTotal || 0) + (t.rrbChMath || 0);
+        BOARDS.rrb.chDesc = `GK (${(t.rrbChGK || 0).toLocaleString()}), Science (${(t.rrbChSci || 0).toLocaleString()})${t.rrbChMath ? ` & Math (${t.rrbChMath.toLocaleString()})` : ''} · ${(BOARDS.rrb.chYears || []).slice().reverse().join(' & ')}`;
+        BOARDS.rrb.mgDesc = `Same topic combined in one test · GK + Science${t.rrbChMath ? ' + Math' : ''} (${rChAll.toLocaleString()} Qs)`;
       }
-      if (t.sscExamQs) {
-        BOARDS.ssc.examsDesc = `${sscAct} SSC exams · ${(t.sscExamMocks || 0).toLocaleString()} mocks · ${t.sscExamQs.toLocaleString()} Qs (GK + Computer)`;
-        BOARDS.ssc.searchHeading = `${t.sscExamQs.toLocaleString()} Unique SSC PYQs`;
+      if (t.sscExamQs || t.sscExamMathQs) {
+        const sTot = (t.sscExamQs || 0) + (t.sscExamMathQs || 0);
+        BOARDS.ssc.examsDesc = `${sscAct} SSC exams · ${(t.sscExamMocks || 0).toLocaleString()} mocks · ${sTot.toLocaleString()} Qs (GK + Comp${t.sscExamMathQs ? ` + Math ${t.sscExamMathQs.toLocaleString()}` : ''})`;
+        BOARDS.ssc.searchHeading = `${sTot.toLocaleString()} Unique SSC PYQs`;
       }
-      if (t.sscChTotal) {
-        BOARDS.ssc.chDesc = `GK (${(t.sscChGK || 0).toLocaleString()} Qs) & Computer (${(t.sscChComp || 0).toLocaleString()} Qs) · ${(BOARDS.ssc.chYears || []).slice().reverse().join(' & ')}`;
-        BOARDS.ssc.mgDesc = `Deduplicated topics combined cleanly (${t.sscChTotal.toLocaleString()} Qs)`;
+      if (t.sscChTotal || t.sscChMath) {
+        const sChAll = (t.sscChTotal || 0) + (t.sscChMath || 0);
+        BOARDS.ssc.chDesc = `GK (${(t.sscChGK || 0).toLocaleString()}), Computer (${(t.sscChComp || 0).toLocaleString()})${t.sscChMath ? ` & Math (${t.sscChMath.toLocaleString()})` : ''} · ${(BOARDS.ssc.chYears || []).slice().reverse().join(' & ')}`;
+        BOARDS.ssc.mgDesc = `Deduplicated topics combined cleanly (${sChAll.toLocaleString()} Qs)`;
       }
       const totAct = sBoards.reduce((acc, id) => acc + (BOARDS[id].exams || []).filter(e => !e.locked).length, 0);
       const totMocks = (t.rrbExamMocks || 0) + (t.sscExamMocks || 0) + (t.extraExamMocks || 0);
-      const totExQs = (t.rrbExamQs || 0) + (t.sscExamQs || 0) + (t.extraExamQs || 0);
+      const totExQs = (t.rrbExamQs || 0) + (t.sscExamQs || 0) + (t.rrbExamMathQs || 0) + (t.sscExamMathQs || 0) + (t.extraExamQs || 0);
       const activeNames = sBoards.map(id => BOARDS[id].short).join(' · ');
       if (totExQs) {
         BOARDS.both.sub = `EDIQUITY & TCS CBT Engines · ${totAct} Active Exams (${activeNames})`;
         BOARDS.both.examsDesc = `${totAct} active exams (${activeNames}) · ${totMocks.toLocaleString()} mocks · ${totExQs.toLocaleString()} Qs`;
         BOARDS.both.searchHeading = `${(totExQs + (t.sscChComp || 0)).toLocaleString()} All-Boards PYQs`;
       }
-      if (t.rrbChTotal || t.sscChTotal) {
-        BOARDS.both.chDesc = `All RRB (${(t.rrbChTotal || 0).toLocaleString()} Qs) + SSC (${(t.sscChTotal || 0).toLocaleString()} Qs) chapters combined`;
+      if (t.rrbChTotal || t.sscChTotal || t.rrbChMath || t.sscChMath) {
+        const rAll = (t.rrbChTotal || 0) + (t.rrbChMath || 0);
+        const sAll = (t.sscChTotal || 0) + (t.sscChMath || 0);
+        BOARDS.both.chDesc = `All RRB (${rAll.toLocaleString()} Qs) + SSC (${sAll.toLocaleString()} Qs) chapters combined`;
       }
     }
     const l = d.latest || {};
@@ -2806,7 +2862,7 @@
     if (ovEl) ovEl.remove();
     markUpdatesSeen();
     browseShell('<div class="panel loading">Loading newly added PYQs…</div>');
-    await Promise.all(activeEntries.map(([bId]) => ensureAllBanks(bId).catch(() => {})));
+    await Promise.all(activeEntries.map(([bId]) => ensureAllBanks(bId, true).catch(() => {})));
     const corp = getGlobalCorpus('both');
     const qs = [];
     const seen = new Set();
@@ -2899,7 +2955,7 @@
         if (tp) {
           activeBoard = tp.board || activeBoard;
           activeMode = 'merged';
-          activeMergedSubj = '';
+          activeMergedSubj = tp.subject === 'Math' ? 'Math' : '';
           activeMergedChap = tp.chapter;
           activeMergedQ = tp.subtopic;
           renderHome();
@@ -2929,10 +2985,38 @@
       const v = appUpdates && appUpdates.version ? `?v=${appUpdates.version}` : '';
       const s = document.createElement('script'); s.src = file + v;
       s.onload = () => { globalCorpusCache.rrb = globalCorpusCache.ssc = globalCorpusCache.both = null; res(); };
-      s.onerror = () => rej(new Error('Could not load ' + file));
+      s.onerror = () => { delete loadedScripts[file]; rej(new Error('Could not load ' + file)); };
       document.body.appendChild(s);
     }));
     return loadedScripts[file];
+  }
+  function isMathRepoEnabled() {
+    const t = appUpdates && appUpdates.totals;
+    if (t && (t.mathEnabled || t.rrbChMath || t.sscChMath || t.rrbExamMathQs || t.sscExamMathQs)) return true;
+    return ['MMH_EXAMWISE_MATH', 'MMH_SSC_EXAMWISE_MATH', 'MMH_CHAPTER_MATH', 'MMH_SSC_CHAPTER_MATH'].some(k => !!window[k]);
+  }
+  function getCombinedExamMocks(b) {
+    const c = boardCfg(b);
+    const main = Array.isArray(window[c.examGlobal]) ? window[c.examGlobal] : [];
+    const math = (c.examMathGlobal && Array.isArray(window[c.examMathGlobal])) ? window[c.examMathGlobal] : [];
+    if (!math.length) return main;
+    const byZ = new Map();
+    const out = main.map(m => {
+      const copy = { ...m, qs: Array.isArray(m.qs) ? m.qs.slice() : [] };
+      byZ.set(m.z, copy);
+      return copy;
+    });
+    for (const mm of math) {
+      const target = byZ.get(mm.z);
+      if (target) {
+        if (Array.isArray(mm.qs) && mm.qs.length) target.qs = target.qs.concat(mm.qs);
+      } else {
+        const copy = { ...mm, qs: Array.isArray(mm.qs) ? mm.qs.slice() : [] };
+        byZ.set(mm.z, copy);
+        out.push(copy);
+      }
+    }
+    return out;
   }
   const ensureExamwise = (b = activeBoard) => {
     if (b === 'both') return Promise.all(getSingleBoardIds().map(id => ensureExamwise(id)));
@@ -2940,30 +3024,54 @@
     if (!c.examFile || !c.examGlobal) return Promise.resolve();
     return loadScript(c.examFile, () => Array.isArray(window[c.examGlobal]));
   };
-  const ensureChapters = (b = activeBoard) => {
-    if (b === 'both') return Promise.all(getSingleBoardIds().map(id => ensureChapters(id)));
+  const ensureExamMath = (b = activeBoard, optional = false) => {
+    if (b === 'both') return Promise.all(getSingleBoardIds().map(id => ensureExamMath(id, optional)));
+    const c = boardCfg(b);
+    if (!c.examMathFile || !c.examMathGlobal) return Promise.resolve();
+    const p = loadScript(c.examMathFile, () => Array.isArray(window[c.examMathGlobal]));
+    return optional ? p.catch(() => {}) : p;
+  };
+  const ensureChapters = (b = activeBoard, includeMath = false) => {
+    if (b === 'both') return Promise.all(getSingleBoardIds().map(id => ensureChapters(id, includeMath)));
     const c = boardCfg(b);
     if (!c.chBanks || !c.chBanks.length) return Promise.resolve();
-    return Promise.all(c.chBanks.map(bk => loadScript(bk.file, () => !!window[bk.globalKey])));
+    const wantM = includeMath === true || includeMath === 'Math' || includeMath === 'all';
+    const targetBanks = c.chBanks.filter(bk => !bk.lazy || wantM || !!window[bk.globalKey]);
+    return Promise.all(targetBanks.map(bk => {
+      const p = loadScript(bk.file, () => !!window[bk.globalKey]);
+      return bk.lazy ? p.catch(() => {}) : p;
+    }));
   };
-  const ensureAllBanks = (b = activeBoard) => {
-    if (b === 'both') return Promise.all(getSingleBoardIds().flatMap(id => [ensureExamwise(id), ensureChapters(id)]));
-    return Promise.all([ensureExamwise(b), ensureChapters(b)]);
+  const ensureAllBanks = (b = activeBoard, includeMath = false) => {
+    if (b === 'both') return Promise.all(getSingleBoardIds().map(id => ensureAllBanks(id, includeMath)));
+    const wantM = includeMath === true || includeMath === 'Math' || includeMath === 'all';
+    return Promise.all([
+      ensureExamwise(b),
+      ensureChapters(b, wantM),
+      wantM ? ensureExamMath(b, true) : Promise.resolve(),
+    ]);
   };
   async function ensureUsedBoards() {
     const need = new Set([activeBoard]);
+    const needMathBoards = new Set();
     const idx = getAttemptIdx();
     for (const [ak, s] of Object.entries(idx)) {
       const b = boardForAttKey(ak, s);
-      if (b === 'both') { need.add('rrb'); need.add('ssc'); } else need.add(b);
+      const wantM = isMathBankDesc(ak, s);
+      if (b === 'both') {
+        for (const sb of getSingleBoardIds()) { need.add(sb); if (wantM) needMathBoards.add(sb); }
+      } else {
+        need.add(b);
+        if (wantM) needMathBoards.add(b);
+      }
     }
-    await Promise.all(Array.from(need).map(b => ensureAllBanks(b)));
-    // Also check if any bookmarked/mistaken QID is missing and try loading the other board
+    await Promise.all(Array.from(need).map(b => ensureAllBanks(b, needMathBoards.has(b))));
+    // Also check if any bookmarked/mistaken QID is missing and try loading the other board + lazy Math banks
     const corp = getGlobalCorpus('both');
     const missingBm = Array.from(savedIds).some(id => !corp.byQid.has(id));
     const missingMs = Object.keys(getMistakeMap()).some(id => !corp.byQid.has(id));
     if (missingBm || missingMs) {
-      await ensureAllBanks('both');
+      await ensureAllBanks('both', isMathRepoEnabled());
     }
   }
 
@@ -2997,7 +3105,7 @@
     const boardsToScan = key === 'both' ? getSingleBoardIds() : [key];
     for (const bId of boardsToScan) {
       const bCfg = boardCfg(bId);
-      const ew = window[bCfg.examGlobal];
+      const ew = getCombinedExamMocks(bId);
       if (Array.isArray(ew)) {
         for (const m of ew) {
           const exName = (bCfg.exams.find(e => e.eid === m.eid) || {}).name || m.eid;
@@ -3057,7 +3165,7 @@
       const singles = getSingleBoardIds();
       const scanOrder = activeBoard !== 'both' ? [activeBoard, ...singles.filter(x => x !== activeBoard)] : singles;
       for (const bId of scanOrder) {
-        const ew = window[boardCfg(bId).examGlobal];
+        const ew = getCombinedExamMocks(bId);
         const m = Array.isArray(ew) ? ew.find(x => x.z === mockId) : null;
         if (m) return { kind: 'mock', board: bId, eid: m.eid, mockId: m.z, subj: subjRaw === 'all' ? '' : subjRaw };
       }
@@ -3342,22 +3450,30 @@
   async function openExam(eid, init) {
     const examBoard = boardOfExamId(eid);
     const bCfg = boardCfg(examBoard);
-    let year = init?.year || '', subj = init?.subj || '', tier = init?.tier || '', topicMode = !!init?.topicMode, topicCat = init?.topicCat || '', searchQ = init?.q || '';
+    const defaultSubj = init?.subj !== undefined ? init.subj : (eid === 'rrb-section-controller' ? 'Math' : '');
+    let year = init?.year || '', subj = defaultSubj, tier = init?.tier || '', topicMode = !!init?.topicMode, topicCat = init?.topicCat || '', searchQ = init?.q || '';
     const saveExamNav = () => saveNav({ v: 'exam', board: activeBoard, eid, year, subj, tier, topicMode, topicCat, q: searchQ });
     currentBrowseRender = () => openExam(eid, { board: examBoard, year, subj, tier, topicMode, topicCat, q: searchQ });
     saveExamNav();
     browseShell('<div class="panel loading">Loading exam-wise question bank…</div>');
-    try { await ensureExamwise(examBoard); await ensurePendingLedgerBanks(); } catch (e) {
+    const wantInitialMath = subj === 'Math' || subj === '__ALL__' || eid === 'rrb-section-controller' || (bCfg.examMathGlobal && Array.isArray(window[bCfg.examMathGlobal]));
+    try {
+      await ensureExamwise(examBoard);
+      if (wantInitialMath && bCfg.examMathFile) await ensureExamMath(examBoard, true);
+      await ensurePendingLedgerBanks();
+    } catch (e) {
       document.getElementById('browseBody').innerHTML = `<div class="panel">Failed to load ${esc(bCfg.examFile)}: ${esc(e.message)}</div>`;
       return;
     }
-    const mocks = (window[bCfg.examGlobal] || []).filter(m => m.eid === eid);
+    let mocks = getCombinedExamMocks(examBoard).filter(m => m.eid === eid);
     const board = examBoard;
     const meta = bCfg.exams.find(x => x.eid === eid) || { name: eid };
     const secSb = bCfg.secSb;
-    const hasDedicatedSec = mocks.some(m => m.qs.some(x => x.sb === secSb));
-    const years = Array.from(new Set(mocks.map(m => m.y))).sort().reverse();
-    const tiers = Array.from(new Set(mocks.map(m => m.tr)));
+    const canHaveMath = !!(bCfg.examMathFile && eid !== 'steno' && isMathRepoEnabled());
+    let hasDedicatedSec = mocks.some(m => m.qs.some(x => x.sb === secSb));
+    let hasMathQs = mocks.some(m => m.qs.some(x => x.sb === 'Math'));
+    let years = Array.from(new Set(mocks.map(m => m.y))).sort().reverse();
+    let tiers = Array.from(new Set(mocks.map(m => m.tr)));
     const parseTopic = tp => {
       const raw = (tp || 'Miscellaneous').trim();
       const idx = raw.indexOf(':');
@@ -3370,11 +3486,16 @@
       const chipHtml = (items, cur, attr, allLabel) =>
         `<button class="chip ${cur===''?'active':''}" data-${attr}="">${allLabel}</button>` +
         items.map(v => `<button class="chip ${cur===v?'active':''}" data-${attr}="${esc(v)}">${esc(v.toUpperCase())}</button>`).join('');
-      const subjChipsHtml = hasDedicatedSec
-        ? `<button class="chip ${subj===''?'active':''}" data-s="">GK + ${esc(secSb)}</button>
-           <button class="chip ${subj==='GK'?'active':''}" data-s="GK">GK Section</button>
-           <button class="chip ${subj===secSb?'active':''}" data-s="${esc(secSb)}">${esc(secSb)} Section</button>`
-        : `<button class="chip ${subj===''?'active':''}" data-s="">Full GK Section</button>`;
+      const mathChipHtml = (canHaveMath || hasMathQs)
+        ? `<button class="chip ${subj==='Math'?'active':''}" data-s="Math">🧮 Maths</button>${eid !== 'rrb-section-controller' ? `<button class="chip ${subj==='__ALL__'?'active':''}" data-s="__ALL__">🧮 All (+ Math)</button>` : ''}`
+        : '';
+      const subjChipsHtml = eid === 'rrb-section-controller'
+        ? `<button class="chip ${subj==='Math'?'active':''}" data-s="Math">🧮 Maths Section</button>`
+        : (hasDedicatedSec
+          ? `<button class="chip ${subj===''?'active':''}" data-s="">GK + ${esc(secSb)}</button>
+             <button class="chip ${subj==='GK'?'active':''}" data-s="GK">GK Section</button>
+             <button class="chip ${subj===secSb?'active':''}" data-s="${esc(secSb)}">${esc(secSb)} Section</button>${mathChipHtml}`
+          : `<button class="chip ${subj===''?'active':''}" data-s="">Full GK Section</button>${mathChipHtml}`);
 
       document.getElementById('browseBody').innerHTML = `
         <div class="toprow"><button class="back" id="backBtn">← Back</button><div class="where">${esc(meta.name)}</div></div>
@@ -3382,11 +3503,25 @@
         ${years.length > 1 ? `<div class="chips" id="yrChips">${chipHtml(years, year, 'y', 'All Years')}</div>` : ''}
         ${tiers.length > 1 ? `<div class="chips" id="trChips">${chipHtml(tiers, tier, 't', 'All Tiers')}</div>` : ''}
         ${topicMode ? '<div class="chips" id="topicCatChips"></div>' : ''}
-        <input class="search" id="exSearch" placeholder="${topicMode ? 'Search topics (Static GK, Polity, History…)' : 'Search shift / mock title…'}" value="${esc(searchQ)}">
+        <input class="search" id="exSearch" placeholder="${topicMode ? 'Search topics (Static GK, Polity, Percentage…)' : 'Search shift / mock title…'}" value="${esc(searchQ)}">
         <div class="list" id="exList"></div>
       `;
       document.getElementById('backBtn').onclick = () => { activeMode = 'examwise'; renderHome(); };
-      document.querySelectorAll('#subjChips .chip[data-s]').forEach(b => b.onclick = () => { subj = b.dataset.s; updateChips(); paintList(); });
+      document.querySelectorAll('#subjChips .chip[data-s]').forEach(b => b.onclick = async () => {
+        subj = b.dataset.s;
+        updateChips();
+        if ((subj === 'Math' || subj === '__ALL__') && bCfg.examMathFile && !Array.isArray(window[bCfg.examMathGlobal])) {
+          const listEl = document.getElementById('exList');
+          if (listEl) listEl.innerHTML = `<div class="panel loading">Loading ${esc(bCfg.short)} Maths PYQs…</div>`;
+          await ensureExamMath(examBoard, true);
+          mocks = getCombinedExamMocks(examBoard).filter(m => m.eid === eid);
+          hasDedicatedSec = mocks.some(m => m.qs.some(x => x.sb === secSb));
+          hasMathQs = mocks.some(m => m.qs.some(x => x.sb === 'Math'));
+          years = Array.from(new Set(mocks.map(m => m.y))).sort().reverse();
+          tiers = Array.from(new Set(mocks.map(m => m.tr)));
+        }
+        paintList();
+      });
       document.getElementById('topicToggle').onclick = () => { topicMode = !topicMode; if (!topicMode) topicCat = ''; draw(); };
       document.querySelectorAll('#yrChips .chip').forEach(b => b.onclick = () => { year = b.dataset.y; updateChips(); paintList(); });
       document.querySelectorAll('#trChips .chip').forEach(b => b.onclick = () => { tier = b.dataset.t; updateChips(); paintList(); });
@@ -3407,19 +3542,23 @@
         const listEl = document.getElementById('exList');
         const exBack = () => openExam(eid, { board, year, subj, tier, topicMode, topicCat, q: searchQ });
         if (!topicMode) {
-          const shown = filteredMocks.map(m => ({ m, qs: m.qs.filter(x => !subj || x.sb === subj) }))
+          const shown = filteredMocks.map(m => ({ m, qs: filterMockQsBySubj(m.qs, subj) }))
             .filter(it => it.qs.length > 0 && (!q || it.m.t.toLowerCase().includes(q)))
             .sort((a, b) => b.m.y.localeCompare(a.m.y) || a.m.t.localeCompare(b.m.t));
           listEl.innerHTML = shown.length ? shown.map(({ m, qs }) => {
-            const gkC = qs.filter(x => x.sb === 'GK').length, secC = qs.filter(x => x.sb === secSb).length;
-            const secSummary = (hasDedicatedSec && secC > 0) ? `GK ${gkC} · ${secSb} ${secC}` : `GK section (${gkC} Qs)`;
+            const gkC = qs.filter(x => x.sb === 'GK').length, secC = qs.filter(x => x.sb === secSb).length, mathC = qs.filter(x => x.sb === 'Math').length;
+            const secParts = [];
+            if (gkC) secParts.push(`GK ${gkC}`);
+            if (secC) secParts.push(`${secSb} ${secC}`);
+            if (mathC) secParts.push(`Math ${mathC}`);
+            const secSummary = (!hasDedicatedSec && !mathC && gkC) ? `GK section (${gkC} Qs)` : (secParts.join(' · ') || `${qs.length} Qs`);
             const ak = `mock:${m.z}:${subj || 'all'}`;
             const ab = progressBadgeHtml(ak, qs.map(x => x.qid), `<span class="badge ${m.ty==='free'?'badge-free':'badge-paid'}">${esc(m.ty.toUpperCase())}</span>`);
             return `<button class="row-card" data-mid="${esc(m.z)}">
               <span class="txt"><h3>${esc(m.t)}</h3><p>${esc(m.y)} · ${esc(m.tr.toUpperCase())} · ${secSummary}</p></span>
               ${ab}
               <span class="count">${qs.length} Qs</span><span class="chev">›</span></button>`;
-          }).join('') : '<div class="empty">No matching mocks.</div>';
+          }).join('') : `<div class="empty">${subj==='Math' && !Array.isArray(window[bCfg.examMathGlobal]) ? 'Maths bundle is not synced yet — run GitHub Action or check back soon.' : 'No matching mocks.'}</div>`;
           listEl.querySelectorAll('.row-card').forEach(b => b.onclick = () => {
             const found = shown.find(it => it.m.z === b.dataset.mid);
             if (found) {
@@ -3430,8 +3569,7 @@
           });
         } else {
           const byTopic = new Map();
-          for (const m of filteredMocks) for (const x of m.qs) {
-            if (subj && x.sb !== subj) continue;
+          for (const m of filteredMocks) for (const x of filterMockQsBySubj(m.qs, subj)) {
             const tp = x.tp || 'Miscellaneous';
             if (!byTopic.has(tp)) {
               const { cat, sub } = parseTopic(tp);
@@ -3478,9 +3616,10 @@
               const idx = orderedTopics.length;
               orderedTopics.push(t);
               const ak = `topic:${eid}:${subj || 'all'}:${t.tp}`;
-              const sbText = t.sbs.size > 1 ? `GK + ${secSb}` : t.sb;
-              const sbBadge = t.sbs.size > 1 ? `GK+${bCfg.short === 'SSC' ? 'Comp' : 'Sci'}` : t.sb;
-              const badgeCls = t.sbs.size > 1 ? 'badge-gk' : sbBadgeCls(t.sb);
+              const sbList = Array.from(t.sbs);
+              const sbText = sbList.join(' + ');
+              const sbBadge = sbList.length > 1 ? sbList.map(s => s === 'Science' ? 'Sci' : (s === 'Computer' ? 'Comp' : s)).join('+') : t.sb;
+              const badgeCls = sbList.length > 1 ? 'badge-gk' : sbBadgeCls(t.sb);
               const ab = progressBadgeHtml(ak, t.qs.map(x => x.qid), `<span class="badge ${badgeCls}">${esc(sbBadge)}</span>`);
               htmlParts.push(`<button class="row-card" data-ti="${idx}">
                 <span class="txt"><h3>${esc(t.tp)}</h3><p>${esc(sbText)} · ${t.qs.length} questions</p></span>
@@ -3518,20 +3657,20 @@
       body.innerHTML = `<div class="panel" style="text-align:center;padding:24px 16px"><b>${esc(bCfg.label)}</b> publishes Exam-wise Mocks (no separate chapter-wise folders on source).<br><small style="color:var(--muted)">Use <b>Exam-wise Mocks</b> above or view its topic breakdown inside <b>Merged Topics</b> / <b>All Boards Merged</b>.</small></div>`;
       return;
     }
-    body.innerHTML = `<div class="panel loading">Loading ${esc(bCfg.short)} chapter-wise banks…</div>`;
-    try { await ensureChapters(board); await ensurePendingLedgerBanks(); } catch (e) {
-      body.innerHTML = `<div class="panel">Failed to load chapter bundles: ${esc(e.message)}</div>`;
-      return;
-    }
     let subjFilter = activeChSubj !== undefined ? activeChSubj : (isBoth ? '' : 'GK');
     let yearFilter = activeChYr || '';
     let folderFilter = activeChFolder || '';
+    body.innerHTML = `<div class="panel loading">Loading ${esc(bCfg.short)} chapter-wise banks…</div>`;
+    try { await ensureChapters(board, subjFilter === 'Math'); await ensurePendingLedgerBanks(); } catch (e) {
+      body.innerHTML = `<div class="panel">Failed to load chapter bundles: ${esc(e.message)}</div>`;
+      return;
+    }
     function paintChapters() {
       backfillQidLedger();
       activeChQ = document.getElementById('chSearch')?.value || '';
       saveHomeNav();
       const allQuizzes = bCfg.chBanks.flatMap(bk => {
-        if (subjFilter && subjFilter !== bk.sb) return [];
+        if (subjFilter ? subjFilter !== bk.sb : bk.lazy) return [];
         const bank = window[bk.globalKey];
         return (bank && Array.isArray(bank.quizzes)) ? bank.quizzes : [];
       }).filter(qz => (!yearFilter || qz.y === yearFilter) && (!isBoth || matchChapterFolder(qz, folderFilter) || folderFilter === 'rrb' && quizBoardOf(qz) === 'rrb' || folderFilter === 'ssc' && quizBoardOf(qz) === 'ssc') && (isBoth || matchChapterFolder(qz, folderFilter)));
@@ -3556,16 +3695,17 @@
           <span class="emoji">${sbEmoji(c.sb)}</span>
           <span class="txt"><h3>${esc(c.c)}</h3><p>${esc(c.sb)} · ${c.qids.size.toLocaleString()} unique Qs · ${c.quizzes.length} sets</p></span>
           <span class="badge ${sbBadgeCls(c.sb)}">${esc(c.sb)}</span>
-          <span class="count">${c.qids.size}</span><span class="chev">›</span></button>`).join('') : '<div class="empty">No chapters match.</div>';
+          <span class="count">${c.qids.size}</span><span class="chev">›</span></button>`).join('') : `<div class="empty">${subjFilter==='Math' && !chapters.length ? 'Maths chapter bank not synced yet — check again shortly.' : 'No chapters match.'}</div>`;
       listEl.querySelectorAll('.row-card').forEach(b => b.onclick = () => openChapter(chapters[Number(b.dataset.ci)]));
     }
 
     const subjBtns = isBoth
-      ? `<button class="chip ${subjFilter===''?'active':''}" data-s="">All Subjects</button>
+      ? `<button class="chip ${subjFilter===''?'active':''}" data-s="">All (GK/Sci/Comp)</button>
          <button class="chip ${subjFilter==='GK'?'active':''}" data-s="GK">General Knowledge (GK)</button>
          <button class="chip ${subjFilter==='Science'?'active':''}" data-s="Science">Science (RRB)</button>
-         <button class="chip ${subjFilter==='Computer'?'active':''}" data-s="Computer">Computer (SSC)</button>`
-      : (bCfg.chBanks.map(bk => `<button class="chip ${subjFilter===bk.sb?'active':''}" data-s="${esc(bk.sb)}">${esc(bk.label)}</button>`).join('') +
+         <button class="chip ${subjFilter==='Computer'?'active':''}" data-s="Computer">Computer (SSC)</button>
+         <button class="chip ${subjFilter==='Math'?'active':''}" data-s="Math">🧮 Mathematics</button>`
+      : (bCfg.chBanks.map(bk => `<button class="chip ${subjFilter===bk.sb?'active':''}" data-s="${esc(bk.sb)}">${bk.sb === 'Math' ? '🧮 ' : ''}${esc(bk.label)}</button>`).join('') +
          `<button class="chip ${subjFilter===''?'active':''}" data-s="">All (GK + ${esc(bCfg.secSbLabel)})</button>`);
     const yrBtns = `<button class="chip ${yearFilter===''?'active':''}" data-y="">All Years (${esc(bCfg.chYears.slice().reverse().join(' + '))})</button>` +
       bCfg.chYears.map(y => `<button class="chip ${yearFilter===y?'active':''}" data-y="${esc(y)}">${esc(y)}</button>`).join('');
@@ -3586,9 +3726,15 @@
       <input class="search" id="chSearch" placeholder="Search chapters (${esc(bCfg.chSearchPh)})" value="${esc(activeChQ)}">
       <div class="list" id="chList"></div>
     `;
-    document.querySelectorAll('#chSubjChips .chip').forEach(b => b.onclick = () => {
+    document.querySelectorAll('#chSubjChips .chip').forEach(b => b.onclick = async () => {
       subjFilter = b.dataset.s; activeChSubj = subjFilter;
       document.querySelectorAll('#chSubjChips .chip').forEach(x => x.classList.toggle('active', x.dataset.s === subjFilter));
+      if (subjFilter === 'Math') {
+        const listEl = document.getElementById('chList');
+        if (listEl) listEl.innerHTML = `<div class="panel loading">Loading Mathematics chapter bank…</div>`;
+        await ensureChapters(board, true);
+        mergedTopicsCache[board] = null;
+      }
       paintChapters();
     });
     document.querySelectorAll('#chYrChips .chip').forEach(b => b.onclick = () => {
@@ -3694,7 +3840,8 @@
       const yrs = Object.keys(yrCounts).sort((a, b) => b.localeCompare(a));
       let dispSb = rec.sb;
       if (scope === 'both') {
-        if (rec.sbs.has('Computer') && rec.sbs.size === 1) dispSb = 'Computer';
+        if (rec.sbs.has('Math')) dispSb = 'Math';
+        else if (rec.sbs.has('Computer') && rec.sbs.size === 1) dispSb = 'Computer';
         else if (rec.sbs.has('Science') || SCI_CHAPS_SET.has(rec.c.trim().toLowerCase())) dispSb = 'Science';
         else dispSb = 'GK';
       }
@@ -3768,9 +3915,12 @@
     const mgScope = activeBoard;
     const isBoth = mgScope === 'both';
     const bCfg = boardCfg(mgScope);
+    let overlapOnly = isBoth ? activeMergedOverlap : false;
+    let subjFilter = activeMergedSubj !== undefined ? activeMergedSubj : (isBoth ? '' : 'GK');
+    let chapFilter = activeMergedChap || '';
     body.innerHTML = `<div class="panel loading">${isBoth ? 'Merging topic banks across all active boards…' : `Merging ${esc(bCfg.short)} topic banks…`}</div>`;
     try {
-      await ensureChapters(mgScope);
+      await ensureChapters(mgScope, subjFilter === 'Math');
       const extraBoardsToLoad = isBoth
         ? getSingleBoardIds().filter(id => !(boardCfg(id).chBanks || []).length && boardCfg(id).examGlobal)
         : ((!(bCfg.chBanks || []).length && bCfg.examGlobal) ? [mgScope] : []);
@@ -3782,11 +3932,8 @@
       body.innerHTML = `<div class="panel">Failed to load chapter bundles: ${esc(e.message)}</div>`;
       return;
     }
-    const allMerged = getMergedTopicIndex(mgScope);
-    const sharedCount = isBoth ? allMerged.filter(it => it.hasBoth).length : 0;
-    let overlapOnly = isBoth ? activeMergedOverlap : false;
-    let subjFilter = activeMergedSubj !== undefined ? activeMergedSubj : (isBoth ? '' : 'GK');
-    let chapFilter = activeMergedChap || '';
+    let allMerged = getMergedTopicIndex(mgScope);
+    let sharedCount = isBoth ? allMerged.filter(it => it.hasBoth).length : 0;
 
     function paintMerged() {
       backfillQidLedger();
@@ -3896,13 +4043,14 @@
         </div>`
       : '';
     const mgSubjBtns = (isBoth || !(bCfg.chBanks || []).length)
-      ? `<button class="chip ${subjFilter===''?'active':''}" data-s="">All Subjects</button>
+      ? `<button class="chip ${subjFilter===''?'active':''}" data-s="">All (GK/Sci/Comp)</button>
          <button class="chip ${subjFilter==='GK'?'active':''}" data-s="GK">General Studies / GK</button>
          <button class="chip ${subjFilter==='Science'?'active':''}" data-s="Science">Science (Phy/Chem/Bio/Env)</button>
-         <button class="chip ${subjFilter==='Computer'?'active':''}" data-s="Computer">Computer Knowledge</button>`
-      : (bCfg.chBanks.map(bk => `<button class="chip ${subjFilter===bk.sb?'active':''}" data-s="${esc(bk.sb)}">${esc(bk.label)}</button>`).join('') +
+         <button class="chip ${subjFilter==='Computer'?'active':''}" data-s="Computer">Computer Knowledge</button>
+         <button class="chip ${subjFilter==='Math'?'active':''}" data-s="Math">🧮 Mathematics</button>`
+      : (bCfg.chBanks.map(bk => `<button class="chip ${subjFilter===bk.sb?'active':''}" data-s="${esc(bk.sb)}">${bk.sb === 'Math' ? '🧮 ' : ''}${esc(bk.label)}</button>`).join('') +
          `<button class="chip ${subjFilter===''?'active':''}" data-s="">All (GK + ${esc(bCfg.secSbLabel)})</button>`);
-    const searchPh = isBoth ? `Search shared topics (${activeShortNames} — Indus Valley, Optics, Polity…)` : `Search ${bCfg.mgHeading} (${bCfg.mgSearchPh})`;
+    const searchPh = isBoth ? `Search shared topics (${activeShortNames} — Indus Valley, Optics, Percentage…)` : `Search ${bCfg.mgHeading} (${bCfg.mgSearchPh})`;
 
     body.innerHTML = `
       ${overlapBarHtml}
@@ -3919,9 +4067,23 @@
         paintMerged();
       });
     }
-    document.querySelectorAll('#mgSubjChips .chip').forEach(b => b.onclick = () => {
+    document.querySelectorAll('#mgSubjChips .chip').forEach(b => b.onclick = async () => {
       subjFilter = b.dataset.s; activeMergedSubj = subjFilter;
       document.querySelectorAll('#mgSubjChips .chip').forEach(x => x.classList.toggle('active', x.dataset.s === subjFilter));
+      if (subjFilter === 'Math') {
+        const listEl = document.getElementById('mgList');
+        if (listEl) listEl.innerHTML = `<div class="panel loading">Merging Mathematics topics across boards…</div>`;
+        await ensureChapters(mgScope, true);
+        mergedTopicsCache[mgScope] = null;
+        allMerged = getMergedTopicIndex(mgScope);
+        sharedCount = isBoth ? allMerged.filter(it => it.hasBoth).length : 0;
+        const ovWrap = document.getElementById('mgOverlapChips');
+        if (ovWrap) {
+          const b0 = ovWrap.querySelector('[data-ov="1"]'), b1 = ovWrap.querySelector('[data-ov="0"]');
+          if (b0) b0.textContent = `🤝 Same Topic Across Boards (${sharedCount})`;
+          if (b1) b1.textContent = `📚 All Topics (${allMerged.length})`;
+        }
+      }
       paintMerged();
     });
     document.getElementById('mgSearch').oninput = paintMerged;
@@ -3938,12 +4100,27 @@
     ov.querySelector('#cdOk').onclick = () => { ov.remove(); onOk(); };
   }
 
+  function optionBodyHtml(q, i) {
+    const oe = (q.o && q.o[i]) || '', oh = (q.oh && q.oh[i]) || '';
+    const txtHtml = lang === 'hi'
+      ? sanitizeHtml(oh || oe)
+      : (lang === 'both' && oh && oh !== oe
+        ? `${sanitizeHtml(oe)}<span class="ohi">${sanitizeHtml(oh)}</span>`
+        : sanitizeHtml(oe || oh));
+    const imgUrl = (q.oi && q.oi[i]) ? String(q.oi[i]).trim() : '';
+    const imgHtml = imgUrl ? `<span class="opt-img-wrap"><img src="${esc(imgUrl)}" alt="Option image" loading="lazy"></span>` : '';
+    return txtHtml + imgHtml;
+  }
+
   function bindPreviewCards(containerEl, list, opts) {
     containerEl.querySelectorAll('[data-psol]').forEach(b => b.onclick = () => {
       const box = containerEl.querySelector(`#psol-${b.dataset.psol}`);
       if (!box) return;
       const on = box.classList.toggle('open');
       b.textContent = on ? '👁 Hide Answer' : '👁 Answer & Sol';
+      if (on && window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise([box]).catch(() => {});
+      }
     });
     containerEl.querySelectorAll('[data-psave]').forEach(b => b.onclick = () => {
       const q = list[Number(b.dataset.psave)];
@@ -3974,11 +4151,9 @@
   function previewCardsHtml(list, limit, extraBadgeFn, allowRemove) {
     const optLbl = ['A', 'B', 'C', 'D'];
     return list.slice(0, limit).map((q, idx) => {
-      const qImg = q.qi ? `<img src="${esc(q.qi)}" style="max-width:100%;max-height:180px;border-radius:6px;margin-top:6px" alt="">` : '';
+      const qImg = q.qi ? `<img src="${esc(q.qi)}" style="max-width:100%;max-height:180px;border-radius:6px;margin-top:6px" alt="" loading="lazy">` : '';
       const qTbl = q.qt ? renderTableHtml(q.qt) : '';
-      const ansOpt = (q.o && q.o[q.a]) || (q.oh && q.oh[q.a]) || '';
-      const ansOptH = (q.oh && q.oh[q.a]) || '';
-      const ansTxt = lang === 'hi' ? sanitizeHtml(ansOptH || ansOpt) : (lang === 'both' && ansOptH && ansOptH !== ansOpt ? `${sanitizeHtml(ansOpt)} / ${sanitizeHtml(ansOptH)}` : sanitizeHtml(ansOpt));
+      const ansTxt = optionBodyHtml(q, q.a);
       const solTxt = formatLang(q.s, q.sh);
       const isSav = savedIds.has(q.qid);
       const srcStr = (q._ctxs && q._ctxs.length ? q._ctxs.slice(0, 2).join(' · ') : (q.__ctx || ''));
@@ -4014,16 +4189,19 @@
     saveSrNav();
     const scopeTitle = boardScope === 'both' ? 'All Railway + SSC PYQs' : boardCfg(boardScope).searchHeading;
     browseShell(`<div class="panel loading">Loading ${esc(scopeTitle)} for search…</div>`);
-    try { await ensureAllBanks(boardScope); } catch (e) {
+    try { await ensureAllBanks(boardScope, subjFilter === 'Math'); } catch (e) {
       document.getElementById('browseBody').innerHTML = `<div class="panel">Failed to load banks: ${esc(e.message)}</div>`;
       return;
     }
+    const mathChip = `<button class="chip ${subjFilter==='Math'?'active':''}" data-s="Math">🧮 Math</button>`;
     const subjChips = boardScope === 'both'
       ? `<button class="chip ${subjFilter==='GK'?'active':''}" data-s="GK">GK</button>
          <button class="chip ${subjFilter==='Science'?'active':''}" data-s="Science">Science</button>
-         <button class="chip ${subjFilter==='Computer'?'active':''}" data-s="Computer">Computer</button>`
+         <button class="chip ${subjFilter==='Computer'?'active':''}" data-s="Computer">Computer</button>
+         ${mathChip}`
       : `<button class="chip ${subjFilter==='GK'?'active':''}" data-s="GK">GK</button>
-         <button class="chip ${subjFilter===boardCfg(boardScope).secSb?'active':''}" data-s="${esc(boardCfg(boardScope).secSb)}">${esc(boardCfg(boardScope).secSbLabel)}</button>`;
+         <button class="chip ${subjFilter===boardCfg(boardScope).secSb?'active':''}" data-s="${esc(boardCfg(boardScope).secSb)}">${esc(boardCfg(boardScope).secSbLabel)}</button>
+         ${mathChip}`;
 
     document.getElementById('browseBody').innerHTML = `
       <div class="toprow"><button class="back" id="backBtn">← Back</button><div class="where">Global Question Search · ${esc(scopeTitle)}</div></div>
@@ -4089,9 +4267,14 @@
     document.querySelectorAll('#gsBoard [data-b]').forEach(b => b.onclick = () => {
       openGlobalSearch({ board: b.dataset.b, q: gsInp.value || '', subj: '', src: srcFilter });
     });
-    document.querySelectorAll('#gsSubj [data-s]').forEach(b => b.onclick = () => {
+    document.querySelectorAll('#gsSubj [data-s]').forEach(b => b.onclick = async () => {
       subjFilter = b.dataset.s; showLim = 50;
       document.querySelectorAll('#gsSubj [data-s]').forEach(x => x.classList.toggle('active', x.dataset.s === subjFilter));
+      if (subjFilter === 'Math') {
+        const listEl = document.getElementById('gsList');
+        if (listEl) listEl.innerHTML = `<div class="panel loading">Loading Maths PYQ banks for search…</div>`;
+        await ensureAllBanks(boardScope, true);
+      }
       paintSearch();
     });
     document.querySelectorAll('#gsSubj [data-src]').forEach(b => b.onclick = () => {
@@ -4411,9 +4594,12 @@
       }
 
       if (tab === 'offline') {
+        const includeMathPack = isMathRepoEnabled();
         const bundles = [
           ...BOARDS.rrb.offlineBundles.map(x => ({ ...x, board: 'rrb' })),
           ...BOARDS.ssc.offlineBundles.map(x => ({ ...x, board: 'ssc' })),
+          ...(includeMathPack ? (BOARDS.rrb.mathOfflineBundles || []).map(x => ({ ...x, board: 'rrb' })) : []),
+          ...(includeMathPack ? (BOARDS.ssc.mathOfflineBundles || []).map(x => ({ ...x, board: 'ssc' })) : []),
         ];
         const hasSw = 'serviceWorker' in navigator && /^https?:$/i.test(location.protocol);
         const hasCaches = typeof caches !== 'undefined';
@@ -5240,15 +5426,14 @@
       const myAns = answers[k];
       const showCheck = (mode === 'solution' && (!reattemptInSol || !!solRevealed[k])) || (mode === 'practice' && !!checked[k]);
       const optsHtml = [0, 1, 2, 3].map(i => {
-        const oe = (q.o && q.o[i]) || '', oh = (q.oh && q.oh[i]) || '';
-        let body = lang === 'hi' ? sanitizeHtml(oh || oe) : (lang === 'both' && oh && oh !== oe ? `${sanitizeHtml(oe)}<span class="ohi">${sanitizeHtml(oh)}</span>` : sanitizeHtml(oe || oh));
+        const body = optionBodyHtml(q, i);
         let cls = 'cbt-opt';
         if (showCheck) { if (i === q.a) cls += ' correct'; else if (myAns === i) cls += ' wrong'; }
         else if (myAns === i) cls += ' selected';
         return `<button class="${cls}" data-oi="${i}" ${showCheck && mode==='solution' && !reattemptInSol ? 'disabled' : ''}><span class="radio"></span><span style="flex:1">${body}</span></button>`;
       }).join('');
 
-      const qImgHtml = q.qi ? `<img src="${esc(q.qi)}" alt="Question image">` : '';
+      const qImgHtml = q.qi ? `<img src="${esc(q.qi)}" alt="Question image" loading="lazy">` : '';
       const qTblHtml = q.qt ? renderTableHtml(q.qt) : '';
       const solHtml = showCheck ? `<div class="sol-box"><div class="lbl">Solution · ${myAns === q.a ? 'Correct ✓' : (myAns != null ? 'Incorrect ✗' : 'Unattempted')}</div><div>${formatLang(q.s, q.sh) || 'No solution provided.'}</div><div><button type="button" class="btn-sol-ai" id="solAiBtn">✨ Open AI Solution &amp; Facts Popup</button></div></div>` : '';
 
@@ -5876,11 +6061,17 @@
     if (desc.kind === 'mock') {
       const board = boardForTestDesc(desc);
       const bCfg = boardCfg(board);
+      const wantM = desc.subj === 'Math' || desc.subj === '__ALL__' || desc.eid === 'rrb-section-controller';
       await ensureExamwise(board);
-      const m = (window[bCfg.examGlobal] || []).find(x => x.z === desc.mockId && x.eid === desc.eid);
+      if (wantM) await ensureExamMath(board, true);
+      let m = getCombinedExamMocks(board).find(x => x.z === desc.mockId && x.eid === desc.eid);
+      if (!m && !wantM && isMathRepoEnabled()) {
+        await ensureExamMath(board, true);
+        m = getCombinedExamMocks(board).find(x => x.z === desc.mockId && x.eid === desc.eid);
+      }
       if (!m) return null;
       const meta = bCfg.exams.find(x => x.eid === desc.eid) || { name: desc.eid };
-      const qs = m.qs.filter(x => !desc.subj || x.sb === desc.subj).map(x => ({ ...x, _board: board, __ctx: meta.name + ' · ' + m.y }));
+      const qs = filterMockQsBySubj(m.qs, desc.subj).map(x => ({ ...x, _board: board, __ctx: meta.name + ' · ' + m.y }));
       if (!qs.length) return null;
       return {
         attKey: `mock:${m.z}:${desc.subj || 'all'}`,
@@ -5893,13 +6084,21 @@
     if (desc.kind === 'topic') {
       const board = boardForTestDesc(desc);
       const bCfg = boardCfg(board);
+      const wantM = desc.subj === 'Math' || desc.subj === '__ALL__' || desc.eid === 'rrb-section-controller';
       await ensureExamwise(board);
+      if (wantM) await ensureExamMath(board, true);
       const meta = bCfg.exams.find(x => x.eid === desc.eid) || { name: desc.eid };
-      const mocks = (window[bCfg.examGlobal] || []).filter(m => m.eid === desc.eid && (!desc.year || m.y === desc.year) && (!desc.tier || m.tr === desc.tier));
-      const qs = [];
-      for (const m of mocks) for (const x of m.qs) {
-        if (desc.subj && x.sb !== desc.subj) continue;
+      let mocks = getCombinedExamMocks(board).filter(m => m.eid === desc.eid && (!desc.year || m.y === desc.year) && (!desc.tier || m.tr === desc.tier));
+      let qs = [];
+      for (const m of mocks) for (const x of filterMockQsBySubj(m.qs, desc.subj)) {
         if ((x.tp || 'Miscellaneous') === desc.tp) qs.push({ ...x, _board: board, __ctx: m.t });
+      }
+      if (!qs.length && !wantM && isMathRepoEnabled()) {
+        await ensureExamMath(board, true);
+        mocks = getCombinedExamMocks(board).filter(m => m.eid === desc.eid && (!desc.year || m.y === desc.year) && (!desc.tier || m.tr === desc.tier));
+        for (const m of mocks) for (const x of filterMockQsBySubj(m.qs, desc.subj)) {
+          if ((x.tp || 'Miscellaneous') === desc.tp) qs.push({ ...x, _board: board, __ctx: m.t });
+        }
       }
       if (!qs.length) return null;
       return {
@@ -5912,9 +6111,15 @@
     }
     if (desc.kind === 'ch') {
       const board = boardForTestDesc(desc);
-      await ensureChapters(board);
-      const bank = getChapterQbank(board, desc.sb);
-      const qz = bank && Array.isArray(bank.quizzes) ? bank.quizzes.find(x => x.id === desc.qzId) : null;
+      const wantM = desc.sb === 'Math' || /-MATH/i.test(desc.qzId || '');
+      await ensureChapters(board, wantM);
+      let bank = getChapterQbank(board, desc.sb);
+      let qz = bank && Array.isArray(bank.quizzes) ? bank.quizzes.find(x => x.id === desc.qzId) : null;
+      if (!qz && !wantM && isMathRepoEnabled()) {
+        await ensureChapters(board, true);
+        bank = getChapterQbank(board, 'Math') || getChapterQbank(board, desc.sb);
+        qz = bank && Array.isArray(bank.quizzes) ? bank.quizzes.find(x => x.id === desc.qzId) : null;
+      }
       if (!qz) return null;
       const buildQs = qids => qids.map(id => bank.qbank[id] ? { ...bank.qbank[id], qid: id, _board: board, __ctx: `${qz.c} · ${qz.y}` } : null).filter(Boolean);
       const makeChBack = () => {
@@ -5940,12 +6145,23 @@
     }
     if (desc.kind === 'merged') {
       const scope = boardForTestDesc(desc);
-      await ensureChapters(scope);
-      const all = getMergedTopicIndex(scope);
-      let it = all.find(x => x.key === desc.key);
-      if (!it && desc.key) {
-        const norm = String(desc.key).replace(/^(?:GK|Science|Computer)::/i, '').toLowerCase();
-        it = all.find(x => x.key === norm || x.key.toLowerCase() === String(desc.key).toLowerCase());
+      const wantM = desc.subj === 'Math' || /^Math::/i.test(desc.key || '');
+      await ensureChapters(scope, wantM);
+      mergedTopicsCache[scope] = null;
+      let all = getMergedTopicIndex(scope);
+      const findMerged = list => {
+        let hit = list.find(x => x.key === desc.key);
+        if (!hit && desc.key) {
+          const norm = String(desc.key).replace(/^(?:GK|Science|Computer|Math)::/i, '').toLowerCase();
+          hit = list.find(x => x.key === norm || x.key.toLowerCase() === String(desc.key).toLowerCase());
+        }
+        return hit;
+      };
+      let it = findMerged(all);
+      if (!it && !wantM && isMathRepoEnabled()) {
+        await ensureChapters(scope, true);
+        mergedTopicsCache[scope] = null;
+        it = findMerged(getMergedTopicIndex(scope));
       }
       if (!it) return null;
       const qs = buildMergedTestQs(it);
@@ -6019,7 +6235,7 @@
     }
     if (desc.kind === 'search') {
       const bScope = (desc.board && (desc.board === 'both' || BOARDS[desc.board])) ? desc.board : activeBoard;
-      await ensureAllBanks(bScope);
+      await ensureAllBanks(bScope, desc.subj === 'Math');
       const hits = runGlobalSearch(desc.q || '', desc.subj || '', desc.src || '', bScope).slice(0, desc.limit || 50);
       if (!hits.length) return null;
       return {
@@ -6097,7 +6313,7 @@
         if (nav.chYr !== undefined) activeChYr = nav.chYr;
         if (nav.chFolder !== undefined) activeChFolder = nav.chFolder;
         browseShell('<div class="panel loading">Restoring previous view…</div>');
-        await ensureChapters(viewBoard);
+        await ensureChapters(viewBoard, nav.sb === 'Math' || nav.chSubj === 'Math');
         const qzBoard = quizBoardOf({ id: nav.qzId || '', sb: nav.sb });
         const banks = viewBoard === 'both'
           ? BOARDS.both.chBanks.filter(bk => bk.sb === nav.sb).map(bk => window[bk.globalKey]).filter(Boolean)

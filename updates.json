@@ -1,20 +1,27 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-02T13:54:09+05:30",
+  "updatedAt": "2026-12-02T14:26:05+05:30",
   "totals": {
     "rrbExamMocks": 318,
     "rrbExamQs": 12603,
+    "rrbExamMathMocks": 0,
+    "rrbExamMathQs": 0,
     "rrbChGK": 6359,
     "rrbChSci": 3494,
+    "rrbChMath": 0,
     "rrbChTotal": 9853,
     "sscExamMocks": 381,
     "sscExamQs": 9895,
+    "sscExamMathMocks": 0,
+    "sscExamMathQs": 0,
     "sscChGK": 11204,
     "sscChComp": 645,
+    "sscChMath": 0,
     "sscChTotal": 11849,
     "extraExamMocks": 0,
     "extraExamQs": 0,
-    "activeBoardsCount": 2
+    "activeBoardsCount": 2,
+    "mathEnabled": false
   },
   "catalogMeta": {
     "rrb": {
@@ -22,7 +29,7 @@
         {
           "eid": "ntpc-ug",
           "name": "RRB NTPC UG",
-          "sub": "GK / GA section intact (3,620 Qs)",
+          "sub": "GK / GA (3,620 Qs)",
           "icon": "🚆",
           "badge": "90 mocks",
           "locked": false,
@@ -32,7 +39,7 @@
         {
           "eid": "ntpcg",
           "name": "RRB NTPC Graduate Level",
-          "sub": "GK / GA section intact (2,990 Qs)",
+          "sub": "GK / GA (2,990 Qs)",
           "icon": "🎓",
           "badge": "74 mocks",
           "locked": false,
@@ -42,7 +49,7 @@
         {
           "eid": "group-d",
           "name": "RRB Group D",
-          "sub": "Dedicated GK (960) + Science (1,200) sections",
+          "sub": "GK (960) + Science (1,200)",
           "icon": "👥",
           "badge": "48 mocks",
           "locked": false,
@@ -52,7 +59,7 @@
         {
           "eid": "rrb-technician-gr3",
           "name": "RRB Technician Grade III",
-          "sub": "Dedicated GK (420) + Science (1,680) sections",
+          "sub": "GK (420) + Science (1,680)",
           "icon": "⚙️",
           "badge": "42 mocks",
           "locked": false,
@@ -62,7 +69,7 @@
         {
           "eid": "alp",
           "name": "RRB ALP",
-          "sub": "GK / GA section intact (628 Qs)",
+          "sub": "GK / GA (628 Qs)",
           "icon": "🛠️",
           "badge": "34 mocks",
           "locked": false,
@@ -72,7 +79,7 @@
         {
           "eid": "rrb-je",
           "name": "RRB JE",
-          "sub": "Dedicated GK (344) + Science (691) sections",
+          "sub": "GK (344) + Science (691)",
           "icon": "📐",
           "badge": "23 mocks",
           "locked": false,
@@ -82,7 +89,7 @@
         {
           "eid": "rrb-technician-gr1",
           "name": "RRB Technician Grade I",
-          "sub": "GK / GA section intact (70 Qs)",
+          "sub": "GK / GA (70 Qs)",
           "icon": "📡",
           "badge": "7 mocks",
           "locked": false,
@@ -92,9 +99,9 @@
         {
           "eid": "rrb-section-controller",
           "name": "RRB Section Controller",
-          "sub": "8 mocks · Math, Reasoning & English only",
+          "sub": "8 mocks · Math (Sync pending or click Maths)",
           "icon": "🚦",
-          "badge": "0 GK/Sci",
+          "badge": "Math Soon",
           "locked": true,
           "mockCount": 0,
           "qCount": 0
@@ -110,7 +117,7 @@
         {
           "eid": "cgl",
           "name": "SSC CGL",
-          "sub": "GK (3,550) + Computer (160) sections",
+          "sub": "GK (3,550) + Comp (160)",
           "icon": "🎓",
           "badge": "142 mocks",
           "locked": false,
@@ -120,7 +127,7 @@
         {
           "eid": "gd",
           "name": "SSC GD Constable",
-          "sub": "GK / GA section (1,200 Qs)",
+          "sub": "GK / GA (1,200 Qs)",
           "icon": "🛡️",
           "badge": "60 mocks",
           "locked": false,
@@ -130,7 +137,7 @@
         {
           "eid": "selection-post",
           "name": "SSC Selection Post",
-          "sub": "GK / GA section (1,400 Qs)",
+          "sub": "GK / GA (1,400 Qs)",
           "icon": "🪪",
           "badge": "56 mocks",
           "locked": false,
@@ -140,7 +147,7 @@
         {
           "eid": "chsl",
           "name": "SSC CHSL",
-          "sub": "GK (1,270) + Computer (15) sections",
+          "sub": "GK (1,270) + Comp (15)",
           "icon": "📓",
           "badge": "51 mocks",
           "locked": false,
@@ -150,7 +157,7 @@
         {
           "eid": "mts",
           "name": "SSC MTS",
-          "sub": "GK / GA section (900 Qs)",
+          "sub": "GK / GA (900 Qs)",
           "icon": "💼",
           "badge": "36 mocks",
           "locked": false,
@@ -160,7 +167,7 @@
         {
           "eid": "steno",
           "name": "SSC Stenographer",
-          "sub": "GK / GA section (1,000 Qs)",
+          "sub": "GK / GA (1,000 Qs)",
           "icon": "⌨️",
           "badge": "20 mocks",
           "locked": false,
@@ -170,7 +177,7 @@
         {
           "eid": "cpo",
           "name": "SSC CPO",
-          "sub": "GK / GA section (400 Qs)",
+          "sub": "GK / GA (400 Qs)",
           "icon": "🚓",
           "badge": "16 mocks",
           "locked": false,
@@ -273,8 +280,8 @@
   },
   "latest": {
     "version": 1,
-    "date": "2026-12-02T13:54:09+05:30",
-    "title": "All Boards Auto-Watch Active (RRB · SSC · IB · DSSSB · State)",
+    "date": "2026-12-02T14:26:05+05:30",
+    "title": "All Boards Watch & SVG/Math Image Engine Ready",
     "counts": {
       "newExams": 0,
       "newMocks": 0,
@@ -285,9 +292,9 @@
     "newMocks": [],
     "updatedTopics": [],
     "appChanges": [
-      "All-Boards Watcher active: monitors SSC, Railway (+ RPF/Station Master), IB, DSSSB & State every 12h",
-      "\"All Boards Merged\" view unifies GK, Science & Computer PYQs cleanly across every unlocked exam board",
-      "SVG Donut Result & Analysis dashboard with Attempt History, Potential Score & Topic/Question drawers"
+      "Added option images (option_image_1..4), SVG <use>/<tspan> geometry support & dark-mode SVG visibility",
+      "Offline SW runtime caching enabled for MathJax formulas & Maths figure images",
+      "All-Boards Watcher active: monitors SSC, Railway (+ RPF/Station Master), IB, DSSSB & State every 12h"
     ],
     "newQids": {
       "rrb": [],

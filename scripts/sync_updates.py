@@ -1,14 +1,21 @@
 #!/usr/bin/env python3
-"""Incremental multi-board upstream sync & delta-merge for MockMatrixHub -> GitHub Pages.
+"""Incremental multi-board & multi-subject sync + delta-merge for MockMatrixHub -> GitHub Pages.
 
-Watches ALL boards in `data/exams/boards.json` (`railway`, `ssc`, `ib`, `dsssb`, `state`, etc.):
+Watches ALL boards in `data/exams/boards.json` (`railway`, `ssc`, `ib`, `dsssb`, `state`, ...):
+- Non-Math bundles:
+    data-examwise.js / data-chapter-gk.js / data-chapter-sci.js
+    data-ssc-examwise.js / data-ssc-chapter-gk.js / data-ssc-chapter-comp.js
+- Lazy Maths companion bundles (full formulas, SVG geometry diagrams & option images):
+    data-examwise-math.js / data-chapter-math.js
+    data-ssc-examwise-math.js / data-ssc-chapter-math.js
+- Extra unlocked boards (`IB`, `DSSSB`, `State`, ...):
+    data-board-<id>.js
+
 1. Fetches only PUBLIC catalog JSONs (no auth) and compares against `catalog-snapshot.json`.
-2. Exits immediately (~3-5s) with zero Auth API calls when nothing changed.
-3. Whenever new boards unlock, new exams (`RPF SI`, `RRB Station Master`, `IB ACIO`,
-   `DSSSB ASO`, etc.) appear, new mocks publish, or chapter Qs increase, logs in via
-   MMH_EMAIL / MMH_PASSWORD, fetches ONLY the new/changed IDs, merges GK/Science/Computer
-   questions into the affected `data-*.js` bundles (`data-board-<id>.js` for extra boards),
-   updates `catalog-snapshot.json`, and bumps `updates.json`.
+2. Exits immediately (~3-5s) with zero Auth API calls when catalog is unchanged & Math is bootstrapped.
+3. On Math bootstrap or new exams/mocks/chapter Qs, logs in via MMH_EMAIL / MMH_PASSWORD,
+   fetches ONLY needed IDs, merges deltas cleanly into affected bundles, refreshes
+   `catalog-snapshot.json` & `updates.json`, and keeps external image CDN URLs intact.
 """
 import argparse
 import concurrent.futures
@@ -50,8 +57,6 @@ from build_railway_outputs import (  # noqa: E402
 from build_ssc_outputs import (  # noqa: E402
     SSC_EXAM_META,
     classify_ssc_question as classify_ssc_exam_q,
-    _norm_subject as norm_ssc_subj,
-    _norm_subtopic as norm_ssc_subtopic,
     _year_num,
 )
 
@@ -85,6 +90,33 @@ BOARD_DEFAULTS = {
     "ib": {"id": "ib", "label": "IB Exams", "short": "IB", "emoji": "🕵️"},
     "dsssb": {"id": "dsssb", "label": "DSSSB Exams", "short": "DSSSB", "emoji": "📋"},
     "state": {"id": "state", "label": "State Exams", "short": "State", "emoji": "🗺️"},
+}
+
+MATH_PREFIXES_LOWER = {
+    "age problems", "ages", "problems based on ages", "problems on ages",
+    "algebra", "average", "boat and stream", "compound interest (ci)",
+    "coordinate geometry", "data interpretation (di)", "data interpretation",
+    "decimal and fraction", "decimal and fractions", "fractions", "discount",
+    "elementary statistics", "statistics", "geometry", "height and distance",
+    "lcm and hcf", "hcf and lcm", "linear equations", "logarithms",
+    "mensuration", "mensuration (2d)", "mensuration (3d)",
+    "mixture and alligation", "number system", "partnership", "percentage",
+    "permutation and combination", "pipe and cistern", "pipes and cisterns",
+    "powers and exponents", "probability", "problems on trains",
+    "profit and loss", "progression", "quadratic equations",
+    "ratio and proportion", "set relation and function", "simple interest (si)",
+    "simplification", "simplification and approximation", "square and cube root",
+    "surds and indices", "time and work", "time speed and distance", "trigonometry",
+}
+
+REASONING_HINTS_LOWER = {
+    "analogy", "number analogy", "letter analogy", "word analogy", "coding & decoding",
+    "coding and decoding", "number series", "letter series", "alphanumeric series",
+    "letter & alphanumeric series", "missing number", "odd one out", "classification",
+    "syllogism", "venn diagram", "direction", "blood relation", "seating arrangement",
+    "order & ranking", "order and ranking", "dice", "cube", "non-verbal", "mirror image",
+    "paper folding", "counting figures", "mathematical operations", "statement & conclusion",
+    "clock & calendar", "calendar", "clock", "address/sentence matching",
 }
 
 
@@ -153,6 +185,15 @@ def _title_from_slug(eid: str, catalog_title: str | None = None) -> str:
     return s
 
 
+def _norm_chapter_subject(board: str, raw_subj: str) -> str:
+    s = (raw_subj or "").strip().lower()
+    if s in ("math", "maths", "mathematics", "quantitative aptitude"):
+        return "Math"
+    if board == "ssc":
+        return "Computer" if s == "computer" else "GK"
+    return "Science" if s == "science" else "GK"
+
+
 def _rrb_exam_mocks_and_catalog():
     rj = fetch_public_json(f"{SITE_URL}/data/exams/railway.json")
     exams = {}
@@ -215,7 +256,7 @@ def _rrb_chapter_catalog():
         default_cfg = d.get("config", {}).get("default", {})
         part_qs_default = int(default_cfg.get("partQs") or 25)
         yr_node = d.get(yr, {})
-        for subj in ("GK", "Science"):
+        for subj in ("GK", "Science", "Math"):
             subj_node = yr_node.get(subj, {})
             if not isinstance(subj_node, dict):
                 continue
@@ -269,7 +310,7 @@ def _ssc_catalog():
     mocks_list = collect_ssc_exam_mocks()
     mocks = {m["mock_id"]: m for m in mocks_list}
 
-    parts_list = collect_ssc_chapter_parts(("General Awareness", "Computer"))
+    parts_list = collect_ssc_chapter_parts(("General Awareness", "Computer", "Math"))
     meta_by_quiz = {}
     parts_by_quiz = defaultdict(list)
     for p in parts_list:
@@ -279,10 +320,10 @@ def _ssc_catalog():
             meta_by_quiz[qid] = {
                 "source": p["source"],
                 "exam_folder": p.get("exam_folder", ""),
-                "subject": norm_ssc_subj(p["subject"]),
+                "subject": _norm_chapter_subject("ssc", p["subject"]),
                 "year": str(p["year"]),
                 "group": p["group"],
-                "subtopic": norm_ssc_subtopic(p["subtopic"]),
+                "subtopic": p["subtopic"].strip() if p["subtopic"].strip().upper() != "ALL MIXED" else "All Mixed",
                 "quiz_id": qid,
                 "title": p["title"],
                 "type": p.get("type", "free"),
@@ -414,20 +455,12 @@ def fetch_public_snapshot():
         if bid in ("rrb", "ssc"):
             continue
         ex_map, mk_map = _extra_board_catalog(bid, boards_meta[bid])
-        extra_snap[bid] = {
-            "exams": ex_map,
-            "mocks": _compact_mocks_map(mk_map),
-            "chapters": {},
-        }
-        extra_raw[bid] = {
-            "exams": ex_map,
-            "mocks": mk_map,
-            "ch_parts": {},
-            "ch_meta": {},
-        }
+        extra_snap[bid] = {"exams": ex_map, "mocks": _compact_mocks_map(mk_map), "chapters": {}}
+        extra_raw[bid] = {"exams": ex_map, "mocks": mk_map, "ch_parts": {}, "ch_meta": {}}
 
     snapshot = {
         "generated_at": now_ist_iso(),
+        "mathEnabled": True,
         "boardsOrder": boards_order,
         "boardsMeta": boards_meta,
         "rrb": {
@@ -451,25 +484,25 @@ def fetch_public_snapshot():
 
 
 def _build_extra_exams_meta(bid: str, ex_list: list[dict], live_board_snap: dict):
-    counts = defaultdict(lambda: {"mocks": 0, "GK": 0, "Science": 0, "Computer": 0})
+    counts = defaultdict(lambda: {"mocks": 0, "GK": 0, "Science": 0, "Computer": 0, "Math": 0})
     for m in ex_list:
         eid = m["eid"]
         counts[eid]["mocks"] += 1
         for q in m.get("qs", []):
             sb = q.get("sb", "GK")
-            counts[eid][sb if sb in ("GK", "Science", "Computer") else "GK"] += 1
+            counts[eid][sb if sb in ("GK", "Science", "Computer", "Math") else "GK"] += 1
     live_ex = (live_board_snap or {}).get("exams", {})
     exams_meta = []
     for eid in sorted(counts.keys()):
         cnt = counts[eid]
         if cnt["mocks"] == 0:
             continue
-        tot_q = cnt["GK"] + cnt["Science"] + cnt["Computer"]
+        tot_q = cnt["GK"] + cnt["Science"] + cnt["Computer"] + cnt["Math"]
         name = _title_from_slug(eid, (live_ex.get(eid) or {}).get("title"))
         exams_meta.append({
             "eid": eid,
             "name": name,
-            "sub": f"GK / GA & Science intact ({tot_q:,} Qs)",
+            "sub": f"GK / Science / Math ({tot_q:,} Qs)",
             "icon": "📚",
             "badge": f"{cnt['mocks']} mocks",
             "locked": False,
@@ -479,15 +512,25 @@ def _build_extra_exams_meta(bid: str, ex_list: list[dict], live_board_snap: dict
     return exams_meta, len(ex_list), sum(len(m.get("qs", [])) for m in ex_list)
 
 
-def build_catalog_meta(repo_dir: str, rrb_ex, rrb_gk, rrb_sci, ssc_ex, ssc_gk, ssc_comp, extra_ex_map=None, live_snap=None) -> dict:
+def build_catalog_meta(
+    repo_dir: str,
+    rrb_ex, rrb_gk, rrb_sci, rrb_math_ch, rrb_ex_math,
+    ssc_ex, ssc_gk, ssc_comp, ssc_math_ch, ssc_ex_math,
+    extra_ex_map=None, live_snap=None,
+) -> dict:
     extra_ex_map = extra_ex_map or {}
-    rrb_counts = defaultdict(lambda: {"mocks": 0, "GK": 0, "Science": 0})
+    rrb_counts = defaultdict(lambda: {"mocks": 0, "GK": 0, "Science": 0, "mathMocks": 0, "Math": 0})
     for m in rrb_ex:
         eid = m["eid"]
         rrb_counts[eid]["mocks"] += 1
         for q in m.get("qs", []):
             sb = q.get("sb", "GK")
             rrb_counts[eid][sb if sb in ("GK", "Science") else "GK"] += 1
+    for m in rrb_ex_math:
+        eid = m["eid"]
+        if m.get("qs"):
+            rrb_counts[eid]["mathMocks"] += 1
+            rrb_counts[eid]["Math"] += len(m["qs"])
 
     rrb_order = ["ntpc-ug", "ntpcg", "group-d", "rrb-technician-gr3", "alp", "rrb-je", "rrb-technician-gr1", "rrb-section-controller"]
     for eid in sorted(rrb_counts.keys()):
@@ -501,31 +544,44 @@ def build_catalog_meta(repo_dir: str, rrb_ex, rrb_gk, rrb_sci, ssc_ex, ssc_gk, s
         tot_q = cnt["GK"] + cnt["Science"]
         meta = RRB_EXAM_META.get(eid) or {}
         name = meta.get("name") or _title_from_slug(eid, (rrb_live_ex.get(eid) or {}).get("title"))
-        if cnt["mocks"] == 0 and eid == "rrb-section-controller":
+        math_suffix = f" + Math ({cnt['Math']:,})" if cnt["Math"] else ""
+        if cnt["mocks"] == 0 and cnt["mathMocks"] > 0:
             rrb_exams_meta.append({
-                "eid": eid, "name": name, "sub": "8 mocks · Math, Reasoning & English only",
-                "icon": RRB_DEFAULT_ICONS.get(eid, "🚦"), "badge": "0 GK/Sci", "locked": True,
+                "eid": eid, "name": name, "sub": f"Math section intact ({cnt['Math']:,} Qs)",
+                "icon": RRB_DEFAULT_ICONS.get(eid, "🚦"), "badge": f"{cnt['mathMocks']} mocks",
+                "locked": False, "mockCount": cnt["mathMocks"], "qCount": cnt["Math"],
+            })
+        elif cnt["mocks"] == 0 and eid == "rrb-section-controller":
+            rrb_exams_meta.append({
+                "eid": eid, "name": name, "sub": "8 mocks · Math (Sync pending or click Maths)",
+                "icon": RRB_DEFAULT_ICONS.get(eid, "🚦"), "badge": "Math Soon", "locked": True,
                 "mockCount": 0, "qCount": 0,
             })
-        elif cnt["mocks"] > 0:
-            sub = (
-                f"Dedicated GK ({cnt['GK']:,}) + Science ({cnt['Science']:,}) sections"
+        elif cnt["mocks"] > 0 or cnt["mathMocks"] > 0:
+            base_sub = (
+                f"GK ({cnt['GK']:,}) + Science ({cnt['Science']:,})"
                 if (cnt["GK"] and cnt["Science"])
-                else f"GK / GA section intact ({tot_q:,} Qs)"
+                else f"GK / GA ({tot_q:,} Qs)"
             )
             rrb_exams_meta.append({
-                "eid": eid, "name": name, "sub": sub,
-                "icon": RRB_DEFAULT_ICONS.get(eid, "🚆"), "badge": f"{cnt['mocks']} mocks",
-                "locked": False, "mockCount": cnt["mocks"], "qCount": tot_q,
+                "eid": eid, "name": name, "sub": f"{base_sub}{math_suffix}",
+                "icon": RRB_DEFAULT_ICONS.get(eid, "🚆"), "badge": f"{max(cnt['mocks'], cnt['mathMocks'])} mocks",
+                "locked": False, "mockCount": max(cnt["mocks"], cnt["mathMocks"]), "qCount": tot_q + cnt["Math"],
             })
 
-    ssc_counts = defaultdict(lambda: {"mocks": 0, "GK": 0, "Computer": 0})
+    ssc_counts = defaultdict(lambda: {"mocks": 0, "GK": 0, "Computer": 0, "mathMocks": 0, "Math": 0})
     for m in ssc_ex:
         eid = m["eid"]
         ssc_counts[eid]["mocks"] += 1
         for q in m.get("qs", []):
             sb = q.get("sb", "GK")
             ssc_counts[eid][sb if sb in ("GK", "Computer") else "GK"] += 1
+    for m in ssc_ex_math:
+        eid = m["eid"]
+        if m.get("qs"):
+            ssc_counts[eid]["mathMocks"] += 1
+            ssc_counts[eid]["Math"] += len(m["qs"])
+
     ssc_order = ["cgl", "gd", "selection-post", "chsl", "mts", "steno", "cpo"]
     for eid in sorted(ssc_counts.keys()):
         if eid not in ssc_order:
@@ -535,33 +591,38 @@ def build_catalog_meta(repo_dir: str, rrb_ex, rrb_gk, rrb_sci, ssc_ex, ssc_gk, s
     ssc_exams_meta = []
     for eid in ssc_order:
         cnt = ssc_counts[eid]
-        if cnt["mocks"] == 0:
+        if cnt["mocks"] == 0 and cnt["mathMocks"] == 0:
             continue
         tot_q = cnt["GK"] + cnt["Computer"]
         meta = SSC_EXAM_META.get(eid) or {}
         name = meta.get("name") or _title_from_slug(eid, (ssc_live_ex.get(eid) or {}).get("title"))
-        sub = (
-            f"GK ({cnt['GK']:,}) + Computer ({cnt['Computer']:,}) sections"
+        math_suffix = f" + Math ({cnt['Math']:,})" if cnt["Math"] else ""
+        base_sub = (
+            f"GK ({cnt['GK']:,}) + Comp ({cnt['Computer']:,})"
             if (cnt["GK"] and cnt["Computer"])
-            else f"GK / GA section ({tot_q:,} Qs)"
+            else f"GK / GA ({tot_q:,} Qs)"
         )
         ssc_exams_meta.append({
-            "eid": eid, "name": name, "sub": sub,
-            "icon": SSC_DEFAULT_ICONS.get(eid, "🏛️"), "badge": f"{cnt['mocks']} mocks",
-            "locked": False, "mockCount": cnt["mocks"], "qCount": tot_q,
+            "eid": eid, "name": name, "sub": f"{base_sub}{math_suffix}",
+            "icon": SSC_DEFAULT_ICONS.get(eid, "🏛️"), "badge": f"{max(cnt['mocks'], cnt['mathMocks'])} mocks",
+            "locked": False, "mockCount": max(cnt["mocks"], cnt["mathMocks"]), "qCount": tot_q + cnt["Math"],
         })
 
-    rrb_ch_years = sorted({str(q["y"]) for b in (rrb_gk, rrb_sci) for q in b.get("quizzes", []) if q.get("y")}, reverse=True)
-    ssc_ch_years = sorted({str(q["y"]) for b in (ssc_gk, ssc_comp) for q in b.get("quizzes", []) if q.get("y")}, reverse=True)
+    rrb_ch_years = sorted({str(q["y"]) for b in (rrb_gk, rrb_sci, rrb_math_ch) for q in b.get("quizzes", []) if q.get("y")}, reverse=True)
+    ssc_ch_years = sorted({str(q["y"]) for b in (ssc_gk, ssc_comp, ssc_math_ch) for q in b.get("quizzes", []) if q.get("y")}, reverse=True)
 
     rrb_ex_q = sum(len(m.get("qs", [])) for m in rrb_ex)
+    rrb_ex_m_q = sum(len(m.get("qs", [])) for m in rrb_ex_math)
     rrb_gk_u = len(rrb_gk.get("qbank", {}))
     rrb_sci_u = len(rrb_sci.get("qbank", {}))
+    rrb_math_u = len(rrb_math_ch.get("qbank", {}))
+
     ssc_ex_q = sum(len(m.get("qs", [])) for m in ssc_ex)
+    ssc_ex_m_q = sum(len(m.get("qs", [])) for m in ssc_ex_math)
     ssc_gk_u = len(ssc_gk.get("qbank", {}))
     ssc_comp_u = len(ssc_comp.get("qbank", {}))
+    ssc_math_u = len(ssc_math_ch.get("qbank", {}))
 
-    # Build boardsList & dynamic extra board metadata for UI
     boards_meta_snap = (live_snap or {}).get("boardsMeta", {})
     boards_order = (live_snap or {}).get("boardsOrder") or ["ssc", "rrb"]
     boards_list = []
@@ -574,30 +635,19 @@ def build_catalog_meta(repo_dir: str, rrb_ex, rrb_gk, rrb_sci, ssc_ex, ssc_gk, s
         if bid == "rrb":
             up_rrb = [_title_from_slug(eid, info.get("title")) for eid, info in rrb_live_ex.items() if info.get("comingSoon")]
             boards_list.append({
-                "id": "rrb",
-                "label": bm.get("label", "Railway (RRB)"),
-                "short": "RRB",
-                "emoji": bm.get("emoji", "🚂"),
-                "comingSoon": False,
+                "id": "rrb", "label": bm.get("label", "Railway (RRB)"), "short": "RRB",
+                "emoji": bm.get("emoji", "🚂"), "comingSoon": False,
                 "examCount": sum(1 for e in rrb_exams_meta if not e["locked"]),
-                "mockCount": len(rrb_ex),
-                "qCount": rrb_ex_q,
-                "subtitle": bm.get("subtitle", "NTPC, Group D, ALP, RPF..."),
-                "upcomingExams": up_rrb,
+                "mockCount": len(rrb_ex), "qCount": rrb_ex_q + rrb_ex_m_q,
+                "subtitle": bm.get("subtitle", "NTPC, Group D, ALP, RPF..."), "upcomingExams": up_rrb,
             })
         elif bid == "ssc":
             up_ssc = [_title_from_slug(eid, info.get("title")) for eid, info in ssc_live_ex.items() if info.get("comingSoon")]
             boards_list.append({
-                "id": "ssc",
-                "label": bm.get("label", "SSC (CGL · CHSL · GD)"),
-                "short": "SSC",
-                "emoji": bm.get("emoji", "🏛️"),
-                "comingSoon": False,
-                "examCount": len(ssc_exams_meta),
-                "mockCount": len(ssc_ex),
-                "qCount": ssc_ex_q,
-                "subtitle": bm.get("subtitle", "CGL, CHSL, MTS, CPO, STENO, PHASE..."),
-                "upcomingExams": up_ssc,
+                "id": "ssc", "label": bm.get("label", "SSC (CGL · CHSL · GD)"), "short": "SSC",
+                "emoji": bm.get("emoji", "🏛️"), "comingSoon": False,
+                "examCount": len(ssc_exams_meta), "mockCount": len(ssc_ex), "qCount": ssc_ex_q + ssc_ex_m_q,
+                "subtitle": bm.get("subtitle", "CGL, CHSL, MTS, CPO, STENO, PHASE..."), "upcomingExams": up_ssc,
             })
         else:
             b_live = ((live_snap or {}).get("extra") or {}).get(bid, {})
@@ -611,18 +661,11 @@ def build_catalog_meta(repo_dir: str, rrb_ex, rrb_gk, rrb_sci, ssc_ex, ssc_gk, s
             extra_ex_mocks += mc
             extra_ex_qs += qc
             entry = {
-                "id": bid,
-                "label": bm.get("label") or _title_from_slug(bid, bm.get("title", bid)),
-                "short": bm.get("short") or bid.upper(),
-                "emoji": bm.get("emoji", "📚"),
-                "comingSoon": not has_live,
-                "examCount": len(ex_meta),
-                "mockCount": mc,
-                "qCount": qc,
-                "subtitle": bm.get("subtitle", ""),
-                "upcomingExams": up_list,
-                "examFile": fname,
-                "examGlobal": gname,
+                "id": bid, "label": bm.get("label") or _title_from_slug(bid, bm.get("title", bid)),
+                "short": bm.get("short") or bid.upper(), "emoji": bm.get("emoji", "📚"),
+                "comingSoon": not has_live, "examCount": len(ex_meta), "mockCount": mc, "qCount": qc,
+                "subtitle": bm.get("subtitle", ""), "upcomingExams": up_list,
+                "examFile": fname, "examGlobal": gname,
             }
             boards_list.append(entry)
             if has_live:
@@ -632,17 +675,24 @@ def build_catalog_meta(repo_dir: str, rrb_ex, rrb_gk, rrb_sci, ssc_ex, ssc_gk, s
         "totals": {
             "rrbExamMocks": len(rrb_ex),
             "rrbExamQs": rrb_ex_q,
+            "rrbExamMathMocks": len(rrb_ex_math),
+            "rrbExamMathQs": rrb_ex_m_q,
             "rrbChGK": rrb_gk_u,
             "rrbChSci": rrb_sci_u,
+            "rrbChMath": rrb_math_u,
             "rrbChTotal": rrb_gk_u + rrb_sci_u,
             "sscExamMocks": len(ssc_ex),
             "sscExamQs": ssc_ex_q,
+            "sscExamMathMocks": len(ssc_ex_math),
+            "sscExamMathQs": ssc_ex_m_q,
             "sscChGK": ssc_gk_u,
             "sscChComp": ssc_comp_u,
+            "sscChMath": ssc_math_u,
             "sscChTotal": ssc_gk_u + ssc_comp_u,
             "extraExamMocks": extra_ex_mocks,
             "extraExamQs": extra_ex_qs,
             "activeBoardsCount": sum(1 for b in boards_list if not b["comingSoon"]),
+            "mathEnabled": bool(rrb_math_u > 0 or ssc_math_u > 0 or rrb_ex_m_q > 0 or ssc_ex_m_q > 0),
         },
         "catalogMeta": {
             "rrb": {"exams": rrb_exams_meta, "chYears": rrb_ch_years or ["2025", "2024"]},
@@ -716,7 +766,31 @@ def classify_generic_exam_q(sname: str, tp: str) -> str | None:
     return None
 
 
-def _parse_exam_mock_to_viewer(board: str, meta: dict, d: dict, live_exams: dict) -> dict | None:
+def classify_math_exam_q(board: str, eid: str, sname: str, tp: str, idx_in_sec: int) -> str | None:
+    sec_u = (sname or "").strip().upper()
+    pref = tp.split(":", 1)[0].strip().lower() if ":" in (tp or "") else (tp or "").strip().lower()
+    if sec_u in ("MATH", "MATHS", "MATHEMATICS", "QUANTITATIVE APTITUDE", "QUANT", "ARITHMETIC", "NUMERICAL ABILITY", "NUMERICAL AND MATHEMATICAL ABILITY"):
+        return "Math"
+    if board == "ssc":
+        if eid == "mts" and "MATH" in sec_u:
+            if pref in MATH_PREFIXES_LOWER:
+                return "Math"
+            if idx_in_sec < 20 and pref not in REASONING_HINTS_LOWER:
+                return "Math"
+            return None
+        if eid == "chsl" and sec_u == "SECTION 1":
+            if pref in MATH_PREFIXES_LOWER:
+                return "Math"
+            if idx_in_sec < 30 and pref not in REASONING_HINTS_LOWER and (not pref or pref == "miscellaneous"):
+                return "Math"
+            return None
+    if sec_u in ("GENERAL", "TEST", "FULL LENGTH TESTS", "ALL", "PART-A", "PART A", "SECTION-A"):
+        if pref in MATH_PREFIXES_LOWER:
+            return "Math"
+    return None
+
+
+def _parse_exam_mock_sections(board: str, meta: dict, d: dict, live_exams: dict, subject_mode: str = "nonmath") -> dict | None:
     eid = meta["exam_id"]
     secs = d.get("sections", {})
     qdict = d.get("questions", {})
@@ -724,7 +798,7 @@ def _parse_exam_mock_to_viewer(board: str, meta: dict, d: dict, live_exams: dict
     seen = set()
     for sname, sbody in secs.items():
         qlist = sbody.get("questions", sbody) if isinstance(sbody, dict) else sbody
-        for item in qlist:
+        for idx_in_sec, item in enumerate(qlist):
             qid = item[1] if isinstance(item, list) else item
             if qid in seen:
                 continue
@@ -732,23 +806,23 @@ def _parse_exam_mock_to_viewer(board: str, meta: dict, d: dict, live_exams: dict
             if not qobj:
                 continue
             tp = (qobj.get("topic") or "").strip()
-            if board == "rrb":
-                subj = classify_rrb_exam_q(eid, sname, tp)
-                if not subj and eid not in RRB_EXAM_META:
-                    subj = classify_generic_exam_q(sname, tp)
-                fallback_tp = "General Awareness: RRB GK" if subj == "GK" else "General Science: RRB Science"
-                ex_name = (RRB_EXAM_META.get(eid) or {}).get("name") or _title_from_slug(eid, (live_exams.get(eid) or {}).get("title"))
-            elif board == "ssc":
-                subj = classify_ssc_exam_q(eid, sname, tp)
-                if not subj and eid not in SSC_EXAM_META:
-                    subj = classify_generic_exam_q(sname, tp)
-                fallback_tp = "Computer: Computer Knowledge" if subj == "Computer" else "General Awareness: SSC GK"
-                ex_name = (SSC_EXAM_META.get(eid) or {}).get("name") or _title_from_slug(eid, (live_exams.get(eid) or {}).get("title"))
+            if subject_mode == "math":
+                subj = classify_math_exam_q(board, eid, sname, tp, idx_in_sec)
+                fallback_tp = "Mathematics: Quantitative Aptitude"
             else:
-                subj = classify_generic_exam_q(sname, tp)
-                fallback_tp = f"General Awareness: {board.upper()} GK"
-                ex_name = _title_from_slug(eid, (live_exams.get(eid) or {}).get("title"))
-
+                if board == "rrb":
+                    subj = classify_rrb_exam_q(eid, sname, tp)
+                    if not subj and eid not in RRB_EXAM_META:
+                        subj = classify_generic_exam_q(sname, tp)
+                    fallback_tp = "General Awareness: RRB GK" if subj == "GK" else "General Science: RRB Science"
+                elif board == "ssc":
+                    subj = classify_ssc_exam_q(eid, sname, tp)
+                    if not subj and eid not in SSC_EXAM_META:
+                        subj = classify_generic_exam_q(sname, tp)
+                    fallback_tp = "Computer: Computer Knowledge" if subj == "Computer" else "General Awareness: SSC GK"
+                else:
+                    subj = classify_generic_exam_q(sname, tp)
+                    fallback_tp = f"General Awareness: {board.upper()} GK"
             if not subj:
                 continue
             seen.add(qid)
@@ -757,6 +831,14 @@ def _parse_exam_mock_to_viewer(board: str, meta: dict, d: dict, live_exams: dict
             mock_qs.append(row_to_viewer_q(row))
     if not mock_qs:
         return None
+
+    if board == "rrb":
+        ex_name = (RRB_EXAM_META.get(eid) or {}).get("name") or _title_from_slug(eid, (live_exams.get(eid) or {}).get("title"))
+    elif board == "ssc":
+        ex_name = (SSC_EXAM_META.get(eid) or {}).get("name") or _title_from_slug(eid, (live_exams.get(eid) or {}).get("title"))
+    else:
+        ex_name = _title_from_slug(eid, (live_exams.get(eid) or {}).get("title"))
+
     return {
         "eid": eid,
         "e": ex_name,
@@ -771,12 +853,12 @@ def _parse_exam_mock_to_viewer(board: str, meta: dict, d: dict, live_exams: dict
 
 def _parse_chapter_parts_to_quiz(board: str, parts_meta: list[dict], part_payloads: dict):
     meta0 = parts_meta[0]
-    subj = "Computer" if (board == "ssc" and norm_ssc_subj(meta0["subject"]) == "Computer") else (
-        "Science" if (board == "rrb" and meta0["subject"] == "Science") else "GK"
-    )
+    subj = _norm_chapter_subject(board, meta0["subject"])
     qid = meta0["quiz_id"]
     if board == "ssc":
-        sub = norm_ssc_subtopic(meta0["subtopic"])
+        sub = meta0["subtopic"].strip()
+        if sub.upper() == "ALL MIXED":
+            sub = "All Mixed"
         is_mixed = ("-ALL" in qid.upper()) or (sub.lower() == "all mixed")
     else:
         sub = meta0["subtopic"]
@@ -805,6 +887,8 @@ def _parse_chapter_parts_to_quiz(board: str, parts_meta: list[dict], part_payloa
                     "q": rec["q"], "qh": rec["q_hi"], "o": rec["o"], "oh": rec["o_hi"],
                     "a": rec["answer_index"], "s": rec["s"], "sh": rec["s_hi"], "tp": tp, "sb": subj,
                 }
+                if rec.get("option_images"):
+                    vq["oi"] = rec["option_images"]
                 if rec.get("question_image"):
                     vq["qi"] = rec["question_image"]
                 if rec.get("question_table"):
@@ -830,30 +914,53 @@ def run_sync(repo_dir: str, email: str, password: str, seed_snapshot: bool = Fal
     snap_path = os.path.join(repo_dir, "catalog-snapshot.json")
     upd_path = os.path.join(repo_dir, "updates.json")
 
-    print("Checking MockMatrixHub public catalogs (all boards)...", flush=True)
+    print("Checking MockMatrixHub public catalogs (all boards + Math)...", flush=True)
     live_snap, raw_cat = fetch_public_snapshot()
 
     rrb_ex_path = os.path.join(repo_dir, "data-examwise.js")
+    rrb_ex_math_path = os.path.join(repo_dir, "data-examwise-math.js")
     rrb_gk_path = os.path.join(repo_dir, "data-chapter-gk.js")
     rrb_sci_path = os.path.join(repo_dir, "data-chapter-sci.js")
+    rrb_math_ch_path = os.path.join(repo_dir, "data-chapter-math.js")
+
     ssc_ex_path = os.path.join(repo_dir, "data-ssc-examwise.js")
+    ssc_ex_math_path = os.path.join(repo_dir, "data-ssc-examwise-math.js")
     ssc_gk_path = os.path.join(repo_dir, "data-ssc-chapter-gk.js")
     ssc_comp_path = os.path.join(repo_dir, "data-ssc-chapter-comp.js")
+    ssc_math_ch_path = os.path.join(repo_dir, "data-ssc-chapter-math.js")
 
     rrb_ex = read_js_bundle(rrb_ex_path, [])
+    rrb_ex_math = read_js_bundle(rrb_ex_math_path, [])
     rrb_gk = read_js_bundle(rrb_gk_path, {"quizzes": [], "qbank": {}})
     rrb_sci = read_js_bundle(rrb_sci_path, {"quizzes": [], "qbank": {}})
+    rrb_math_ch = read_js_bundle(rrb_math_ch_path, {"quizzes": [], "qbank": {}})
+
     ssc_ex = read_js_bundle(ssc_ex_path, [])
+    ssc_ex_math = read_js_bundle(ssc_ex_math_path, [])
     ssc_gk = read_js_bundle(ssc_gk_path, {"quizzes": [], "qbank": {}})
     ssc_comp = read_js_bundle(ssc_comp_path, {"quizzes": [], "qbank": {}})
+    ssc_math_ch = read_js_bundle(ssc_math_ch_path, {"quizzes": [], "qbank": {}})
 
     extra_ex_map = {}
     for bid in (live_snap.get("extra") or {}).keys():
         fname, _ = extra_board_bundle_info(bid)
         extra_ex_map[bid] = read_js_bundle(os.path.join(repo_dir, fname), [])
 
+    math_bundles_ready = all([
+        os.path.exists(rrb_ex_math_path),
+        os.path.exists(rrb_math_ch_path),
+        os.path.exists(ssc_ex_math_path),
+        os.path.exists(ssc_math_ch_path),
+    ])
+
     if seed_snapshot or not os.path.exists(snap_path):
-        meta_block = build_catalog_meta(repo_dir, rrb_ex, rrb_gk, rrb_sci, ssc_ex, ssc_gk, ssc_comp, extra_ex_map, live_snap)
+        live_snap["mathEnabled"] = math_bundles_ready
+        meta_block = build_catalog_meta(
+            repo_dir,
+            rrb_ex, rrb_gk, rrb_sci, rrb_math_ch, rrb_ex_math,
+            ssc_ex, ssc_gk, ssc_comp, ssc_math_ch, ssc_ex_math,
+            extra_ex_map, live_snap,
+        )
         with open(snap_path, "w", encoding="utf-8") as f:
             json.dump(live_snap, f, ensure_ascii=False, indent=2)
         prev_upd = {}
@@ -864,15 +971,15 @@ def run_sync(repo_dir: str, email: str, password: str, seed_snapshot: bool = Fal
         latest = {
             "version": ver,
             "date": now_ist_iso(),
-            "title": "All Boards Auto-Watch Active (RRB · SSC · IB · DSSSB · State)",
+            "title": "All Boards Watch & SVG/Math Image Engine Ready",
             "counts": {"newExams": 0, "newMocks": 0, "newQuestions": 0, "updatedTopics": 0},
             "newExams": [],
             "newMocks": [],
             "updatedTopics": [],
             "appChanges": [
+                "Added option images (option_image_1..4), SVG <use>/<tspan> geometry support & dark-mode SVG visibility",
+                "Offline SW runtime caching enabled for MathJax formulas & Maths figure images",
                 "All-Boards Watcher active: monitors SSC, Railway (+ RPF/Station Master), IB, DSSSB & State every 12h",
-                "\"All Boards Merged\" view unifies GK, Science & Computer PYQs cleanly across every unlocked exam board",
-                "SVG Donut Result & Analysis dashboard with Attempt History, Potential Score & Topic/Question drawers",
             ],
             "newQids": {"rrb": [], "ssc": []},
             "updatedExamIds": {"rrb": [], "ssc": []},
@@ -886,24 +993,59 @@ def run_sync(repo_dir: str, email: str, password: str, seed_snapshot: bool = Fal
         }
         with open(upd_path, "w", encoding="utf-8") as f:
             json.dump(upd_payload, f, ensure_ascii=False, indent=2)
-        print(f"Seeded multi-board catalog-snapshot.json & updates.json (v{ver}).", flush=True)
+        print(f"Seeded catalog-snapshot.json (mathEnabled={math_bundles_ready}) & updates.json (v{ver}).", flush=True)
         return 0
 
     with open(snap_path, "r", encoding="utf-8") as f:
         old_snap = json.load(f)
 
     deltas = diff_catalog(old_snap, live_snap, force=force)
+
+    # Check if one-time Maths bootstrap is needed (creates Math chapter + Math exam-wise bundles)
+    need_math_bootstrap = (not old_snap.get("mathEnabled")) or (not math_bundles_ready)
+    math_bootstrap_jobs = {"rrb": {"mocks": set(), "chapters": {}}, "ssc": {"mocks": set(), "chapters": {}}}
+    if need_math_bootstrap:
+        existing_rrb_ch_ids = {q["id"] for q in rrb_math_ch.get("quizzes", [])}
+        existing_ssc_ch_ids = {q["id"] for q in ssc_math_ch.get("quizzes", [])}
+        existing_rrb_ex_mids = {m["z"] for m in rrb_ex_math}
+        existing_ssc_ex_mids = {m["z"] for m in ssc_ex_math}
+
+        for qid, meta in live_snap["rrb"]["chapters"].items():
+            if meta.get("subject") == "Math" and qid not in existing_rrb_ch_ids:
+                math_bootstrap_jobs["rrb"]["chapters"][qid] = list(meta.get("parts", []))
+        for qid, meta in live_snap["ssc"]["chapters"].items():
+            if meta.get("subject") == "Math" and qid not in existing_ssc_ch_ids:
+                math_bootstrap_jobs["ssc"]["chapters"][qid] = list(meta.get("parts", []))
+
+        if not os.path.exists(rrb_ex_math_path) or not existing_rrb_ex_mids:
+            for mid in live_snap["rrb"]["mocks"].keys():
+                if mid not in existing_rrb_ex_mids:
+                    math_bootstrap_jobs["rrb"]["mocks"].add(mid)
+        if not os.path.exists(ssc_ex_math_path) or not existing_ssc_ex_mids:
+            for mid, mm in live_snap["ssc"]["mocks"].items():
+                if mm.get("eid") == "steno":
+                    continue  # Steno is 100% Reasoning/GA/English (0 Math)
+                if mid not in existing_ssc_ex_mids:
+                    math_bootstrap_jobs["ssc"]["mocks"].add(mid)
+
+        # Merge bootstrap sets into fetch deltas cleanly (without duplicate fetches)
+        for b in ("rrb", "ssc"):
+            merged_mids = set(deltas[b]["mocks"]) | math_bootstrap_jobs[b]["mocks"]
+            deltas[b]["mocks"] = sorted(merged_mids)
+            for qid, parts in math_bootstrap_jobs[b]["chapters"].items():
+                if qid not in deltas[b]["chapters"]:
+                    deltas[b]["chapters"][qid] = parts
+
     n_mock_deltas = sum(len(deltas[b]["mocks"]) for b in ("rrb", "ssc")) + sum(len(v["mocks"]) for v in deltas["extra"].values())
     n_ch_deltas = sum(len(deltas[b]["chapters"]) for b in ("rrb", "ssc"))
     if n_mock_deltas == 0 and n_ch_deltas == 0:
-        # Refresh boardsList/upcoming metadata silently only if comingSoon titles changed
         if live_snap.get("boardsMeta") != old_snap.get("boardsMeta"):
             with open(snap_path, "w", encoding="utf-8") as f:
                 json.dump(live_snap, f, ensure_ascii=False, indent=2)
         print("Public catalog unchanged (0 deltas). Nothing to sync.", flush=True)
         return 0
 
-    print(f"Catalog delta detected: {n_mock_deltas} mocks, {n_ch_deltas} chapter quizzes.", flush=True)
+    print(f"Sync queue: {n_mock_deltas} mocks, {n_ch_deltas} chapter quizzes (math_bootstrap={need_math_bootstrap}).", flush=True)
     if not email or not password:
         print("ERROR: Changes detected on mockmatrixhub.in, but MMH_EMAIL / MMH_PASSWORD are missing!", file=sys.stderr)
         return 2
@@ -912,14 +1054,21 @@ def run_sync(repo_dir: str, email: str, password: str, seed_snapshot: bool = Fal
     tm.login()
     print("Authenticated OK with MockMatrixHub.", flush=True)
 
-    all_boards = ["rrb", "ssc", *list(deltas["extra"].keys())]
     before_eids = {
-        "rrb": {m["eid"] for m in rrb_ex if m.get("qs")},
-        "ssc": {m["eid"] for m in ssc_ex if m.get("qs")},
+        "rrb": {m["eid"] for m in rrb_ex if m.get("qs")} | {m["eid"] for m in rrb_ex_math if m.get("qs")},
+        "ssc": {m["eid"] for m in ssc_ex if m.get("qs")} | {m["eid"] for m in ssc_ex_math if m.get("qs")},
     }
     before_qids = {
-        "rrb": {q["qid"] for m in rrb_ex for q in m.get("qs", []) if q.get("qid")} | set(rrb_gk.get("qbank", {}).keys()) | set(rrb_sci.get("qbank", {}).keys()),
-        "ssc": {q["qid"] for m in ssc_ex for q in m.get("qs", []) if q.get("qid")} | set(ssc_gk.get("qbank", {}).keys()) | set(ssc_comp.get("qbank", {}).keys()),
+        "rrb": (
+            {q["qid"] for m in rrb_ex for q in m.get("qs", []) if q.get("qid")}
+            | {q["qid"] for m in rrb_ex_math for q in m.get("qs", []) if q.get("qid")}
+            | set(rrb_gk.get("qbank", {}).keys()) | set(rrb_sci.get("qbank", {}).keys()) | set(rrb_math_ch.get("qbank", {}).keys())
+        ),
+        "ssc": (
+            {q["qid"] for m in ssc_ex for q in m.get("qs", []) if q.get("qid")}
+            | {q["qid"] for m in ssc_ex_math for q in m.get("qs", []) if q.get("qid")}
+            | set(ssc_gk.get("qbank", {}).keys()) | set(ssc_comp.get("qbank", {}).keys()) | set(ssc_math_ch.get("qbank", {}).keys())
+        ),
     }
     for bid in deltas["extra"].keys():
         ex_l = extra_ex_map.get(bid, [])
@@ -955,37 +1104,46 @@ def run_sync(repo_dir: str, email: str, password: str, seed_snapshot: bool = Fal
         fetched_mocks = defaultdict(dict)
         fetched_ch = defaultdict(lambda: defaultdict(dict))
         fetch_errs = 0
-        with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
+        done_jobs = 0
+        with concurrent.futures.ThreadPoolExecutor(max_workers=12) as ex:
             futs = [ex.submit(fetch_job, *j) for j in jobs]
             for fut in concurrent.futures.as_completed(futs):
+                done_jobs += 1
                 kind, board, iid, part, data, err = fut.result()
                 if err or not data:
                     fetch_errs += 1
                     print(f"  WARN fetch failed ({board} {kind} {iid} {part or ''}): {err}", flush=True)
-                    continue
-                if kind == "mock":
+                elif kind == "mock":
                     fetched_mocks[board][iid] = data
                 else:
                     fetched_ch[board][iid][part] = data
+                if done_jobs % 150 == 0 or done_jobs == len(jobs):
+                    print(f"  Fetched {done_jobs}/{len(jobs)} items (errors={fetch_errs})", flush=True)
 
-        # Merge Exam-wise Mocks across rrb, ssc, and any unlocked extra boards
+        # Build exam-wise targets: both non-Math (main bundle) AND Math (lazy companion bundle) for rrb & ssc
         exam_targets = [
-            ("rrb", rrb_ex, "data-examwise.js", "MMH_EXAMWISE", raw_cat["rrb"]),
-            ("ssc", ssc_ex, "data-ssc-examwise.js", "MMH_SSC_EXAMWISE", raw_cat["ssc"]),
+            ("rrb", rrb_ex, "data-examwise.js", "MMH_EXAMWISE", raw_cat["rrb"], "nonmath", True),
+            ("rrb", rrb_ex_math, "data-examwise-math.js", "MMH_EXAMWISE_MATH", raw_cat["rrb"], "math", False),
+            ("ssc", ssc_ex, "data-ssc-examwise.js", "MMH_SSC_EXAMWISE", raw_cat["ssc"], "nonmath", True),
+            ("ssc", ssc_ex_math, "data-ssc-examwise-math.js", "MMH_SSC_EXAMWISE_MATH", raw_cat["ssc"], "math", False),
         ]
         for bid in deltas["extra"].keys():
             fname, gname = extra_board_bundle_info(bid)
             extra_ex_map.setdefault(bid, [])
-            exam_targets.append((bid, extra_ex_map[bid], fname, gname, raw_cat["extra"][bid]))
+            exam_targets.append((bid, extra_ex_map[bid], fname, gname, raw_cat["extra"][bid], "nonmath", True))
 
-        for board, ex_list, ex_file, ex_global, board_cat in exam_targets:
+        # Track whether mock came purely from Math-bootstrap so we don't duplicate existing non-math mocks
+        for board, ex_list, ex_file, ex_global, board_cat, s_mode, skip_boot_existing in exam_targets:
             if not fetched_mocks[board]:
                 continue
             by_z = {m["z"]: i for i, m in enumerate(ex_list)}
             changed_this_file = False
+            boot_set = math_bootstrap_jobs.get(board, {}).get("mocks", set())
             for mid, raw_d in fetched_mocks[board].items():
+                if skip_boot_existing and (mid in boot_set) and (mid in by_z):
+                    continue  # Already synced cleanly in GK/Sci/Comp file
                 meta = board_cat["mocks"][mid]
-                parsed = _parse_exam_mock_to_viewer(board, meta, raw_d, board_cat["exams"])
+                parsed = _parse_exam_mock_sections(board, meta, raw_d, board_cat["exams"], subject_mode=s_mode)
                 if not parsed:
                     continue
                 eid = parsed["eid"]
@@ -1015,21 +1173,24 @@ def run_sync(repo_dir: str, email: str, password: str, seed_snapshot: bool = Fal
                 elif old_qs_cnt == 0 or added_in_mock > 0:
                     mk = (board, eid)
                     rec = new_mocks_map.setdefault(mk, {"board": board, "eid": eid, "examName": parsed["e"], "addedMocks": 0, "addedQs": 0})
-                    rec["addedMocks"] += 1 if old_qs_cnt == 0 else 0
+                    if old_qs_cnt == 0 and s_mode == "nonmath":
+                        rec["addedMocks"] += 1
                     rec["addedQs"] += added_in_mock
                 if old_qs_cnt == 0 or added_in_mock > 0:
                     updated_exam_ids[board].add(eid)
 
-            if changed_this_file:
+            if changed_this_file or (s_mode == "math" and not os.path.exists(os.path.join(repo_dir, ex_file))):
                 ex_list.sort(key=lambda m: (m.get("eid", ""), m.get("tr", ""), -_year_num(m.get("y", "")), m.get("z", "")))
                 dirty_files[ex_file] = (ex_global, ex_list)
 
-        # Merge Chapter-wise Quizzes
+        # Merge Chapter-wise Quizzes (GK, Science, Computer, AND Math)
         ch_banks = {
             ("rrb", "GK"): ("data-chapter-gk.js", "MMH_CHAPTER_GK", rrb_gk),
             ("rrb", "Science"): ("data-chapter-sci.js", "MMH_CHAPTER_SCI", rrb_sci),
+            ("rrb", "Math"): ("data-chapter-math.js", "MMH_CHAPTER_MATH", rrb_math_ch),
             ("ssc", "GK"): ("data-ssc-chapter-gk.js", "MMH_SSC_CHAPTER_GK", ssc_gk),
             ("ssc", "Computer"): ("data-ssc-chapter-comp.js", "MMH_SSC_CHAPTER_COMP", ssc_comp),
+            ("ssc", "Math"): ("data-ssc-chapter-math.js", "MMH_SSC_CHAPTER_MATH", ssc_math_ch),
         }
         for board in ("rrb", "ssc"):
             for qid, part_payloads in fetched_ch[board].items():
@@ -1079,16 +1240,22 @@ def run_sync(repo_dir: str, email: str, password: str, seed_snapshot: bool = Fal
                     })
                     trec["addedQs"] += added_cnt
 
+    # Persist updated snapshot with mathEnabled flag
+    live_snap["mathEnabled"] = True
     with open(snap_path, "w", encoding="utf-8") as f:
         json.dump(live_snap, f, ensure_ascii=False, indent=2)
 
     bundle_paths = {
         "data-examwise.js": rrb_ex_path,
+        "data-examwise-math.js": rrb_ex_math_path,
         "data-chapter-gk.js": rrb_gk_path,
         "data-chapter-sci.js": rrb_sci_path,
+        "data-chapter-math.js": rrb_math_ch_path,
         "data-ssc-examwise.js": ssc_ex_path,
+        "data-ssc-examwise-math.js": ssc_ex_math_path,
         "data-ssc-chapter-gk.js": ssc_gk_path,
         "data-ssc-chapter-comp.js": ssc_comp_path,
+        "data-ssc-chapter-math.js": ssc_math_ch_path,
     }
     for bid in (live_snap.get("extra") or {}).keys():
         fname, _ = extra_board_bundle_info(bid)
@@ -1104,10 +1271,15 @@ def run_sync(repo_dir: str, email: str, password: str, seed_snapshot: bool = Fal
     total_new_qids = sum(len(v) for v in new_qids.values())
 
     if not dirty_files and not new_exams_list and not new_mocks_list and not updated_topics_list:
-        print("Catalog checked (no new GK/Science/Computer questions). Snapshot updated.", flush=True)
+        print("Catalog checked (no new relevant questions). Snapshot updated.", flush=True)
         return 0
 
-    meta_block = build_catalog_meta(repo_dir, rrb_ex, rrb_gk, rrb_sci, ssc_ex, ssc_gk, ssc_comp, extra_ex_map, live_snap)
+    meta_block = build_catalog_meta(
+        repo_dir,
+        rrb_ex, rrb_gk, rrb_sci, rrb_math_ch, rrb_ex_math,
+        ssc_ex, ssc_gk, ssc_comp, ssc_math_ch, ssc_ex_math,
+        extra_ex_map, live_snap,
+    )
     prev_upd = {}
     if os.path.exists(upd_path):
         with open(upd_path, "r", encoding="utf-8") as f:
@@ -1115,13 +1287,15 @@ def run_sync(repo_dir: str, email: str, password: str, seed_snapshot: bool = Fal
     new_ver = int(prev_upd.get("version") or 1) + 1
 
     parts_txt = []
+    if need_math_bootstrap:
+        parts_txt.append("Full Maths Added (RRB + SSC)")
     if new_exams_list:
         parts_txt.append(f"+{len(new_exams_list)} Exam{'s' if len(new_exams_list)!=1 else ''}")
     tot_new_mocks = sum(x["addedMocks"] for x in new_mocks_list) + sum(x["mocks"] for x in new_exams_list)
     if tot_new_mocks:
         parts_txt.append(f"+{tot_new_mocks} Mock{'s' if tot_new_mocks!=1 else ''}")
     if total_new_qids:
-        parts_txt.append(f"+{total_new_qids} New PYQs")
+        parts_txt.append(f"+{total_new_qids:,} New PYQs")
     headline = " · ".join(parts_txt) if parts_txt else "Question Bank Updated"
 
     out_new_qids = {"rrb": sorted(new_qids["rrb"])[:600], "ssc": sorted(new_qids["ssc"])[:600]}
@@ -1145,7 +1319,9 @@ def run_sync(repo_dir: str, email: str, password: str, seed_snapshot: bool = Fal
         "newExams": new_exams_list,
         "newMocks": new_mocks_list,
         "updatedTopics": updated_topics_list[:40],
-        "appChanges": [],
+        "appChanges": [
+            "Mathematics Chapter-wise + Exam-wise PYQs added across Railway & SSC with SVG diagrams & LaTeX"
+        ] if need_math_bootstrap else [],
         "newQids": out_new_qids,
         "updatedExamIds": out_upd_eids,
     }

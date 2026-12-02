@@ -1,4 +1,5 @@
-const CACHE_NAME = 'mmh-rrb-cache-v3';
+const CACHE_NAME = 'mmh-rrb-cache-v4';
+const RUNTIME_ASSET_CACHE = 'mmh-runtime-assets-v1';
 const CORE_SHELL = [
   './',
   './index.html',
@@ -11,6 +12,13 @@ const CORE_SHELL = [
   './ssc-summary.json',
   './updates.json',
 ];
+
+function isTrustedCdnAsset(url) {
+  if (url.origin === 'https://cdn.jsdelivr.net' && url.pathname.startsWith('/npm/mathjax@3/')) return true;
+  if (url.origin === 'https://raw.githubusercontent.com' && url.pathname.startsWith('/mockmatrixhub/mmhimg/')) return true;
+  if (url.origin === 'https://res.cloudinary.com' && url.pathname.startsWith('/mc6kb3uo/')) return true;
+  return false;
+}
 
 self.addEventListener('install', event => {
   event.waitUntil(
@@ -25,7 +33,11 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k.startsWith('mmh-rrb-cache-') && k !== CACHE_NAME).map(k => caches.delete(k)))
+      Promise.all(
+        keys
+          .filter(k => k.startsWith('mmh-rrb-cache-') && k !== CACHE_NAME && k !== RUNTIME_ASSET_CACHE)
+          .map(k => caches.delete(k))
+      )
     ).then(() => self.clients.claim())
   );
 });
@@ -34,7 +46,22 @@ self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET' || req.headers.has('range')) return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
+
+  if (url.origin !== self.location.origin) {
+    if (!isTrustedCdnAsset(url)) return;
+    event.respondWith(
+      caches.open(RUNTIME_ASSET_CACHE).then(async cache => {
+        const hit = await cache.match(req);
+        if (hit) return hit;
+        const resp = await fetch(req);
+        if (resp && (resp.ok || resp.type === 'opaque')) {
+          cache.put(req, resp.clone()).catch(() => {});
+        }
+        return resp;
+      })
+    );
+    return;
+  }
 
   // updates.json & summaries: network-first so new releases appear immediately
   if (/\/(updates|railway-summary|ssc-summary)\.json$/i.test(url.pathname)) {

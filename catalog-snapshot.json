@@ -1,5 +1,6 @@
 {
-  "generated_at": "2026-12-02T13:54:07+05:30",
+  "generated_at": "2026-12-02T14:26:03+05:30",
+  "mathEnabled": false,
   "boardsOrder": [
     "ssc",
     "rrb",
@@ -4752,6 +4753,469 @@
           "PART-2"
         ]
       },
+      "RRB-SUB-24-MATH-SIMPLIFICATION-AND-APPROXIMATION": {
+        "subject": "Math",
+        "year": "2024",
+        "group": "SIMPLIFICATION AND APPROXIMATION",
+        "subtopic": "SIMPLIFICATION AND APPROXIMATION",
+        "totalQs": 312,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10",
+          "PART-11",
+          "PART-12",
+          "PART-13"
+        ]
+      },
+      "RRB-SUB-24-MATH-NUMBER-SYSTEM": {
+        "subject": "Math",
+        "year": "2024",
+        "group": "NUMBER SYSTEM",
+        "subtopic": "NUMBER SYSTEM",
+        "totalQs": 256,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10",
+          "PART-11"
+        ]
+      },
+      "RRB-SUB-24-MATH-LCM-AND-HCF": {
+        "subject": "Math",
+        "year": "2024",
+        "group": "LCM AND HCF",
+        "subtopic": "LCM AND HCF",
+        "totalQs": 186,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8"
+        ]
+      },
+      "RRB-SUB-24-MATH-AVERAGE": {
+        "subject": "Math",
+        "year": "2024",
+        "group": "AVERAGE",
+        "subtopic": "AVERAGE",
+        "totalQs": 247,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10"
+        ]
+      },
+      "RRB-SUB-24-MATH-PERCENTAGE": {
+        "subject": "Math",
+        "year": "2024",
+        "group": "PERCENTAGE",
+        "subtopic": "PERCENTAGE",
+        "totalQs": 306,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10",
+          "PART-11",
+          "PART-12",
+          "PART-13"
+        ]
+      },
+      "RRB-SUB-24-MATH-RATIO-AND-PROPORTION": {
+        "subject": "Math",
+        "year": "2024",
+        "group": "RATIO AND PROPORTION",
+        "subtopic": "RATIO AND PROPORTION",
+        "totalQs": 327,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10",
+          "PART-11",
+          "PART-12",
+          "PART-13",
+          "PART-14"
+        ]
+      },
+      "RRB-SUB-24-MATH-PROFIT-AND-LOSS": {
+        "subject": "Math",
+        "year": "2024",
+        "group": "PROFIT AND LOSS",
+        "subtopic": "PROFIT AND LOSS",
+        "totalQs": 239,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10"
+        ]
+      },
+      "RRB-SUB-24-MATH-DISCOUNT": {
+        "subject": "Math",
+        "year": "2024",
+        "group": "DISCOUNT",
+        "subtopic": "DISCOUNT",
+        "totalQs": 237,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10"
+        ]
+      },
+      "RRB-SUB-24-MATH-SIMPLE-INTEREST-SI": {
+        "subject": "Math",
+        "year": "2024",
+        "group": "SIMPLE INTEREST (SI)",
+        "subtopic": "SIMPLE INTEREST (SI)",
+        "totalQs": 198,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8"
+        ]
+      },
+      "RRB-SUB-24-MATH-COMPOUND-INTEREST-CI": {
+        "subject": "Math",
+        "year": "2024",
+        "group": "COMPOUND INTEREST (CI)",
+        "subtopic": "COMPOUND INTEREST (CI)",
+        "totalQs": 95,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4"
+        ]
+      },
+      "RRB-SUB-24-MATH-PARTNERSHIP": {
+        "subject": "Math",
+        "year": "2024",
+        "group": "PARTNERSHIP",
+        "subtopic": "PARTNERSHIP",
+        "totalQs": 101,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5"
+        ]
+      },
+      "RRB-SUB-24-MATH-MIXTURE-AND-ALLIGATION": {
+        "subject": "Math",
+        "year": "2024",
+        "group": "MIXTURE AND ALLIGATION",
+        "subtopic": "MIXTURE AND ALLIGATION",
+        "totalQs": 7,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "RRB-SUB-24-MATH-TIME-AND-WORK": {
+        "subject": "Math",
+        "year": "2024",
+        "group": "TIME AND WORK",
+        "subtopic": "TIME AND WORK",
+        "totalQs": 147,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6"
+        ]
+      },
+      "RRB-SUB-24-MATH-TIME-SPEED-AND-DISTANCE": {
+        "subject": "Math",
+        "year": "2024",
+        "group": "TIME SPEED AND DISTANCE",
+        "subtopic": "TIME SPEED AND DISTANCE",
+        "totalQs": 190,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8"
+        ]
+      },
+      "RRB-SUB-24-MATH-PROBLEMS-ON-TRAINS": {
+        "subject": "Math",
+        "year": "2024",
+        "group": "PROBLEMS ON TRAINS",
+        "subtopic": "PROBLEMS ON TRAINS",
+        "totalQs": 54,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3"
+        ]
+      },
+      "RRB-SUB-24-MATH-PIPE-AND-CISTERN": {
+        "subject": "Math",
+        "year": "2024",
+        "group": "PIPE AND CISTERN",
+        "subtopic": "PIPE AND CISTERN",
+        "totalQs": 144,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6"
+        ]
+      },
+      "RRB-SUB-24-MATH-ALGEBRA": {
+        "subject": "Math",
+        "year": "2024",
+        "group": "ALGEBRA",
+        "subtopic": "ALGEBRA",
+        "totalQs": 335,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10",
+          "PART-11",
+          "PART-12",
+          "PART-13",
+          "PART-14"
+        ]
+      },
+      "RRB-SUB-24-MATH-PROGRESSION": {
+        "subject": "Math",
+        "year": "2024",
+        "group": "PROGRESSION",
+        "subtopic": "PROGRESSION",
+        "totalQs": 8,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "RRB-SUB-24-MATH-GEOMETRY": {
+        "subject": "Math",
+        "year": "2024",
+        "group": "GEOMETRY",
+        "subtopic": "GEOMETRY",
+        "totalQs": 195,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8"
+        ]
+      },
+      "RRB-SUB-24-MATH-MENSURATION-2D": {
+        "subject": "Math",
+        "year": "2024",
+        "group": "MENSURATION (2D)",
+        "subtopic": "MENSURATION (2D)",
+        "totalQs": 116,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5"
+        ]
+      },
+      "RRB-SUB-24-MATH-MENSURATION-3D": {
+        "subject": "Math",
+        "year": "2024",
+        "group": "MENSURATION (3D)",
+        "subtopic": "MENSURATION (3D)",
+        "totalQs": 226,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10"
+        ]
+      },
+      "RRB-SUB-24-MATH-TRIGONOMETRY": {
+        "subject": "Math",
+        "year": "2024",
+        "group": "TRIGONOMETRY",
+        "subtopic": "TRIGONOMETRY",
+        "totalQs": 122,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5"
+        ]
+      },
+      "RRB-SUB-24-MATH-HEIGHT-AND-DISTANCE": {
+        "subject": "Math",
+        "year": "2024",
+        "group": "HEIGHT AND DISTANCE",
+        "subtopic": "HEIGHT AND DISTANCE",
+        "totalQs": 34,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "RRB-SUB-24-MATH-COORDINATE-GEOMETRY": {
+        "subject": "Math",
+        "year": "2024",
+        "group": "COORDINATE GEOMETRY",
+        "subtopic": "COORDINATE GEOMETRY",
+        "totalQs": 12,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "RRB-SUB-24-MATH-DATA-INTERPRETATION-DI": {
+        "subject": "Math",
+        "year": "2024",
+        "group": "DATA INTERPRETATION (DI)",
+        "subtopic": "DATA INTERPRETATION (DI)",
+        "totalQs": 40,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "RRB-SUB-24-MATH-ELEMENTARY-STATISTICS": {
+        "subject": "Math",
+        "year": "2024",
+        "group": "ELEMENTARY STATISTICS",
+        "subtopic": "ELEMENTARY STATISTICS",
+        "totalQs": 168,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7"
+        ]
+      },
+      "RRB-SUB-24-MATH-PROBABILITY": {
+        "subject": "Math",
+        "year": "2024",
+        "group": "PROBABILITY",
+        "subtopic": "PROBABILITY",
+        "totalQs": 8,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "RRB-SUB-24-MATH-AGE-PROBLEMS": {
+        "subject": "Math",
+        "year": "2024",
+        "group": "AGE PROBLEMS",
+        "subtopic": "AGE PROBLEMS",
+        "totalQs": 93,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4"
+        ]
+      },
+      "RRB-SUB-24-MATH-BOAT-AND-STREAM": {
+        "subject": "Math",
+        "year": "2024",
+        "group": "BOAT AND STREAM",
+        "subtopic": "BOAT AND STREAM",
+        "totalQs": 32,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "RRB-SUB-24-MATH-PERMUTATION-AND-COMBINATION": {
+        "subject": "Math",
+        "year": "2024",
+        "group": "PERMUTATION AND COMBINATION",
+        "subtopic": "PERMUTATION AND COMBINATION",
+        "totalQs": 1,
+        "parts": [
+          "PART-1"
+        ]
+      },
       "RRB-SUB-25-GK-STATIC-GK-ALL-MIXED": {
         "subject": "GK",
         "year": "2025",
@@ -6601,6 +7065,429 @@
         "totalQs": 2,
         "parts": [
           "PART-1"
+        ]
+      },
+      "RRB-SUB-25-MATH-SIMPLIFICATION-AND-APPROXIMATION": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "SIMPLIFICATION AND APPROXIMATION",
+        "subtopic": "SIMPLIFICATION AND APPROXIMATION",
+        "totalQs": 231,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10"
+        ]
+      },
+      "RRB-SUB-25-MATH-NUMBER-SYSTEM": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "NUMBER SYSTEM",
+        "subtopic": "NUMBER SYSTEM",
+        "totalQs": 150,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6"
+        ]
+      },
+      "RRB-SUB-25-MATH-LCM-AND-HCF": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "LCM AND HCF",
+        "subtopic": "LCM AND HCF",
+        "totalQs": 128,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6"
+        ]
+      },
+      "RRB-SUB-25-MATH-AVERAGE": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "AVERAGE",
+        "subtopic": "AVERAGE",
+        "totalQs": 184,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8"
+        ]
+      },
+      "RRB-SUB-25-MATH-PERCENTAGE": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "PERCENTAGE",
+        "subtopic": "PERCENTAGE",
+        "totalQs": 206,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9"
+        ]
+      },
+      "RRB-SUB-25-MATH-RATIO-AND-PROPORTION": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "RATIO AND PROPORTION",
+        "subtopic": "RATIO AND PROPORTION",
+        "totalQs": 270,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10",
+          "PART-11"
+        ]
+      },
+      "RRB-SUB-25-MATH-PROFIT-AND-LOSS": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "PROFIT AND LOSS",
+        "subtopic": "PROFIT AND LOSS",
+        "totalQs": 226,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10"
+        ]
+      },
+      "RRB-SUB-25-MATH-DISCOUNT": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "DISCOUNT",
+        "subtopic": "DISCOUNT",
+        "totalQs": 184,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8"
+        ]
+      },
+      "RRB-SUB-25-MATH-SIMPLE-INTEREST-SI": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "SIMPLE INTEREST (SI)",
+        "subtopic": "SIMPLE INTEREST (SI)",
+        "totalQs": 125,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5"
+        ]
+      },
+      "RRB-SUB-25-MATH-COMPOUND-INTEREST-CI": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "COMPOUND INTEREST (CI)",
+        "subtopic": "COMPOUND INTEREST (CI)",
+        "totalQs": 116,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5"
+        ]
+      },
+      "RRB-SUB-25-MATH-PARTNERSHIP": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "PARTNERSHIP",
+        "subtopic": "PARTNERSHIP",
+        "totalQs": 78,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4"
+        ]
+      },
+      "RRB-SUB-25-MATH-MIXTURE-AND-ALLIGATION": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "MIXTURE AND ALLIGATION",
+        "subtopic": "MIXTURE AND ALLIGATION",
+        "totalQs": 35,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "RRB-SUB-25-MATH-TIME-AND-WORK": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "TIME AND WORK",
+        "subtopic": "TIME AND WORK",
+        "totalQs": 122,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5"
+        ]
+      },
+      "RRB-SUB-25-MATH-TIME-SPEED-AND-DISTANCE": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "TIME SPEED AND DISTANCE",
+        "subtopic": "TIME SPEED AND DISTANCE",
+        "totalQs": 145,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6"
+        ]
+      },
+      "RRB-SUB-25-MATH-PROBLEMS-ON-TRAINS": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "PROBLEMS ON TRAINS",
+        "subtopic": "PROBLEMS ON TRAINS",
+        "totalQs": 58,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3"
+        ]
+      },
+      "RRB-SUB-25-MATH-PIPE-AND-CISTERN": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "PIPE AND CISTERN",
+        "subtopic": "PIPE AND CISTERN",
+        "totalQs": 108,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5"
+        ]
+      },
+      "RRB-SUB-25-MATH-ALGEBRA": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "ALGEBRA",
+        "subtopic": "ALGEBRA",
+        "totalQs": 238,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10"
+        ]
+      },
+      "RRB-SUB-25-MATH-PROGRESSION": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "PROGRESSION",
+        "subtopic": "PROGRESSION",
+        "totalQs": 26,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "RRB-SUB-25-MATH-GEOMETRY": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "GEOMETRY",
+        "subtopic": "GEOMETRY",
+        "totalQs": 176,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8"
+        ]
+      },
+      "RRB-SUB-25-MATH-MENSURATION-2D": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "MENSURATION (2D)",
+        "subtopic": "MENSURATION (2D)",
+        "totalQs": 110,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5"
+        ]
+      },
+      "RRB-SUB-25-MATH-MENSURATION-3D": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "MENSURATION (3D)",
+        "subtopic": "MENSURATION (3D)",
+        "totalQs": 218,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9"
+        ]
+      },
+      "RRB-SUB-25-MATH-TRIGONOMETRY": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "TRIGONOMETRY",
+        "subtopic": "TRIGONOMETRY",
+        "totalQs": 98,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4"
+        ]
+      },
+      "RRB-SUB-25-MATH-HEIGHT-AND-DISTANCE": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "HEIGHT AND DISTANCE",
+        "subtopic": "HEIGHT AND DISTANCE",
+        "totalQs": 33,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "RRB-SUB-25-MATH-COORDINATE-GEOMETRY": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "COORDINATE GEOMETRY",
+        "subtopic": "COORDINATE GEOMETRY",
+        "totalQs": 10,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "RRB-SUB-25-MATH-DATA-INTERPRETATION-DI": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "DATA INTERPRETATION (DI)",
+        "subtopic": "DATA INTERPRETATION (DI)",
+        "totalQs": 43,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "RRB-SUB-25-MATH-ELEMENTARY-STATISTICS": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "ELEMENTARY STATISTICS",
+        "subtopic": "ELEMENTARY STATISTICS",
+        "totalQs": 204,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9"
+        ]
+      },
+      "RRB-SUB-25-MATH-PROBABILITY": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "PROBABILITY",
+        "subtopic": "PROBABILITY",
+        "totalQs": 22,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "RRB-SUB-25-MATH-AGE-PROBLEMS": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "AGE PROBLEMS",
+        "subtopic": "AGE PROBLEMS",
+        "totalQs": 89,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4"
+        ]
+      },
+      "RRB-SUB-25-MATH-BOAT-AND-STREAM": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "BOAT AND STREAM",
+        "subtopic": "BOAT AND STREAM",
+        "totalQs": 27,
+        "parts": [
+          "PART-1",
+          "PART-2"
         ]
       }
     }
@@ -10972,6 +11859,272 @@
           "PART-1"
         ]
       },
+      "SSC-SUB-26-MATH-SIMPLIFICATION-AND-APPROXIMATION": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "SIMPLIFICATION AND APPROXIMATION",
+        "subtopic": "SIMPLIFICATION AND APPROXIMATION",
+        "totalQs": 54,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3"
+        ]
+      },
+      "SSC-SUB-26-MATH-NUMBER-SYSTEM": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "NUMBER SYSTEM",
+        "subtopic": "NUMBER SYSTEM",
+        "totalQs": 50,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-MATH-LCM-AND-HCF": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "LCM AND HCF",
+        "subtopic": "LCM AND HCF",
+        "totalQs": 5,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-MATH-AVERAGE": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "AVERAGE",
+        "subtopic": "AVERAGE",
+        "totalQs": 21,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-MATH-PERCENTAGE": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "PERCENTAGE",
+        "subtopic": "PERCENTAGE",
+        "totalQs": 19,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-MATH-RATIO-AND-PROPORTION": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "RATIO AND PROPORTION",
+        "subtopic": "RATIO AND PROPORTION",
+        "totalQs": 19,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-MATH-PROFIT-AND-LOSS": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "PROFIT AND LOSS",
+        "subtopic": "PROFIT AND LOSS",
+        "totalQs": 25,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-MATH-DISCOUNT": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "DISCOUNT",
+        "subtopic": "DISCOUNT",
+        "totalQs": 31,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-MATH-SIMPLE-INTEREST-SI": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "SIMPLE INTEREST (SI)",
+        "subtopic": "SIMPLE INTEREST (SI)",
+        "totalQs": 16,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-MATH-COMPOUND-INTEREST-CI": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "COMPOUND INTEREST (CI)",
+        "subtopic": "COMPOUND INTEREST (CI)",
+        "totalQs": 18,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-MATH-PARTNERSHIP": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "PARTNERSHIP",
+        "subtopic": "PARTNERSHIP",
+        "totalQs": 15,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-MATH-MIXTURE-AND-ALLIGATION": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "MIXTURE AND ALLIGATION",
+        "subtopic": "MIXTURE AND ALLIGATION",
+        "totalQs": 29,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-MATH-TIME-AND-WORK": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "TIME AND WORK",
+        "subtopic": "TIME AND WORK",
+        "totalQs": 38,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-MATH-TIME-SPEED-AND-DISTANCE": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "TIME SPEED AND DISTANCE",
+        "subtopic": "TIME SPEED AND DISTANCE",
+        "totalQs": 25,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-MATH-BOAT-AND-STREAM": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "BOAT AND STREAM",
+        "subtopic": "BOAT AND STREAM",
+        "totalQs": 2,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-MATH-PROBLEMS-ON-TRAINS": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "PROBLEMS ON TRAINS",
+        "subtopic": "PROBLEMS ON TRAINS",
+        "totalQs": 1,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-MATH-PIPE-AND-CISTERN": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "PIPE AND CISTERN",
+        "subtopic": "PIPE AND CISTERN",
+        "totalQs": 1,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-MATH-ALGEBRA": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "ALGEBRA",
+        "subtopic": "ALGEBRA",
+        "totalQs": 56,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3"
+        ]
+      },
+      "SSC-SUB-26-MATH-PROGRESSION": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "PROGRESSION",
+        "subtopic": "PROGRESSION",
+        "totalQs": 4,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-MATH-GEOMETRY": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "GEOMETRY",
+        "subtopic": "GEOMETRY",
+        "totalQs": 58,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3"
+        ]
+      },
+      "SSC-SUB-26-MATH-MENSURATION-2D": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "MENSURATION (2D)",
+        "subtopic": "MENSURATION (2D)",
+        "totalQs": 58,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3"
+        ]
+      },
+      "SSC-SUB-26-MATH-MENSURATION-3D": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "MENSURATION (3D)",
+        "subtopic": "MENSURATION (3D)",
+        "totalQs": 77,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4"
+        ]
+      },
+      "SSC-SUB-26-MATH-TRIGONOMETRY": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "TRIGONOMETRY",
+        "subtopic": "TRIGONOMETRY",
+        "totalQs": 39,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-MATH-HEIGHT-AND-DISTANCE": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "HEIGHT AND DISTANCE",
+        "subtopic": "HEIGHT AND DISTANCE",
+        "totalQs": 10,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-MATH-COORDINATE-GEOMETRY": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "COORDINATE GEOMETRY",
+        "subtopic": "COORDINATE GEOMETRY",
+        "totalQs": 4,
+        "parts": [
+          "PART-1"
+        ]
+      },
       "SSC-SUB-25-GA-STG-SPORTS-STATIC-AND-CURRENT": {
         "subject": "GK",
         "year": "2025",
@@ -12716,6 +13869,491 @@
           "PART-1"
         ]
       },
+      "SSC-SUB-25-MATH-PERCENTAGE": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "PERCENTAGE",
+        "subtopic": "PERCENTAGE",
+        "totalQs": 260,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10"
+        ]
+      },
+      "SSC-SUB-25-MATH-RATIO-AND-PROPORTION": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "RATIO AND PROPORTION",
+        "subtopic": "RATIO AND PROPORTION",
+        "totalQs": 206,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8"
+        ]
+      },
+      "SSC-SUB-25-MATH-PROFIT-AND-LOSS": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "PROFIT AND LOSS",
+        "subtopic": "PROFIT AND LOSS",
+        "totalQs": 241,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10"
+        ]
+      },
+      "SSC-SUB-25-MATH-DISCOUNT": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "DISCOUNT",
+        "subtopic": "DISCOUNT",
+        "totalQs": 258,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10"
+        ]
+      },
+      "SSC-SUB-25-MATH-SIMPLE-INTEREST-SI": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "SIMPLE INTEREST (SI)",
+        "subtopic": "SIMPLE INTEREST (SI)",
+        "totalQs": 181,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7"
+        ]
+      },
+      "SSC-SUB-25-MATH-COMPOUND-INTEREST-CI": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "COMPOUND INTEREST (CI)",
+        "subtopic": "COMPOUND INTEREST (CI)",
+        "totalQs": 103,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4"
+        ]
+      },
+      "SSC-SUB-25-MATH-MIXTURE-AND-ALLIGATION": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "MIXTURE AND ALLIGATION",
+        "subtopic": "MIXTURE AND ALLIGATION",
+        "totalQs": 153,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6"
+        ]
+      },
+      "SSC-SUB-25-MATH-AVERAGE": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "AVERAGE",
+        "subtopic": "AVERAGE",
+        "totalQs": 312,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10",
+          "PART-11",
+          "PART-12"
+        ]
+      },
+      "SSC-SUB-25-MATH-TIME-SPEED-AND-DISTANCE": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "TIME SPEED AND DISTANCE",
+        "subtopic": "TIME SPEED AND DISTANCE",
+        "totalQs": 210,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8"
+        ]
+      },
+      "SSC-SUB-25-MATH-PROBLEMS-ON-TRAINS": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "PROBLEMS ON TRAINS",
+        "subtopic": "PROBLEMS ON TRAINS",
+        "totalQs": 86,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3"
+        ]
+      },
+      "SSC-SUB-25-MATH-TIME-AND-WORK": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "TIME AND WORK",
+        "subtopic": "TIME AND WORK",
+        "totalQs": 245,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10"
+        ]
+      },
+      "SSC-SUB-25-MATH-PIPE-AND-CISTERN": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "PIPE AND CISTERN",
+        "subtopic": "PIPE AND CISTERN",
+        "totalQs": 31,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-25-MATH-BOAT-AND-STREAM": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "BOAT AND STREAM",
+        "subtopic": "BOAT AND STREAM",
+        "totalQs": 16,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-25-MATH-NUMBER-SYSTEM": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "NUMBER SYSTEM",
+        "subtopic": "NUMBER SYSTEM",
+        "totalQs": 218,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9"
+        ]
+      },
+      "SSC-SUB-25-MATH-LCM-AND-HCF": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "LCM AND HCF",
+        "subtopic": "LCM AND HCF",
+        "totalQs": 98,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4"
+        ]
+      },
+      "SSC-SUB-25-MATH-SIMPLIFICATION-AND-APPROXIMATION": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "SIMPLIFICATION AND APPROXIMATION",
+        "subtopic": "SIMPLIFICATION AND APPROXIMATION",
+        "totalQs": 571,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10",
+          "PART-11",
+          "PART-12",
+          "PART-13",
+          "PART-14",
+          "PART-15",
+          "PART-16",
+          "PART-17",
+          "PART-18",
+          "PART-19",
+          "PART-20",
+          "PART-21",
+          "PART-22",
+          "PART-23"
+        ]
+      },
+      "SSC-SUB-25-MATH-ALGEBRA": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "ALGEBRA",
+        "subtopic": "ALGEBRA",
+        "totalQs": 167,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7"
+        ]
+      },
+      "SSC-SUB-25-MATH-TRIGONOMETRY": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "TRIGONOMETRY",
+        "subtopic": "TRIGONOMETRY",
+        "totalQs": 277,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10",
+          "PART-11"
+        ]
+      },
+      "SSC-SUB-25-MATH-HEIGHT-AND-DISTANCE": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "HEIGHT AND DISTANCE",
+        "subtopic": "HEIGHT AND DISTANCE",
+        "totalQs": 64,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-25-MATH-GEOMETRY": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "GEOMETRY",
+        "subtopic": "GEOMETRY",
+        "totalQs": 565,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10",
+          "PART-11",
+          "PART-12",
+          "PART-13",
+          "PART-14",
+          "PART-15",
+          "PART-16",
+          "PART-17",
+          "PART-18",
+          "PART-19",
+          "PART-20",
+          "PART-21",
+          "PART-22",
+          "PART-23"
+        ]
+      },
+      "SSC-SUB-25-MATH-MENSURATION-2D": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "MENSURATION (2D)",
+        "subtopic": "MENSURATION (2D)",
+        "totalQs": 421,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10",
+          "PART-11",
+          "PART-12",
+          "PART-13",
+          "PART-14",
+          "PART-15",
+          "PART-16",
+          "PART-17"
+        ]
+      },
+      "SSC-SUB-25-MATH-MENSURATION-3D": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "MENSURATION (3D)",
+        "subtopic": "MENSURATION (3D)",
+        "totalQs": 512,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10",
+          "PART-11",
+          "PART-12",
+          "PART-13",
+          "PART-14",
+          "PART-15",
+          "PART-16",
+          "PART-17",
+          "PART-18",
+          "PART-19",
+          "PART-20"
+        ]
+      },
+      "SSC-SUB-25-MATH-COORDINATE-GEOMETRY": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "COORDINATE GEOMETRY",
+        "subtopic": "COORDINATE GEOMETRY",
+        "totalQs": 120,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5"
+        ]
+      },
+      "SSC-SUB-25-MATH-DATA-INTERPRETATION-DI": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "DATA INTERPRETATION (DI)",
+        "subtopic": "DATA INTERPRETATION (DI)",
+        "totalQs": 101,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4"
+        ]
+      },
+      "SSC-SUB-25-MATH-PARTNERSHIP": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "PARTNERSHIP",
+        "subtopic": "PARTNERSHIP",
+        "totalQs": 101,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4"
+        ]
+      },
+      "SSC-SUB-25-MATH-PROGRESSION": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "PROGRESSION",
+        "subtopic": "PROGRESSION",
+        "totalQs": 40,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-25-MATH-ELEMENTARY-STATISTICS": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "ELEMENTARY STATISTICS",
+        "subtopic": "ELEMENTARY STATISTICS",
+        "totalQs": 19,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-25-MATH-PERMUTATION-AND-COMBINATION": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "PERMUTATION AND COMBINATION",
+        "subtopic": "PERMUTATION AND COMBINATION",
+        "totalQs": 15,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-25-MATH-PROBABILITY": {
+        "subject": "Math",
+        "year": "2025",
+        "group": "PROBABILITY",
+        "subtopic": "PROBABILITY",
+        "totalQs": 9,
+        "parts": [
+          "PART-1"
+        ]
+      },
       "SSC-SUB-26-SELECTION-POST-GA-STG-ALL": {
         "subject": "GK",
         "year": "2026",
@@ -13828,6 +15466,272 @@
         "group": "Current Affairs",
         "subtopic": "Miscellaneous",
         "totalQs": 1,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-MATH-SIMPLIFICATION-AND-APPROXIMATION": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "SIMPLIFICATION AND APPROXIMATION",
+        "subtopic": "SIMPLIFICATION AND APPROXIMATION",
+        "totalQs": 48,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-MATH-NUMBER-SYSTEM": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "NUMBER SYSTEM",
+        "subtopic": "NUMBER SYSTEM",
+        "totalQs": 57,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-MATH-LCM-AND-HCF": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "LCM AND HCF",
+        "subtopic": "LCM AND HCF",
+        "totalQs": 5,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-MATH-AVERAGE": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "AVERAGE",
+        "subtopic": "AVERAGE",
+        "totalQs": 21,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-MATH-PERCENTAGE": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "PERCENTAGE",
+        "subtopic": "PERCENTAGE",
+        "totalQs": 18,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-MATH-RATIO-AND-PROPORTION": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "RATIO AND PROPORTION",
+        "subtopic": "RATIO AND PROPORTION",
+        "totalQs": 19,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-MATH-PROFIT-AND-LOSS": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "PROFIT AND LOSS",
+        "subtopic": "PROFIT AND LOSS",
+        "totalQs": 25,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-MATH-DISCOUNT": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "DISCOUNT",
+        "subtopic": "DISCOUNT",
+        "totalQs": 31,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-MATH-SIMPLE-INTEREST-SI": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "SIMPLE INTEREST (SI)",
+        "subtopic": "SIMPLE INTEREST (SI)",
+        "totalQs": 16,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-MATH-COMPOUND-INTEREST-CI": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "COMPOUND INTEREST (CI)",
+        "subtopic": "COMPOUND INTEREST (CI)",
+        "totalQs": 18,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-MATH-PARTNERSHIP": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "PARTNERSHIP",
+        "subtopic": "PARTNERSHIP",
+        "totalQs": 15,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-MATH-MIXTURE-AND-ALLIGATION": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "MIXTURE AND ALLIGATION",
+        "subtopic": "MIXTURE AND ALLIGATION",
+        "totalQs": 29,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-MATH-TIME-AND-WORK": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "TIME AND WORK",
+        "subtopic": "TIME AND WORK",
+        "totalQs": 38,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-MATH-TIME-SPEED-AND-DISTANCE": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "TIME SPEED AND DISTANCE",
+        "subtopic": "TIME SPEED AND DISTANCE",
+        "totalQs": 24,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-MATH-BOAT-AND-STREAM": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "BOAT AND STREAM",
+        "subtopic": "BOAT AND STREAM",
+        "totalQs": 2,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-MATH-PROBLEMS-ON-TRAINS": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "PROBLEMS ON TRAINS",
+        "subtopic": "PROBLEMS ON TRAINS",
+        "totalQs": 2,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-MATH-PIPE-AND-CISTERN": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "PIPE AND CISTERN",
+        "subtopic": "PIPE AND CISTERN",
+        "totalQs": 1,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-MATH-ALGEBRA": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "ALGEBRA",
+        "subtopic": "ALGEBRA",
+        "totalQs": 53,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-MATH-PROGRESSION": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "PROGRESSION",
+        "subtopic": "PROGRESSION",
+        "totalQs": 5,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-MATH-GEOMETRY": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "GEOMETRY",
+        "subtopic": "GEOMETRY",
+        "totalQs": 59,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-MATH-MENSURATION-2D": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "MENSURATION (2D)",
+        "subtopic": "MENSURATION (2D)",
+        "totalQs": 59,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-MATH-MENSURATION-3D": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "MENSURATION (3D)",
+        "subtopic": "MENSURATION (3D)",
+        "totalQs": 78,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-MATH-TRIGONOMETRY": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "TRIGONOMETRY",
+        "subtopic": "TRIGONOMETRY",
+        "totalQs": 38,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-MATH-HEIGHT-AND-DISTANCE": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "HEIGHT AND DISTANCE",
+        "subtopic": "HEIGHT AND DISTANCE",
+        "totalQs": 10,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-MATH-COORDINATE-GEOMETRY": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "COORDINATE GEOMETRY",
+        "subtopic": "COORDINATE GEOMETRY",
+        "totalQs": 4,
         "parts": [
           "PART-1"
         ]
@@ -16438,6 +18342,327 @@
         "group": "Current Affairs",
         "subtopic": "Defence News",
         "totalQs": 3,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-CGL-MATH-SIMPLIFICATION-AND-APPROXIMATION": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "Simplification and Approximation",
+        "subtopic": "Simplification and Approximation",
+        "totalQs": 80,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4"
+        ]
+      },
+      "SSC-SUB-26-CGL-MATH-NUMBER-SYSTEM": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "Number System",
+        "subtopic": "Number System",
+        "totalQs": 42,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-CGL-MATH-LCM-AND-HCF": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "LCM and HCF",
+        "subtopic": "LCM and HCF",
+        "totalQs": 7,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-CGL-MATH-AVERAGE": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "Average",
+        "subtopic": "Average",
+        "totalQs": 20,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-CGL-MATH-PERCENTAGE": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "Percentage",
+        "subtopic": "Percentage",
+        "totalQs": 22,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-CGL-MATH-RATIO-AND-PROPORTION": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "Ratio and Proportion",
+        "subtopic": "Ratio and Proportion",
+        "totalQs": 32,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-CGL-MATH-PROFIT-AND-LOSS": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "Profit and Loss",
+        "subtopic": "Profit and Loss",
+        "totalQs": 29,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-CGL-MATH-DISCOUNT": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "Discount",
+        "subtopic": "Discount",
+        "totalQs": 21,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-CGL-MATH-SIMPLE-INTEREST-SI": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "Simple Interest (SI)",
+        "subtopic": "Simple Interest (SI)",
+        "totalQs": 28,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-CGL-MATH-COMPOUND-INTEREST-CI": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "Compound Interest (CI)",
+        "subtopic": "Compound Interest (CI)",
+        "totalQs": 36,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-CGL-MATH-PARTNERSHIP": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "Partnership",
+        "subtopic": "Partnership",
+        "totalQs": 27,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-CGL-MATH-MIXTURE-AND-ALLIGATION": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "Mixture and Alligation",
+        "subtopic": "Mixture and Alligation",
+        "totalQs": 38,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-CGL-MATH-TIME-AND-WORK": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "Time and Work",
+        "subtopic": "Time and Work",
+        "totalQs": 46,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-CGL-MATH-TIME-SPEED-AND-DISTANCE": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "Time Speed and Distance",
+        "subtopic": "Time Speed and Distance",
+        "totalQs": 29,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-CGL-MATH-PROBLEMS-ON-TRAINS": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "Problems on Trains",
+        "subtopic": "Problems on Trains",
+        "totalQs": 2,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-CGL-MATH-PIPE-AND-CISTERN": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "Pipe and Cistern",
+        "subtopic": "Pipe and Cistern",
+        "totalQs": 13,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-CGL-MATH-ALGEBRA": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "Algebra",
+        "subtopic": "Algebra",
+        "totalQs": 117,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5"
+        ]
+      },
+      "SSC-SUB-26-CGL-MATH-PROGRESSION": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "Progression",
+        "subtopic": "Progression",
+        "totalQs": 4,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-CGL-MATH-SET-RELATION-AND-FUNCTION": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "Set Relation and Function",
+        "subtopic": "Set Relation and Function",
+        "totalQs": 10,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-CGL-MATH-GEOMETRY": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "Geometry",
+        "subtopic": "Geometry",
+        "totalQs": 184,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8"
+        ]
+      },
+      "SSC-SUB-26-CGL-MATH-MENSURATION-2D": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "Mensuration (2D)",
+        "subtopic": "Mensuration (2D)",
+        "totalQs": 76,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4"
+        ]
+      },
+      "SSC-SUB-26-CGL-MATH-MENSURATION-3D": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "Mensuration (3D)",
+        "subtopic": "Mensuration (3D)",
+        "totalQs": 137,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6"
+        ]
+      },
+      "SSC-SUB-26-CGL-MATH-TRIGONOMETRY": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "Trigonometry",
+        "subtopic": "Trigonometry",
+        "totalQs": 141,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6"
+        ]
+      },
+      "SSC-SUB-26-CGL-MATH-HEIGHT-AND-DISTANCE": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "Height and Distance",
+        "subtopic": "Height and Distance",
+        "totalQs": 46,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-CGL-MATH-COORDINATE-GEOMETRY": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "Coordinate Geometry",
+        "subtopic": "Coordinate Geometry",
+        "totalQs": 28,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-CGL-MATH-DATA-INTERPRETATION-DI": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "Data Interpretation (DI)",
+        "subtopic": "Data Interpretation (DI)",
+        "totalQs": 58,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3"
+        ]
+      },
+      "SSC-SUB-26-CGL-MATH-ELEMENTARY-STATISTICS": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "Elementary Statistics",
+        "subtopic": "Elementary Statistics",
+        "totalQs": 50,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-CGL-MATH-PROBABILITY": {
+        "subject": "Math",
+        "year": "2026",
+        "group": "Probability",
+        "subtopic": "Probability",
+        "totalQs": 2,
         "parts": [
           "PART-1"
         ]

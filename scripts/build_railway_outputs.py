@@ -73,6 +73,7 @@ def extract_question_record(qobj: dict) -> dict:
     ans_1 = int(str(qobj.get("answer", "0")).strip() or 0)
     opts_en = [loc(qobj.get(f"option_{i}"), "en") for i in range(1, 5)]
     opts_hi = [loc(qobj.get(f"option_{i}"), "hi") for i in range(1, 5)]
+    opts_img = [str(qobj.get(f"option_image_{i}") or qobj.get(f"option_{i}_image") or "").strip() for i in range(1, 5)]
     rec = {
         "q": loc(qobj.get("question"), "en"),
         "q_hi": loc(qobj.get("question"), "hi"),
@@ -83,6 +84,8 @@ def extract_question_record(qobj: dict) -> dict:
         "s": loc(qobj.get("solution_text"), "en"),
         "s_hi": loc(qobj.get("solution_text"), "hi"),
     }
+    if any(opts_img):
+        rec["option_images"] = opts_img
     if qobj.get("question_image"):
         rec["question_image"] = qobj["question_image"]
     if qobj.get("question_table"):
@@ -104,6 +107,8 @@ def row_to_viewer_q(row: dict) -> dict:
         "sb": row["subject"],
         "sc": row["section"],
     }
+    if row.get("option_images"):
+        out["oi"] = row["option_images"]
     if row.get("question_image"):
         out["qi"] = row["question_image"]
     if row.get("question_table"):
