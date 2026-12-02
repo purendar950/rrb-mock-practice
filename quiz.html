@@ -359,6 +359,39 @@
   .dlg-box{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;max-width:420px;width:100%;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
   .dlg-box h3{margin:0 0 8px;font-size:17px}
   .dlg-box p{margin:0 0 14px;font-size:13.5px;color:var(--muted)}
+
+  /* ── AI Tutor & Custom Provider ── */
+  .ai-box{margin:0 14px 14px;border:1px solid var(--line);border-radius:11px;background:var(--bg);overflow:hidden}
+  .ai-head{display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--card);border-bottom:1px solid var(--line-soft);flex-wrap:wrap}
+  .ai-head .ai-ttl{font-size:12.5px;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:5px}
+  .ai-prov-pill{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent-dark);max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ai-head-acts{margin-left:auto;display:flex;gap:6px;align-items:center}
+  .ai-sm-btn{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:7px;padding:4px 9px;font:600 11.5px inherit;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+  .ai-sm-btn:hover{border-color:var(--accent-dark);color:var(--accent-dark)}
+  .ai-acts{display:flex;gap:6px;flex-wrap:wrap;padding:9px 12px 6px}
+  .ai-pill-btn{border:1px solid var(--accent-dark);background:var(--accent-soft);color:var(--accent-dark);border-radius:99px;padding:5px 11px;font:700 12px inherit;cursor:pointer}
+  .ai-pill-btn:disabled{opacity:.55;cursor:wait}
+  .ai-msgs{padding:4px 12px 8px;display:grid;gap:8px;max-height:320px;overflow-y:auto}
+  .ai-msg{padding:9px 11px;border-radius:9px;font-size:13.5px;line-height:1.5;word-break:break-word}
+  .ai-msg.user{background:var(--accent-dark);color:#fff;justify-self:end;max-width:90%}
+  .ai-msg.bot{background:var(--card);border:1px solid var(--line-soft);color:var(--ink)}
+  .ai-msg.err{background:var(--bad-bg);border:1px solid var(--bad);color:var(--bad);font-size:12.5px}
+  .ai-msg.bot ul{margin:5px 0 5px 18px;padding:0}
+  .ai-msg.bot li{margin:3px 0}
+  .ai-msg.bot code{background:var(--bg);padding:1px 5px;border-radius:4px;font-size:.9em}
+  .ai-inp-row{display:flex;gap:6px;padding:8px 12px 10px;border-top:1px solid var(--line-soft);background:var(--card)}
+  .ai-inp-row input{flex:1;min-width:0;padding:8px 11px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:13px;outline:none}
+  .ai-inp-row input:focus{border-color:var(--accent-dark)}
+  .ai-send{border:0;background:var(--accent-dark);color:#fff;border-radius:8px;padding:0 14px;font:700 13px inherit;cursor:pointer}
+  .ai-send:disabled{opacity:.55;cursor:wait}
+  .ai-field{margin-bottom:10px}
+  .ai-field label{display:block;font-size:12px;font-weight:700;color:var(--ink);margin-bottom:4px}
+  .ai-field input[type="text"],.ai-field input[type="url"],.ai-field input[type="password"]{width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:13px;outline:none}
+  .ai-field input:focus{border-color:var(--accent-dark)}
+  .ai-field .hint{font-size:11px;color:var(--muted);margin-top:3px;word-break:break-all}
+  .ai-test-out{font-size:12px;padding:8px 10px;border-radius:8px;margin:8px 0;background:var(--bg);border:1px solid var(--line-soft);display:none}
+  .ai-test-out.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ok);display:block}
+  .ai-test-out.err{background:var(--bad-bg);border-color:var(--bad);color:var(--bad);display:block}
 </style>
 </head>
 <body>
@@ -440,6 +473,265 @@
   }
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  }
+
+  /* ── AI Tutor Engine (Free Pollinations + Custom OpenAI-Compatible Provider) ── */
+  const AI_CFG_KEY = 'mmh_rrb_ai_cfg';
+  const AI_PRESETS = {
+    openrouter: { name: 'OpenRouter', baseUrl: 'https://openrouter.ai/api/v1', model: 'google/gemini-2.0-flash-exp:free' },
+    groq: { name: 'Groq', baseUrl: 'https://api.groq.com/openai/v1', model: 'llama-3.1-8b-instant' },
+    opencode: { name: 'OpenCode Zen', baseUrl: 'https://opencode.ai/zen/v1', model: 'big-pickle' },
+    ollama: { name: 'Ollama Local', baseUrl: 'http://127.0.0.1:11434/v1', model: 'llama3.2' },
+  };
+  const aiSessionCache = new Map();
+  function getAiCfg() {
+    const def = { mode: 'pollinations', baseUrl: '', apiKey: '', model: '', appendChat: true };
+    try {
+      const parsed = JSON.parse(localStorage.getItem(AI_CFG_KEY) || 'null');
+      return parsed && typeof parsed === 'object' ? { ...def, ...parsed } : def;
+    } catch (e) { return def; }
+  }
+  function saveAiCfg(cfg) {
+    try { localStorage.setItem(AI_CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
+  }
+  function aiProviderLabel(cfg) {
+    cfg = cfg || getAiCfg();
+    if (cfg.mode !== 'custom' || !cfg.baseUrl) return 'Pollinations · Free (0 Setup)';
+    try {
+      const u = new URL(cfg.baseUrl);
+      return `${u.host}${cfg.model ? ' · ' + cfg.model : ''}`;
+    } catch (e) { return cfg.model || 'Custom Provider'; }
+  }
+  function resolveAiEndpoint(baseUrl, appendChat) {
+    const u = String(baseUrl || '').trim().replace(/\/+$/, '');
+    if (!u) return '';
+    if (!appendChat || /\/(chat\/completions|responses|messages)$/i.test(u)) return u;
+    return u + '/chat/completions';
+  }
+  function extractAiText(raw) {
+    const s = String(raw || '').trim();
+    if (!s) throw new Error('Empty response from AI provider.');
+    if (s[0] === '{' || s[0] === '[') {
+      try {
+        const j = JSON.parse(s);
+        if (j?.error) {
+          const msg = typeof j.error === 'string' ? j.error : (j.error.message || JSON.stringify(j.error));
+          throw new Error(msg);
+        }
+        if (j?.choices?.[0]?.message?.content) return String(j.choices[0].message.content).trim();
+        if (j?.choices?.[0]?.text) return String(j.choices[0].text).trim();
+        if (Array.isArray(j?.content)) {
+          const txt = j.content.filter(p => p && p.type === 'text' && p.text).map(p => p.text).join('\n').trim();
+          if (txt) return txt;
+        }
+        const alt = j?.result?.response ?? j?.response ?? j?.output_text ?? j?.text ?? j?.answer;
+        if (alt) return String(alt).trim();
+      } catch (e) {
+        if (e instanceof SyntaxError) return s;
+        throw e;
+      }
+    }
+    return s;
+  }
+  async function callAiChat(messages, cfgOverride, signal) {
+    const cfg = cfgOverride || getAiCfg();
+    const ctrl = new AbortController();
+    const tid = setTimeout(() => ctrl.abort(), 30000);
+    if (signal) signal.addEventListener('abort', () => ctrl.abort(), { once: true });
+    try {
+      if (cfg.mode === 'custom') {
+        const endpoint = resolveAiEndpoint(cfg.baseUrl, cfg.appendChat !== false);
+        if (!/^https?:\/\//i.test(endpoint)) throw new Error('Invalid custom Base URL (must start with http:// or https://).');
+        const headers = { 'Content-Type': 'application/json' };
+        if (cfg.apiKey && cfg.apiKey.trim()) headers['Authorization'] = `Bearer ${cfg.apiKey.trim()}`;
+        if (/openrouter\.ai/i.test(endpoint)) {
+          headers['HTTP-Referer'] = window.location.origin;
+          headers['X-Title'] = 'RRB GK & Science Quiz';
+        }
+        const resp = await fetch(endpoint, {
+          method: 'POST',
+          headers,
+          signal: ctrl.signal,
+          body: JSON.stringify({ model: (cfg.model || '').trim() || 'gpt-4o-mini', messages, temperature: 0.4 }),
+        });
+        const raw = await resp.text();
+        if (!resp.ok) {
+          let errMsg = `HTTP ${resp.status}`;
+          try { const je = JSON.parse(raw); errMsg += ': ' + (je?.error?.message || je?.error || je?.message || raw.slice(0, 180)); }
+          catch (_) { if (raw) errMsg += ': ' + raw.slice(0, 180); }
+          throw new Error(errMsg);
+        }
+        return extractAiText(raw);
+      } else {
+        const resp = await fetch('https://text.pollinations.ai/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: ctrl.signal,
+          body: JSON.stringify({ messages, model: 'openai' }),
+        });
+        const raw = await resp.text();
+        if (!resp.ok) throw new Error(`Pollinations HTTP ${resp.status}: ${raw.slice(0, 160)}`);
+        return extractAiText(raw);
+      }
+    } catch (e) {
+      if (e && e.name === 'AbortError') throw new Error('Request timed out (30s). Try again or use a Custom Provider.');
+      throw e;
+    } finally {
+      clearTimeout(tid);
+    }
+  }
+  function stripHtmlPlain(raw) {
+    if (!raw) return '';
+    const d = document.createElement('div');
+    d.innerHTML = String(raw).replace(/<br\s*\/?>/gi, '\n');
+    return (d.textContent || '').replace(/\s+\n/g, '\n').replace(/[ \t]+/g, ' ').trim();
+  }
+  function buildAiQuestionPrompt(q, taskText) {
+    const qEn = stripHtmlPlain(q.q), qHi = stripHtmlPlain(q.qh);
+    const stem = lang === 'hi' ? (qHi || qEn) : (qEn || qHi);
+    const optLabels = ['A', 'B', 'C', 'D'];
+    const opts = [0, 1, 2, 3].map(i => {
+      const oe = stripHtmlPlain((q.o && q.o[i]) || ''), oh = stripHtmlPlain((q.oh && q.oh[i]) || '');
+      const txt = lang === 'hi' ? (oh || oe) : (oe || oh);
+      return `${optLabels[i]}) ${txt}`;
+    }).join('\n');
+    const ansLabel = optLabels[q.a] || String((q.a ?? 0) + 1);
+    const ansText = stripHtmlPlain(lang === 'hi' ? ((q.oh && q.oh[q.a]) || (q.o && q.o[q.a])) : ((q.o && q.o[q.a]) || (q.oh && q.oh[q.a])));
+    const replyLang = lang === 'hi' ? 'Hindi (हिन्दी)' : (lang === 'both' ? 'simple English with key Hindi terms' : 'concise English');
+    const sys = `You are a concise Railway RRB (NTPC / Group D / ALP / JE / Technician) GK & Science exam tutor. Always answer in ${replyLang}. Use crisp bullet points for facts.`;
+    const contextBlock = `Topic: ${q.tp || q.sb || 'Railway GK & Science'}\nQuestion: ${stem}\nOptions:\n${opts}\nCorrect Answer: ${ansLabel}) ${ansText}`;
+    const user = `${contextBlock}\n\nRequest: ${taskText}`;
+    return {
+      sys,
+      contextBlock,
+      messages: [{ role: 'system', content: sys }, { role: 'user', content: user }],
+      externalPrompt: `${user}\n\n(Answer concisely in ${replyLang} for Railway RRB exam prep.)`,
+    };
+  }
+  function fmtAiMarkdown(raw) {
+    const lines = esc(raw).split(/\r?\n/);
+    let out = '', inUl = false;
+    const inline = s => s
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      const li = line.match(/^(?:[-*•]|\d+[.)])\s+(.*)$/);
+      if (li) {
+        if (!inUl) { out += '<ul>'; inUl = true; }
+        out += `<li>${inline(li[1])}</li>`;
+      } else {
+        if (inUl) { out += '</ul>'; inUl = false; }
+        if (!line) continue;
+        const hd = line.match(/^#{1,4}\s+(.*)$/);
+        out += hd ? `<div style="font-weight:800;margin:6px 0 3px">${inline(hd[1])}</div>` : `<div style="margin:3px 0">${inline(line)}</div>`;
+      }
+    }
+    if (inUl) out += '</ul>';
+    return out;
+  }
+  function openAiSettingsModal(onSave) {
+    const cur = getAiCfg();
+    const ov = document.createElement('div');
+    ov.className = 'dlg-ov';
+    ov.innerHTML = `<div class="dlg-box" style="max-width:460px;max-height:92vh;overflow-y:auto" role="dialog" aria-modal="true" aria-label="AI Provider Settings">
+      <h3>🤖 AI Tutor Settings</h3>
+      <p style="margin-bottom:10px">Use built-in <b>Pollinations</b> (zero setup, no account) or connect any OpenAI-compatible <b>Custom Provider</b> (OpenRouter, Groq, OpenCode Zen, Cloudflare Worker, Ollama). Saved only in your browser.</p>
+      <div class="mip-mode-box" style="margin:0 0 12px">
+        <button type="button" class="mip-mode-btn ${cur.mode!=='custom'?'on':''}" data-am="pollinations">✨ Free Pollinations</button>
+        <button type="button" class="mip-mode-btn ${cur.mode==='custom'?'on':''}" data-am="custom">🔌 Custom URL + API</button>
+      </div>
+      <div id="aiCustomPane" style="display:${cur.mode==='custom'?'block':'none'}">
+        <div class="chips" style="margin-bottom:8px">
+          ${Object.entries(AI_PRESETS).map(([k, p]) => `<button type="button" class="chip" data-preset="${k}">${esc(p.name)}</button>`).join('')}
+        </div>
+        <div class="ai-field">
+          <label for="aiBaseInp">Base URL</label>
+          <input type="url" id="aiBaseInp" placeholder="https://openrouter.ai/api/v1" value="${esc(cur.baseUrl)}">
+          <div class="hint" id="aiEpPreview"></div>
+        </div>
+        <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin:-4px 0 10px;cursor:pointer">
+          <input type="checkbox" id="aiAppendChk" ${cur.appendChat!==false?'checked':''}> Append <code>/chat/completions</code> automatically
+        </label>
+        <div class="ai-field">
+          <label for="aiKeyInp">API Key <span style="font-weight:400;color:var(--muted)">(optional for localhost / Worker)</span></label>
+          <div style="display:flex;gap:6px">
+            <input type="password" id="aiKeyInp" placeholder="sk-... / Bearer token" value="${esc(cur.apiKey)}" style="flex:1">
+            <button type="button" class="btn-ghost" id="aiShowKeyBtn" style="padding:6px 10px">👁</button>
+          </div>
+        </div>
+        <div class="ai-field">
+          <label for="aiModelInp">Model ID</label>
+          <input type="text" id="aiModelInp" placeholder="google/gemini-2.0-flash-exp:free" value="${esc(cur.model)}">
+        </div>
+      </div>
+      <div class="ai-test-out" id="aiTestOut"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px">
+        <button type="button" class="btn-ghost" id="aiTestBtn">⚡ Test</button>
+        <button type="button" class="btn-ghost" id="aiCancelBtn">Cancel</button>
+        <button type="button" class="btn-blue" id="aiSaveBtn">Save</button>
+      </div>
+    </div>`;
+    document.body.appendChild(ov);
+    let modeSel = cur.mode === 'custom' ? 'custom' : 'pollinations';
+    const customPane = document.getElementById('aiCustomPane');
+    const baseInp = document.getElementById('aiBaseInp');
+    const appendChk = document.getElementById('aiAppendChk');
+    const keyInp = document.getElementById('aiKeyInp');
+    const modelInp = document.getElementById('aiModelInp');
+    const preview = document.getElementById('aiEpPreview');
+    const testOut = document.getElementById('aiTestOut');
+
+    function syncPreview() {
+      const ep = resolveAiEndpoint(baseInp.value, appendChk.checked);
+      preview.textContent = ep ? `Endpoint: ${ep}` : 'Enter an OpenAI-compatible Base URL or Worker URL';
+    }
+    syncPreview();
+    baseInp.oninput = syncPreview;
+    appendChk.onchange = syncPreview;
+    ov.querySelectorAll('.mip-mode-btn').forEach(b => b.onclick = () => {
+      modeSel = b.dataset.am;
+      ov.querySelectorAll('.mip-mode-btn').forEach(x => x.classList.toggle('on', x.dataset.am === modeSel));
+      customPane.style.display = modeSel === 'custom' ? 'block' : 'none';
+      testOut.className = 'ai-test-out'; testOut.textContent = '';
+    });
+    ov.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => {
+      const p = AI_PRESETS[b.dataset.preset];
+      if (!p) return;
+      baseInp.value = p.baseUrl; modelInp.value = p.model; appendChk.checked = true;
+      syncPreview();
+    });
+    document.getElementById('aiShowKeyBtn').onclick = () => {
+      keyInp.type = keyInp.type === 'password' ? 'text' : 'password';
+    };
+    const readFormCfg = () => ({
+      mode: modeSel,
+      baseUrl: baseInp.value.trim(),
+      apiKey: keyInp.value.trim(),
+      model: modelInp.value.trim(),
+      appendChat: appendChk.checked,
+    });
+    document.getElementById('aiTestBtn').onclick = async () => {
+      const c = readFormCfg();
+      testOut.className = 'ai-test-out ok';
+      testOut.textContent = 'Testing connection…';
+      try {
+        const reply = await callAiChat([{ role: 'user', content: 'Reply with OK and model name in 6 words.' }], c);
+        testOut.className = 'ai-test-out ok';
+        testOut.textContent = 'Connected ✓ — ' + reply.slice(0, 120);
+      } catch (e) {
+        testOut.className = 'ai-test-out err';
+        testOut.textContent = 'Failed: ' + (e.message || String(e));
+      }
+    };
+    document.getElementById('aiCancelBtn').onclick = () => ov.remove();
+    ov.onclick = e => { if (e.target === ov) ov.remove(); };
+    document.getElementById('aiSaveBtn').onclick = () => {
+      const cfg = readFormCfg();
+      saveAiCfg(cfg);
+      ov.remove();
+      if (onSave) onSave(cfg);
+    };
   }
 
   const ALLOWED_TAGS = new Set([
@@ -555,11 +847,16 @@
             <button type="button" data-l="hi" class="${lang==='hi'?'active':''}">HI</button>
             <button type="button" data-l="both" class="${lang==='both'?'active':''}">EN+HI</button>
           </div>
+          <button class="icon-btn" id="aiCfgBtn" title="${esc(aiProviderLabel())}">🤖 AI</button>
           <button class="icon-btn" id="themeBtn" title="Toggle theme">◐</button>
         </div>
       </header>
       <div id="browseBody">${innerHtml}</div>
     </div>`;
+    document.getElementById('aiCfgBtn').onclick = () => openAiSettingsModal(() => {
+      const b = document.getElementById('aiCfgBtn');
+      if (b) b.title = aiProviderLabel();
+    });
     document.getElementById('themeBtn').onclick = toggleDark;
     document.getElementById('langSeg').onclick = e => {
       const b = e.target.closest('button[data-l]');
@@ -1614,6 +1911,28 @@
       const qImgHtml = q.qi ? `<img src="${esc(q.qi)}" alt="Question image">` : '';
       const qTblHtml = q.qt ? renderTableHtml(q.qt) : '';
       const solHtml = showCheck ? `<div class="sol-box"><div class="lbl">Solution · ${myAns === q.a ? 'Correct ✓' : (myAns != null ? 'Incorrect ✗' : 'Unattempted')}</div><div>${formatLang(q.s, q.sh) || 'No solution provided.'}</div></div>` : '';
+      const aiCacheKey = `${lang}:${q.qid || k}`;
+      const aiBoxHtml = showCheck ? `<div class="ai-box" id="aiBox">
+        <div class="ai-head">
+          <span class="ai-ttl">✨ AI Facts &amp; Doubt Tutor</span>
+          <span class="ai-prov-pill" id="aiProvPill">${esc(aiProviderLabel())}</span>
+          <div class="ai-head-acts">
+            <button type="button" class="ai-sm-btn" id="aiCopyBtn">📋 Copy</button>
+            <a class="ai-sm-btn" id="aiChatGptLink" target="_blank" rel="noopener noreferrer" href="#">🔗 ChatGPT</a>
+            <button type="button" class="ai-sm-btn" id="aiSettingsBtn">⚙ Provider</button>
+          </div>
+        </div>
+        <div class="ai-acts">
+          <button type="button" class="ai-pill-btn" data-aiq="Give why the answer is right, 4 important Railway PYQ facts on this topic, and a quick memory trick.">✨ Key Facts &amp; Tricks</button>
+          <button type="button" class="ai-pill-btn" data-aiq="Give 3 similar Railway exam practice Q&A (one-liner) based on this exact topic.">❓ Related PYQs</button>
+          <button type="button" class="ai-pill-btn" data-aiq="Explain this concept simply in Hindi + key English terms for revision.">🇮🇳 Simple Hindi</button>
+        </div>
+        <div class="ai-msgs" id="aiMsgs"></div>
+        <form class="ai-inp-row" id="aiAskForm">
+          <input type="text" id="aiAskInp" placeholder="Ask any doubt or extra fact on this question…">
+          <button type="submit" class="ai-send" id="aiSendBtn">Ask</button>
+        </form>
+      </div>` : '';
 
       document.getElementById('cbtMain').innerHTML = `
         <div class="sec-row">
@@ -1642,9 +1961,92 @@
           </div>
           <div class="cbt-opts">${optsHtml}</div>
           ${mode !== 'solution' ? `<div class="ed-clear-wrap"><button class="btn-clear-red" id="edClearBtn">Clear Response</button></div>` : ''}
-          ${solHtml}
+          ${solHtml}${aiBoxHtml}
         </div>
       `;
+
+      if (showCheck) {
+        const promptPreview = buildAiQuestionPrompt(q, 'Explain why the answer is right and give 4 important Railway exam facts on this topic.');
+        const cgLink = document.getElementById('aiChatGptLink');
+        if (cgLink) cgLink.href = 'https://chatgpt.com/?q=' + encodeURIComponent(promptPreview.externalPrompt);
+        const cpBtn = document.getElementById('aiCopyBtn');
+        if (cpBtn) cpBtn.onclick = () => {
+          const txt = promptPreview.externalPrompt;
+          const okFlash = () => { cpBtn.textContent = '✓ Copied'; setTimeout(() => { if (cpBtn) cpBtn.textContent = '📋 Copy'; }, 1400); };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).then(okFlash).catch(() => {});
+          } else {
+            const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); okFlash(); } catch (_) {}
+            ta.remove();
+          }
+        };
+        document.getElementById('aiSettingsBtn').onclick = () => openAiSettingsModal(() => {
+          const p = document.getElementById('aiProvPill');
+          if (p) p.textContent = aiProviderLabel();
+        });
+
+        let aiBusy = false;
+        const renderAiMsgs = (errTxt) => {
+          const box = document.getElementById('aiMsgs');
+          if (!box) return;
+          const hist = aiSessionCache.get(aiCacheKey) || [];
+          let h = hist.map(m => m.role === 'user'
+            ? `<div class="ai-msg user">${esc(m.display || m.content)}</div>`
+            : `<div class="ai-msg bot">${fmtAiMarkdown(m.content)}</div>`
+          ).join('');
+          if (aiBusy) h += `<div class="ai-msg bot" style="color:var(--muted)">Thinking… (${esc(aiProviderLabel())})</div>`;
+          if (errTxt) h += `<div class="ai-msg err">${esc(errTxt)} · Tip: tap <b>🔗 ChatGPT</b> above or switch <b>⚙ Provider</b>.</div>`;
+          box.innerHTML = h;
+          box.scrollTop = box.scrollHeight;
+        };
+        renderAiMsgs();
+
+        const runAiQuery = async (displayLabel, taskPrompt) => {
+          if (aiBusy) return;
+          const prev = aiSessionCache.get(aiCacheKey) || [];
+          const built = buildAiQuestionPrompt(q, taskPrompt);
+          const apiMsgs = prev.length === 0
+            ? built.messages
+            : [
+                { role: 'system', content: built.sys },
+                { role: 'user', content: built.contextBlock },
+                { role: 'assistant', content: 'Ready. Ask any question or facts related to this MCQ.' },
+                ...prev.map(m => ({ role: m.role, content: m.content })),
+                { role: 'user', content: taskPrompt },
+              ];
+          const nextHist = prev.concat([{ role: 'user', display: displayLabel, content: taskPrompt }]);
+          aiSessionCache.set(aiCacheKey, nextHist);
+          aiBusy = true;
+          document.querySelectorAll('#aiBox button').forEach(btn => { if (btn.id !== 'aiSettingsBtn' && btn.id !== 'aiCopyBtn') btn.disabled = true; });
+          renderAiMsgs();
+          let err = '';
+          try {
+            const reply = await callAiChat(apiMsgs);
+            aiSessionCache.set(aiCacheKey, nextHist.concat([{ role: 'assistant', content: reply }]));
+          } catch (e) {
+            err = e.message || String(e);
+            aiSessionCache.set(aiCacheKey, prev);
+          } finally {
+            aiBusy = false;
+            const stillSame = document.getElementById('aiBox') && keyOf(secIdx, qIdx) === k;
+            if (stillSame) {
+              document.querySelectorAll('#aiBox button').forEach(btn => { btn.disabled = false; });
+              renderAiMsgs(err);
+            }
+          }
+        };
+
+        document.querySelectorAll('#aiBox [data-aiq]').forEach(b => b.onclick = () => runAiQuery(b.textContent.trim(), b.dataset.aiq));
+        document.getElementById('aiAskForm').onsubmit = e => {
+          e.preventDefault();
+          const inp = document.getElementById('aiAskInp');
+          const txt = (inp.value || '').trim();
+          if (!txt) return;
+          inp.value = '';
+          runAiQuery(txt, txt);
+        };
+      }
 
       document.querySelectorAll('#cbtMain .sec-pill').forEach(b => b.onclick = () => { secIdx = Number(b.dataset.si); qIdx = 0; paintAll(); });
       document.getElementById('cardLangSel').onchange = e => { lang = e.target.value; try { localStorage.setItem('mmh_rrb_lang', lang); } catch (er) {} paintAll(); };
