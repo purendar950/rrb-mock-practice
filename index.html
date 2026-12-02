@@ -715,6 +715,201 @@
     } catch (e) {}
   }
 
+  /* ── Global Per-Question Attempt Ledger (syncs progress across RRB, SSC, Chapter, Exam & Both) ── */
+  const QID_ATT_KEY = 'mmh_rrb_qans_v1';
+  const QID_ATT_IDX_KEY = 'mmh_rrb_qans_idx_v1';
+  let qidLedgerCache = null;
+  let qidLedgerMetaCache = null;
+  function getQidLedger() {
+    if (qidLedgerCache) return qidLedgerCache;
+    try { qidLedgerCache = JSON.parse(localStorage.getItem(QID_ATT_KEY) || '{}') || {}; } catch (e) { qidLedgerCache = {}; }
+    return qidLedgerCache;
+  }
+  function saveQidLedger() {
+    if (!qidLedgerCache) return;
+    try { localStorage.setItem(QID_ATT_KEY, JSON.stringify(qidLedgerCache)); } catch (e) {}
+  }
+  function getQidLedgerMeta() {
+    if (qidLedgerMetaCache) return qidLedgerMetaCache;
+    try { qidLedgerMetaCache = JSON.parse(localStorage.getItem(QID_ATT_IDX_KEY) || '{}') || {}; } catch (e) { qidLedgerMetaCache = {}; }
+    return qidLedgerMetaCache;
+  }
+  function saveQidLedgerMeta() {
+    if (!qidLedgerMetaCache) return;
+    try { localStorage.setItem(QID_ATT_IDX_KEY, JSON.stringify(qidLedgerMetaCache)); } catch (e) {}
+  }
+  function recordQidAnswer(qid, ansIdx, isOk, deferFlush) {
+    if (!qid) return;
+    const m = getQidLedger();
+    if (ansIdx == null) {
+      if (m[qid]) { delete m[qid]; if (!deferFlush) saveQidLedger(); }
+      return;
+    }
+    m[qid] = { a: Number(ansIdx), ok: !!isOk, at: Date.now() };
+    if (!deferFlush) saveQidLedger();
+  }
+  function resolveAttemptSyncForLedger(ak, summary) {
+    const desc = (summary && summary.td) || testDescFromAttKey(ak, summary);
+    if (!desc || !desc.kind) return null;
+    if (desc.kind === 'mock') {
+      const b = boardForTestDesc(desc);
+      const ew = window[boardCfg(b).examGlobal];
+      if (!Array.isArray(ew)) return null;
+      const m = ew.find(x => x.z === desc.mockId && x.eid === desc.eid);
+      return m ? m.qs.filter(x => !desc.subj || x.sb === desc.subj) : [];
+    }
+    if (desc.kind === 'topic') {
+      const b = boardForTestDesc(desc);
+      const ew = window[boardCfg(b).examGlobal];
+      if (!Array.isArray(ew)) return null;
+      const mocks = ew.filter(m => m.eid === desc.eid && (!desc.year || m.y === desc.year) && (!desc.tier || m.tr === desc.tier));
+      const qs = [];
+      for (const m of mocks) for (const x of m.qs) {
+        if (desc.subj && x.sb !== desc.subj) continue;
+        if ((x.tp || 'Miscellaneous') === desc.tp) qs.push(x);
+      }
+      return qs;
+    }
+    if (desc.kind === 'ch') {
+      const b = quizBoardOf({ id: desc.qzId, sb: desc.sb });
+      const bank = getChapterQbank(b, desc.sb);
+      if (!bank || !Array.isArray(bank.quizzes)) return null;
+      const qz = bank.quizzes.find(x => x.id === desc.qzId);
+      if (!qz) return [];
+      const qids = desc.part === 'ALL' ? qz.parts.flatMap(p => p.qids) : ((qz.parts.find(p => p.p === desc.part) || qz.parts[0])?.qids || []);
+      return qids.map(id => bank.qbank[id] ? { ...bank.qbank[id], qid: id } : null).filter(Boolean);
+    }
+    if (desc.kind === 'merged') {
+      const sc = boardForTestDesc(desc);
+      const reqBanks = sc === 'both' ? BOARDS.both.chBanks : boardCfg(sc).chBanks;
+      if (reqBanks.some(bk => !window[bk.globalKey])) return null;
+      const it = getMergedTopicIndex(sc).find(x => x.key === desc.key);
+      return it ? buildMergedTestQs(it) : [];
+    }
+    return [];
+  }
+  function backfillQidLedger() {
+    const idx = getAttemptIdx();
+    const entries = Object.entries(idx);
+    if (!entries.length) return;
+    const meta = getQidLedgerMeta();
+    const ledger = getQidLedger();
+    let ledgerDirty = false, metaDirty = false;
+    for (const [ak, s] of entries) {
+      if (!s) continue;
+      if (s.status === 'in_progress' && (!s.answered || s.answered === 0)) {
+        const st0 = loadAttempt(ak);
+        if (!st0 || (Object.keys(st0.answers || {}).length === 0 && Object.keys(st0.marked || {}).length === 0)) {
+          clearAttempt(ak);
+          continue;
+        }
+      }
+      const stamp = s.updatedAt || 1;
+      if (meta[ak] === stamp) continue;
+      const qs = resolveAttemptSyncForLedger(ak, s);
+      if (qs === null) continue;
+      const st = loadAttempt(ak);
+      if (st && st.answers && qs.length) {
+        const secs = buildSections(qs);
+        secs.forEach((sec, sI) => sec.qs.forEach((q, i) => {
+          const picked = st.answers[`${sI}:${i}`];
+          if (picked != null && q.qid) {
+            const prev = ledger[q.qid];
+            if (!prev || stamp >= (prev.at || 0)) {
+              ledger[q.qid] = { a: Number(picked), ok: Number(picked) === q.a, at: stamp };
+              ledgerDirty = true;
+            }
+          }
+        }));
+      }
+      meta[ak] = stamp;
+      metaDirty = true;
+    }
+    if (ledgerDirty) saveQidLedger();
+    if (metaDirty) saveQidLedgerMeta();
+  }
+  async function ensurePendingLedgerBanks() {
+    const idx = getAttemptIdx();
+    const meta = getQidLedgerMeta();
+    const need = new Set();
+    for (const [ak, s] of Object.entries(idx)) {
+      if (!s || meta[ak] === (s.updatedAt || 1)) continue;
+      if (s.status === 'in_progress' && (!s.answered || s.answered === 0)) continue;
+      const b = boardForAttKey(ak, s);
+      if (ak.startsWith('mock:') || ak.startsWith('topic:') || (s.td && (s.td.kind === 'mock' || s.td.kind === 'topic'))) {
+        if (b === 'both') need.add('ex:rrb'), need.add('ex:ssc');
+        else need.add('ex:' + b);
+      } else if (ak.startsWith('ch:') || ak.startsWith('merged:') || (s.td && (s.td.kind === 'ch' || s.td.kind === 'merged'))) {
+        if (b === 'both') need.add('ch:rrb'), need.add('ch:ssc');
+        else need.add('ch:' + b);
+      }
+    }
+    if (!need.size) return;
+    const jobs = [];
+    for (const item of need) {
+      if (item.startsWith('ex:')) jobs.push(ensureExamwise(item.slice(3)).catch(() => {}));
+      else if (item.startsWith('ch:')) jobs.push(ensureChapters(item.slice(3)).catch(() => {}));
+    }
+    await Promise.all(jobs);
+    backfillQidLedger();
+  }
+  function summarizeQidsProgress(qids, attKey) {
+    const ledger = getQidLedger();
+    const idx = getAttemptIdx();
+    const direct = attKey ? idx[attKey] : null;
+    let done = 0, right = 0;
+    const seen = new Set();
+    for (const id of qids) {
+      if (!id || seen.has(id)) continue;
+      seen.add(id);
+      if (ledger[id] != null) {
+        done++;
+        if (ledger[id].ok) right++;
+      }
+    }
+    const directAns = (direct && (direct.answered || 0) > 0) ? direct.answered : 0;
+    return { direct, directAns, done, right, total: seen.size || qids.length };
+  }
+  function computeLedgerSyncForQuestions(questions, savedObj) {
+    const ledger = getQidLedger();
+    const secs = buildSections(questions);
+    const savedAns = (savedObj && savedObj.answers) || {};
+    const allowSync = !(savedObj && savedObj._freshNoSync);
+    const mergedAns = { ...savedAns };
+    let ledgerCount = 0, ledgerRight = 0, ledgerWrong = 0, newFromLedger = 0;
+    let firstUnans = null;
+    secs.forEach((sec, sI) => sec.qs.forEach((q, i) => {
+      const k = `${sI}:${i}`;
+      const fromLedger = q.qid ? ledger[q.qid] : null;
+      if (fromLedger) {
+        ledgerCount++;
+        if (fromLedger.ok) ledgerRight++; else ledgerWrong++;
+      }
+      if (mergedAns[k] == null && allowSync && fromLedger) {
+        mergedAns[k] = fromLedger.a;
+        newFromLedger++;
+      }
+      if (!firstUnans && mergedAns[k] == null) firstUnans = { sI, i };
+    }));
+    const totalAns = Object.keys(mergedAns).filter(k => mergedAns[k] != null).length;
+    return { mergedAns, totalAns, ledgerCount, ledgerRight, ledgerWrong, newFromLedger, firstUnans: firstUnans || { sI: 0, i: 0 } };
+  }
+  function progressBadgeHtml(attKey, qids, fallbackHtml) {
+    const p = summarizeQidsProgress(qids || [], attKey);
+    const d = p.direct;
+    if (d && d.status === 'completed') return `<span class="badge badge-done">✓ ${d.score}/${d.total}</span>`;
+    if (d && d.status === 'in_progress' && p.directAns > 0) {
+      const shown = Math.max(p.directAns, p.done);
+      return `<span class="badge badge-resume">▶ RESUME (${shown}/${d.total || p.total})</span>`;
+    }
+    if (p.done > 0) {
+      return p.done >= p.total
+        ? `<span class="badge badge-done">✓ ${p.right}/${p.total} Done</span>`
+        : `<span class="badge badge-resume">▶ ${p.done}/${p.total} Done</span>`;
+    }
+    return fallbackHtml || '';
+  }
+
   /* ── Route / Page Persistence Across Refresh ── */
   const NAV_KEY = 'mmh_rrb_nav_v1';
   const RETRY_STATE_KEY = 'mmh_rrb_retry_v1';
@@ -2185,7 +2380,7 @@
     currentBrowseRender = () => openExam(eid, { board: examBoard, year, subj, tier, topicMode, topicCat, q: searchQ });
     saveExamNav();
     browseShell('<div class="panel loading">Loading exam-wise question bank…</div>');
-    try { await ensureExamwise(examBoard); } catch (e) {
+    try { await ensureExamwise(examBoard); await ensurePendingLedgerBanks(); } catch (e) {
       document.getElementById('browseBody').innerHTML = `<div class="panel">Failed to load ${esc(bCfg.examFile)}: ${esc(e.message)}</div>`;
       return;
     }
@@ -2236,15 +2431,8 @@
         document.querySelectorAll('#trChips .chip').forEach(b => b.classList.toggle('active', b.dataset.t === tier));
       }
 
-      function attBadgeHtml(attKey) {
-        const a = getAttemptIdx()[attKey];
-        if (!a) return '';
-        if (a.status === 'in_progress') return `<span class="badge badge-resume">▶ RESUME (${a.answered}/${a.total})</span>`;
-        if (a.status === 'completed') return `<span class="badge badge-done">✓ ${a.score}/${a.total}</span>`;
-        return '';
-      }
-
       function paintList() {
+        backfillQidLedger();
         searchQ = document.getElementById('exSearch').value || '';
         saveExamNav();
         const q = searchQ.trim().toLowerCase();
@@ -2259,10 +2447,10 @@
             const gkC = qs.filter(x => x.sb === 'GK').length, secC = qs.filter(x => x.sb === secSb).length;
             const secSummary = (hasDedicatedSec && secC > 0) ? `GK ${gkC} · ${secSb} ${secC}` : `GK section (${gkC} Qs)`;
             const ak = `mock:${m.z}:${subj || 'all'}`;
-            const ab = attBadgeHtml(ak);
+            const ab = progressBadgeHtml(ak, qs.map(x => x.qid), `<span class="badge ${m.ty==='free'?'badge-free':'badge-paid'}">${esc(m.ty.toUpperCase())}</span>`);
             return `<button class="row-card" data-mid="${esc(m.z)}">
               <span class="txt"><h3>${esc(m.t)}</h3><p>${esc(m.y)} · ${esc(m.tr.toUpperCase())} · ${secSummary}</p></span>
-              ${ab || `<span class="badge ${m.ty==='free'?'badge-free':'badge-paid'}">${esc(m.ty.toUpperCase())}</span>`}
+              ${ab}
               <span class="count">${qs.length} Qs</span><span class="chev">›</span></button>`;
           }).join('') : '<div class="empty">No matching mocks.</div>';
           listEl.querySelectorAll('.row-card').forEach(b => b.onclick = () => {
@@ -2323,13 +2511,13 @@
               const idx = orderedTopics.length;
               orderedTopics.push(t);
               const ak = `topic:${eid}:${subj || 'all'}:${t.tp}`;
-              const ab = attBadgeHtml(ak);
               const sbText = t.sbs.size > 1 ? `GK + ${secSb}` : t.sb;
               const sbBadge = t.sbs.size > 1 ? `GK+${bCfg.short === 'SSC' ? 'Comp' : 'Sci'}` : t.sb;
               const badgeCls = t.sbs.size > 1 ? 'badge-gk' : sbBadgeCls(t.sb);
+              const ab = progressBadgeHtml(ak, t.qs.map(x => x.qid), `<span class="badge ${badgeCls}">${esc(sbBadge)}</span>`);
               htmlParts.push(`<button class="row-card" data-ti="${idx}">
                 <span class="txt"><h3>${esc(t.tp)}</h3><p>${esc(sbText)} · ${t.qs.length} questions</p></span>
-                ${ab || `<span class="badge ${badgeCls}">${esc(sbBadge)}</span>`}
+                ${ab}
                 <span class="count">${t.qs.length}</span><span class="chev">›</span></button>`);
             }
           }
@@ -2360,7 +2548,7 @@
     const isBoth = board === 'both';
     const bCfg = boardCfg(board);
     body.innerHTML = `<div class="panel loading">Loading ${esc(bCfg.short)} chapter-wise banks…</div>`;
-    try { await ensureChapters(board); } catch (e) {
+    try { await ensureChapters(board); await ensurePendingLedgerBanks(); } catch (e) {
       body.innerHTML = `<div class="panel">Failed to load chapter bundles: ${esc(e.message)}</div>`;
       return;
     }
@@ -2368,6 +2556,7 @@
     let yearFilter = activeChYr || '';
     let folderFilter = activeChFolder || '';
     function paintChapters() {
+      backfillQidLedger();
       activeChQ = document.getElementById('chSearch')?.value || '';
       saveHomeNav();
       const allQuizzes = bCfg.chBanks.flatMap(bk => {
@@ -2568,7 +2757,7 @@
     const isBoth = mgScope === 'both';
     const bCfg = boardCfg(mgScope);
     body.innerHTML = `<div class="panel loading">${isBoth ? 'Merging SSC + Railway topic banks (both boards)…' : `Merging ${esc(bCfg.short)} topic banks…`}</div>`;
-    try { await ensureChapters(mgScope); } catch (e) {
+    try { await ensureChapters(mgScope); await ensurePendingLedgerBanks(); } catch (e) {
       body.innerHTML = `<div class="panel">Failed to load chapter bundles: ${esc(e.message)}</div>`;
       return;
     }
@@ -2579,6 +2768,8 @@
     let chapFilter = activeMergedChap || '';
 
     function paintMerged() {
+      backfillQidLedger();
+      const ledger = getQidLedger();
       const byOverlap = isBoth && overlapOnly ? allMerged.filter(it => it.hasBoth) : allMerged;
       const bySubj = byOverlap.filter(it => !subjFilter || it.sb === subjFilter);
       const availChaps = Array.from(new Set(bySubj.map(it => it.c))).sort((a, b) => a.localeCompare(b));
@@ -2615,7 +2806,6 @@
         a.sb.localeCompare(b.sb) || a.c.localeCompare(b.c)
       );
 
-      const idxMap = getAttemptIdx();
       const orderedItems = [];
       const htmlParts = [];
       for (const g of orderedGroups) {
@@ -2631,18 +2821,26 @@
           const idx = orderedItems.length;
           orderedItems.push(it);
           const ak = mergedAttKey(mgScope, it.key);
-          const a = idxMap[ak];
           const { yrLabel, splitDesc } = formatMergedYearInfo(it);
+          const qidsList = it.entries.map(e => e.id);
+          let rDone = 0, sDone = 0;
+          for (const e of it.entries) {
+            if (ledger[e.id] != null) {
+              if (e.b === 'ssc') sDone++;
+              else rDone++;
+            }
+          }
+          const doneTxt = (rDone + sDone) > 0
+            ? (isBoth
+              ? ` · Done: ${it.bCounts.rrb ? `RRB ${rDone}/${it.bCounts.rrb}` : ''}${it.bCounts.rrb && it.bCounts.ssc ? ', ' : ''}${it.bCounts.ssc ? `SSC ${sDone}/${it.bCounts.ssc}` : ''}`
+              : ` · Done: ${rDone + sDone}/${it.entries.length}`)
+            : '';
           const badgeCls = (isBoth && it.hasBoth) ? 'badge-done' : sbBadgeCls(it.sb);
-          const badge = a?.status === 'in_progress'
-            ? `<span class="badge badge-resume">▶ RESUME (${a.answered}/${a.total})</span>`
-            : (a?.status === 'completed'
-              ? `<span class="badge badge-done">✓ ${a.score}/${a.total}</span>`
-              : `<span class="badge ${badgeCls}">${esc(yrLabel)}</span>`);
+          const badge = progressBadgeHtml(ak, qidsList, `<span class="badge ${badgeCls}">${esc(yrLabel)}</span>`);
           const titleTxt = it.am ? `ALL MIXED · Full Chapter (${isBoth ? 'SSC+RRB' : yrLabel})` : `${it.st}${isBoth ? '' : ` (${yrLabel})`}`;
           htmlParts.push(`<button class="row-card" data-mi="${idx}">
             <span class="emoji">${it.am ? '📦' : '🔗'}</span>
-            <span class="txt"><h3>${esc(titleTxt)}</h3><p>${esc(it.sb)} · ${esc(it.c)} · ${esc(splitDesc)}</p></span>
+            <span class="txt"><h3>${esc(titleTxt)}</h3><p>${esc(it.sb)} · ${esc(it.c)} · ${esc(splitDesc)}${esc(doneTxt)}</p></span>
             ${badge}
             <span class="count">${it.entries.length} Qs</span><span class="chev">›</span></button>`);
         }
@@ -3311,6 +3509,7 @@
     `);
     document.getElementById('backBtn').onclick = () => { activeMode = 'chapterwise'; renderHome(); };
     function paint() {
+      backfillQidLedger();
       searchQ = document.getElementById('stSearch').value || '';
       saveChNav();
       const q = searchQ.trim().toLowerCase();
@@ -3318,13 +3517,13 @@
       const idxMap = getAttemptIdx();
       const listEl = document.getElementById('stList');
       listEl.innerHTML = shown.length ? shown.map((qz, idx) => {
-        const tot = qz.parts.reduce((acc, p) => acc + p.qids.length, 0);
+        const allIds = qz.parts.flatMap(p => p.qids);
+        const tot = allIds.length;
         const singleAk = qz.parts.length === 1 ? `ch:${qz.id}:${qz.parts[0].p}` : `ch:${qz.id}:ALL`;
-        const hasProg = Object.keys(idxMap).some(k => k.startsWith(`ch:${qz.id}:`) && idxMap[k].status === 'in_progress');
-        const singleDone = qz.parts.length === 1 && idxMap[singleAk]?.status === 'completed' ? idxMap[singleAk] : null;
+        const hasProg = Object.keys(idxMap).some(k => k.startsWith(`ch:${qz.id}:`) && idxMap[k].status === 'in_progress' && (idxMap[k].answered || 0) > 0);
         const badge = hasProg
-          ? `<span class="badge badge-resume">▶ IN PROGRESS</span>`
-          : (singleDone ? `<span class="badge badge-done">✓ ${singleDone.score}/${singleDone.total}</span>` : `<span class="badge ${qz.ty==='free'?'badge-free':'badge-paid'}">${esc(qz.ty.toUpperCase())}</span>`);
+          ? progressBadgeHtml(Object.keys(idxMap).find(k => k.startsWith(`ch:${qz.id}:`) && idxMap[k].status === 'in_progress' && (idxMap[k].answered || 0) > 0), allIds, '')
+          : progressBadgeHtml(singleAk, allIds, `<span class="badge ${qz.ty==='free'?'badge-free':'badge-paid'}">${esc(qz.ty.toUpperCase())}</span>`);
         return `<button class="row-card" data-qi="${idx}">
           <span class="emoji">${qz.am ? '📦' : '🔖'}</span>
           <span class="txt"><h3>${esc(qz.st)} (${esc(qz.y)})</h3><p>${esc(qz.t)} · ${qz.parts.length} part(s)${esc(qzFolderTag(qz))}</p></span>
@@ -3353,26 +3552,19 @@
     }
     saveNav({ v: 'parts', board, sb: qz.sb, c: qz.c, qzId: qz.id, chSubj: activeChSubj, chYr: activeChYr, chFolder: activeChFolder });
     const allQids = qz.parts.flatMap(p => p.qids);
-    const idxMap = getAttemptIdx();
-    function partBadge(ak) {
-      const a = idxMap[ak];
-      if (!a) return '';
-      if (a.status === 'in_progress') return `<span class="badge badge-resume">▶ RESUME (${a.answered}/${a.total})</span>`;
-      if (a.status === 'completed') return `<span class="badge badge-done">✓ ${a.score}/${a.total}</span>`;
-      return '';
-    }
+    const partBadge = (ak, qids) => progressBadgeHtml(ak, qids, '');
     browseShell(`
       <div class="toprow"><button class="back" id="backBtn">← Back</button><div class="where">${esc(qz.st)} (${esc(qz.y)})</div></div>
       <div class="list">
         <button class="row-card" id="allPartsBtn">
           <span class="emoji">🚀</span><span class="txt"><h3>All Parts Combined</h3><p>${qz.parts.length} parts · ${allQids.length} questions</p></span>
-          ${partBadge(`ch:${qz.id}:ALL`)}
+          ${partBadge(`ch:${qz.id}:ALL`, allQids)}
           <span class="count">${allQids.length} Qs</span><span class="chev">›</span>
         </button>
         ${qz.parts.map((p, idx) => `
           <button class="row-card" data-pi="${idx}">
             <span class="emoji">📄</span><span class="txt"><h3>${esc(p.p)}</h3><p>${p.qids.length} questions</p></span>
-            ${partBadge(`ch:${qz.id}:${p.p}`)}
+            ${partBadge(`ch:${qz.id}:${p.p}`, p.qids)}
             <span class="count">${p.qids.length}</span><span class="chev">›</span>
           </button>`).join('')}
       </div>
@@ -3396,20 +3588,31 @@
 
   function promptStartTest(attKey, testId, title, questions, backFn, testDesc) {
     if (!questions || !questions.length) return;
-    const saved = attKey ? loadAttempt(attKey) : null;
-    const isProg = !!(saved && saved.status === 'in_progress');
-    const isDone = !!(saved && saved.status === 'completed');
+    backfillQidLedger();
+    const rawSaved = attKey ? loadAttempt(attKey) : null;
+    const savedAnsCnt = rawSaved ? Object.keys(rawSaved.answers || {}).filter(k => rawSaved.answers[k] != null).length : 0;
+    const savedMkCnt = rawSaved ? Object.keys(rawSaved.marked || {}).length : 0;
+    const isProg = !!(rawSaved && rawSaved.status === 'in_progress' && (savedAnsCnt > 0 || savedMkCnt > 0));
+    const isDone = !!(rawSaved && rawSaved.status === 'completed');
+    const saved = (isProg || isDone) ? rawSaved : null;
+    const syncInfo = computeLedgerSyncForQuestions(questions, saved);
+    const hasLedgerSync = !isProg && !isDone && syncInfo.ledgerCount > 0;
+    const allSyncedDone = hasLedgerSync && syncInfo.ledgerCount >= questions.length;
     let selIface = (saved && saved.iface) ? saved.iface : savedIface;
     let selMode = (saved && saved.runMode) ? saved.runMode : savedMode;
 
     let resumeBanner = '';
     if (isProg) {
-      const ansCnt = Object.keys(saved.answers || {}).filter(k => saved.answers[k] != null).length;
+      const shownCnt = Math.max(savedAnsCnt, syncInfo.totalAns);
+      const syncNote = syncInfo.newFromLedger > 0 ? ` (+${syncInfo.newFromLedger} synced from other tests)` : '';
       const tStr = saved.runMode === 'cbt' ? ` · ${fmtTimerCompact(saved.timeLeft)} left` : '';
-      resumeBanner = `<div class="mip-resume"><b>Saved attempt in progress</b><br>Paused at <b>Q${(saved.qIdx || 0) + 1}</b> · ${ansCnt}/${questions.length} answered${tStr} (${String(saved.iface || 'ediquity').toUpperCase()})</div>`;
+      resumeBanner = `<div class="mip-resume"><b>Saved attempt in progress</b><br>Paused at <b>Q${(saved.qIdx || 0) + 1}</b> · ${shownCnt}/${questions.length} answered${syncNote}${tStr} (${String(saved.iface || 'ediquity').toUpperCase()})</div>`;
     } else if (isDone) {
       const acc = (saved.right + saved.wrong) ? Math.round(saved.right / (saved.right + saved.wrong) * 100) : 0;
       resumeBanner = `<div class="mip-resume done"><b>Completed attempt saved</b><br>Score: <b>${saved.score}/${saved.total}</b> · Accuracy ${acc}% (✓ ${saved.right} · ✗ ${saved.wrong})</div>`;
+    } else if (hasLedgerSync) {
+      const rem = questions.length - syncInfo.ledgerCount;
+      resumeBanner = `<div class="mip-resume ${allSyncedDone ? 'done' : ''}"><b>Already attempted ${syncInfo.ledgerCount}/${questions.length} Qs in your history</b><br>✓ ${syncInfo.ledgerRight} right · ✗ ${syncInfo.ledgerWrong} wrong${rem > 0 ? ` · <b>${rem} unattempted Qs left</b>` : ' · All questions attempted'}</div>`;
     }
 
     const footHtml = isProg
@@ -3418,8 +3621,14 @@
       : (isDone
         ? `<button type="button" class="mip-btn mip-cancel" id="mipAnalysisBtn">📊 View Analysis</button>
            <button type="button" class="mip-btn mip-go" id="mipGoBtn">↺ Reattempt →</button>`
-        : `<button type="button" class="mip-btn mip-cancel" id="mipCancelBtn">Cancel</button>
-           <button type="button" class="mip-btn mip-go" id="mipGoBtn">Start Test →</button>`);
+        : (allSyncedDone
+          ? `<button type="button" class="mip-btn mip-cancel" id="mipFreshBtn">↺ Reattempt Fresh</button>
+             <button type="button" class="mip-btn mip-go" id="mipReviewSyncBtn">📊 Review Past Answers</button>`
+          : (hasLedgerSync
+            ? `<button type="button" class="mip-btn mip-cancel" id="mipFreshBtn">↺ Start Fresh (0/${questions.length})</button>
+               <button type="button" class="mip-btn mip-go" id="mipSyncGoBtn">▶ Continue (${questions.length - syncInfo.ledgerCount} Left) →</button>`
+            : `<button type="button" class="mip-btn mip-cancel" id="mipCancelBtn">Cancel</button>
+               <button type="button" class="mip-btn mip-go" id="mipGoBtn">Start Test →</button>`)));
 
     const ov = document.createElement('div');
     ov.className = 'mip-ov';
@@ -3474,18 +3683,44 @@
       } catch (e) {}
     }
 
-    function startFresh() {
+    function startFresh(markFreshFlag) {
       savePref();
       if (attKey) clearAttempt(attKey);
       else try { sessionStorage.removeItem(RETRY_STATE_KEY); } catch (_) {}
       try { sessionStorage.removeItem(SOL_UI_KEY); } catch (_) {}
       close();
-      if (savedMode === 'cbt') showWelcome(attKey, testId, title, questions, savedIface, backFn, testDesc, 1);
-      else launchTestEngine(attKey, testId, title, questions, savedIface, 'practice', backFn, null, testDesc);
+      const freshResume = markFreshFlag ? { _freshNoSync: true } : null;
+      if (savedMode === 'cbt') showWelcome(attKey, testId, title, questions, savedIface, backFn, testDesc, 1, !!markFreshFlag);
+      else launchTestEngine(attKey, testId, title, questions, savedIface, 'practice', backFn, freshResume, testDesc);
+    }
+
+    function launchSynced(targetMode) {
+      savePref(); close();
+      try { sessionStorage.removeItem(SOL_UI_KEY); } catch (_) {}
+      const preChecked = {};
+      if (targetMode === 'practice' || targetMode === 'solution') {
+        for (const k of Object.keys(syncInfo.mergedAns)) preChecked[k] = true;
+      }
+      const resumeObj = {
+        answers: syncInfo.mergedAns,
+        checked: preChecked,
+        solRevealed: targetMode === 'solution' ? preChecked : {},
+        secIdx: targetMode === 'solution' ? 0 : syncInfo.firstUnans.sI,
+        qIdx: targetMode === 'solution' ? 0 : syncInfo.firstUnans.i,
+        runMode: savedMode,
+        _startView: targetMode === 'solution' ? 'solution' : 'test',
+      };
+      launchTestEngine(attKey, testId, title, questions, selIface, targetMode, backFn, resumeObj, testDesc);
     }
 
     if (document.getElementById('mipFreshBtn')) {
-      document.getElementById('mipFreshBtn').onclick = startFresh;
+      document.getElementById('mipFreshBtn').onclick = () => startFresh(true);
+    }
+    if (document.getElementById('mipSyncGoBtn')) {
+      document.getElementById('mipSyncGoBtn').onclick = () => launchSynced(selMode);
+    }
+    if (document.getElementById('mipReviewSyncBtn')) {
+      document.getElementById('mipReviewSyncBtn').onclick = () => launchSynced('solution');
     }
     if (document.getElementById('mipAnalysisBtn')) {
       document.getElementById('mipAnalysisBtn').onclick = () => {
@@ -3494,14 +3729,19 @@
         launchTestEngine(attKey, testId, title, questions, selIface, 'solution', backFn, saved, testDesc);
       };
     }
-    document.getElementById('mipGoBtn').onclick = () => {
-      if (isProg) {
-        savePref(); close();
-        launchTestEngine(attKey, testId, title, questions, selIface, saved.runMode || savedMode, backFn, saved, testDesc);
-      } else {
-        startFresh();
-      }
-    };
+    if (document.getElementById('mipGoBtn')) {
+      document.getElementById('mipGoBtn').onclick = () => {
+        if (isProg) {
+          savePref(); close();
+          const useSaved = syncInfo.newFromLedger > 0
+            ? { ...saved, answers: syncInfo.mergedAns }
+            : saved;
+          launchTestEngine(attKey, testId, title, questions, selIface, saved.runMode || savedMode, backFn, useSaved, testDesc);
+        } else {
+          startFresh(false);
+        }
+      };
+    }
   }
 
   /* ════════════════════════════════════════════════════════════════════
@@ -3517,7 +3757,7 @@
     return Array.from(map.entries()).map(([name, qs]) => ({ name, qs }));
   }
 
-  function showWelcome(attKey, testId, title, questions, iface, backFn, testDesc, initPage) {
+  function showWelcome(attKey, testId, title, questions, iface, backFn, testDesc, initPage, isFreshStart) {
     setUiIface(iface);
     const secs = buildSections(questions);
     const mins = Math.max(5, Math.round(questions.length * 0.9));
@@ -3658,7 +3898,7 @@
           document.getElementById('wsAgreeLbl').classList.add('err');
           return;
         }
-        launchTestEngine(attKey, testId, title, questions, iface, 'cbt', backFn, null, testDesc);
+        launchTestEngine(attKey, testId, title, questions, iface, 'cbt', backFn, isFreshStart ? { _freshNoSync: true } : null, testDesc);
       };
     }
 
@@ -3742,13 +3982,22 @@
       return { right: r, wrong: w, skip: sk, total, score: +(r - w * 0.33).toFixed(2) };
     }
 
+    const freshNoSync = !!(resumeState && resumeState._freshNoSync);
+
     function persistProgress(statusOverride) {
       if (mode === 'solution' && statusOverride !== 'completed') return;
       const status = statusOverride || 'in_progress';
       const totals = computeTotals();
       const ansCnt = countAllAnswered();
+      const mkCnt = Object.keys(marked).length;
+      if (status === 'in_progress' && ansCnt === 0 && mkCnt === 0) {
+        const cur = attKey ? loadAttempt(attKey) : null;
+        if (cur && cur.status === 'in_progress') clearAttempt(attKey);
+        return;
+      }
       const stateObj = {
         status,
+        _freshNoSync: freshNoSync,
         iface,
         runMode: mode === 'solution' ? (resumeState?.runMode || 'cbt') : mode,
         secIdx,
@@ -4024,7 +4273,7 @@
       document.getElementById('cardSaveBtn').onclick = () => { toggleSave(q.qid); paintAll(); };
       document.getElementById('cardFlagBtn').onclick = () => { toggleFlag(q.qid); paintAll(); };
       if (document.getElementById('edClearBtn')) {
-        document.getElementById('edClearBtn').onclick = () => { delete answers[k]; delete checked[k]; paintAll(); };
+        document.getElementById('edClearBtn').onclick = () => { delete answers[k]; delete checked[k]; recordQidAnswer(q.qid, null); paintAll(); };
       }
       if (document.getElementById('solReattempt')) {
         document.getElementById('solReattempt').onchange = e => {
@@ -4038,6 +4287,7 @@
         const picked = Number(b.dataset.oi);
         const wasChecked = !!checked[k];
         answers[k] = picked;
+        recordQidAnswer(q.qid, picked, picked === q.a);
         if (mode === 'practice') {
           checked[k] = true;
           if (!wasChecked) recordMistakeBatch([{ q, isCorrect: picked === q.a }]);
@@ -4063,7 +4313,7 @@
           if (marked[k]) delete marked[k]; else marked[k] = true;
           if (iface === 'tcs') moveNext(); else paintAll();
         };
-        document.getElementById('fClearBtn').onclick = () => { delete answers[k]; delete checked[k]; paintAll(); };
+        document.getElementById('fClearBtn').onclick = () => { delete answers[k]; delete checked[k]; recordQidAnswer(q.qid, null); paintAll(); };
       }
       document.getElementById('fPrevBtn').onclick = movePrev;
       document.getElementById('fNextBtn').onclick = moveNext;
