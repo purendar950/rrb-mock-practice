@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-02T13:18:45+05:30",
+  "updatedAt": "2026-12-02T13:54:09+05:30",
   "totals": {
     "rrbExamMocks": 318,
     "rrbExamQs": 12603,
@@ -11,7 +11,10 @@
     "sscExamQs": 9895,
     "sscChGK": 11204,
     "sscChComp": 645,
-    "sscChTotal": 11849
+    "sscChTotal": 11849,
+    "extraExamMocks": 0,
+    "extraExamQs": 0,
+    "activeBoardsCount": 2
   },
   "catalogMeta": {
     "rrb": {
@@ -179,12 +182,99 @@
         "2026",
         "2025"
       ]
-    }
+    },
+    "boardsList": [
+      {
+        "id": "ssc",
+        "label": "SSC (CGL · CHSL · GD)",
+        "short": "SSC",
+        "emoji": "🏛️",
+        "comingSoon": false,
+        "examCount": 7,
+        "mockCount": 381,
+        "qCount": 9895,
+        "subtitle": "CGL, CHSL, MTS, CPO, STENO, PHASE...",
+        "upcomingExams": []
+      },
+      {
+        "id": "rrb",
+        "label": "Railway (RRB)",
+        "short": "RRB",
+        "emoji": "🚂",
+        "comingSoon": false,
+        "examCount": 7,
+        "mockCount": 318,
+        "qCount": 12603,
+        "subtitle": "NTPC, Group D, ALP, RPF...",
+        "upcomingExams": [
+          "RRB Station Master",
+          "RPF Constable",
+          "RPF SI"
+        ]
+      },
+      {
+        "id": "ib",
+        "label": "IB Exams",
+        "short": "IB",
+        "emoji": "🕵️",
+        "comingSoon": true,
+        "examCount": 0,
+        "mockCount": 0,
+        "qCount": 0,
+        "subtitle": "ACIO, Security Assistant, MTS",
+        "upcomingExams": [
+          "IB ACIO",
+          "IB Security Assistant",
+          "IB MTS"
+        ],
+        "examFile": "data-board-ib.js",
+        "examGlobal": "MMH_EXTRA_IB"
+      },
+      {
+        "id": "dsssb",
+        "label": "DSSSB Exams",
+        "short": "DSSSB",
+        "emoji": "📋",
+        "comingSoon": true,
+        "examCount": 0,
+        "mockCount": 0,
+        "qCount": 0,
+        "subtitle": "ASO, JJA, Junior Assistant, Patwari, MTS",
+        "upcomingExams": [
+          "DSSSB ASO",
+          "DSSSB JJA",
+          "DSSSB Junior Assistant",
+          "DSSSB Patwari",
+          "DSSSB MTS"
+        ],
+        "examFile": "data-board-dsssb.js",
+        "examGlobal": "MMH_EXTRA_DSSSB"
+      },
+      {
+        "id": "state",
+        "label": "State Exams",
+        "short": "State",
+        "emoji": "🗺️",
+        "comingSoon": true,
+        "examCount": 0,
+        "mockCount": 0,
+        "qCount": 0,
+        "subtitle": "PCS, Police, Patwari & State Govt...",
+        "upcomingExams": [
+          "PCS",
+          "Police",
+          "Patwari & State Govt"
+        ],
+        "examFile": "data-board-state.js",
+        "examGlobal": "MMH_EXTRA_STATE"
+      }
+    ],
+    "extra": {}
   },
   "latest": {
     "version": 1,
-    "date": "2026-12-02T13:18:45+05:30",
-    "title": "Auto-Sync & Smart Result Analysis Active",
+    "date": "2026-12-02T13:54:09+05:30",
+    "title": "All Boards Auto-Watch Active (RRB · SSC · IB · DSSSB · State)",
     "counts": {
       "newExams": 0,
       "newMocks": 0,
@@ -195,9 +285,9 @@
     "newMocks": [],
     "updatedTopics": [],
     "appChanges": [
-      "24/7 Cloud Auto-Sync enabled (checks MockMatrixHub every 12 hours for new exams, shifts & PYQs)",
-      "New SVG Donut Result & Analysis dashboard with Attempt History, Potential Score & Topic/Question drawers",
-      "Railway + SSC Dual-Engine Unified Mode (14 active exams · 147 merged shared topics)"
+      "All-Boards Watcher active: monitors SSC, Railway (+ RPF/Station Master), IB, DSSSB & State every 12h",
+      "\"All Boards Merged\" view unifies GK, Science & Computer PYQs cleanly across every unlocked exam board",
+      "SVG Donut Result & Analysis dashboard with Attempt History, Potential Score & Topic/Question drawers"
     ],
     "newQids": {
       "rrb": [],

@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Incremental upstream sync & delta-merge for MockMatrixHub -> GitHub Pages.
+"""Incremental multi-board upstream sync & delta-merge for MockMatrixHub -> GitHub Pages.
 
-1. Fetches only PUBLIC catalog JSONs (~18 small GETs, no auth) and compares them
-   against `catalog-snapshot.json`.
-2. Exits immediately in ~3s with zero Auth API calls when nothing changed.
-3. When new exams, unlocked coming-soon exams, new mocks, or extra chapter Qs
-   appear, logs in via MMH_EMAIL / MMH_PASSWORD, fetches ONLY the new/changed IDs,
-   merges them directly into the affected `data-*.js` bundles, refreshes
-   `*-summary.json` + `catalog-snapshot.json`, and bumps `updates.json`.
+Watches ALL boards in `data/exams/boards.json` (`railway`, `ssc`, `ib`, `dsssb`, `state`, etc.):
+1. Fetches only PUBLIC catalog JSONs (no auth) and compares against `catalog-snapshot.json`.
+2. Exits immediately (~3-5s) with zero Auth API calls when nothing changed.
+3. Whenever new boards unlock, new exams (`RPF SI`, `RRB Station Master`, `IB ACIO`,
+   `DSSSB ASO`, etc.) appear, new mocks publish, or chapter Qs increase, logs in via
+   MMH_EMAIL / MMH_PASSWORD, fetches ONLY the new/changed IDs, merges GK/Science/Computer
+   questions into the affected `data-*.js` bundles (`data-board-<id>.js` for extra boards),
+   updates `catalog-snapshot.json`, and bumps `updates.json`.
 """
 import argparse
 import concurrent.futures
@@ -15,6 +16,7 @@ from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 import json
 import os
+import re
 import sys
 import tempfile
 import time
@@ -34,28 +36,10 @@ from fetch_railway_data import (  # noqa: E402
 )
 from fetch_ssc_data import (  # noqa: E402
     CHAPTER_CATALOG_IDS as SSC_CH_IDS,
+    _walk_mock_lists,
     collect_ssc_chapter_parts,
     collect_ssc_exam_mocks,
 )
-
-
-def fetch_public_json(url: str, retries: int = 4) -> dict:
-    for attempt in range(retries):
-        try:
-            return _raw_fetch_public(url)
-        except urllib.error.HTTPError as e:
-            if e.code in (403, 404) or attempt == retries - 1:
-                raise
-        except Exception:
-            if attempt == retries - 1:
-                raise
-        time.sleep(min(6.0, 0.8 * (2 ** attempt)))
-    raise RuntimeError(f"Failed fetching {url}")
-
-
-_raw_fetch_public = _fr.fetch_public_json
-_fr.fetch_public_json = fetch_public_json
-_fs.fetch_public_json = fetch_public_json
 from build_railway_outputs import (  # noqa: E402
     EXAM_META as RRB_EXAM_META,
     classify_exam_question as classify_rrb_exam_q,
@@ -95,10 +79,42 @@ SSC_DEFAULT_ICONS = {
     "steno": "⌨️",
     "cpo": "🚓",
 }
+BOARD_DEFAULTS = {
+    "railway": {"id": "rrb", "label": "Railway (RRB)", "short": "RRB", "emoji": "🚂"},
+    "ssc": {"id": "ssc", "label": "SSC (CGL · CHSL · GD)", "short": "SSC", "emoji": "🏛️"},
+    "ib": {"id": "ib", "label": "IB Exams", "short": "IB", "emoji": "🕵️"},
+    "dsssb": {"id": "dsssb", "label": "DSSSB Exams", "short": "DSSSB", "emoji": "📋"},
+    "state": {"id": "state", "label": "State Exams", "short": "State", "emoji": "🗺️"},
+}
+
+
+def fetch_public_json(url: str, retries: int = 4) -> dict:
+    for attempt in range(retries):
+        try:
+            return _raw_fetch_public(url)
+        except urllib.error.HTTPError as e:
+            if e.code in (403, 404) or attempt == retries - 1:
+                raise
+        except Exception:
+            if attempt == retries - 1:
+                raise
+        time.sleep(min(6.0, 0.8 * (2 ** attempt)))
+    raise RuntimeError(f"Failed fetching {url}")
+
+
+_raw_fetch_public = _fr.fetch_public_json
+_fr.fetch_public_json = fetch_public_json
+_fs.fetch_public_json = fetch_public_json
 
 
 def now_ist_iso() -> str:
     return datetime.now(IST).replace(microsecond=0).isoformat()
+
+
+def extra_board_bundle_info(bid: str) -> tuple[str, str]:
+    slug = re.sub(r"[^a-z0-9]+", "-", bid.lower()).strip("-") or "extra"
+    gname = "MMH_EXTRA_" + re.sub(r"[^A-Z0-9]+", "_", bid.upper()).strip("_")
+    return f"data-board-{slug}.js", gname
 
 
 def read_js_bundle(path: str, default):
@@ -120,6 +136,21 @@ def write_js_bundle(path: str, global_name: str, obj) -> None:
         json.dump(obj, f, ensure_ascii=False, separators=(",", ":"))
         f.write(";")
     os.replace(tmp, path)
+
+
+def _title_from_slug(eid: str, catalog_title: str | None = None) -> str:
+    if not catalog_title:
+        return eid.replace("-", " ").title()
+    s = catalog_title.strip().title()
+    for pat, rep in (
+        (r"\bRrb\b", "RRB"), (r"\bSsc\b", "SSC"), (r"\bIb\b", "IB"), (r"\bDsssb\b", "DSSSB"),
+        (r"\bNtpc\b", "NTPC"), (r"\bNtpcg\b", "NTPCG"), (r"\bUg\b", "UG"), (r"\bJe\b", "JE"),
+        (r"\bAlp\b", "ALP"), (r"\bCgl\b", "CGL"), (r"\bChsl\b", "CHSL"), (r"\bMts\b", "MTS"),
+        (r"\bCpo\b", "CPO"), (r"\bGd\b", "GD"), (r"\bRpf\b", "RPF"), (r"\bSi\b", "SI"),
+        (r"\bAcio\b", "ACIO"), (r"\bAso\b", "ASO"), (r"\bJja\b", "JJA"), (r"\bPcs\b", "PCS"),
+    ):
+        s = re.sub(pat, rep, s)
+    return s
 
 
 def _rrb_exam_mocks_and_catalog():
@@ -265,78 +296,191 @@ def _ssc_catalog():
     return exams, mocks, meta_by_quiz, parts_by_quiz
 
 
+def _extra_board_catalog(bid: str, board_info: dict):
+    exams = {}
+    mocks = {}
+    if board_info.get("comingSoon"):
+        return exams, mocks
+    try:
+        bj = fetch_public_json(f"{SITE_URL}/data/exams/{bid}.json")
+    except urllib.error.HTTPError as e:
+        if e.code in (403, 404):
+            return exams, mocks
+        raise
+    for it in bj.get("items", []):
+        eid = it.get("id", "")
+        if not eid or eid.endswith("-sub") or eid.endswith("-sub-top"):
+            continue
+        coming = bool(it.get("comingSoon"))
+        exams[eid] = {"eid": eid, "title": it.get("title", eid), "comingSoon": coming}
+        if coming:
+            continue
+        df = it.get("data") or f"{eid}-data.json"
+        url = df if df.startswith("http") else f"{DATA_BASE}{df}"
+        try:
+            d = fetch_public_json(url)
+        except urllib.error.HTTPError as e:
+            if e.code in (403, 404):
+                continue
+            raise
+        for path, arr in _walk_mock_lists(d.get("data", {})):
+            tier = path[0] if len(path) >= 1 else ""
+            yr = path[1] if len(path) >= 2 else ""
+            cat_key = path[-1] if path else ""
+            for m in arr:
+                mid = m.get("id")
+                if not mid or mid in mocks:
+                    continue
+                mocks[mid] = {
+                    "exam_id": eid,
+                    "exam_title": it.get("title", eid),
+                    "tier": tier,
+                    "year": str(yr),
+                    "category": cat_key,
+                    "mock_id": mid,
+                    "mock_title": m.get("title", mid),
+                    "mock_type": m.get("type", "free"),
+                    "release_date": m.get("releaseDate", ""),
+                    "qs": m.get("qs"),
+                }
+    return exams, mocks
+
+
+def _compact_mocks_map(mocks_dict: dict) -> dict:
+    return {
+        k: {
+            "eid": v["exam_id"],
+            "title": v["mock_title"],
+            "qs": v.get("qs"),
+            "release_date": v.get("release_date", ""),
+            "tier": v.get("tier", ""),
+            "year": v.get("year", ""),
+        }
+        for k, v in mocks_dict.items()
+    }
+
+
+def _compact_ch_map(ch_meta: dict) -> dict:
+    return {
+        k: {
+            "subject": v["subject"],
+            "year": v["year"],
+            "group": v["group"],
+            "subtopic": v["subtopic"],
+            "totalQs": v["totalQs"],
+            "parts": v["parts"],
+        }
+        for k, v in ch_meta.items()
+    }
+
+
 def fetch_public_snapshot():
+    try:
+        bj = fetch_public_json(f"{SITE_URL}/data/exams/boards.json")
+        raw_boards = bj.get("boards", [])
+    except Exception:
+        raw_boards = [
+            {"id": "ssc", "title": "SSC EXAMS", "subtitle": "CGL, CHSL, MTS, CPO, STENO, PHASE...", "comingSoon": False},
+            {"id": "railway", "title": "RAILWAY EXAMS", "subtitle": "NTPC, Group D, ALP, RPF...", "comingSoon": False},
+        ]
+
+    boards_order = []
+    boards_meta = {}
+    for b in raw_boards:
+        raw_id = b.get("id", "")
+        if not raw_id:
+            continue
+        bid = "rrb" if raw_id == "railway" else raw_id
+        dflt = BOARD_DEFAULTS.get(raw_id, {})
+        boards_order.append(bid)
+        boards_meta[bid] = {
+            "id": bid,
+            "rawId": raw_id,
+            "title": b.get("title", bid.upper()),
+            "label": dflt.get("label") or _title_from_slug(bid, b.get("title", bid)),
+            "short": dflt.get("short") or bid.upper(),
+            "emoji": dflt.get("emoji") or "📚",
+            "subtitle": b.get("subtitle", ""),
+            "comingSoon": bool(b.get("comingSoon")),
+        }
+
     rrb_exams, rrb_mocks = _rrb_exam_mocks_and_catalog()
     rrb_ch_meta, rrb_ch_parts = _rrb_chapter_catalog()
     ssc_exams, ssc_mocks, ssc_ch_meta, ssc_ch_parts = _ssc_catalog()
+
+    extra_snap = {}
+    extra_raw = {}
+    for bid in boards_order:
+        if bid in ("rrb", "ssc"):
+            continue
+        ex_map, mk_map = _extra_board_catalog(bid, boards_meta[bid])
+        extra_snap[bid] = {
+            "exams": ex_map,
+            "mocks": _compact_mocks_map(mk_map),
+            "chapters": {},
+        }
+        extra_raw[bid] = {
+            "exams": ex_map,
+            "mocks": mk_map,
+            "ch_parts": {},
+            "ch_meta": {},
+        }
+
     snapshot = {
         "generated_at": now_ist_iso(),
+        "boardsOrder": boards_order,
+        "boardsMeta": boards_meta,
         "rrb": {
             "exams": rrb_exams,
-            "mocks": {
-                k: {
-                    "eid": v["exam_id"],
-                    "title": v["mock_title"],
-                    "qs": v.get("qs"),
-                    "release_date": v.get("release_date", ""),
-                    "tier": v.get("tier", ""),
-                    "year": v.get("year", ""),
-                }
-                for k, v in rrb_mocks.items()
-            },
-            "chapters": {
-                k: {
-                    "subject": v["subject"],
-                    "year": v["year"],
-                    "group": v["group"],
-                    "subtopic": v["subtopic"],
-                    "totalQs": v["totalQs"],
-                    "parts": v["parts"],
-                }
-                for k, v in rrb_ch_meta.items()
-            },
+            "mocks": _compact_mocks_map(rrb_mocks),
+            "chapters": _compact_ch_map(rrb_ch_meta),
         },
         "ssc": {
             "exams": ssc_exams,
-            "mocks": {
-                k: {
-                    "eid": v["exam_id"],
-                    "title": v["mock_title"],
-                    "qs": v.get("qs"),
-                    "release_date": v.get("release_date", ""),
-                    "tier": v.get("tier", ""),
-                    "year": v.get("year", ""),
-                }
-                for k, v in ssc_mocks.items()
-            },
-            "chapters": {
-                k: {
-                    "subject": v["subject"],
-                    "year": v["year"],
-                    "group": v["group"],
-                    "subtopic": v["subtopic"],
-                    "totalQs": v["totalQs"],
-                    "parts": v["parts"],
-                }
-                for k, v in ssc_ch_meta.items()
-            },
+            "mocks": _compact_mocks_map(ssc_mocks),
+            "chapters": _compact_ch_map(ssc_ch_meta),
         },
+        "extra": extra_snap,
     }
     raw_catalog = {
         "rrb": {"exams": rrb_exams, "mocks": rrb_mocks, "ch_parts": rrb_ch_parts, "ch_meta": rrb_ch_meta},
         "ssc": {"exams": ssc_exams, "mocks": ssc_mocks, "ch_parts": ssc_ch_parts, "ch_meta": ssc_ch_meta},
+        "extra": extra_raw,
     }
     return snapshot, raw_catalog
 
 
-def _title_from_slug(eid: str, catalog_title: str | None = None) -> str:
-    if catalog_title:
-        return catalog_title.title().replace("Rrb ", "RRB ").replace("Ssc ", "SSC ").replace("Ntpc", "NTPC").replace("Ug", "UG").replace("Je", "JE").replace("Alp", "ALP").replace("Cgl", "CGL").replace("Chsl", "CHSL").replace("Mts", "MTS").replace("Cpo", "CPO").replace("Gd", "GD").replace("Rpf", "RPF").replace("Si", "SI")
-    return eid.replace("-", " ").title()
+def _build_extra_exams_meta(bid: str, ex_list: list[dict], live_board_snap: dict):
+    counts = defaultdict(lambda: {"mocks": 0, "GK": 0, "Science": 0, "Computer": 0})
+    for m in ex_list:
+        eid = m["eid"]
+        counts[eid]["mocks"] += 1
+        for q in m.get("qs", []):
+            sb = q.get("sb", "GK")
+            counts[eid][sb if sb in ("GK", "Science", "Computer") else "GK"] += 1
+    live_ex = (live_board_snap or {}).get("exams", {})
+    exams_meta = []
+    for eid in sorted(counts.keys()):
+        cnt = counts[eid]
+        if cnt["mocks"] == 0:
+            continue
+        tot_q = cnt["GK"] + cnt["Science"] + cnt["Computer"]
+        name = _title_from_slug(eid, (live_ex.get(eid) or {}).get("title"))
+        exams_meta.append({
+            "eid": eid,
+            "name": name,
+            "sub": f"GK / GA & Science intact ({tot_q:,} Qs)",
+            "icon": "📚",
+            "badge": f"{cnt['mocks']} mocks",
+            "locked": False,
+            "mockCount": cnt["mocks"],
+            "qCount": tot_q,
+        })
+    return exams_meta, len(ex_list), sum(len(m.get("qs", [])) for m in ex_list)
 
 
-def build_catalog_meta(repo_dir: str, rrb_ex, rrb_gk, rrb_sci, ssc_ex, ssc_gk, ssc_comp, live_snap=None) -> dict:
-    # Summarize RRB exams
+def build_catalog_meta(repo_dir: str, rrb_ex, rrb_gk, rrb_sci, ssc_ex, ssc_gk, ssc_comp, extra_ex_map=None, live_snap=None) -> dict:
+    extra_ex_map = extra_ex_map or {}
     rrb_counts = defaultdict(lambda: {"mocks": 0, "GK": 0, "Science": 0})
     for m in rrb_ex:
         eid = m["eid"]
@@ -364,10 +508,11 @@ def build_catalog_meta(repo_dir: str, rrb_ex, rrb_gk, rrb_sci, ssc_ex, ssc_gk, s
                 "mockCount": 0, "qCount": 0,
             })
         elif cnt["mocks"] > 0:
-            if cnt["GK"] and cnt["Science"]:
-                sub = f"Dedicated GK ({cnt['GK']:,}) + Science ({cnt['Science']:,}) sections"
-            else:
-                sub = f"GK / GA section intact ({tot_q:,} Qs)"
+            sub = (
+                f"Dedicated GK ({cnt['GK']:,}) + Science ({cnt['Science']:,}) sections"
+                if (cnt["GK"] and cnt["Science"])
+                else f"GK / GA section intact ({tot_q:,} Qs)"
+            )
             rrb_exams_meta.append({
                 "eid": eid, "name": name, "sub": sub,
                 "icon": RRB_DEFAULT_ICONS.get(eid, "🚆"), "badge": f"{cnt['mocks']} mocks",
@@ -395,10 +540,11 @@ def build_catalog_meta(repo_dir: str, rrb_ex, rrb_gk, rrb_sci, ssc_ex, ssc_gk, s
         tot_q = cnt["GK"] + cnt["Computer"]
         meta = SSC_EXAM_META.get(eid) or {}
         name = meta.get("name") or _title_from_slug(eid, (ssc_live_ex.get(eid) or {}).get("title"))
-        if cnt["GK"] and cnt["Computer"]:
-            sub = f"GK ({cnt['GK']:,}) + Computer ({cnt['Computer']:,}) sections"
-        else:
-            sub = f"GK / GA section ({tot_q:,} Qs)"
+        sub = (
+            f"GK ({cnt['GK']:,}) + Computer ({cnt['Computer']:,}) sections"
+            if (cnt["GK"] and cnt["Computer"])
+            else f"GK / GA section ({tot_q:,} Qs)"
+        )
         ssc_exams_meta.append({
             "eid": eid, "name": name, "sub": sub,
             "icon": SSC_DEFAULT_ICONS.get(eid, "🏛️"), "badge": f"{cnt['mocks']} mocks",
@@ -415,6 +561,73 @@ def build_catalog_meta(repo_dir: str, rrb_ex, rrb_gk, rrb_sci, ssc_ex, ssc_gk, s
     ssc_gk_u = len(ssc_gk.get("qbank", {}))
     ssc_comp_u = len(ssc_comp.get("qbank", {}))
 
+    # Build boardsList & dynamic extra board metadata for UI
+    boards_meta_snap = (live_snap or {}).get("boardsMeta", {})
+    boards_order = (live_snap or {}).get("boardsOrder") or ["ssc", "rrb"]
+    boards_list = []
+    extra_meta = {}
+    extra_ex_mocks = 0
+    extra_ex_qs = 0
+
+    for bid in boards_order:
+        bm = boards_meta_snap.get(bid, {})
+        if bid == "rrb":
+            up_rrb = [_title_from_slug(eid, info.get("title")) for eid, info in rrb_live_ex.items() if info.get("comingSoon")]
+            boards_list.append({
+                "id": "rrb",
+                "label": bm.get("label", "Railway (RRB)"),
+                "short": "RRB",
+                "emoji": bm.get("emoji", "🚂"),
+                "comingSoon": False,
+                "examCount": sum(1 for e in rrb_exams_meta if not e["locked"]),
+                "mockCount": len(rrb_ex),
+                "qCount": rrb_ex_q,
+                "subtitle": bm.get("subtitle", "NTPC, Group D, ALP, RPF..."),
+                "upcomingExams": up_rrb,
+            })
+        elif bid == "ssc":
+            up_ssc = [_title_from_slug(eid, info.get("title")) for eid, info in ssc_live_ex.items() if info.get("comingSoon")]
+            boards_list.append({
+                "id": "ssc",
+                "label": bm.get("label", "SSC (CGL · CHSL · GD)"),
+                "short": "SSC",
+                "emoji": bm.get("emoji", "🏛️"),
+                "comingSoon": False,
+                "examCount": len(ssc_exams_meta),
+                "mockCount": len(ssc_ex),
+                "qCount": ssc_ex_q,
+                "subtitle": bm.get("subtitle", "CGL, CHSL, MTS, CPO, STENO, PHASE..."),
+                "upcomingExams": up_ssc,
+            })
+        else:
+            b_live = ((live_snap or {}).get("extra") or {}).get(bid, {})
+            ex_list = extra_ex_map.get(bid, [])
+            ex_meta, mc, qc = _build_extra_exams_meta(bid, ex_list, b_live)
+            fname, gname = extra_board_bundle_info(bid)
+            up_list = [_title_from_slug(eid, info.get("title")) for eid, info in (b_live.get("exams") or {}).items() if info.get("comingSoon")]
+            if not up_list and bm.get("subtitle"):
+                up_list = [x.strip() for x in bm["subtitle"].replace("...", "").split(",") if x.strip()]
+            has_live = len(ex_meta) > 0 and qc > 0
+            extra_ex_mocks += mc
+            extra_ex_qs += qc
+            entry = {
+                "id": bid,
+                "label": bm.get("label") or _title_from_slug(bid, bm.get("title", bid)),
+                "short": bm.get("short") or bid.upper(),
+                "emoji": bm.get("emoji", "📚"),
+                "comingSoon": not has_live,
+                "examCount": len(ex_meta),
+                "mockCount": mc,
+                "qCount": qc,
+                "subtitle": bm.get("subtitle", ""),
+                "upcomingExams": up_list,
+                "examFile": fname,
+                "examGlobal": gname,
+            }
+            boards_list.append(entry)
+            if has_live:
+                extra_meta[bid] = {**entry, "exams": ex_meta, "chBanks": []}
+
     return {
         "totals": {
             "rrbExamMocks": len(rrb_ex),
@@ -427,16 +640,21 @@ def build_catalog_meta(repo_dir: str, rrb_ex, rrb_gk, rrb_sci, ssc_ex, ssc_gk, s
             "sscChGK": ssc_gk_u,
             "sscChComp": ssc_comp_u,
             "sscChTotal": ssc_gk_u + ssc_comp_u,
+            "extraExamMocks": extra_ex_mocks,
+            "extraExamQs": extra_ex_qs,
+            "activeBoardsCount": sum(1 for b in boards_list if not b["comingSoon"]),
         },
         "catalogMeta": {
             "rrb": {"exams": rrb_exams_meta, "chYears": rrb_ch_years or ["2025", "2024"]},
             "ssc": {"exams": ssc_exams_meta, "chYears": ssc_ch_years or ["2026", "2025"]},
+            "boardsList": boards_list,
+            "extra": extra_meta,
         },
     }
 
 
 def diff_catalog(old_snap: dict, new_snap: dict, force: bool = False):
-    deltas = {"rrb": {"mocks": [], "chapters": {}}, "ssc": {"mocks": [], "chapters": {}}}
+    deltas = {"rrb": {"mocks": [], "chapters": {}}, "ssc": {"mocks": [], "chapters": {}}, "extra": {}}
     for board in ("rrb", "ssc"):
         old_b = old_snap.get(board, {})
         new_b = new_snap.get(board, {})
@@ -457,11 +675,45 @@ def diff_catalog(old_snap: dict, new_snap: dict, force: bool = False):
                 old_parts = set(oq.get("parts", []))
                 extra_parts = [p for p in nq.get("parts", []) if p not in old_parts]
                 if int(nq.get("totalQs") or 0) > int(oq.get("totalQs") or 0):
-                    # If totalQs grew inside the quiz, re-fetch all parts so newly appended Qs aren't missed
                     deltas[board]["chapters"][qid] = list(nq.get("parts", []))
                 elif extra_parts:
                     deltas[board]["chapters"][qid] = extra_parts
+
+    old_extra = old_snap.get("extra", {})
+    new_extra = new_snap.get("extra", {})
+    for bid, new_b in new_extra.items():
+        old_b = old_extra.get(bid, {})
+        old_mocks = old_b.get("mocks", {})
+        new_mocks = new_b.get("mocks", {})
+        mids = []
+        for mid, nm in new_mocks.items():
+            om = old_mocks.get(mid)
+            if force or not om or nm.get("qs") != om.get("qs") or nm.get("release_date") != om.get("release_date"):
+                mids.append(mid)
+        if mids:
+            deltas["extra"][bid] = {"mocks": mids}
     return deltas
+
+
+def classify_generic_exam_q(sname: str, tp: str) -> str | None:
+    sec_u = (sname or "").strip().upper()
+    pref = tp.split(":", 1)[0].strip().lower() if ":" in (tp or "") else (tp or "").strip().lower()
+    if sec_u in ("COMPUTER", "COMPUTER KNOWLEDGE", "COMPUTER AWARENESS") or pref == "computer":
+        return "Computer"
+    if sec_u in ("SCIENCE", "GENERAL SCIENCE") or pref in ("physics", "chemistry", "biology", "environment"):
+        return "Science"
+    if sec_u in ("GK", "GENERAL AWARENESS", "GA", "GS", "GENERAL STUDIES", "CURRENT AFFAIRS"):
+        return "GK"
+    if any(k in sec_u for k in ("GENERAL AWARENESS", "GENERAL KNOWLEDGE", "GENERAL STUDIES", "GK", "GA")):
+        return "GK"
+    if sec_u in ("GENERAL", "TEST", "FULL LENGTH TESTS", "ALL"):
+        if pref in (
+            "ancient history", "medieval history", "modern history", "history", "art and culture",
+            "polity", "geography", "economics", "economy", "static gk", "current affairs",
+            "science and technology", "general awareness", "gk",
+        ):
+            return "GK"
+    return None
 
 
 def _parse_exam_mock_to_viewer(board: str, meta: dict, d: dict, live_exams: dict) -> dict | None:
@@ -482,40 +734,26 @@ def _parse_exam_mock_to_viewer(board: str, meta: dict, d: dict, live_exams: dict
             tp = (qobj.get("topic") or "").strip()
             if board == "rrb":
                 subj = classify_rrb_exam_q(eid, sname, tp)
-                # Unknown newly-launched RRB exam fallback (e.g. RPF SI / Station Master):
                 if not subj and eid not in RRB_EXAM_META:
-                    sec_u = sname.strip().upper()
-                    if sec_u in ("GK", "GENERAL AWARENESS", "GA", "GS", "GENERAL STUDIES"):
-                        subj = "GK"
-                    elif sec_u in ("SCIENCE", "GENERAL SCIENCE"):
-                        subj = "Science"
-                    elif sec_u in ("GENERAL", "TEST", "FULL LENGTH TESTS", "ALL"):
-                        pref = tp.split(":", 1)[0].strip() if ":" in tp else ""
-                        if pref:
-                            subj = "Science" if pref in ("Physics", "Chemistry", "Biology", "Environment") else "GK"
+                    subj = classify_generic_exam_q(sname, tp)
                 fallback_tp = "General Awareness: RRB GK" if subj == "GK" else "General Science: RRB Science"
                 ex_name = (RRB_EXAM_META.get(eid) or {}).get("name") or _title_from_slug(eid, (live_exams.get(eid) or {}).get("title"))
-            else:
+            elif board == "ssc":
                 subj = classify_ssc_exam_q(eid, sname, tp)
                 if not subj and eid not in SSC_EXAM_META:
-                    sec_u = sname.strip().upper()
-                    if sec_u in ("GK", "GENERAL AWARENESS", "GA", "GS"):
-                        subj = "GK"
-                    elif sec_u in ("COMPUTER", "COMPUTER KNOWLEDGE", "COMPUTER AWARENESS"):
-                        subj = "Computer"
+                    subj = classify_generic_exam_q(sname, tp)
                 fallback_tp = "Computer: Computer Knowledge" if subj == "Computer" else "General Awareness: SSC GK"
                 ex_name = (SSC_EXAM_META.get(eid) or {}).get("name") or _title_from_slug(eid, (live_exams.get(eid) or {}).get("title"))
+            else:
+                subj = classify_generic_exam_q(sname, tp)
+                fallback_tp = f"General Awareness: {board.upper()} GK"
+                ex_name = _title_from_slug(eid, (live_exams.get(eid) or {}).get("title"))
+
             if not subj:
                 continue
             seen.add(qid)
             rec = extract_question_record(qobj)
-            row = {
-                "subject": subj,
-                "topic": tp or fallback_tp,
-                "section": sname,
-                "qid": qid,
-                **rec,
-            }
+            row = {"subject": subj, "topic": tp or fallback_tp, "section": sname, "qid": qid, **rec}
             mock_qs.append(row_to_viewer_q(row))
     if not mock_qs:
         return None
@@ -564,15 +802,8 @@ def _parse_chapter_parts_to_quiz(board: str, parts_meta: list[dict], part_payloa
             part_qids.append(qq_id)
             if qq_id not in qbank_entries:
                 vq = {
-                    "q": rec["q"],
-                    "qh": rec["q_hi"],
-                    "o": rec["o"],
-                    "oh": rec["o_hi"],
-                    "a": rec["answer_index"],
-                    "s": rec["s"],
-                    "sh": rec["s_hi"],
-                    "tp": tp,
-                    "sb": subj,
+                    "q": rec["q"], "qh": rec["q_hi"], "o": rec["o"], "oh": rec["o_hi"],
+                    "a": rec["answer_index"], "s": rec["s"], "sh": rec["s_hi"], "tp": tp, "sb": subj,
                 }
                 if rec.get("question_image"):
                     vq["qi"] = rec["question_image"]
@@ -584,15 +815,9 @@ def _parse_chapter_parts_to_quiz(board: str, parts_meta: list[dict], part_payloa
     if not parts_viewer:
         return None, {}
     qz_item = {
-        "sb": subj,
-        "y": str(meta0["year"]),
-        "c": meta0["group"],
-        "st": sub,
-        "am": 1 if is_mixed else 0,
-        "id": qid,
-        "t": meta0["title"],
-        "ty": meta0.get("type", "free"),
-        "parts": parts_viewer,
+        "sb": subj, "y": str(meta0["year"]), "c": meta0["group"], "st": sub,
+        "am": 1 if is_mixed else 0, "id": qid, "t": meta0["title"],
+        "ty": meta0.get("type", "free"), "parts": parts_viewer,
     }
     if board == "ssc":
         qz_item["src"] = meta0.get("source", "ssc-sub")
@@ -605,7 +830,7 @@ def run_sync(repo_dir: str, email: str, password: str, seed_snapshot: bool = Fal
     snap_path = os.path.join(repo_dir, "catalog-snapshot.json")
     upd_path = os.path.join(repo_dir, "updates.json")
 
-    print("Checking MockMatrixHub public catalogs...", flush=True)
+    print("Checking MockMatrixHub public catalogs (all boards)...", flush=True)
     live_snap, raw_cat = fetch_public_snapshot()
 
     rrb_ex_path = os.path.join(repo_dir, "data-examwise.js")
@@ -622,8 +847,13 @@ def run_sync(repo_dir: str, email: str, password: str, seed_snapshot: bool = Fal
     ssc_gk = read_js_bundle(ssc_gk_path, {"quizzes": [], "qbank": {}})
     ssc_comp = read_js_bundle(ssc_comp_path, {"quizzes": [], "qbank": {}})
 
+    extra_ex_map = {}
+    for bid in (live_snap.get("extra") or {}).keys():
+        fname, _ = extra_board_bundle_info(bid)
+        extra_ex_map[bid] = read_js_bundle(os.path.join(repo_dir, fname), [])
+
     if seed_snapshot or not os.path.exists(snap_path):
-        meta_block = build_catalog_meta(repo_dir, rrb_ex, rrb_gk, rrb_sci, ssc_ex, ssc_gk, ssc_comp, live_snap)
+        meta_block = build_catalog_meta(repo_dir, rrb_ex, rrb_gk, rrb_sci, ssc_ex, ssc_gk, ssc_comp, extra_ex_map, live_snap)
         with open(snap_path, "w", encoding="utf-8") as f:
             json.dump(live_snap, f, ensure_ascii=False, indent=2)
         prev_upd = {}
@@ -634,15 +864,15 @@ def run_sync(repo_dir: str, email: str, password: str, seed_snapshot: bool = Fal
         latest = {
             "version": ver,
             "date": now_ist_iso(),
-            "title": "Auto-Sync & Smart Result Analysis Active",
+            "title": "All Boards Auto-Watch Active (RRB · SSC · IB · DSSSB · State)",
             "counts": {"newExams": 0, "newMocks": 0, "newQuestions": 0, "updatedTopics": 0},
             "newExams": [],
             "newMocks": [],
             "updatedTopics": [],
             "appChanges": [
-                "24/7 Cloud Auto-Sync enabled (checks MockMatrixHub every 12 hours for new exams, shifts & PYQs)",
-                "New SVG Donut Result & Analysis dashboard with Attempt History, Potential Score & Topic/Question drawers",
-                "Railway + SSC Dual-Engine Unified Mode (14 active exams · 147 merged shared topics)",
+                "All-Boards Watcher active: monitors SSC, Railway (+ RPF/Station Master), IB, DSSSB & State every 12h",
+                "\"All Boards Merged\" view unifies GK, Science & Computer PYQs cleanly across every unlocked exam board",
+                "SVG Donut Result & Analysis dashboard with Attempt History, Potential Score & Topic/Question drawers",
             ],
             "newQids": {"rrb": [], "ssc": []},
             "updatedExamIds": {"rrb": [], "ssc": []},
@@ -656,16 +886,20 @@ def run_sync(repo_dir: str, email: str, password: str, seed_snapshot: bool = Fal
         }
         with open(upd_path, "w", encoding="utf-8") as f:
             json.dump(upd_payload, f, ensure_ascii=False, indent=2)
-        print(f"Seeded catalog-snapshot.json & updates.json (v{ver}).", flush=True)
+        print(f"Seeded multi-board catalog-snapshot.json & updates.json (v{ver}).", flush=True)
         return 0
 
     with open(snap_path, "r", encoding="utf-8") as f:
         old_snap = json.load(f)
 
     deltas = diff_catalog(old_snap, live_snap, force=force)
-    n_mock_deltas = sum(len(deltas[b]["mocks"]) for b in ("rrb", "ssc"))
+    n_mock_deltas = sum(len(deltas[b]["mocks"]) for b in ("rrb", "ssc")) + sum(len(v["mocks"]) for v in deltas["extra"].values())
     n_ch_deltas = sum(len(deltas[b]["chapters"]) for b in ("rrb", "ssc"))
     if n_mock_deltas == 0 and n_ch_deltas == 0:
+        # Refresh boardsList/upcoming metadata silently only if comingSoon titles changed
+        if live_snap.get("boardsMeta") != old_snap.get("boardsMeta"):
+            with open(snap_path, "w", encoding="utf-8") as f:
+                json.dump(live_snap, f, ensure_ascii=False, indent=2)
         print("Public catalog unchanged (0 deltas). Nothing to sync.", flush=True)
         return 0
 
@@ -678,7 +912,7 @@ def run_sync(repo_dir: str, email: str, password: str, seed_snapshot: bool = Fal
     tm.login()
     print("Authenticated OK with MockMatrixHub.", flush=True)
 
-    # Snapshot pre-merge state for exact changelog diffing
+    all_boards = ["rrb", "ssc", *list(deltas["extra"].keys())]
     before_eids = {
         "rrb": {m["eid"] for m in rrb_ex if m.get("qs")},
         "ssc": {m["eid"] for m in ssc_ex if m.get("qs")},
@@ -687,11 +921,16 @@ def run_sync(repo_dir: str, email: str, password: str, seed_snapshot: bool = Fal
         "rrb": {q["qid"] for m in rrb_ex for q in m.get("qs", []) if q.get("qid")} | set(rrb_gk.get("qbank", {}).keys()) | set(rrb_sci.get("qbank", {}).keys()),
         "ssc": {q["qid"] for m in ssc_ex for q in m.get("qs", []) if q.get("qid")} | set(ssc_gk.get("qbank", {}).keys()) | set(ssc_comp.get("qbank", {}).keys()),
     }
-    new_qids = {"rrb": set(), "ssc": set()}
+    for bid in deltas["extra"].keys():
+        ex_l = extra_ex_map.get(bid, [])
+        before_eids[bid] = {m["eid"] for m in ex_l if m.get("qs")}
+        before_qids[bid] = {q["qid"] for m in ex_l for q in m.get("qs", []) if q.get("qid")}
+
+    new_qids = defaultdict(set)
     new_exams_map = {}
     new_mocks_map = {}
     updated_topics_map = {}
-    updated_exam_ids = {"rrb": set(), "ssc": set()}
+    updated_exam_ids = defaultdict(set)
     dirty_files = {}
 
     with tempfile.TemporaryDirectory(prefix="mmh_sync_") as tmp_dir:
@@ -709,9 +948,12 @@ def run_sync(repo_dir: str, email: str, password: str, seed_snapshot: bool = Fal
             for qid, pnames in deltas[board]["chapters"].items():
                 for pname in pnames:
                     jobs.append(("chapter", board, qid, pname))
+        for bid, bd in deltas["extra"].items():
+            for mid in bd["mocks"]:
+                jobs.append(("mock", bid, mid, None))
 
-        fetched_mocks = {"rrb": {}, "ssc": {}}
-        fetched_ch = {"rrb": defaultdict(dict), "ssc": defaultdict(dict)}
+        fetched_mocks = defaultdict(dict)
+        fetched_ch = defaultdict(lambda: defaultdict(dict))
         fetch_errs = 0
         with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
             futs = [ex.submit(fetch_job, *j) for j in jobs]
@@ -726,18 +968,24 @@ def run_sync(repo_dir: str, email: str, password: str, seed_snapshot: bool = Fal
                 else:
                     fetched_ch[board][iid][part] = data
 
-        # Merge Exam-wise Mocks
-        for board, ex_list, ex_file, ex_global in (
-            ("rrb", rrb_ex, "data-examwise.js", "MMH_EXAMWISE"),
-            ("ssc", ssc_ex, "data-ssc-examwise.js", "MMH_SSC_EXAMWISE"),
-        ):
+        # Merge Exam-wise Mocks across rrb, ssc, and any unlocked extra boards
+        exam_targets = [
+            ("rrb", rrb_ex, "data-examwise.js", "MMH_EXAMWISE", raw_cat["rrb"]),
+            ("ssc", ssc_ex, "data-ssc-examwise.js", "MMH_SSC_EXAMWISE", raw_cat["ssc"]),
+        ]
+        for bid in deltas["extra"].keys():
+            fname, gname = extra_board_bundle_info(bid)
+            extra_ex_map.setdefault(bid, [])
+            exam_targets.append((bid, extra_ex_map[bid], fname, gname, raw_cat["extra"][bid]))
+
+        for board, ex_list, ex_file, ex_global, board_cat in exam_targets:
             if not fetched_mocks[board]:
                 continue
             by_z = {m["z"]: i for i, m in enumerate(ex_list)}
             changed_this_file = False
             for mid, raw_d in fetched_mocks[board].items():
-                meta = raw_cat[board]["mocks"][mid]
-                parsed = _parse_exam_mock_to_viewer(board, meta, raw_d, raw_cat[board]["exams"])
+                meta = board_cat["mocks"][mid]
+                parsed = _parse_exam_mock_to_viewer(board, meta, raw_d, board_cat["exams"])
                 if not parsed:
                     continue
                 eid = parsed["eid"]
@@ -831,11 +1079,9 @@ def run_sync(repo_dir: str, email: str, password: str, seed_snapshot: bool = Fal
                     })
                     trec["addedQs"] += added_cnt
 
-    # Always persist updated catalog-snapshot so zero-GK mocks aren't re-fetched next run
     with open(snap_path, "w", encoding="utf-8") as f:
         json.dump(live_snap, f, ensure_ascii=False, indent=2)
 
-    # Write modified JS bundles
     bundle_paths = {
         "data-examwise.js": rrb_ex_path,
         "data-chapter-gk.js": rrb_gk_path,
@@ -844,6 +1090,10 @@ def run_sync(repo_dir: str, email: str, password: str, seed_snapshot: bool = Fal
         "data-ssc-chapter-gk.js": ssc_gk_path,
         "data-ssc-chapter-comp.js": ssc_comp_path,
     }
+    for bid in (live_snap.get("extra") or {}).keys():
+        fname, _ = extra_board_bundle_info(bid)
+        bundle_paths[fname] = os.path.join(repo_dir, fname)
+
     for fname, (gname, obj) in dirty_files.items():
         print(f"Updating {fname}...", flush=True)
         write_js_bundle(bundle_paths[fname], gname, obj)
@@ -851,20 +1101,19 @@ def run_sync(repo_dir: str, email: str, password: str, seed_snapshot: bool = Fal
     new_exams_list = sorted(new_exams_map.values(), key=lambda x: -x["questions"])
     new_mocks_list = sorted([x for x in new_mocks_map.values() if x["addedMocks"] > 0 or x["addedQs"] > 0], key=lambda x: -x["addedQs"])
     updated_topics_list = sorted(updated_topics_map.values(), key=lambda x: -x["addedQs"])
-    total_new_qids = len(new_qids["rrb"]) + len(new_qids["ssc"])
+    total_new_qids = sum(len(v) for v in new_qids.values())
 
     if not dirty_files and not new_exams_list and not new_mocks_list and not updated_topics_list:
         print("Catalog checked (no new GK/Science/Computer questions). Snapshot updated.", flush=True)
         return 0
 
-    meta_block = build_catalog_meta(repo_dir, rrb_ex, rrb_gk, rrb_sci, ssc_ex, ssc_gk, ssc_comp, live_snap)
+    meta_block = build_catalog_meta(repo_dir, rrb_ex, rrb_gk, rrb_sci, ssc_ex, ssc_gk, ssc_comp, extra_ex_map, live_snap)
     prev_upd = {}
     if os.path.exists(upd_path):
         with open(upd_path, "r", encoding="utf-8") as f:
             prev_upd = json.load(f)
     new_ver = int(prev_upd.get("version") or 1) + 1
 
-    # Headline summary
     parts_txt = []
     if new_exams_list:
         parts_txt.append(f"+{len(new_exams_list)} Exam{'s' if len(new_exams_list)!=1 else ''}")
@@ -874,6 +1123,14 @@ def run_sync(repo_dir: str, email: str, password: str, seed_snapshot: bool = Fal
     if total_new_qids:
         parts_txt.append(f"+{total_new_qids} New PYQs")
     headline = " · ".join(parts_txt) if parts_txt else "Question Bank Updated"
+
+    out_new_qids = {"rrb": sorted(new_qids["rrb"])[:600], "ssc": sorted(new_qids["ssc"])[:600]}
+    out_upd_eids = {"rrb": sorted(updated_exam_ids["rrb"]), "ssc": sorted(updated_exam_ids["ssc"])}
+    for bid in deltas["extra"].keys():
+        if new_qids[bid]:
+            out_new_qids[bid] = sorted(new_qids[bid])[:600]
+        if updated_exam_ids[bid]:
+            out_upd_eids[bid] = sorted(updated_exam_ids[bid])
 
     latest = {
         "version": new_ver,
@@ -889,14 +1146,8 @@ def run_sync(repo_dir: str, email: str, password: str, seed_snapshot: bool = Fal
         "newMocks": new_mocks_list,
         "updatedTopics": updated_topics_list[:40],
         "appChanges": [],
-        "newQids": {
-            "rrb": sorted(new_qids["rrb"])[:600],
-            "ssc": sorted(new_qids["ssc"])[:600],
-        },
-        "updatedExamIds": {
-            "rrb": sorted(updated_exam_ids["rrb"]),
-            "ssc": sorted(updated_exam_ids["ssc"]),
-        },
+        "newQids": out_new_qids,
+        "updatedExamIds": out_upd_eids,
     }
     history = prev_upd.get("history") or []
     history = [{k: v for k, v in latest.items() if k != "newQids"}, *history][:12]

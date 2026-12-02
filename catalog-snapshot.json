@@ -1,5 +1,64 @@
 {
-  "generated_at": "2026-12-02T13:18:42+05:30",
+  "generated_at": "2026-12-02T13:54:07+05:30",
+  "boardsOrder": [
+    "ssc",
+    "rrb",
+    "ib",
+    "dsssb",
+    "state"
+  ],
+  "boardsMeta": {
+    "ssc": {
+      "id": "ssc",
+      "rawId": "ssc",
+      "title": "SSC EXAMS",
+      "label": "SSC (CGL · CHSL · GD)",
+      "short": "SSC",
+      "emoji": "🏛️",
+      "subtitle": "CGL, CHSL, MTS, CPO, STENO, PHASE...",
+      "comingSoon": false
+    },
+    "rrb": {
+      "id": "rrb",
+      "rawId": "railway",
+      "title": "RAILWAY EXAMS",
+      "label": "Railway (RRB)",
+      "short": "RRB",
+      "emoji": "🚂",
+      "subtitle": "NTPC, Group D, ALP, RPF...",
+      "comingSoon": false
+    },
+    "ib": {
+      "id": "ib",
+      "rawId": "ib",
+      "title": "IB EXAMS",
+      "label": "IB Exams",
+      "short": "IB",
+      "emoji": "🕵️",
+      "subtitle": "ACIO, Security Assistant, MTS",
+      "comingSoon": false
+    },
+    "dsssb": {
+      "id": "dsssb",
+      "rawId": "dsssb",
+      "title": "DSSSB EXAMS",
+      "label": "DSSSB Exams",
+      "short": "DSSSB",
+      "emoji": "📋",
+      "subtitle": "ASO, JJA, Junior Assistant, Patwari, MTS",
+      "comingSoon": false
+    },
+    "state": {
+      "id": "state",
+      "rawId": "state",
+      "title": "STATE EXAMS",
+      "label": "State Exams",
+      "short": "State",
+      "emoji": "🗺️",
+      "subtitle": "PCS, Police, Patwari & State Govt...",
+      "comingSoon": true
+    }
+  },
   "rrb": {
     "exams": {
       "ntpcg": {
@@ -16383,6 +16442,65 @@
           "PART-1"
         ]
       }
+    }
+  },
+  "extra": {
+    "ib": {
+      "exams": {
+        "ib-acio": {
+          "eid": "ib-acio",
+          "title": "IB ACIO",
+          "comingSoon": true
+        },
+        "ib-sa-exe": {
+          "eid": "ib-sa-exe",
+          "title": "IB SECURITY ASSISTANT",
+          "comingSoon": true
+        },
+        "ib-mts": {
+          "eid": "ib-mts",
+          "title": "IB MTS",
+          "comingSoon": true
+        }
+      },
+      "mocks": {},
+      "chapters": {}
+    },
+    "dsssb": {
+      "exams": {
+        "dsssb-aso": {
+          "eid": "dsssb-aso",
+          "title": "DSSSB ASO",
+          "comingSoon": true
+        },
+        "dsssb-jja": {
+          "eid": "dsssb-jja",
+          "title": "DSSSB JJA",
+          "comingSoon": true
+        },
+        "dsssb-junior-assistant": {
+          "eid": "dsssb-junior-assistant",
+          "title": "DSSSB JUNIOR ASSISTANT",
+          "comingSoon": true
+        },
+        "dsssb-patwari": {
+          "eid": "dsssb-patwari",
+          "title": "DSSSB PATWARI",
+          "comingSoon": true
+        },
+        "dsssb-mts": {
+          "eid": "dsssb-mts",
+          "title": "DSSSB MTS",
+          "comingSoon": true
+        }
+      },
+      "mocks": {},
+      "chapters": {}
+    },
+    "state": {
+      "exams": {},
+      "mocks": {},
+      "chapters": {}
     }
   }
 }
