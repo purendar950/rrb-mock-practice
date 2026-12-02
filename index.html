@@ -410,8 +410,8 @@
   @media(max-width:560px){.ai-pop-ov{align-items:flex-end;padding:0}.ai-pop-card{border-radius:20px 20px 0 0;max-width:none;max-height:92vh}}
   .ai-field{margin-bottom:10px}
   .ai-field label{display:block;font-size:12px;font-weight:700;color:var(--ink);margin-bottom:4px}
-  .ai-field input[type="text"],.ai-field input[type="url"],.ai-field input[type="password"]{width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:13px;outline:none}
-  .ai-field input:focus{border-color:var(--accent-dark)}
+  .ai-field input[type="text"],.ai-field input[type="url"],.ai-field input[type="password"],.ai-field select{width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:13px;outline:none}
+  .ai-field input:focus,.ai-field select:focus{border-color:var(--accent-dark)}
   .ai-field .hint{font-size:11px;color:var(--muted);margin-top:3px;word-break:break-all}
   .ai-test-out{font-size:12px;padding:8px 10px;border-radius:8px;margin:8px 0;background:var(--bg);border:1px solid var(--line-soft);display:none}
   .ai-test-out.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ok);display:block}
@@ -509,10 +509,10 @@
   };
   const aiSessionCache = new Map();
   function getAiCfg() {
-    const def = { mode: 'pollinations', baseUrl: '', apiKey: '', model: '', appendChat: true };
+    const def = { mode: 'pollinations', baseUrl: '', apiKey: '', model: '', appendChat: true, workingModels: [] };
     try {
       const parsed = JSON.parse(localStorage.getItem(AI_CFG_KEY) || 'null');
-      return parsed && typeof parsed === 'object' ? { ...def, ...parsed } : def;
+      return parsed && typeof parsed === 'object' ? { ...def, ...parsed, workingModels: Array.isArray(parsed.workingModels) ? parsed.workingModels : [] } : def;
     } catch (e) { return def; }
   }
   function saveAiCfg(cfg) {
@@ -523,7 +523,8 @@
     if (cfg.mode !== 'custom' || !cfg.baseUrl) return 'Pollinations · Free (0 Setup)';
     try {
       const u = new URL(cfg.baseUrl);
-      return `${u.host}${cfg.model ? ' · ' + cfg.model : ''}`;
+      const m = cfg.model || (cfg.workingModels && cfg.workingModels[0]) || '';
+      return `${u.host}${m ? ' · ' + m : ''}`;
     } catch (e) { return cfg.model || 'Custom Provider'; }
   }
   function resolveAiEndpoint(baseUrl, appendChat) {
@@ -531,6 +532,18 @@
     if (!u) return '';
     if (!appendChat || /\/(chat\/completions|responses|messages)$/i.test(u)) return u;
     return u + '/chat/completions';
+  }
+  function aiRootBase(baseUrl) {
+    return String(baseUrl || '').trim().replace(/\/+(chat\/completions|responses|messages)?\/?$/i, '').replace(/\/+$/, '');
+  }
+  function aiBuildHeaders(endpoint, apiKey) {
+    const headers = { 'Content-Type': 'application/json' };
+    if (apiKey && apiKey.trim()) headers['Authorization'] = `Bearer ${apiKey.trim()}`;
+    if (/openrouter\.ai/i.test(endpoint)) {
+      headers['HTTP-Referer'] = window.location.origin;
+      headers['X-Title'] = 'RRB GK & Science Quiz';
+    }
+    return headers;
   }
   function extractAiText(raw) {
     const s = String(raw || '').trim();
@@ -557,6 +570,122 @@
     }
     return s;
   }
+  function rankAndFilterChatModels(items, preferredModel) {
+    const BAD_RE = /(whisper|transcribe|tts|speech|audio|embed|dall-e|imagen|sora|veo|video|rerank|moderation|guard)/i;
+    const FAST_RE = /(free|flash|mini|8b|7b|9b|instant|nano|lite|haiku|small|gemma)/i;
+    const out = [];
+    const seen = new Set();
+    for (const m of items) {
+      const id = String((typeof m === 'string' ? m : (m?.id || m?.name || m?.model)) || '').trim();
+      if (!id || seen.has(id)) continue;
+      if (m && typeof m === 'object' && m.type && !['chat', 'text', 'completion'].includes(String(m.type).toLowerCase())) continue;
+      if (BAD_RE.test(id)) continue;
+      seen.add(id);
+      const isFree = /:free$/i.test(id) || m?.cost?.text?.input?.price === 0 || String(m?.pricing?.prompt) === '0';
+      let score = 0;
+      if (preferredModel && id === preferredModel) score += 2000;
+      if (isFree) score += 1000;
+      if (FAST_RE.test(id)) score += 200;
+      out.push({ id, isFree, score });
+    }
+    out.sort((a, b) => (b.score - a.score) || a.id.localeCompare(b.id));
+    return out.map(x => x.id);
+  }
+  async function fetchProviderModelCandidates(cfg, signal) {
+    const root = aiRootBase(cfg.baseUrl);
+    if (!/^https?:\/\//i.test(root)) throw new Error('Invalid Base URL');
+    const tryUrls = [root + '/models'];
+    if (!/\/v\d+$/i.test(root)) tryUrls.push(root + '/v1/models');
+    if (/:11434|ollama/i.test(root)) tryUrls.push(root.replace(/\/v1$/i, '') + '/api/tags');
+    let lastStatus = 0;
+    for (const u of tryUrls) {
+      try {
+        const resp = await fetch(u, { method: 'GET', headers: aiBuildHeaders(u, cfg.apiKey), signal });
+        lastStatus = resp.status;
+        if (!resp.ok) {
+          if (resp.status === 401) throw new Error('API key rejected (HTTP 401)');
+          continue;
+        }
+        const raw = await resp.text();
+        const j = JSON.parse(raw);
+        const list = Array.isArray(j?.data) ? j.data : (Array.isArray(j?.models) ? j.models : (Array.isArray(j) ? j : []));
+        if (list.length) return rankAndFilterChatModels(list, cfg.model);
+      } catch (e) {
+        if (e && e.name === 'AbortError') throw e;
+        if (/401/.test(e.message || '')) throw e;
+      }
+    }
+    const err = new Error(lastStatus ? `No /models catalog (HTTP ${lastStatus})` : 'Could not fetch /models catalog');
+    err.noCatalog = true;
+    throw err;
+  }
+  async function singleCustomChatCall(endpoint, apiKey, modelId, messages, opts, signal) {
+    const body = { model: modelId, messages, temperature: opts?.temperature ?? 0.4 };
+    if (opts?.max_tokens) body.max_tokens = opts.max_tokens;
+    const resp = await fetch(endpoint, {
+      method: 'POST',
+      headers: aiBuildHeaders(endpoint, apiKey),
+      signal,
+      body: JSON.stringify(body),
+    });
+    const raw = await resp.text();
+    if (!resp.ok) {
+      let msg = `HTTP ${resp.status}`;
+      try { const je = JSON.parse(raw); msg += ': ' + (je?.error?.message || je?.error || je?.message || raw.slice(0, 180)); }
+      catch (_) { if (raw) msg += ': ' + raw.slice(0, 180); }
+      const err = new Error(msg);
+      err.status = resp.status;
+      throw err;
+    }
+    return extractAiText(raw);
+  }
+  async function probeWorkingModels(cfg, onProgress, signal, stopAtFirst) {
+    const endpoint = resolveAiEndpoint(cfg.baseUrl, cfg.appendChat !== false);
+    if (!/^https?:\/\//i.test(endpoint)) throw new Error('Invalid custom Base URL.');
+    let candidates = [];
+    let noCatalog = false;
+    try {
+      candidates = await fetchProviderModelCandidates(cfg, signal);
+    } catch (e) {
+      if (e && (e.name === 'AbortError' || /401/.test(e.message || ''))) throw e;
+      noCatalog = true;
+      candidates = (cfg.model || '').trim() ? [cfg.model.trim()] : [];
+    }
+    const shortlist = candidates.slice(0, 16);
+    if (!shortlist.length) return { working: [], total: 0, noCatalog, authErr: '' };
+
+    const working = [];
+    let done = 0, idx = 0, authErr = '', stopped = false;
+    const probeOne = async (modelId) => {
+      const ac = new AbortController();
+      const tid = setTimeout(() => ac.abort(), 8500);
+      const onOuter = () => ac.abort();
+      if (signal) signal.addEventListener('abort', onOuter, { once: true });
+      const t0 = Date.now();
+      try {
+        await singleCustomChatCall(endpoint, cfg.apiKey, modelId, [{ role: 'user', content: 'OK' }], { max_tokens: 5, temperature: 0 }, ac.signal);
+        working.push({ id: modelId, ms: Date.now() - t0 });
+        if (stopAtFirst) stopped = true;
+      } catch (e) {
+        if (e && e.status === 401 && !authErr) { authErr = e.message; stopped = true; }
+      } finally {
+        clearTimeout(tid);
+        if (signal) signal.removeEventListener('abort', onOuter);
+        done++;
+        if (onProgress && (!signal || !signal.aborted)) {
+          onProgress({ done, total: shortlist.length, working: working.slice(), noCatalog, authErr });
+        }
+      }
+    };
+    const worker = async () => {
+      while (!stopped && idx < shortlist.length && (!signal || !signal.aborted)) {
+        const my = shortlist[idx++];
+        await probeOne(my);
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(4, shortlist.length) }, worker));
+    return { working, total: shortlist.length, noCatalog, authErr };
+  }
   async function callAiChat(messages, cfgOverride, signal) {
     const cfg = cfgOverride || getAiCfg();
     const ctrl = new AbortController();
@@ -566,26 +695,40 @@
       if (cfg.mode === 'custom') {
         const endpoint = resolveAiEndpoint(cfg.baseUrl, cfg.appendChat !== false);
         if (!/^https?:\/\//i.test(endpoint)) throw new Error('Invalid custom Base URL (must start with http:// or https://).');
-        const headers = { 'Content-Type': 'application/json' };
-        if (cfg.apiKey && cfg.apiKey.trim()) headers['Authorization'] = `Bearer ${cfg.apiKey.trim()}`;
-        if (/openrouter\.ai/i.test(endpoint)) {
-          headers['HTTP-Referer'] = window.location.origin;
-          headers['X-Title'] = 'RRB GK & Science Quiz';
+        const tryList = [];
+        const addId = id => { const s = String(id || '').trim(); if (s && !tryList.includes(s)) tryList.push(s); };
+        addId(cfg.model);
+        if (Array.isArray(cfg.workingModels)) cfg.workingModels.forEach(addId);
+
+        if (!tryList.length) {
+          const found = await probeWorkingModels(cfg, null, ctrl.signal, true);
+          if (found.authErr) throw new Error(found.authErr);
+          if (!found.working.length) throw new Error('No working model found for this custom provider. Open Provider Settings.');
+          found.working.forEach(w => addId(w.id));
+          if (!cfgOverride) {
+            cfg.model = tryList[0];
+            cfg.workingModels = tryList.slice();
+            saveAiCfg(cfg);
+          }
         }
-        const resp = await fetch(endpoint, {
-          method: 'POST',
-          headers,
-          signal: ctrl.signal,
-          body: JSON.stringify({ model: (cfg.model || '').trim() || 'gpt-4o-mini', messages, temperature: 0.4 }),
-        });
-        const raw = await resp.text();
-        if (!resp.ok) {
-          let errMsg = `HTTP ${resp.status}`;
-          try { const je = JSON.parse(raw); errMsg += ': ' + (je?.error?.message || je?.error || je?.message || raw.slice(0, 180)); }
-          catch (_) { if (raw) errMsg += ': ' + raw.slice(0, 180); }
-          throw new Error(errMsg);
+
+        let lastErr = null;
+        for (let i = 0; i < tryList.length; i++) {
+          const mId = tryList[i];
+          try {
+            const out = await singleCustomChatCall(endpoint, cfg.apiKey, mId, messages, { temperature: 0.4 }, ctrl.signal);
+            if (!cfgOverride && mId !== cfg.model) {
+              cfg.model = mId;
+              saveAiCfg(cfg);
+            }
+            return out;
+          } catch (e) {
+            lastErr = e;
+            if (e && e.status === 401) throw e;
+            if (e && e.name === 'AbortError') throw e;
+          }
         }
-        return extractAiText(raw);
+        throw lastErr || new Error('Custom AI request failed.');
       } else {
         const resp = await fetch('https://text.pollinations.ai/', {
           method: 'POST',
@@ -694,8 +837,16 @@
           </div>
         </div>
         <div class="ai-field">
-          <label for="aiModelInp">Model ID</label>
-          <input type="text" id="aiModelInp" placeholder="google/gemini-2.0-flash-exp:free" value="${esc(cur.model)}">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+            <label for="aiModelSel" style="margin:0">Working Model <span style="font-weight:400;color:var(--muted)">(auto-verified)</span></label>
+            <div style="display:flex;gap:6px;align-items:center">
+              <button type="button" class="ai-sm-btn" id="aiFetchBtn">🔍 Fetch Working</button>
+              <button type="button" class="ai-sm-btn" id="aiManualBtn" title="Toggle manual Model ID input">✎ Manual</button>
+            </div>
+          </div>
+          <select id="aiModelSel"></select>
+          <input type="text" id="aiModelInp" placeholder="Manual Model ID (only if provider has no /models)" value="${esc(cur.model)}" style="display:none;margin-top:6px">
+          <div class="hint" id="aiFetchStatus"></div>
         </div>
       </div>
       <div class="ai-test-out" id="aiTestOut"></div>
@@ -711,28 +862,143 @@
     const baseInp = document.getElementById('aiBaseInp');
     const appendChk = document.getElementById('aiAppendChk');
     const keyInp = document.getElementById('aiKeyInp');
+    const modelSel = document.getElementById('aiModelSel');
     const modelInp = document.getElementById('aiModelInp');
+    const fetchBtn = document.getElementById('aiFetchBtn');
+    const manualBtn = document.getElementById('aiManualBtn');
+    const fetchStatus = document.getElementById('aiFetchStatus');
     const preview = document.getElementById('aiEpPreview');
     const testOut = document.getElementById('aiTestOut');
+
+    let workingList = (cur.workingModels || []).map(id => ({ id, ms: null }));
+    const origBase = (cur.baseUrl || '').trim();
+    let manualMode = false;
+    let probeAc = null;
+    let autoTimer = null;
+    let probing = false;
+
+    function syncModelSelect(placeholderTxt) {
+      const want = (modelSel.value || modelInp.value || cur.model || '').trim();
+      if (workingList.length) {
+        modelSel.innerHTML = workingList.map(w =>
+          `<option value="${esc(w.id)}">✓ ${esc(w.id)}${w.ms != null ? ` (${(w.ms / 1000).toFixed(1)}s)` : ''}</option>`
+        ).join('');
+        const match = workingList.find(w => w.id === want);
+        modelSel.value = match ? match.id : workingList[0].id;
+        modelInp.value = modelSel.value;
+      } else {
+        modelSel.innerHTML = `<option value="">${esc(placeholderTxt || (probing ? '⏳ Checking working models…' : 'Enter Base URL & API key to fetch working models'))}</option>`;
+      }
+    }
+    syncModelSelect(workingList.length ? '' : (cur.model ? `Saved: ${cur.model} (click Fetch Working to verify)` : ''));
+
+    function stopProbe() {
+      if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+      if (probeAc) { try { probeAc.abort(); } catch (_) {} probeAc = null; }
+      probing = false;
+      fetchBtn.disabled = false;
+      fetchBtn.textContent = '🔍 Fetch Working';
+    }
+
+    async function runFetchWorking() {
+      if (modeSel !== 'custom') return;
+      const urlVal = baseInp.value.trim();
+      if (!/^https?:\/\/[^/]+/i.test(urlVal)) {
+        fetchStatus.textContent = 'Enter a valid http:// or https:// Base URL first.';
+        return;
+      }
+      stopProbe();
+      probing = true;
+      probeAc = new AbortController();
+      fetchBtn.disabled = true;
+      fetchBtn.textContent = '⏳ Checking…';
+      workingList = [];
+      syncModelSelect('⏳ Fetching & testing models…');
+      fetchStatus.textContent = 'Fetching model list and testing which models work right now…';
+      const probeCfg = {
+        mode: 'custom',
+        baseUrl: urlVal,
+        apiKey: keyInp.value.trim(),
+        model: manualMode ? modelInp.value.trim() : '',
+        appendChat: appendChk.checked,
+      };
+      try {
+        const res = await probeWorkingModels(probeCfg, p => {
+          workingList = p.working;
+          syncModelSelect();
+          fetchStatus.textContent = `Checked ${p.done}/${p.total} · ${p.working.length} working ✓`;
+        }, probeAc.signal, false);
+        if (!ov.isConnected || (probeAc && probeAc.signal.aborted)) return;
+        workingList = res.working;
+        if (res.authErr) {
+          syncModelSelect('Auth error — check API Key');
+          fetchStatus.textContent = `✗ ${res.authErr}`;
+        } else if (workingList.length) {
+          syncModelSelect();
+          fetchStatus.textContent = `✓ Found ${workingList.length} working model${workingList.length === 1 ? '' : 's'} (auto-selected ${modelSel.value})`;
+        } else if (res.noCatalog) {
+          manualMode = true; modelInp.style.display = 'block';
+          syncModelSelect('No /models endpoint — use Manual Model ID');
+          fetchStatus.textContent = 'Endpoint has no /models list. Enter a Model ID manually or test directly.';
+        } else {
+          syncModelSelect('0 working models found');
+          fetchStatus.textContent = `Checked ${res.total} candidates — none replied (check API key, balance, or CORS).`;
+        }
+      } catch (e) {
+        if (!ov.isConnected || (e && e.name === 'AbortError')) return;
+        syncModelSelect('Could not fetch models');
+        fetchStatus.textContent = `✗ ${e.message || String(e)}`;
+      } finally {
+        probing = false;
+        probeAc = null;
+        if (ov.isConnected) {
+          fetchBtn.disabled = false;
+          fetchBtn.textContent = '🔍 Fetch Working';
+        }
+      }
+    }
+
+    function scheduleAutoFetch(delayMs) {
+      if (modeSel !== 'custom') return;
+      if (autoTimer) clearTimeout(autoTimer);
+      autoTimer = setTimeout(() => {
+        if (/^https?:\/\/[^/]+\.[^/]+|^https?:\/\/(localhost|127\.0\.0\.1)/i.test(baseInp.value.trim())) {
+          runFetchWorking();
+        }
+      }, delayMs);
+    }
 
     function syncPreview() {
       const ep = resolveAiEndpoint(baseInp.value, appendChk.checked);
       preview.textContent = ep ? `Endpoint: ${ep}` : 'Enter an OpenAI-compatible Base URL or Worker URL';
     }
     syncPreview();
-    baseInp.oninput = syncPreview;
-    appendChk.onchange = syncPreview;
+    baseInp.oninput = () => { syncPreview(); workingList = []; syncModelSelect('URL changed — fetching models…'); scheduleAutoFetch(700); };
+    keyInp.oninput = () => { if (baseInp.value.trim()) scheduleAutoFetch(800); };
+    appendChk.onchange = () => { syncPreview(); if (baseInp.value.trim()) scheduleAutoFetch(300); };
+    modelSel.onchange = () => { if (modelSel.value) modelInp.value = modelSel.value; };
+    fetchBtn.onclick = runFetchWorking;
+    manualBtn.onclick = () => {
+      manualMode = !manualMode;
+      modelInp.style.display = manualMode ? 'block' : 'none';
+      manualBtn.textContent = manualMode ? '▾ Dropdown' : '✎ Manual';
+    };
+
     ov.querySelectorAll('.mip-mode-btn').forEach(b => b.onclick = () => {
       modeSel = b.dataset.am;
       ov.querySelectorAll('.mip-mode-btn').forEach(x => x.classList.toggle('on', x.dataset.am === modeSel));
       customPane.style.display = modeSel === 'custom' ? 'block' : 'none';
       testOut.className = 'ai-test-out'; testOut.textContent = '';
+      if (modeSel !== 'custom') stopProbe();
+      else if (baseInp.value.trim() && !workingList.length) scheduleAutoFetch(150);
     });
     ov.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => {
       const p = AI_PRESETS[b.dataset.preset];
       if (!p) return;
-      baseInp.value = p.baseUrl; modelInp.value = p.model; appendChk.checked = true;
+      baseInp.value = p.baseUrl; appendChk.checked = true; modelInp.value = '';
+      workingList = [];
       syncPreview();
+      runFetchWorking();
     });
     document.getElementById('aiShowKeyBtn').onclick = () => {
       keyInp.type = keyInp.type === 'password' ? 'text' : 'password';
@@ -741,8 +1007,9 @@
       mode: modeSel,
       baseUrl: baseInp.value.trim(),
       apiKey: keyInp.value.trim(),
-      model: modelInp.value.trim(),
+      model: (modelSel.value || (manualMode ? modelInp.value : '') || (baseInp.value.trim() === origBase ? cur.model : '') || '').trim(),
       appendChat: appendChk.checked,
+      workingModels: workingList.map(w => w.id),
     });
     document.getElementById('aiTestBtn').onclick = async () => {
       const c = readFormCfg();
@@ -757,14 +1024,18 @@
         testOut.textContent = 'Failed: ' + (e.message || String(e));
       }
     };
-    document.getElementById('aiCancelBtn').onclick = () => ov.remove();
-    ov.onclick = e => { if (e.target === ov) ov.remove(); };
+    const closeCfg = () => { stopProbe(); ov.remove(); };
+    document.getElementById('aiCancelBtn').onclick = closeCfg;
+    ov.onclick = e => { if (e.target === ov) closeCfg(); };
     document.getElementById('aiSaveBtn').onclick = () => {
       const cfg = readFormCfg();
       saveAiCfg(cfg);
-      ov.remove();
+      closeCfg();
       if (onSave) onSave(cfg);
     };
+    if (modeSel === 'custom' && baseInp.value.trim() && !workingList.length) {
+      runFetchWorking();
+    }
   }
 
   function openAiQuestionModal({ q, qNum, showCheck, mode, cacheId, onReveal }) {
