@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02T15:06:39+05:30",
+  "generated_at": "2026-12-02T15:07:36+05:30",
   "mathEnabled": true,
   "boardsOrder": [
     "ssc",
@@ -22784,5 +22784,5 @@
       "chapters": {}
     }
   },
-  "allSubjectsEnabled": false
+  "allSubjectsEnabled": true
 }
