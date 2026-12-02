@@ -60,7 +60,7 @@
   .section-title{margin:18px 2px 10px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px}
   .section-title:after{content:"";height:1px;background:var(--line-soft);flex:1}
 
-  .mode-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:10px;margin-bottom:12px}
+  .mode-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:10px;margin-bottom:12px}
   .mode-card{display:flex;align-items:center;gap:11px;background:var(--card);border:2px solid var(--line-soft);border-radius:13px;padding:12px 14px;color:var(--ink);font:inherit;text-align:left;cursor:pointer;box-shadow:var(--shadow)}
   .mode-card.active{border-color:var(--accent-dark);background:var(--accent-soft)}
   .mode-card .ic{font-size:22px;flex:0 0 auto}
@@ -144,6 +144,26 @@
   .mip-mode-box{margin:10px 20px 0;padding:8px;border-radius:12px;background:var(--bg);border:1px solid var(--line-soft);display:grid;grid-template-columns:1fr 1fr;gap:7px}
   .mip-mode-btn{border:1px solid var(--line-soft);background:var(--card);color:var(--muted);border-radius:9px;padding:7px 8px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;text-align:center}
   .mip-mode-btn.on{border-color:#3b5bfd;background:var(--accent-soft);color:#3b5bfd}
+  .mip-scheme-box{margin:9px 20px 0;padding:8px 10px;border-radius:11px;background:var(--bg);border:1px solid var(--line-soft);display:grid;grid-template-columns:1.35fr .85fr;gap:7px;align-items:center}
+  .mip-scheme-fld label{display:block;font-size:10.5px;font-weight:700;color:var(--muted);margin-bottom:3px;text-transform:uppercase;letter-spacing:.04em}
+  .mip-scheme-fld select{width:100%;padding:5px 7px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:12px;font-weight:600}
+  .cmx-card{background:var(--card);border:1px solid var(--line-soft);border-radius:14px;box-shadow:var(--shadow);padding:15px;margin-bottom:12px}
+  .cmx-card h4{margin:0 0 8px;font-size:13.5px;font-weight:800}
+  .cmx-tpl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:8px}
+  .cmx-tpl{text-align:left;padding:10px 12px;border-radius:11px;border:1.5px solid var(--line-soft);background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;transition:border-color .15s}
+  .cmx-tpl:hover{border-color:var(--accent-dark);background:var(--accent-soft)}
+  .cmx-tpl strong{display:block;font-size:13px;font-weight:800}
+  .cmx-tpl small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+  .cmx-subj-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:8px;margin:10px 0}
+  .cmx-subj-row{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px;border-radius:10px;border:1px solid var(--line-soft);background:var(--bg)}
+  .cmx-subj-lbl{font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:5px;min-width:0}
+  .cmx-step{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+  .cmx-step button{min-width:26px;height:26px;padding:0 5px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;font-size:11.5px;cursor:pointer;line-height:1}
+  .cmx-step span{min-width:26px;text-align:center;font-weight:800;font-size:13px}
+  .cmx-opt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:10px}
+  .cmx-opt-box label{display:block;font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+  .cmx-opt-box select,.cmx-opt-box input[type=text]{width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:12.5px;font-weight:600}
+  .cmx-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:13px 15px;background:var(--card);border:1px solid var(--line-soft);border-radius:14px;box-shadow:var(--shadow)}
   .mip-note{padding:10px 20px 0;font-size:12px;color:var(--muted)}
   .mip-resume{margin:10px 20px 0;padding:10px 12px;border-radius:12px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;font-size:12.5px;line-height:1.45}
   .mip-resume.done{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
@@ -1004,12 +1024,16 @@
     if (cur && cur.status === 'completed') {
       const r = Number(cur.right || 0), w = Number(cur.wrong || 0), sk = Number(cur.skip || 0);
       const tot = Number(cur.total || (r + w + sk));
+      const sch = cur.scheme && typeof cur.scheme.pos === 'number' ? cur.scheme : { pos: 1, neg: 0.33 };
+      const maxSc = Number(cur.maxScore || +(tot * sch.pos).toFixed(2));
       appendAttemptHistory(attKey, {
         ts: cur.updatedAt || Date.now(),
         iface: cur.iface || 'ediquity',
         runMode: cur.runMode || 'cbt',
         elapsed: Number(cur.elapsed || 0),
-        score: Number(cur.score != null ? cur.score : +(r - w * 0.33).toFixed(2)),
+        score: Number(cur.score != null ? cur.score : +(r * sch.pos - w * sch.neg).toFixed(2)),
+        maxScore: maxSc,
+        scheme: cur.scheme || null,
         total: tot,
         right: r,
         wrong: w,
@@ -1067,7 +1091,50 @@
       ${subTxt ? `<span class="res-ring-sub">${esc(subTxt)}</span>` : ''}
     </div>`;
   }
-  function buildResultMetrics(sections, rawQuestions, answers, qTime, elapsed, totalSecs) {
+  const EXAM_SCHEME_PRESETS = {
+    rrb:      { id: 'rrb',      label: 'RRB (+1 / -0.33 · 0.9m/Q)',    pos: 1, neg: 0.33, minPerQ: 0.9 },
+    ssc_t1:   { id: 'ssc_t1',   label: 'SSC Tier-1 (+2 / -0.5 · 0.6m/Q)', pos: 2, neg: 0.5,  minPerQ: 0.6 },
+    ssc_t2:   { id: 'ssc_t2',   label: 'SSC Tier-2 (+3 / -1 · 1m/Q)',    pos: 3, neg: 1,    minPerQ: 1.0 },
+    ssc_mts1: { id: 'ssc_mts1', label: 'SSC MTS S1 (+3 / 0)',            pos: 3, neg: 0,    minPerQ: 1.125 },
+    ssc_gd:   { id: 'ssc_gd',   label: 'SSC GD (+2 / -0.25 · 0.75m/Q)', pos: 2, neg: 0.25, minPerQ: 0.75 },
+    zero:     { id: 'zero',     label: 'Practice (+1 / No Neg)',          pos: 1, neg: 0,    minPerQ: 0.9 },
+  };
+  function detectDefaultPresetId(testDesc) {
+    if (!testDesc || (testDesc.kind !== 'mock' && testDesc.kind !== 'topic')) return 'rrb';
+    const b = boardForTestDesc(testDesc);
+    if (b !== 'ssc') return 'rrb';
+    const eid = testDesc.eid || '';
+    const tier = testDesc.tier || '';
+    const mockId = testDesc.mockId || '';
+    const subj = testDesc.subj || '';
+    if ((eid === 'cgl' || eid === 'chsl') && (/t2|tier[\s_-]*2/i.test(tier) || /[-_]T2(?:[-_]|$)/i.test(mockId))) {
+      return 'ssc_t2';
+    }
+    if (eid === 'mts') {
+      return (subj === 'Math' || subj === 'Reasoning') ? 'ssc_mts1' : 'ssc_t2';
+    }
+    if (eid === 'gd') return 'ssc_gd';
+    return 'ssc_t1';
+  }
+  function resolveExamScheme(testDesc, questions, overrideScheme) {
+    const qCnt = Array.isArray(questions) ? questions.length : Number(questions || 0);
+    const src = (overrideScheme && typeof overrideScheme.pos === 'number')
+      ? overrideScheme
+      : ((testDesc && testDesc.scheme && typeof testDesc.scheme.pos === 'number') ? testDesc.scheme : null);
+    if (src) {
+      const preset = EXAM_SCHEME_PRESETS[src.id] || EXAM_SCHEME_PRESETS.rrb;
+      const pos = Number(src.pos);
+      const neg = Number(src.neg || 0);
+      const mins = (Number(src.mins) > 0) ? Math.round(Number(src.mins)) : Math.max(5, Math.round(qCnt * (src.minPerQ || preset.minPerQ || 0.9)));
+      return { id: src.id || 'custom', label: src.label || `+${pos} / -${neg}`, pos, neg, minPerQ: src.minPerQ || preset.minPerQ || 0.9, mins };
+    }
+    const pid = detectDefaultPresetId(testDesc);
+    const p = EXAM_SCHEME_PRESETS[pid] || EXAM_SCHEME_PRESETS.rrb;
+    return { ...p, mins: Math.max(5, Math.round(qCnt * p.minPerQ)) };
+  }
+  function buildResultMetrics(sections, rawQuestions, answers, qTime, elapsed, totalSecs, schemeOpt) {
+    const scheme = resolveExamScheme(null, rawQuestions, schemeOpt);
+    const pos = scheme.pos, neg = scheme.neg, gainPerWrong = +(pos + neg).toFixed(2);
     let right = 0, wrong = 0, skip = 0;
     let totalQTime = 0, timedCount = 0;
     let hastyWrong = 0, timeSink = 0, sureShot = 0, slowRight = 0;
@@ -1124,20 +1191,22 @@
         });
       });
       const n = sec.qs.length, att = r + w;
-      const sc = +(r - w * 0.33).toFixed(2);
+      const maxScore = +(n * pos).toFixed(2);
+      const sc = +(r * pos - w * neg).toFixed(2);
       const ac = att ? +(r / att * 100).toFixed(1) : 0;
-      return { name: sec.name, n, r, w, sk, att, score: sc, acc: ac, secTime };
+      return { name: sec.name, n, maxScore, r, w, sk, att, score: sc, acc: ac, secTime };
     });
 
     const total = right + wrong + skip;
+    const maxScore = +(total * pos).toFixed(2);
     const att = right + wrong;
-    const score = +(right - wrong * 0.33).toFixed(2);
+    const score = +(right * pos - wrong * neg).toFixed(2);
     const acc = att ? +(right / att * 100).toFixed(2) : 0;
-    const negLost = +(wrong * 0.33).toFixed(2);
+    const negLost = +(wrong * neg).toFixed(2);
     const usedElapsed = Number(elapsed || 0) > 0 ? Number(elapsed) : totalQTime;
     const hasTiming = usedElapsed > 0 || timedCount > 0;
     const avgPace = hasTiming && att > 0 ? Math.round((totalQTime || usedElapsed) / Math.max(1, timedCount || att)) : 0;
-    const potScore = Math.min(total, +(score + hastyWrong * 1.33).toFixed(2));
+    const potScore = Math.min(maxScore, +(score + hastyWrong * gainPerWrong).toFixed(2));
     const potGain = +(potScore - score).toFixed(2);
 
     const rawTopics = Array.from(tpMap.values());
@@ -1162,13 +1231,14 @@
     if (hasBothBoards) {
       for (const b of [bdStats.rrb, bdStats.ssc]) {
         b.att = b.r + b.w;
-        b.score = +(b.r - b.w * 0.33).toFixed(2);
+        b.maxScore = +(b.n * pos).toFixed(2);
+        b.score = +(b.r * pos - b.w * neg).toFixed(2);
         b.acc = b.att ? +(b.r / b.att * 100).toFixed(1) : 0;
         b.pace = b.nt ? Math.round(b.sec / b.nt) : 0;
       }
     }
     return {
-      right, wrong, skip, total, att, score, acc, negLost, usedElapsed, totalSecs,
+      right, wrong, skip, total, maxScore, pos, neg, gainPerWrong, att, score, acc, negLost, usedElapsed, totalSecs,
       hasTiming, timedCount, avgPace, hastyWrong, timeSink, sureShot, slowRight,
       potScore, potGain, secStats, topics, strongCnt, modCnt, weakCnt,
       bdStats: hasBothBoards ? bdStats : null, qRows, wrongList, wrongIdxList,
@@ -1180,8 +1250,9 @@
     for (const [ak, s] of entries) {
       if (!s || ak === curAttKey || s.status !== 'completed' || !(s.total > 0)) continue;
       const sc = Number(s.score != null ? s.score : 0);
+      const denom = Number(s.maxScore || s.total || 1);
       const r = Number(s.right || 0), w = Number(s.wrong || 0);
-      sumScorePct += Math.max(0, sc / s.total);
+      sumScorePct += Math.max(0, Math.min(1, sc / denom));
       sumAccPct += (r + w) > 0 ? (r / (r + w)) : 0;
       cnt++;
     }
@@ -1396,8 +1467,16 @@
   function detectBankSubjectsForDesc(ak, s) {
     const out = new Set();
     const k = String(ak || ''), td = s && s.td;
+    if (Array.isArray(td && td.neededSubjs)) {
+      for (const candidate of td.neededSubjs) {
+        if (LAZY_SUBJ_SET.has(candidate) || candidate === 'Computer') out.add(candidate);
+      }
+      return out;
+    }
     const subj = td && (td.subj || td.sb);
-    if (subj === '__ALL__') return new Set(['Math', 'Reasoning', 'English', 'Hindi', 'Computer']);
+    if (subj === '__ALL__' || (td && td.kind === 'custom') || k.startsWith('custom:')) {
+      return new Set(['Math', 'Reasoning', 'English', 'Hindi', 'Computer']);
+    }
     if (subj && (LAZY_SUBJ_SET.has(subj) || subj === 'Computer')) out.add(subj);
     for (const candidate of ['Math', 'Reasoning', 'English', 'Hindi', 'Computer']) {
       if (new RegExp(`:(?:${candidate})(?::|$)`, 'i').test(k) || new RegExp(`^merged:(?:(?:both|ssc|rrb):)?${candidate}::`, 'i').test(k) || new RegExp(`-${candidate.toUpperCase()}-`, 'i').test(k)) {
@@ -1512,6 +1591,25 @@
       if (!it && allChBanks.some(bk => bk.lazy && !window[bk.globalKey]) && anyExtraEnabled) return null;
       return it ? buildMergedTestQs(it) : [];
     }
+    if (desc.kind === 'custom' && Array.isArray(desc.qids)) {
+      const sc = boardForTestDesc(desc);
+      const singles = sc === 'both' ? getSingleBoardIds() : [sc];
+      for (const bId of singles) {
+        const bC = boardCfg(bId);
+        if (bC.examGlobal && !Array.isArray(window[bC.examGlobal])) return null;
+        for (const bk of (bC.chBanks || [])) {
+          if ((!bk.lazy || needSubjs.has(bk.sb) || !needSubjs.size) && !window[bk.globalKey]) return null;
+        }
+        for (const ex of (bC.examExtra || [])) {
+          if ((needSubjs.has(ex.sb) || !needSubjs.size) && !Array.isArray(window[ex.globalKey])) return null;
+        }
+      }
+      const corpus = getGlobalCorpus(sc);
+      return desc.qids.map(id => {
+        const q = corpus.byQid.get(id);
+        return q ? { ...q, sc: q.sb || 'General' } : null;
+      }).filter(Boolean);
+    }
     return [];
   }
   function backfillQidLedger() {
@@ -1563,7 +1661,9 @@
     const need = new Map();
     const addNeed = (key, subjs) => {
       if (!need.has(key)) need.set(key, new Set());
-      if (subjs) for (const sb of subjs) need.get(key).add(sb);
+      if (subjs === 'all') { need.set(key, 'all'); return; }
+      const cur = need.get(key);
+      if (cur !== 'all' && subjs) for (const sb of subjs) cur.add(sb);
     };
     const anyExtra = isMathRepoEnabled() || areExtraSubjectsEnabled();
     for (const [ak, s] of Object.entries(idx)) {
@@ -1578,6 +1678,10 @@
         const chSubjs = (ak.startsWith('merged:both:') && anyExtra) ? 'all' : wantSubjs;
         if (b === 'both') for (const sb of getSingleBoardIds()) addNeed('ch:' + sb, chSubjs);
         else addNeed('ch:' + b, chSubjs);
+      } else if (ak.startsWith('custom:') || (s.td && s.td.kind === 'custom')) {
+        const cSubjs = wantSubjs.size ? wantSubjs : 'all';
+        if (b === 'both') for (const sb of getSingleBoardIds()) { addNeed('ex:' + sb, cSubjs); addNeed('ch:' + sb, cSubjs); }
+        else { addNeed('ex:' + b, cSubjs); addNeed('ch:' + b, cSubjs); }
       }
     }
     if (!need.size) return;
@@ -1586,7 +1690,7 @@
       const bId = item.slice(3);
       if (item.startsWith('ex:')) {
         jobs.push(ensureExamwise(bId).catch(() => {}));
-        if (subjs.size) jobs.push(ensureExamExtra(bId, subjs, true).catch(() => {}));
+        if (subjs === 'all' || (subjs && subjs.size)) jobs.push(ensureExamExtra(bId, subjs, true).catch(() => {}));
       } else if (item.startsWith('ch:')) {
         jobs.push(ensureChapters(bId, subjs).catch(() => {}));
       }
@@ -1682,7 +1786,7 @@
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v5';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v6';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -3184,12 +3288,14 @@
     const key = BOARDS[scope] ? scope : activeBoard;
     if (globalCorpusCache[key]) return globalCorpusCache[key];
     const byQid = new Map();
-    const addQ = (id, q, srcKind, ctxLabel, qBoard) => {
+    const addQ = (id, q, srcKind, ctxLabel, qBoard, qYr) => {
       if (!id || !q) return;
+      const yrStr = qYr ? String(qYr) : '';
       const existing = byQid.get(id);
       if (existing) {
         existing._srcs.add(srcKind);
         if (qBoard) existing._boards.add(qBoard);
+        if (yrStr) existing._yrs.add(yrStr);
         if (ctxLabel && !existing._ctxs.includes(ctxLabel) && existing._ctxs.length < 3) existing._ctxs.push(ctxLabel);
         return;
       }
@@ -3199,6 +3305,7 @@
         qid: id,
         _board: qBoard,
         _boards: new Set([qBoard]),
+        _yrs: new Set(yrStr ? [yrStr] : []),
         __ctx: ctxLabel || q.__ctx || '',
         _srcs: new Set([srcKind]),
         _ctxs: ctxLabel ? [ctxLabel] : [],
@@ -3213,14 +3320,19 @@
       if (Array.isArray(ew)) {
         for (const m of ew) {
           const exName = (bCfg.exams.find(e => e.eid === m.eid) || {}).name || m.eid;
-          for (const q of m.qs) addQ(q.qid, q, 'exam', `${exName} · ${m.y}`, bId);
+          for (const q of m.qs) addQ(q.qid, q, 'exam', `${exName} · ${m.y}`, bId, m.y);
         }
       }
       for (const bk of (bCfg.chBanks || [])) {
         const bank = window[bk.globalKey];
         if (!bank || !bank.qbank) continue;
+        const qYrMap = new Map();
+        for (const qz of (bank.quizzes || [])) {
+          if (!qz.y) continue;
+          for (const p of (qz.parts || [])) for (const qid of (p.qids || [])) qYrMap.set(qid, String(qz.y));
+        }
         for (const [qid, q] of Object.entries(bank.qbank)) {
-          addQ(qid, { ...q, sb: q.sb || bk.sb }, 'ch', `${bCfg.short} Chapter PYQ · ${q.sb || bk.sb}`, bId);
+          addQ(qid, { ...q, sb: q.sb || bk.sb }, 'ch', `${bCfg.short} Chapter PYQ · ${q.sb || bk.sb}`, bId, qYrMap.get(qid) || '');
         }
       }
     }
@@ -3329,9 +3441,16 @@
     }
   }
 
-  let activeMode = 'examwise', activeChSubj = 'GK', activeChYr = '', activeChFolder = '', activeChQ = '', activeMergedOverlap = true, activeMergedSubj = 'GK', activeMergedChap = '', activeMergedQ = '', activeRevTab = 'overview', currentBrowseRender = null;
+  function cloneDefaultCustomMix() {
+    return {
+      board: 'both', src: '', yr: '', topicQ: '', strat: 'weak', exclSolved: false,
+      presetId: 'auto', mins: 0,
+      counts: { GK: 10, Science: 10, Computer: 0, Math: 15, Reasoning: 15, English: 0, Hindi: 0 },
+    };
+  }
+  let activeMode = 'examwise', activeChSubj = 'GK', activeChYr = '', activeChFolder = '', activeChQ = '', activeMergedOverlap = true, activeMergedSubj = 'GK', activeMergedChap = '', activeMergedQ = '', activeRevTab = 'overview', activeCustomMix = cloneDefaultCustomMix(), currentBrowseRender = null;
   function saveHomeNav() {
-    saveNav({ v: 'home', board: activeBoard, activeMode, activeChSubj, activeChYr, activeChFolder, activeChQ, activeMergedOverlap, activeMergedSubj, activeMergedChap, activeMergedQ, activeRevTab });
+    saveNav({ v: 'home', board: activeBoard, activeMode, activeChSubj, activeChYr, activeChFolder, activeChQ, activeMergedOverlap, activeMergedSubj, activeMergedChap, activeMergedQ, activeRevTab, activeCustomMix });
   }
   function switchBoard(nextBoard) {
     if (!BOARDS[nextBoard] || nextBoard === activeBoard) return;
@@ -3419,6 +3538,10 @@
       if (init.activeMergedChap !== undefined) activeMergedChap = init.activeMergedChap;
       if (init.activeMergedQ !== undefined) activeMergedQ = init.activeMergedQ;
       if (init.activeRevTab) activeRevTab = init.activeRevTab;
+      if (init.activeCustomMix && typeof init.activeCustomMix === 'object') {
+        const def = cloneDefaultCustomMix();
+        activeCustomMix = { ...def, ...init.activeCustomMix, counts: { ...def.counts, ...(init.activeCustomMix.counts || {}) } };
+      }
     }
     currentBrowseRender = () => renderHome();
     saveHomeNav();
@@ -3456,6 +3579,10 @@
           <div class="ic">🎯</div>
           <div><h2>Revision &amp; Insights</h2><p>${esc(revSub)} · Heatmap &amp; Offline</p></div>
         </button>
+        <button class="mode-card ${activeMode==='custom'?'active':''}" id="tabCustom">
+          <div class="ic">🎲</div>
+          <div><h2>Custom Mix Builder</h2><p>Weak-Topic Booster &amp; Multi-Subject Mocks</p></div>
+        </button>
       </div>
       <div id="modeBody"></div>
     `);
@@ -3472,9 +3599,11 @@
     document.getElementById('tabChapterwise').onclick = () => { activeMode = 'chapterwise'; renderHome(); };
     document.getElementById('tabMerged').onclick = () => { activeMode = 'merged'; renderHome(); };
     document.getElementById('tabRevision').onclick = () => { activeMode = 'revision'; renderHome(); };
+    document.getElementById('tabCustom').onclick = () => { activeMode = 'custom'; renderHome(); };
     if (activeMode === 'examwise') renderExamwiseHome();
     else if (activeMode === 'chapterwise') renderChapterwiseHome();
     else if (activeMode === 'merged') renderMergedHome();
+    else if (activeMode === 'custom') renderCustomMixHome();
     else renderRevisionHome();
   }
 
@@ -4452,7 +4581,7 @@
           const ttl = s.title || ak.replace(/^(mock|topic|ch|merged):/, '').replace(/::/g, ' · ');
           const badge = isPaused
             ? `<span class="badge badge-resume">▶ Q${(s.qIdx || 0) + 1} (${s.answered || 0}/${s.total || '?'})</span>`
-            : `<span class="badge badge-done">✓ ${s.score}/${s.total}</span>`;
+            : `<span class="badge badge-done">✓ ${s.score}/${s.maxScore || s.total}</span>`;
           const metaStr = `${String(s.iface || 'ediquity').toUpperCase()}${s.runMode === 'practice' ? ' · Practice' : ' · CBT'}${s.timeLeft && isPaused ? ` · ${fmtTimerCompact(s.timeLeft)} left` : ''}`;
           return `<div class="row-card" style="cursor:default">
             <span class="emoji">${isPaused ? '⏸' : '✅'}</span>
@@ -4504,7 +4633,9 @@
           const ak = el.dataset.openak;
           const s = idxMap[ak];
           revBody.innerHTML = '<div class="panel loading">Opening saved test…</div>';
-          await ensureAllBanks(boardForAttKey(ak, s));
+          const openBoard = boardForAttKey(ak, s);
+          const openSubjs = detectBankSubjectsForDesc(ak, s);
+          await ensureAllBanks(openBoard, openSubjs.size ? openSubjs : false);
           const td = testDescFromAttKey(ak, s);
           const resolved = td ? await resolveTestDesc(td) : null;
           if (!resolved) { drawRevTab(); return; }
@@ -4827,6 +4958,366 @@
     drawRevTab();
   }
 
+  const CUSTOM_MIX_SUBJS = ['GK', 'Science', 'Computer', 'Math', 'Reasoning', 'English', 'Hindi'];
+  const CUSTOM_MIX_TEMPLATES = [
+    {
+      id: 'weak', title: '🎯 Weak-Topic Booster (50 Qs)', desc: 'Mistakes + low-accuracy chapters prioritized',
+      cfg: { board: 'both', src: '', yr: '', topicQ: '', strat: 'weak', exclSolved: false, presetId: 'auto', mins: 0, counts: { GK: 10, Science: 10, Computer: 0, Math: 15, Reasoning: 15, English: 0, Hindi: 0 } },
+    },
+    {
+      id: 'ssc_t1', title: '🏛️ SSC Tier-1 Full (100 Qs)', desc: '25 GK · 25 Math · 25 Reasoning · 25 Eng (+2/-0.5)',
+      cfg: { board: 'ssc', src: '', yr: '', topicQ: '', strat: 'balanced', exclSolved: true, presetId: 'ssc_t1', mins: 60, counts: { GK: 25, Science: 0, Computer: 0, Math: 25, Reasoning: 25, English: 25, Hindi: 0 } },
+    },
+    {
+      id: 'rrb_full', title: '🚂 RRB NTPC / Grp-D (100 Qs)', desc: '20 GK · 20 Sci · 30 Math · 30 Reasoning (+1/-0.33)',
+      cfg: { board: 'rrb', src: '', yr: '', topicQ: '', strat: 'balanced', exclSolved: true, presetId: 'rrb', mins: 90, counts: { GK: 20, Science: 20, Computer: 0, Math: 30, Reasoning: 30, English: 0, Hindi: 0 } },
+    },
+    {
+      id: 'daily', title: '⚡ Quick Daily Mix (30 Qs)', desc: 'Fresh unattempted mix across core subjects',
+      cfg: { board: 'both', src: '', yr: '', topicQ: '', strat: 'unattempted', exclSolved: true, presetId: 'auto', mins: 0, counts: { GK: 8, Science: 6, Computer: 0, Math: 8, Reasoning: 8, English: 0, Hindi: 0 } },
+    },
+  ];
+
+  function buildCustomMixQuestions(cfg) {
+    const scope = (cfg.board && BOARDS[cfg.board]) ? cfg.board : 'both';
+    const corpus = getGlobalCorpus(scope);
+    const ledger = getQidLedger();
+    const mistakes = getMistakeMap();
+    const perfMap = getPerfMap();
+
+    const tpAgg = new Map(), catAgg = new Map();
+    for (const entry of Object.values(perfMap)) {
+      for (const [tp, st] of Object.entries((entry && entry.topics) || {})) {
+        const r = Number(st.r || 0), w = Number(st.w || 0), sk = Number(st.sk || 0), tot = r + w + sk;
+        if (!tot) continue;
+        const addAgg = (map, k) => {
+          if (!map.has(k)) map.set(k, { r: 0, w: 0, sk: 0, tot: 0 });
+          const o = map.get(k);
+          o.r += r; o.w += w; o.sk += sk; o.tot += tot;
+        };
+        addAgg(tpAgg, tp);
+        addAgg(catAgg, parseTopicCat(tp));
+      }
+    }
+    const calcWeak = o => (o && o.tot) ? ((o.w * 3 + o.sk * 1.2) / o.tot) : 0;
+
+    const yrStr = String(cfg.yr || '').trim();
+    const topicTerms = String(cfg.topicQ || '').toLowerCase().split(/[,\s]+/).map(x => x.trim()).filter(Boolean);
+    const bySubj = new Map(CUSTOM_MIX_SUBJS.map(s => [s, []]));
+
+    for (const q of corpus.list) {
+      const sb = q.sb;
+      if (!bySubj.has(sb) || !(Number(cfg.counts && cfg.counts[sb]) > 0)) continue;
+      if (cfg.src && (!q._srcs || !q._srcs.has(cfg.src))) continue;
+      if (yrStr && (!q._yrs || !q._yrs.has(yrStr))) continue;
+      if (cfg.exclSolved && ledger[q.qid]) continue;
+      if (topicTerms.length) {
+        const hay = `${(q.tp || '').toLowerCase()} ${q._search || ''}`;
+        if (!topicTerms.every(t => hay.includes(t))) continue;
+      }
+      bySubj.get(sb).push(q);
+    }
+
+    const picked = [];
+    const shortfalls = [];
+    const strat = cfg.strat || 'weak';
+
+    for (const sb of CUSTOM_MIX_SUBJS) {
+      const need = Math.max(0, Number(cfg.counts && cfg.counts[sb]) || 0);
+      if (!need) continue;
+      const pool = bySubj.get(sb) || [];
+      let chosen = [];
+
+      if (strat === 'balanced') {
+        const buckets = new Map();
+        for (const q of pool) {
+          const cat = parseTopicCat(q.tp || q.sb || 'General');
+          if (!buckets.has(cat)) buckets.set(cat, []);
+          buckets.get(cat).push(q);
+        }
+        const keys = Array.from(buckets.keys()).sort(() => Math.random() - 0.5);
+        for (const k of keys) {
+          const arr = buckets.get(k);
+          arr.sort((a, b) => (ledger[a.qid] ? 1 : 0) - (ledger[b.qid] ? 1 : 0) || (Math.random() - 0.5));
+        }
+        let round = 0;
+        while (chosen.length < need) {
+          let addedThisRound = false;
+          for (const k of keys) {
+            const arr = buckets.get(k);
+            if (round < arr.length) {
+              chosen.push(arr[round]);
+              addedThisRound = true;
+              if (chosen.length >= need) break;
+            }
+          }
+          if (!addedThisRound) break;
+          round++;
+        }
+      } else {
+        const scored = pool.map(q => {
+          const mis = mistakes[q.qid];
+          const misPts = mis ? (20 + Math.min(20, Number(mis.w || 1) * 5)) : 0;
+          const tpPts = (calcWeak(tpAgg.get(q.tp)) * 5) + (calcWeak(catAgg.get(parseTopicCat(q.tp))) * 2);
+          const unattPts = ledger[q.qid] ? 0 : (strat === 'unattempted' ? 10 : 0.6);
+          const weight = strat === 'unattempted'
+            ? (unattPts + (mis ? 1.5 : 0) + Math.random())
+            : (misPts + tpPts + unattPts + Math.random() * 0.6);
+          return { q, weight };
+        });
+        scored.sort((a, b) => b.weight - a.weight);
+        chosen = scored.slice(0, need).map(x => x.q);
+      }
+
+      if (chosen.length < need) shortfalls.push({ sb, want: need, got: chosen.length });
+      for (const q of chosen) picked.push({ ...q, sc: q.sb || sb });
+    }
+    return { questions: picked, shortfalls };
+  }
+
+  function renderCustomMixHome() {
+    const body = document.getElementById('modeBody');
+    const cfg = activeCustomMix;
+
+    const getTopWeakNames = () => {
+      const perf = getPerfMap();
+      const map = new Map();
+      for (const e of Object.values(perf)) {
+        for (const [tp, st] of Object.entries((e && e.topics) || {})) {
+          const r = Number(st.r || 0), w = Number(st.w || 0), tot = r + w;
+          if (!tot) continue;
+          const cur = map.get(tp) || { r: 0, w: 0, tot: 0 };
+          cur.r += r; cur.w += w; cur.tot += tot;
+          map.set(tp, cur);
+        }
+      }
+      return Array.from(map.entries())
+        .map(([tp, o]) => ({ tp, acc: Math.round(o.r / o.tot * 100), w: o.w }))
+        .filter(x => x.w > 0 || x.acc < 75)
+        .sort((a, b) => a.acc - b.acc || b.w - a.w)
+        .slice(0, 4);
+    };
+
+    const getAvailableYears = () => {
+      const yrs = new Set(['2026', '2025', '2024', '2023', '2022', '2021', '2020', '2019', '2018']);
+      const singles = cfg.board === 'both' ? getSingleBoardIds() : [cfg.board];
+      for (const bId of singles) {
+        const ew = window[boardCfg(bId).examGlobal];
+        if (Array.isArray(ew)) for (const m of ew) if (m.y) yrs.add(String(m.y));
+        for (const bk of (boardCfg(bId).chBanks || [])) {
+          const bank = window[bk.globalKey];
+          if (bank && Array.isArray(bank.quizzes)) for (const qz of bank.quizzes) if (qz.y) yrs.add(String(qz.y));
+        }
+      }
+      return Array.from(yrs).filter(Boolean).sort((a, b) => b.localeCompare(a));
+    };
+
+    function resolveCfgScheme(totalQ) {
+      const pid = cfg.presetId === 'auto' ? (cfg.board === 'ssc' ? 'ssc_t1' : 'rrb') : (EXAM_SCHEME_PRESETS[cfg.presetId] ? cfg.presetId : 'rrb');
+      const preset = EXAM_SCHEME_PRESETS[pid] || EXAM_SCHEME_PRESETS.rrb;
+      const autoMins = Math.max(5, Math.round(totalQ * preset.minPerQ));
+      return { ...preset, mins: cfg.mins > 0 ? cfg.mins : autoMins, customMins: cfg.mins > 0 };
+    }
+
+    function paint() {
+      saveHomeNav();
+      const totalQ = CUSTOM_MIX_SUBJS.reduce((s, sb) => s + Math.max(0, Number(cfg.counts[sb] || 0)), 0);
+      const sch = resolveCfgScheme(totalQ);
+      const weakHints = getTopWeakNames();
+      const mistTotal = Object.keys(getMistakeMap()).length;
+      const yrs = getAvailableYears();
+
+      body.innerHTML = `
+        <div class="cmx-card">
+          <h4>⚡ Quick Mock Templates</h4>
+          <div class="cmx-tpl-grid">
+            ${CUSTOM_MIX_TEMPLATES.map(t => `
+              <button type="button" class="cmx-tpl" data-tpl="${esc(t.id)}">
+                <strong>${esc(t.title)}</strong>
+                <small>${esc(t.desc)}</small>
+              </button>`).join('')}
+          </div>
+        </div>
+
+        <div class="cmx-card">
+          <h4>1. Source Scope &amp; Filters</h4>
+          <div class="chips" id="cmxBoardChips">
+            <button type="button" class="chip ${cfg.board==='both'?'active':''}" data-cb="both">🌐 Both (RRB + SSC)</button>
+            <button type="button" class="chip ${cfg.board==='rrb'?'active':''}" data-cb="rrb">🚂 Railway (RRB)</button>
+            <button type="button" class="chip ${cfg.board==='ssc'?'active':''}" data-cb="ssc">🏛️ SSC Only</button>
+          </div>
+          <div class="cmx-opt-grid" style="margin-top:8px">
+            <div class="cmx-opt-box">
+              <label for="cmxSrcSel">Question Source</label>
+              <select id="cmxSrcSel">
+                <option value="" ${cfg.src===''?'selected':''}>All Sources (Exam + Chapter)</option>
+                <option value="exam" ${cfg.src==='exam'?'selected':''}>Exam-wise Shifts Only</option>
+                <option value="ch" ${cfg.src==='ch'?'selected':''}>Chapter-wise PYQs Only</option>
+              </select>
+            </div>
+            <div class="cmx-opt-box">
+              <label for="cmxYrSel">Exam Year</label>
+              <select id="cmxYrSel">
+                <option value="" ${cfg.yr===''?'selected':''}>All Years</option>
+                ${yrs.map(y => `<option value="${esc(y)}" ${cfg.yr===y?'selected':''}>${esc(y)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="cmx-opt-box" style="grid-column:1 / -1">
+              <label for="cmxTopicInp">Optional Topic / Keyword Filter</label>
+              <input id="cmxTopicInp" type="text" placeholder="e.g. Trigonometry, Polity, Mirror Image, Current Affairs" value="${esc(cfg.topicQ || '')}">
+            </div>
+          </div>
+        </div>
+
+        <div class="cmx-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+            <h4 style="margin:0">2. Questions per Subject</h4>
+            <div style="display:flex;gap:8px;align-items:center">
+              <span class="badge badge-new">${totalQ} Qs selected</span>
+              <button type="button" class="btn-ghost" id="cmxZeroBtn" style="padding:4px 9px;font-size:11.5px">Clear All</button>
+            </div>
+          </div>
+          <div class="cmx-subj-grid">
+            ${CUSTOM_MIX_SUBJS.map(sb => {
+              const cnt = Math.max(0, Number(cfg.counts[sb] || 0));
+              return `<div class="cmx-subj-row">
+                <span class="cmx-subj-lbl">${esc(sb)}</span>
+                <div class="cmx-step">
+                  <button type="button" data-sb="${esc(sb)}" data-d="-5" title="Subtract 5">−5</button>
+                  <button type="button" data-sb="${esc(sb)}" data-d="-1" title="Subtract 1">−</button>
+                  <span>${cnt}</span>
+                  <button type="button" data-sb="${esc(sb)}" data-d="1" title="Add 1">+</button>
+                  <button type="button" data-sb="${esc(sb)}" data-d="5" title="Add 5">+5</button>
+                </div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="cmx-card">
+          <h4>3. Selection Strategy &amp; Marking Pattern</h4>
+          <div class="cmx-opt-grid">
+            <div class="cmx-opt-box">
+              <label for="cmxStratSel">Question Selection</label>
+              <select id="cmxStratSel">
+                <option value="weak" ${cfg.strat==='weak'?'selected':''}>Weak-Topic &amp; Mistake Priority</option>
+                <option value="unattempted" ${cfg.strat==='unattempted'?'selected':''}>Unattempted First (Fresh PYQs)</option>
+                <option value="balanced" ${cfg.strat==='balanced'?'selected':''}>Balanced Mix Across All Topics</option>
+              </select>
+            </div>
+            <div class="cmx-opt-box">
+              <label for="cmxPresetSel">Marking Pattern</label>
+              <select id="cmxPresetSel">
+                <option value="auto" ${cfg.presetId==='auto'?'selected':''}>Auto (${esc((EXAM_SCHEME_PRESETS[cfg.board==='ssc'?'ssc_t1':'rrb']||EXAM_SCHEME_PRESETS.rrb).label)})</option>
+                ${Object.values(EXAM_SCHEME_PRESETS).map(p => `<option value="${esc(p.id)}" ${cfg.presetId===p.id?'selected':''}>${esc(p.label)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="cmx-opt-box">
+              <label for="cmxMinsSel">Time Limit</label>
+              <select id="cmxMinsSel">
+                <option value="0" ${!cfg.mins?'selected':''}>Auto (${Math.max(5, Math.round(totalQ * sch.minPerQ))}m)</option>
+                ${[10, 15, 20, 30, 45, 60, 75, 90, 120].map(m => `<option value="${m}" ${Number(cfg.mins)===m?'selected':''}>${m} min</option>`).join('')}
+              </select>
+            </div>
+            <div class="cmx-opt-box" style="display:flex;align-items:flex-end;padding-bottom:6px">
+              <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:12.5px;color:var(--ink);text-transform:none;letter-spacing:0">
+                <input type="checkbox" id="cmxExclSolved" ${cfg.exclSolved?'checked':''} style="width:16px;height:16px;accent-color:var(--accent)">
+                <span>Exclude already solved Qs</span>
+              </label>
+            </div>
+          </div>
+          ${(mistTotal || weakHints.length) ? `<div style="margin-top:10px;font-size:12px;color:var(--muted)">🎯 Personalization ready: <b>${mistTotal}</b> mistakes logged${weakHints.length ? ` · Top weak topics: <b>${weakHints.map(x => `${esc(x.tp)} (${x.acc}%)`).join(', ')}</b>` : ''}</div>` : `<div style="margin-top:10px;font-size:12px;color:var(--muted)">💡 Tip: Complete any mock or practice quiz to unlock personalized Weak-Topic prioritization.</div>`}
+        </div>
+
+        <div class="cmx-foot">
+          <div>
+            <b>${totalQ} Questions</b> · Max Score: <b>${+(totalQ * sch.pos).toFixed(2)}</b> (+${sch.pos} / -${sch.neg}) · Time: <b>${sch.mins} mins</b>
+            <div id="cmxStatus" style="font-size:12px;color:var(--muted);margin-top:2px">Only subjects with Q count &gt; 0 will be loaded cleanly.</div>
+          </div>
+          <button type="button" class="btn-blue" id="cmxBuildBtn" ${totalQ===0?'disabled':''}>🎲 Build &amp; Start Custom Mock →</button>
+        </div>
+      `;
+
+      body.querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => {
+        const tpl = CUSTOM_MIX_TEMPLATES.find(t => t.id === b.dataset.tpl);
+        if (!tpl) return;
+        activeCustomMix = { ...tpl.cfg, counts: { ...tpl.cfg.counts } };
+        renderCustomMixHome();
+      });
+      body.querySelectorAll('[data-cb]').forEach(b => b.onclick = () => {
+        cfg.board = b.dataset.cb;
+        paint();
+      });
+      document.getElementById('cmxSrcSel').onchange = e => { cfg.src = e.target.value; saveHomeNav(); };
+      document.getElementById('cmxYrSel').onchange = e => { cfg.yr = e.target.value; saveHomeNav(); };
+      document.getElementById('cmxTopicInp').oninput = e => { cfg.topicQ = e.target.value; saveHomeNav(); };
+      document.getElementById('cmxStratSel').onchange = e => { cfg.strat = e.target.value; saveHomeNav(); };
+      document.getElementById('cmxPresetSel').onchange = e => { cfg.presetId = e.target.value; paint(); };
+      document.getElementById('cmxMinsSel').onchange = e => { cfg.mins = Number(e.target.value) || 0; paint(); };
+      document.getElementById('cmxExclSolved').onchange = e => { cfg.exclSolved = !!e.target.checked; saveHomeNav(); };
+      document.getElementById('cmxZeroBtn').onclick = () => {
+        for (const s of CUSTOM_MIX_SUBJS) cfg.counts[s] = 0;
+        paint();
+      };
+      body.querySelectorAll('.cmx-step button[data-sb]').forEach(b => b.onclick = () => {
+        const sb = b.dataset.sb;
+        const delta = Number(b.dataset.d || 0);
+        cfg.counts[sb] = Math.max(0, Math.min(100, (Number(cfg.counts[sb] || 0)) + delta));
+        paint();
+      });
+
+      document.getElementById('cmxBuildBtn').onclick = async () => {
+        const wantedSubjs = CUSTOM_MIX_SUBJS.filter(s => (Number(cfg.counts[s]) || 0) > 0);
+        const tot = wantedSubjs.reduce((sum, s) => sum + Number(cfg.counts[s] || 0), 0);
+        if (!tot) return;
+        const btn = document.getElementById('cmxBuildBtn');
+        const stEl = document.getElementById('cmxStatus');
+        btn.disabled = true;
+        btn.textContent = '⏳ Loading banks…';
+        stEl.textContent = `Loading ${wantedSubjs.join(', ')} (${cfg.board.toUpperCase()})…`;
+        try {
+          await ensureAllBanks(cfg.board, wantedSubjs);
+          const { questions, shortfalls } = buildCustomMixQuestions(cfg);
+          if (!questions.length) {
+            stEl.innerHTML = '<span style="color:var(--bad);font-weight:700">No questions matched your filters. Try clearing Year/Topic filter or unchecking Exclude Solved.</span>';
+            btn.disabled = false;
+            btn.textContent = '🎲 Build & Start Custom Mock →';
+            return;
+          }
+          const finalSch = resolveCfgScheme(questions.length);
+          const id = 'cm_' + Date.now().toString(36);
+          const stratTag = cfg.strat === 'weak' ? 'Weak Booster' : (cfg.strat === 'unattempted' ? 'Fresh Mix' : 'Balanced Mix');
+          const bTag = cfg.board === 'both' ? 'RRB+SSC' : cfg.board.toUpperCase();
+          const title = `Custom ${stratTag} · ${bTag} (${questions.length} Qs)`;
+          const qids = questions.map(q => q.qid).filter(Boolean);
+          const td = {
+            kind: 'custom',
+            id,
+            attKey: `custom:${id}`,
+            board: cfg.board,
+            neededSubjs: wantedSubjs,
+            qids,
+            title,
+            scheme: finalSch,
+          };
+          if (shortfalls.length) {
+            stEl.textContent = `Note: Partial pool for ${shortfalls.map(f => `${f.sb} (${f.got}/${f.want})`).join(', ')}. Starting…`;
+          }
+          promptStartTest(`custom:${id}`, title, title, questions, () => { activeMode = 'custom'; renderHome(); }, td);
+        } catch (err) {
+          stEl.innerHTML = '<span style="color:var(--bad)">Failed to load subject bank. Check connection or offline cache.</span>';
+        } finally {
+          if (document.getElementById('cmxBuildBtn')) {
+            btn.disabled = false;
+            btn.textContent = '🎲 Build & Start Custom Mock →';
+          }
+        }
+      };
+    }
+
+    paint();
+  }
+
   function getChapterQbank(board, sb) {
     const bk = boardCfg(board).chBanks.find(x => x.sb === sb) || boardCfg(board).chBanks[0];
     return bk ? window[bk.globalKey] : null;
@@ -4944,6 +5435,21 @@
     const allSyncedDone = hasLedgerSync && syncInfo.ledgerCount >= questions.length;
     let selIface = (saved && saved.iface) ? saved.iface : savedIface;
     let selMode = (saved && saved.runMode) ? saved.runMode : savedMode;
+    let selPresetId = (saved && saved.scheme && EXAM_SCHEME_PRESETS[saved.scheme.id])
+      ? saved.scheme.id
+      : ((testDesc && testDesc.scheme && EXAM_SCHEME_PRESETS[testDesc.scheme.id])
+        ? testDesc.scheme.id
+        : detectDefaultPresetId(testDesc));
+    let selMins = (saved && saved.scheme && saved.scheme.customMins && Number(saved.scheme.mins) > 0)
+      ? Number(saved.scheme.mins)
+      : ((testDesc && testDesc.scheme && testDesc.scheme.customMins && Number(testDesc.scheme.mins) > 0)
+        ? Number(testDesc.scheme.mins)
+        : 0);
+    let schemeTouched = false;
+    const autoMinsForPreset = pid => {
+      const p = EXAM_SCHEME_PRESETS[pid] || EXAM_SCHEME_PRESETS.rrb;
+      return Math.max(5, Math.round(questions.length * p.minPerQ));
+    };
 
     let resumeBanner = '';
     if (isProg) {
@@ -4953,7 +5459,7 @@
       resumeBanner = `<div class="mip-resume"><b>Saved attempt in progress</b><br>Paused at <b>Q${(saved.qIdx || 0) + 1}</b> · ${shownCnt}/${questions.length} answered${syncNote}${tStr} (${String(saved.iface || 'ediquity').toUpperCase()})</div>`;
     } else if (isDone) {
       const acc = (saved.right + saved.wrong) ? Math.round(saved.right / (saved.right + saved.wrong) * 100) : 0;
-      resumeBanner = `<div class="mip-resume done"><b>Completed attempt saved</b><br>Score: <b>${saved.score}/${saved.total}</b> · Accuracy ${acc}% (✓ ${saved.right} · ✗ ${saved.wrong})</div>`;
+      resumeBanner = `<div class="mip-resume done"><b>Completed attempt saved</b><br>Score: <b>${saved.score}/${saved.maxScore || saved.total}</b> · Accuracy ${acc}% (✓ ${saved.right} · ✗ ${saved.wrong})</div>`;
     } else if (hasLedgerSync) {
       const rem = questions.length - syncInfo.ledgerCount;
       resumeBanner = `<div class="mip-resume ${allSyncedDone ? 'done' : ''}"><b>Already attempted ${syncInfo.ledgerCount}/${questions.length} Qs in your history</b><br>✓ ${syncInfo.ledgerRight} right · ✗ ${syncInfo.ledgerWrong} wrong${rem > 0 ? ` · <b>${rem} unattempted Qs left</b>` : ' · All questions attempted'}</div>`;
@@ -4999,6 +5505,21 @@
         <button type="button" class="mip-mode-btn ${selMode==='cbt'?'on':''}" data-m="cbt">⏱ Timed CBT Exam</button>
         <button type="button" class="mip-mode-btn ${selMode==='practice'?'on':''}" data-m="practice">⚡ Instant Practice</button>
       </div>
+      <div class="mip-scheme-box">
+        <div class="mip-scheme-fld">
+          <label for="mipPresetSel">Marking Pattern</label>
+          <select id="mipPresetSel">
+            ${Object.values(EXAM_SCHEME_PRESETS).map(p => `<option value="${esc(p.id)}" ${p.id===selPresetId?'selected':''}>${esc(p.label)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="mip-scheme-fld">
+          <label for="mipMinsSel">Time Limit</label>
+          <select id="mipMinsSel">
+            <option value="0" ${selMins===0?'selected':''}>Auto (${autoMinsForPreset(selPresetId)}m)</option>
+            ${[10, 15, 20, 30, 45, 60, 75, 90, 120].map(m => `<option value="${m}" ${selMins===m?'selected':''}>${m} min</option>`).join('')}
+          </select>
+        </div>
+      </div>
       <div class="mip-note">ⓘ Your choice is remembered for the next test.</div>
       <div class="mip-foot">${footHtml}</div>
     </div>`;
@@ -5014,10 +5535,30 @@
     }
     ov.querySelectorAll('.mip-opt').forEach(b => b.onclick = () => { selIface = b.dataset.i; syncPicker(); });
     ov.querySelectorAll('.mip-mode-btn').forEach(b => b.onclick = () => { selMode = b.dataset.m; syncPicker(); });
+    const mipPresetSel = document.getElementById('mipPresetSel');
+    const mipMinsSel = document.getElementById('mipMinsSel');
+    mipPresetSel.onchange = e => {
+      selPresetId = e.target.value;
+      schemeTouched = true;
+      const opt0 = mipMinsSel.querySelector('option[value="0"]');
+      if (opt0) opt0.textContent = `Auto (${autoMinsForPreset(selPresetId)}m)`;
+    };
+    mipMinsSel.onchange = e => { selMins = Number(e.target.value) || 0; schemeTouched = true; };
     const close = () => ov.remove();
     ov.querySelector('.mip-x').onclick = close;
     ov.onclick = e => { if (e.target === ov) close(); };
     if (document.getElementById('mipCancelBtn')) document.getElementById('mipCancelBtn').onclick = close;
+
+    function buildSelectedScheme() {
+      const p = EXAM_SCHEME_PRESETS[selPresetId] || EXAM_SCHEME_PRESETS.rrb;
+      return { ...p, mins: selMins > 0 ? selMins : autoMinsForPreset(selPresetId), customMins: selMins > 0 };
+    }
+    function tdWithScheme(useSavedIfUntouched) {
+      const sch = (useSavedIfUntouched && !schemeTouched && saved && saved.scheme)
+        ? resolveExamScheme(testDesc, questions, saved.scheme)
+        : buildSelectedScheme();
+      return testDesc ? { ...testDesc, scheme: sch } : { scheme: sch };
+    }
 
     function savePref() {
       savedIface = selIface; savedMode = selMode;
@@ -5032,14 +5573,17 @@
       if (attKey) { ensureHistorySeeded(attKey); clearAttempt(attKey); }
       else try { sessionStorage.removeItem(RETRY_STATE_KEY); } catch (_) {}
       try { sessionStorage.removeItem(SOL_UI_KEY); } catch (_) {}
+      const useTd = tdWithScheme(false);
       close();
-      const freshResume = markFreshFlag ? { _freshNoSync: true } : null;
-      if (savedMode === 'cbt') showWelcome(attKey, testId, title, questions, savedIface, backFn, testDesc, 1, !!markFreshFlag);
-      else launchTestEngine(attKey, testId, title, questions, savedIface, 'practice', backFn, freshResume, testDesc);
+      const freshResume = markFreshFlag ? { _freshNoSync: true, scheme: useTd.scheme } : { scheme: useTd.scheme };
+      if (savedMode === 'cbt') showWelcome(attKey, testId, title, questions, savedIface, backFn, useTd, 1, !!markFreshFlag);
+      else launchTestEngine(attKey, testId, title, questions, savedIface, 'practice', backFn, freshResume, useTd);
     }
 
     function launchSynced(targetMode) {
-      savePref(); close();
+      savePref();
+      const useTd = tdWithScheme(false);
+      close();
       try { sessionStorage.removeItem(SOL_UI_KEY); } catch (_) {}
       const preChecked = {};
       if (targetMode === 'practice' || targetMode === 'solution') {
@@ -5052,9 +5596,10 @@
         secIdx: targetMode === 'solution' ? 0 : syncInfo.firstUnans.sI,
         qIdx: targetMode === 'solution' ? 0 : syncInfo.firstUnans.i,
         runMode: savedMode,
+        scheme: useTd.scheme,
         _startView: targetMode === 'solution' ? 'solution' : 'test',
       };
-      launchTestEngine(attKey, testId, title, questions, selIface, targetMode, backFn, resumeObj, testDesc);
+      launchTestEngine(attKey, testId, title, questions, selIface, targetMode, backFn, resumeObj, useTd);
     }
 
     if (document.getElementById('mipFreshBtn')) {
@@ -5068,19 +5613,23 @@
     }
     if (document.getElementById('mipAnalysisBtn')) {
       document.getElementById('mipAnalysisBtn').onclick = () => {
-        savePref(); close();
+        savePref();
+        const useTd = tdWithScheme(true);
+        const useSaved = schemeTouched ? { ...saved, scheme: useTd.scheme } : saved;
+        close();
         try { sessionStorage.removeItem(SOL_UI_KEY); } catch (_) {}
-        launchTestEngine(attKey, testId, title, questions, selIface, 'solution', backFn, saved, testDesc);
+        launchTestEngine(attKey, testId, title, questions, selIface, 'solution', backFn, useSaved, useTd);
       };
     }
     if (document.getElementById('mipGoBtn')) {
       document.getElementById('mipGoBtn').onclick = () => {
         if (isProg) {
-          savePref(); close();
-          const useSaved = syncInfo.newFromLedger > 0
-            ? { ...saved, answers: syncInfo.mergedAns }
-            : saved;
-          launchTestEngine(attKey, testId, title, questions, selIface, saved.runMode || savedMode, backFn, useSaved, testDesc);
+          savePref();
+          const useTd = tdWithScheme(true);
+          close();
+          const baseSaved = syncInfo.newFromLedger > 0 ? { ...saved, answers: syncInfo.mergedAns } : saved;
+          const useSaved = schemeTouched ? { ...baseSaved, scheme: useTd.scheme } : baseSaved;
+          launchTestEngine(attKey, testId, title, questions, selIface, saved.runMode || savedMode, backFn, useSaved, useTd);
         } else {
           startFresh(false);
         }
@@ -5104,12 +5653,15 @@
   function showWelcome(attKey, testId, title, questions, iface, backFn, testDesc, initPage, isFreshStart) {
     setUiIface(iface);
     const secs = buildSections(questions);
-    const mins = Math.max(5, Math.round(questions.length * 0.9));
+    const scheme = resolveExamScheme(testDesc, questions);
+    const mins = scheme.mins, pos = scheme.pos, neg = scheme.neg;
+    const posStr = '+' + pos, negStr = neg > 0 ? ('-' + neg) : '0 (None)';
+    const maxMarks = +(questions.length * pos).toFixed(2);
     let page = initPage === 2 ? 2 : 1;
 
     function drawPage1() {
       page = 1;
-      if (testDesc) saveNav({ v: 'welcome', testDesc, iface, page: 1 });
+      if (testDesc && testDesc.kind) saveNav({ v: 'welcome', testDesc, iface, page: 1 });
       root.innerHTML = `<div class="ws-wrap">
         <div class="ws-bar">
           <button class="back" id="wsBack">‹</button>
@@ -5131,13 +5683,13 @@
                 <ul>
                   <li><b>Duration: ${mins} minutes</b> / <span class="ws-hi">समयावधि: ${mins} मिनट</span></li>
                   <li><b>Total Questions: ${questions.length}</b> / <span class="ws-hi">कुल प्रश्न: ${questions.length}</span></li>
-                  <li><b>Correct Marks: +1</b> / <span class="ws-hi">सही अंक: +1</span></li>
-                  <li><b>Negative Marking: -0.33</b> / <span class="ws-hi">ऋणात्मक अंकन: -0.33</span></li>
+                  <li><b>Correct Marks: ${posStr}</b> / <span class="ws-hi">सही अंक: ${posStr}</span></li>
+                  <li><b>Negative Marking: ${negStr}</b> / <span class="ws-hi">ऋणात्मक अंकन: ${negStr}</span></li>
                 </ul>
                 <table class="ws-table">
                   <thead><tr><th>Section Name</th><th>Questions</th><th>Marks</th><th>Negative</th></tr></thead>
-                  <tbody>${secs.map(s => `<tr><td>${esc(s.name)}</td><td>${s.qs.length}</td><td>+1</td><td>-0.33</td></tr>`).join('')}</tbody>
-                  <tfoot><tr><td>Total</td><td>${questions.length}</td><td>${questions.length}</td><td>Time: ${mins} Mins</td></tr></tfoot>
+                  <tbody>${secs.map(s => `<tr><td>${esc(s.name)}</td><td>${s.qs.length}</td><td>${+(s.qs.length * pos).toFixed(2)} (${posStr}/Q)</td><td>${negStr}</td></tr>`).join('')}</tbody>
+                  <tfoot><tr><td>Total</td><td>${questions.length}</td><td>${maxMarks}</td><td>Time: ${mins} Mins</td></tr></tfoot>
                 </table>
               </div>
             </div>
@@ -5178,7 +5730,7 @@
 
     function drawPage2() {
       page = 2;
-      if (testDesc) saveNav({ v: 'welcome', testDesc, iface, page: 2 });
+      if (testDesc && testDesc.kind) saveNav({ v: 'welcome', testDesc, iface, page: 2 });
       const edSymTable = `
         <div class="sym-card">
           <div class="sym-head-ed"><span>Symbol</span><span>Description</span></div>
@@ -5263,7 +5815,8 @@
     const answers = {}, marked = {}, visited = {}, checked = {}, solRevealed = {}, qTime = {};
     let mode = runMode; // 'cbt' | 'practice' | 'solution'
     let solFilter = 'all', reattemptInSol = false, paused = false, qScale = 1;
-    const totalSecs = Math.max(5, Math.round(rawQuestions.length * 0.9)) * 60;
+    const testScheme = resolveExamScheme(testDesc, rawQuestions, resumeState && resumeState.scheme);
+    const totalSecs = testScheme.mins * 60;
     let timeLeft = totalSecs, elapsed = 0;
 
     if (resumeState && typeof resumeState === 'object') {
@@ -5287,7 +5840,7 @@
       } catch (_) {}
     }
     function saveTestNav(subView) {
-      if (!testDesc) return;
+      if (!testDesc || !testDesc.kind) return;
       saveNav({
         v: 'test',
         testDesc,
@@ -5323,7 +5876,8 @@
         else w++;
       }));
       const total = r + w + sk;
-      return { right: r, wrong: w, skip: sk, total, score: +(r - w * 0.33).toFixed(2) };
+      const maxScore = +(total * testScheme.pos).toFixed(2);
+      return { right: r, wrong: w, skip: sk, total, maxScore, score: +(r * testScheme.pos - w * testScheme.neg).toFixed(2) };
     }
 
     const freshNoSync = !!(resumeState && resumeState._freshNoSync);
@@ -5354,6 +5908,7 @@
         qTime,
         timeLeft,
         elapsed,
+        scheme: testScheme,
         ...totals,
         updatedAt: Date.now(),
       };
@@ -5371,6 +5926,8 @@
         qIdx,
         answered: ansCnt,
         total: totals.total,
+        maxScore: totals.maxScore,
+        scheme: testScheme,
         timeLeft,
         score: totals.score,
         right: totals.right,
@@ -5779,6 +6336,7 @@
           iface,
           runMode: resumeState?.runMode || mode,
           elapsed,
+          scheme: testScheme,
           ...tots,
           answers: { ...answers },
           qTime: { ...qTime },
@@ -5813,24 +6371,26 @@
       if (typeof histIdxOverride === 'number' && histList[histIdxOverride]) selectedHistIdx = histIdxOverride;
       else if (selectedHistIdx == null && histList.length) selectedHistIdx = histList.length - 1;
       const activeSnap = (selectedHistIdx != null && histList[selectedHistIdx]) ? histList[selectedHistIdx] : {
-        ts: Date.now(), iface, runMode: resumeState?.runMode || mode, elapsed,
+        ts: Date.now(), iface, runMode: resumeState?.runMode || mode, elapsed, scheme: testScheme,
         answers: { ...answers }, qTime: { ...qTime },
       };
 
-      const m = buildResultMetrics(sections, rawQuestions, activeSnap.answers || {}, activeSnap.qTime || {}, activeSnap.elapsed || 0, totalSecs);
-      const cutoff = getTestCutoff(attKey, m.total);
+      const snapScheme = resolveExamScheme(testDesc, rawQuestions, activeSnap.scheme || testScheme);
+      const m = buildResultMetrics(sections, rawQuestions, activeSnap.answers || {}, activeSnap.qTime || {}, activeSnap.elapsed || 0, snapScheme.mins * 60, snapScheme);
+      const cutoff = getTestCutoff(attKey, m.maxScore);
       const passedCut = m.score >= cutoff;
       const diffCut = +(m.score - cutoff).toFixed(2);
       const attPct = m.total ? Math.round(m.att / m.total * 100) : 0;
-      const scorePct = m.total ? Math.max(0, Math.round(m.score / m.total * 100)) : 0;
-      const potPct = m.total ? Math.max(0, Math.round(m.potScore / m.total * 100)) : 0;
+      const scorePct = m.maxScore ? Math.max(0, Math.round(m.score / m.maxScore * 100)) : 0;
+      const potPct = m.maxScore ? Math.max(0, Math.round(m.potScore / m.maxScore * 100)) : 0;
       const timePct = m.totalSecs > 0 ? Math.min(100, Math.round(m.usedElapsed / m.totalSecs * 100)) : 0;
       const pacePct = m.hasTiming && m.avgPace > 0 ? Math.min(100, Math.round(Math.min(60, m.avgPace) / 60 * 100)) : 0;
 
       // Best other attempt on this test OR cross-test personal average
       const otherSnaps = histList.filter((_, i) => i !== selectedHistIdx);
       const bestOther = otherSnaps.length ? otherSnaps.reduce((a, b) => (b.score > a.score ? b : a), otherSnaps[0]) : null;
-      const bestOtherMetrics = bestOther ? buildResultMetrics(sections, rawQuestions, bestOther.answers || {}, bestOther.qTime || {}, bestOther.elapsed || 0, totalSecs) : null;
+      const bestOtherScheme = bestOther ? resolveExamScheme(testDesc, rawQuestions, bestOther.scheme || (bestOther.maxScore ? snapScheme : EXAM_SCHEME_PRESETS.rrb)) : null;
+      const bestOtherMetrics = bestOther ? buildResultMetrics(sections, rawQuestions, bestOther.answers || {}, bestOther.qTime || {}, bestOther.elapsed || 0, bestOtherScheme.mins * 60, bestOtherScheme) : null;
       const bestOverall = histList.length ? histList.reduce((a, b) => (b.score > a.score ? b : a), histList[0]) : null;
       const crossBench = getCrossTestBenchmark(attKey);
 
@@ -5841,25 +6401,28 @@
       const prevCmpTxt = bestOther
         ? ` · ${m.score >= bestOther.score ? '+' : ''}${(m.score - bestOther.score).toFixed(2)} vs Attempt #${histList.indexOf(bestOther) + 1} (${bestOther.score})`
         : (crossBench ? ` · Your avg across ${crossBench.count} tests is ${(crossBench.avgScoreRatio * 100).toFixed(0)}%` : '');
-      const diagSub = `${diffCut >= 0 ? `${diffCut} marks above` : `${Math.abs(diffCut)} marks below`} your Target Cut Off (${cutoff}/${m.total})${prevCmpTxt}.`;
+      const diagSub = `${diffCut >= 0 ? `${diffCut} marks above` : `${Math.abs(diffCut)} marks below`} your Target Cut Off (${cutoff}/${m.maxScore})${prevCmpTxt}.`;
 
       const weakFocus = m.topics.filter(t => t.scorePct < 100).slice(0, 3);
       const focusHtml = weakFocus.length
         ? weakFocus.map(t => `<button type="button" class="res-tp-link" data-otp="${esc(t.tier)}">${esc(t.name)} (${t.r}/${t.n})</button>`).join(', ')
         : 'All topics mastered at 100%!';
 
+      const negExplain = m.neg > 0 ? `saving negative -${m.neg} each` : `getting them right`;
       const quickWinHtml = m.hastyWrong > 0
-        ? `<b>${m.hastyWrong} hasty mistake${m.hastyWrong === 1 ? '' : 's'}</b> (&lt;10s) cost <b>${m.potGain}</b> potential marks (saving negative -0.33 each raises score to <b>${m.potScore}/${m.total}</b>).`
+        ? `<b>${m.hastyWrong} hasty mistake${m.hastyWrong === 1 ? '' : 's'}</b> (&lt;10s) cost <b>${m.potGain}</b> potential marks (${negExplain} raises score to <b>${m.potScore}/${m.maxScore}</b>).`
         : (m.timeSink > 0
           ? `<b>${m.timeSink} time-sink question${m.timeSink === 1 ? '' : 's'}</b> (≥45s) ended wrong or skipped — practice skipping stuck Qs early.`
           : (m.wrong > 0
-            ? `<b>${m.wrong} wrong answer${m.wrong === 1 ? '' : 's'}</b> deducted <b>-${m.negLost}</b> negative marks — reviewing mistakes recovers up to <b>+${+(m.wrong * 1.33).toFixed(2)}</b> marks.`
+            ? (m.neg > 0
+              ? `<b>${m.wrong} wrong answer${m.wrong === 1 ? '' : 's'}</b> deducted <b>-${m.negLost}</b> negative marks — reviewing mistakes recovers up to <b>+${+(m.wrong * m.gainPerWrong).toFixed(2)}</b> marks.`
+              : `<b>${m.wrong} wrong answer${m.wrong === 1 ? '' : 's'}</b> (No negative marking) — fixing these adds <b>+${+(m.wrong * m.gainPerWrong).toFixed(2)}</b> marks.`)
             : `Zero negative marks lost! Keep pushing speed cleanly.`));
 
       const attSelHtml = histList.length > 0 ? `<select class="res-att-sel" id="resAttSel" aria-label="Select Attempt">${histList.map((h, i) => {
         const dt = new Date(h.ts || Date.now());
         const dStr = `${dt.getDate()}/${dt.getMonth()+1}`;
-        return `<option value="${i}" ${i===selectedHistIdx?'selected':''}>Attempt ${i + 1} · ${h.score}/${h.total} (${dStr})</option>`;
+        return `<option value="${i}" ${i===selectedHistIdx?'selected':''}>Attempt ${i + 1} · ${h.score}/${h.maxScore || h.total} (${dStr})</option>`;
       }).join('')}</select>` : '';
 
       const bs = m.bdStats;
@@ -5899,8 +6462,8 @@
         : '<div style="font-size:12.5px;color:var(--ok);font-weight:700;padding:8px 0">Every topic scored 100%!</div>';
 
       const ring4 = m.hastyWrong > 0
-        ? renderSvgDonut(potPct, '#7c3aed', `${m.potScore}/${m.total}`, 'Potential Score', `+${m.potGain} if no <10s errs`)
-        : renderSvgDonut(m.total ? Math.min(100, m.negLost / m.total * 100) : 0, '#7c3aed', `-${m.negLost}`, 'Negative Lost', `${m.wrong} wrong × 0.33`);
+        ? renderSvgDonut(potPct, '#7c3aed', `${m.potScore}/${m.maxScore}`, 'Potential Score', `+${m.potGain} if no <10s errs`)
+        : renderSvgDonut(m.maxScore ? Math.min(100, m.negLost / m.maxScore * 100) : 0, '#7c3aed', `-${m.negLost}`, 'Negative Lost', m.neg > 0 ? `${m.wrong} wrong × ${m.neg}` : 'No negative marking');
 
       root.innerHTML = `<div class="res-wrap">
         <div class="res-topbar">
@@ -5915,8 +6478,8 @@
           <div class="res-title-main">
             <h2>${esc(title)}</h2>
             <div class="res-title-sub">
-              <span>${String(activeSnap.iface || iface).toUpperCase()} · ${String(activeSnap.runMode || 'cbt').toUpperCase()}</span>
-              ${bestOverall && histList.length > 1 ? `<span class="res-best-pill">🏆 Best: ${bestOverall.score}/${bestOverall.total}</span>` : ''}
+              <span>${String(activeSnap.iface || iface).toUpperCase()} · ${String(activeSnap.runMode || 'cbt').toUpperCase()} · +${m.pos}/${m.neg > 0 ? '-' + m.neg : '0'}</span>
+              ${bestOverall && histList.length > 1 ? `<span class="res-best-pill">🏆 Best: ${bestOverall.score}/${bestOverall.maxScore || bestOverall.total}</span>` : ''}
             </div>
           </div>
           <div class="res-sub-acts">
@@ -5933,7 +6496,7 @@
             </button>
           </div>
           <div class="res-rings-grid">
-            ${renderSvgDonut(scorePct, '#10b981', `${m.score}/${m.total}`, 'Score', `${scorePct}% of max`)}
+            ${renderSvgDonut(scorePct, '#10b981', `${m.score}/${m.maxScore}`, 'Score', `${scorePct}% of max`)}
             ${renderSvgDonut(attPct, '#2563eb', `${m.att}/${m.total}`, 'Attempted', `${m.skip} skipped`)}
             ${renderSvgDonut(m.acc, '#ec4899', `${m.acc}%`, 'Accuracy', `${m.right}✓ · ${m.wrong}✗`)}
             ${ring4}
@@ -5949,7 +6512,7 @@
             <p class="res-diag-sub">${esc(diagSub)}</p>
             <div class="res-diag-chips">
               <span class="res-diag-chip">Cut Off ${cutoff}</span>
-              <span class="res-diag-chip">Score ${m.score}/${m.total}</span>
+              <span class="res-diag-chip">Score ${m.score}/${m.maxScore}</span>
               <span class="res-diag-chip">Accuracy ${m.acc}%</span>
               <span class="res-diag-chip">Attempted ${m.att}/${m.total}</span>
               <span class="res-diag-chip">Negative -${m.negLost}</span>
@@ -5969,7 +6532,7 @@
               <tbody>
                 ${m.secStats.map(st => `<tr>
                   <td><b>${esc(st.name)}</b></td>
-                  <td><b>${st.score}</b>/${st.n}</td>
+                  <td><b>${st.score}</b>/${st.maxScore}</td>
                   <td class="res-num-ok">${st.r}</td>
                   <td class="res-num-bad">${st.w}</td>
                   <td>${st.sk}</td>
@@ -5978,7 +6541,7 @@
                 </tr>`).join('')}
                 <tr class="total-row">
                   <td>Total</td>
-                  <td>${m.score}/${m.total}</td>
+                  <td>${m.score}/${m.maxScore}</td>
                   <td class="res-num-ok">${m.right}</td>
                   <td class="res-num-bad">${m.wrong}</td>
                   <td>${m.skip}</td>
@@ -6042,42 +6605,42 @@
         document.getElementById('resCmpTabs').innerHTML = cmpScopes.map(c => `<button type="button" class="chip ${c.key===activeCmpKey?'active':''}" data-ck="${esc(c.key)}">${esc(c.label)}</button>`).join('');
         document.querySelectorAll('#resCmpTabs [data-ck]').forEach(b => b.onclick = () => { activeCmpKey = b.dataset.ck; paintCompare(); });
 
-        let uSc = m.score, uTot = m.total, uAcc = m.acc, uR = m.right, uW = m.wrong, uT = m.usedElapsed;
+        let uSc = m.score, uTot = m.total, uMax = m.maxScore, uAcc = m.acc, uR = m.right, uW = m.wrong, uT = m.usedElapsed;
         let bSc = bestOtherMetrics ? bestOtherMetrics.score : null, bAcc = bestOtherMetrics ? bestOtherMetrics.acc : null;
         let bR = bestOtherMetrics ? bestOtherMetrics.right : null, bW = bestOtherMetrics ? bestOtherMetrics.wrong : null, bT = bestOtherMetrics ? bestOtherMetrics.usedElapsed : null;
 
         if (activeCmpKey.startsWith('sec:')) {
           const sI = Number(activeCmpKey.slice(4));
           const st = m.secStats[sI] || m.secStats[0];
-          uSc = st.score; uTot = st.n; uAcc = st.acc; uR = st.r; uW = st.w; uT = st.secTime;
+          uSc = st.score; uTot = st.n; uMax = st.maxScore; uAcc = st.acc; uR = st.r; uW = st.w; uT = st.secTime;
           const bst = bestOtherMetrics && bestOtherMetrics.secStats[sI];
           if (bst) { bSc = bst.score; bAcc = bst.acc; bR = bst.r; bW = bst.w; bT = bst.secTime; }
         } else if (activeCmpKey === 'bd:rrb' || activeCmpKey === 'bd:ssc') {
           const bk = activeCmpKey.slice(3);
           const bCur = bs[bk];
-          uSc = bCur.score; uTot = bCur.n; uAcc = bCur.acc; uR = bCur.r; uW = bCur.w; uT = bCur.sec;
+          uSc = bCur.score; uTot = bCur.n; uMax = bCur.maxScore; uAcc = bCur.acc; uR = bCur.r; uW = bCur.w; uT = bCur.sec;
           const bBest = bestOtherMetrics && bestOtherMetrics.bdStats && bestOtherMetrics.bdStats[bk];
           if (bBest) { bSc = bBest.score; bAcc = bBest.acc; bR = bBest.r; bW = bBest.w; bT = bBest.sec; }
         }
 
         const midLabel = bestOtherMetrics
           ? `YOUR BEST (#${histList.indexOf(bestOther) + 1})`
-          : (crossBench ? `YOUR ${crossBench.count}-TEST AVG` : `CUT OFF (${Math.round(cutoff / Math.max(1, m.total) * 100)}%)`);
+          : (crossBench ? `YOUR ${crossBench.count}-TEST AVG` : `CUT OFF (${Math.round(cutoff / Math.max(1, m.maxScore) * 100)}%)`);
         if (!bestOtherMetrics) {
           if (crossBench) {
-            bSc = +(uTot * crossBench.avgScoreRatio).toFixed(2);
+            bSc = +(uMax * crossBench.avgScoreRatio).toFixed(2);
             bAcc = crossBench.avgAccPct;
             bR = Math.round(uTot * crossBench.avgScoreRatio);
             bW = null;
           } else {
-            const cutRatio = cutoff / Math.max(1, m.total);
-            bSc = +(uTot * cutRatio).toFixed(2);
+            const cutRatio = cutoff / Math.max(1, m.maxScore);
+            bSc = +(uMax * cutRatio).toFixed(2);
             bAcc = +(cutRatio * 100).toFixed(1);
             bR = Math.round(uTot * cutRatio);
             bW = null;
           }
         }
-        const tSc = +(uTot * 0.9).toFixed(2), tAcc = 90, tR = Math.round(uTot * 0.9), tW = Math.max(0, Math.round(uTot * 0.05)), tT = Math.round(uTot * 30);
+        const tSc = +(uMax * 0.9).toFixed(2), tAcc = 90, tR = Math.round(uTot * 0.9), tW = Math.max(0, Math.round(uTot * 0.05)), tT = Math.round(uTot * 30);
 
         document.getElementById('resCmpLegend').innerHTML = `
           <span><i style="background:#2563eb"></i>YOU</span>
@@ -6093,8 +6656,8 @@
 
         const rowsHtml = [
           mkRow('Score', [
-            { pct: uTot ? Math.max(0, uSc / uTot * 100) : 0, col: '#2563eb', txt: uSc.toFixed(2) },
-            { pct: uTot ? Math.max(0, bSc / uTot * 100) : 0, col: '#7c3aed', txt: bSc.toFixed(2), txtCol: '#7c3aed' },
+            { pct: uMax ? Math.max(0, uSc / uMax * 100) : 0, col: '#2563eb', txt: uSc.toFixed(2) },
+            { pct: uMax ? Math.max(0, bSc / uMax * 100) : 0, col: '#7c3aed', txt: bSc.toFixed(2), txtCol: '#7c3aed' },
             { pct: 90, col: '#f59e0b', txt: tSc.toFixed(2), txtCol: '#d97706' },
           ]),
           mkRow('Accuracy', [
@@ -6145,13 +6708,13 @@
       document.getElementById('editCutoffBtn').onclick = () => {
         const ov = document.createElement('div');
         ov.className = 'dlg-ov';
-        ov.innerHTML = `<div class="dlg-box"><h3>Target Cut Off Marks</h3><p>Set your personal target score out of <b>${m.total}</b> for this test.</p><div class="ai-field"><input type="text" id="cutInp" value="${cutoff}" inputmode="decimal"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-ghost" id="cutReset">Default (75%)</button><button class="btn-ghost" id="cutCancel">Cancel</button><button class="btn-blue" id="cutSave">Save</button></div></div>`;
+        ov.innerHTML = `<div class="dlg-box"><h3>Target Cut Off Marks</h3><p>Set your personal target score out of <b>${m.maxScore}</b> for this test.</p><div class="ai-field"><input type="text" id="cutInp" value="${cutoff}" inputmode="decimal"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-ghost" id="cutReset">Default (75%)</button><button class="btn-ghost" id="cutCancel">Cancel</button><button class="btn-blue" id="cutSave">Save</button></div></div>`;
         document.body.appendChild(ov);
         document.getElementById('cutCancel').onclick = () => ov.remove();
         document.getElementById('cutReset').onclick = () => { setTestCutoff(attKey, null); ov.remove(); showResults(selectedHistIdx); };
         document.getElementById('cutSave').onclick = () => {
           const val = parseFloat(document.getElementById('cutInp').value);
-          if (isFinite(val) && val >= 0 && val <= m.total) setTestCutoff(attKey, +val.toFixed(2));
+          if (isFinite(val) && val >= 0 && val <= m.maxScore) setTestCutoff(attKey, +val.toFixed(2));
           ov.remove();
           showResults(selectedHistIdx);
         };
@@ -6378,6 +6941,24 @@
         backFn: () => openGlobalSearch({ board: bScope, q: desc.q || '', subj: desc.subj || '', src: desc.src || '' }),
       };
     }
+    if (desc.kind === 'custom' && Array.isArray(desc.qids)) {
+      const bScope = boardForTestDesc(desc);
+      const subjs = Array.isArray(desc.neededSubjs) ? desc.neededSubjs : ['Math', 'Reasoning', 'English', 'Hindi', 'Computer'];
+      await ensureAllBanks(bScope, subjs.length ? subjs : false);
+      const corpus = getGlobalCorpus(bScope);
+      const qs = desc.qids.map(id => {
+        const q = corpus.byQid.get(id);
+        return q ? { ...q, sc: q.sb || 'General' } : null;
+      }).filter(Boolean);
+      if (!qs.length) return null;
+      return {
+        attKey: desc.attKey || (desc.id ? `custom:${desc.id}` : null),
+        testId: desc.title || 'Custom Mix',
+        title: desc.title || `Custom Mix (${qs.length} Qs)`,
+        questions: qs,
+        backFn: () => { activeMode = 'custom'; renderHome(); },
+      };
+    }
     if (desc.kind === 'retry' && desc.parent) {
       const parent = await resolveTestDesc(desc.parent);
       if (!parent) return null;
@@ -6431,6 +7012,7 @@
           activeMergedChap: nav.activeMergedChap,
           activeMergedQ: nav.activeMergedQ,
           activeRevTab: nav.activeRevTab || 'overview',
+          activeCustomMix: nav.activeCustomMix,
         });
         return;
       }
