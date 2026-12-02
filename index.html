@@ -257,6 +257,10 @@
   .btn-save-q.saved{background:#0f766e}
   .btn-report-q{background:#dc2626;color:#fff;border:0;border-radius:6px;padding:5px 11px;font:700 12.5px inherit;cursor:pointer}
   .btn-report-q.flagged{background:#991b1b}
+  .btn-ai-q{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;border:0;border-radius:6px;padding:5px 11px;font:700 12.5px inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px;box-shadow:0 2px 6px rgba(99,102,241,.28)}
+  .btn-ai-q:hover{filter:brightness(1.08)}
+  .btn-sol-ai{margin-top:9px;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;border:0;border-radius:8px;padding:7px 13px;font:700 12.5px inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px;box-shadow:0 2px 8px rgba(99,102,241,.24)}
+  .btn-sol-ai:hover{filter:brightness(1.07)}
   .qbox-body{padding:14px 14px 12px}
   .qtext{font-weight:500;line-height:1.58;overflow-wrap:break-word}
   .qtext .hi-block{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);color:var(--muted);font-size:.94em}
@@ -360,30 +364,50 @@
   .dlg-box h3{margin:0 0 8px;font-size:17px}
   .dlg-box p{margin:0 0 14px;font-size:13.5px;color:var(--muted)}
 
-  /* ── AI Tutor & Custom Provider ── */
-  .ai-box{margin:0 14px 14px;border:1px solid var(--line);border-radius:11px;background:var(--bg);overflow:hidden}
-  .ai-head{display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--card);border-bottom:1px solid var(--line-soft);flex-wrap:wrap}
-  .ai-head .ai-ttl{font-size:12.5px;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:5px}
-  .ai-prov-pill{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent-dark);max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .ai-head-acts{margin-left:auto;display:flex;gap:6px;align-items:center}
-  .ai-sm-btn{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:7px;padding:4px 9px;font:600 11.5px inherit;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
-  .ai-sm-btn:hover{border-color:var(--accent-dark);color:var(--accent-dark)}
-  .ai-acts{display:flex;gap:6px;flex-wrap:wrap;padding:9px 12px 6px}
-  .ai-pill-btn{border:1px solid var(--accent-dark);background:var(--accent-soft);color:var(--accent-dark);border-radius:99px;padding:5px 11px;font:700 12px inherit;cursor:pointer}
+  /* ── AI Solution Popup Box & Custom Provider ── */
+  .ai-pop-ov{position:fixed;inset:0;z-index:2300;background:rgba(15,23,42,.58);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;animation:aiFade .16s ease-out}
+  @keyframes aiFade{from{opacity:0}to{opacity:1}}
+  @keyframes aiSlide{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+  .ai-pop-card{width:100%;max-width:600px;max-height:88vh;display:flex;flex-direction:column;background:var(--card);color:var(--ink);border-radius:20px;box-shadow:0 24px 64px -12px rgba(15,23,42,.5);border:1px solid var(--line-soft);overflow:hidden;animation:aiSlide .18s ease-out}
+  .ai-pop-head{background:linear-gradient(135deg,#4338ca,#6d28d9 62%,#7c3aed);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:11px}
+  .ai-pop-ic{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:18px;flex:0 0 38px}
+  .ai-pop-meta{min-width:0;flex:1}
+  .ai-pop-meta h3{margin:0;font-size:15.5px;font-weight:800;letter-spacing:-.01em}
+  .ai-pop-meta p{margin:2px 0 0;font-size:11.5px;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ai-prov-chip{border:1px solid rgba(255,255,255,.32);background:rgba(255,255,255,.15);color:#fff;border-radius:99px;padding:4px 10px;font:700 11px inherit;cursor:pointer;max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ai-prov-chip:hover{background:rgba(255,255,255,.26)}
+  .ai-pop-x{width:32px;height:32px;border:0;border-radius:9px;background:rgba(255,255,255,.16);color:#fff;font-size:19px;font-weight:700;cursor:pointer;flex:0 0 32px;display:grid;place-items:center}
+  .ai-pop-qctx{padding:10px 16px;background:var(--bg);border-bottom:1px solid var(--line-soft);font-size:12.5px;line-height:1.45}
+  .ai-pop-qstem{color:var(--ink);font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .ai-pop-ans{margin-top:6px;display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:7px;font-size:11.5px;font-weight:700;background:var(--ok-bg);color:var(--ok);max-width:100%}
+  .ai-pop-ans.hint{background:var(--badge-soon);color:var(--badge-soon-txt)}
+  .ai-pop-pills{display:flex;gap:6px;flex-wrap:wrap;padding:9px 14px 7px;background:var(--card);border-bottom:1px solid var(--line-soft)}
+  .ai-pill-btn{border:1px solid rgba(99,102,241,.35);background:var(--accent-soft);color:var(--accent-dark);border-radius:99px;padding:5px 11px;font:700 12px inherit;cursor:pointer;transition:transform .08s}
+  .ai-pill-btn:hover:not(:disabled){border-color:#6366f1;transform:translateY(-1px)}
   .ai-pill-btn:disabled{opacity:.55;cursor:wait}
-  .ai-msgs{padding:4px 12px 8px;display:grid;gap:8px;max-height:320px;overflow-y:auto}
-  .ai-msg{padding:9px 11px;border-radius:9px;font-size:13.5px;line-height:1.5;word-break:break-word}
-  .ai-msg.user{background:var(--accent-dark);color:#fff;justify-self:end;max-width:90%}
-  .ai-msg.bot{background:var(--card);border:1px solid var(--line-soft);color:var(--ink)}
+  .ai-pill-btn.reveal{border-color:#0d9488;background:var(--sci-soft);color:var(--sci)}
+  .ai-pop-body{flex:1;min-height:170px;overflow-y:auto;padding:12px 14px;display:grid;gap:10px;align-content:start;background:var(--bg)}
+  .ai-msg{padding:10px 13px;border-radius:12px;font-size:13.5px;line-height:1.55;word-break:break-word}
+  .ai-msg.user{background:linear-gradient(135deg,#4f46e5,#6366f1);color:#fff;justify-self:end;max-width:86%;border-bottom-right-radius:4px}
+  .ai-msg.bot{background:var(--card);border:1px solid var(--line-soft);color:var(--ink);border-bottom-left-radius:4px;box-shadow:var(--shadow)}
   .ai-msg.err{background:var(--bad-bg);border:1px solid var(--bad);color:var(--bad);font-size:12.5px}
-  .ai-msg.bot ul{margin:5px 0 5px 18px;padding:0}
-  .ai-msg.bot li{margin:3px 0}
+  .ai-msg.bot ul{margin:6px 0 6px 18px;padding:0}
+  .ai-msg.bot li{margin:4px 0}
   .ai-msg.bot code{background:var(--bg);padding:1px 5px;border-radius:4px;font-size:.9em}
-  .ai-inp-row{display:flex;gap:6px;padding:8px 12px 10px;border-top:1px solid var(--line-soft);background:var(--card)}
-  .ai-inp-row input{flex:1;min-width:0;padding:8px 11px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:13px;outline:none}
-  .ai-inp-row input:focus{border-color:var(--accent-dark)}
-  .ai-send{border:0;background:var(--accent-dark);color:#fff;border-radius:8px;padding:0 14px;font:700 13px inherit;cursor:pointer}
+  .ai-dots{display:inline-flex;gap:4px;align-items:center;padding:3px 2px}
+  .ai-dots i{width:6px;height:6px;border-radius:50%;background:#6366f1;display:block;animation:aiDot 1s infinite ease-in-out}
+  .ai-dots i:nth-child(2){animation-delay:.16s}.ai-dots i:nth-child(3){animation-delay:.32s}
+  @keyframes aiDot{0%,80%,100%{opacity:.25;transform:scale(.8)}40%{opacity:1;transform:scale(1.1)}}
+  .ai-pop-foot{background:var(--card);border-top:1px solid var(--line-soft);padding:10px 14px 12px}
+  .ai-inp-row{display:flex;gap:7px}
+  .ai-inp-row input{flex:1;min-width:0;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:13.5px;outline:none}
+  .ai-inp-row input:focus{border-color:#6366f1}
+  .ai-send{border:0;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;border-radius:10px;padding:0 16px;font:700 13px inherit;cursor:pointer}
   .ai-send:disabled{opacity:.55;cursor:wait}
+  .ai-pop-tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+  .ai-sm-btn{border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:7px;padding:4px 9px;font:600 11.5px inherit;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+  .ai-sm-btn:hover{border-color:#6366f1;color:var(--ink)}
+  @media(max-width:560px){.ai-pop-ov{align-items:flex-end;padding:0}.ai-pop-card{border-radius:20px 20px 0 0;max-width:none;max-height:92vh}}
   .ai-field{margin-bottom:10px}
   .ai-field label{display:block;font-size:12px;font-weight:700;color:var(--ink);margin-bottom:4px}
   .ai-field input[type="text"],.ai-field input[type="url"],.ai-field input[type="password"]{width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:13px;outline:none}
@@ -574,7 +598,10 @@
         return extractAiText(raw);
       }
     } catch (e) {
-      if (e && e.name === 'AbortError') throw new Error('Request timed out (30s). Try again or use a Custom Provider.');
+      if (e && e.name === 'AbortError') {
+        if (signal && signal.aborted) throw e;
+        throw new Error('Request timed out (30s). Try again or use a Custom Provider.');
+      }
       throw e;
     } finally {
       clearTimeout(tid);
@@ -586,7 +613,7 @@
     d.innerHTML = String(raw).replace(/<br\s*\/?>/gi, '\n');
     return (d.textContent || '').replace(/\s+\n/g, '\n').replace(/[ \t]+/g, ' ').trim();
   }
-  function buildAiQuestionPrompt(q, taskText) {
+  function buildAiQuestionPrompt(q, taskText, hintOnly) {
     const qEn = stripHtmlPlain(q.q), qHi = stripHtmlPlain(q.qh);
     const stem = lang === 'hi' ? (qHi || qEn) : (qEn || qHi);
     const optLabels = ['A', 'B', 'C', 'D'];
@@ -598,11 +625,17 @@
     const ansLabel = optLabels[q.a] || String((q.a ?? 0) + 1);
     const ansText = stripHtmlPlain(lang === 'hi' ? ((q.oh && q.oh[q.a]) || (q.o && q.o[q.a])) : ((q.o && q.o[q.a]) || (q.oh && q.oh[q.a])));
     const replyLang = lang === 'hi' ? 'Hindi (हिन्दी)' : (lang === 'both' ? 'simple English with key Hindi terms' : 'concise English');
-    const sys = `You are a concise Railway RRB (NTPC / Group D / ALP / JE / Technician) GK & Science exam tutor. Always answer in ${replyLang}. Use crisp bullet points for facts.`;
-    const contextBlock = `Topic: ${q.tp || q.sb || 'Railway GK & Science'}\nQuestion: ${stem}\nOptions:\n${opts}\nCorrect Answer: ${ansLabel}) ${ansText}`;
+    const sys = hintOnly
+      ? `You are a helpful Railway RRB GK & Science exam tutor. Always answer in ${replyLang}. NEVER reveal or hint which option letter or text is correct; only explain background concepts cleanly with bullet points.`
+      : `You are a concise Railway RRB (NTPC / Group D / ALP / JE / Technician) GK & Science exam tutor. Always answer in ${replyLang}. Use crisp bullet points for facts.`;
+    const contextBlock = hintOnly
+      ? `Topic: ${q.tp || q.sb || 'Railway GK & Science'}\nQuestion: ${stem}\nOptions:\n${opts}`
+      : `Topic: ${q.tp || q.sb || 'Railway GK & Science'}\nQuestion: ${stem}\nOptions:\n${opts}\nCorrect Answer: ${ansLabel}) ${ansText}`;
     const user = `${contextBlock}\n\nRequest: ${taskText}`;
     return {
       sys,
+      stem,
+      ansLine: `${ansLabel}) ${ansText}`,
       contextBlock,
       messages: [{ role: 'system', content: sys }, { role: 'user', content: user }],
       externalPrompt: `${user}\n\n(Answer concisely in ${replyLang} for Railway RRB exam prep.)`,
@@ -732,6 +765,165 @@
       ov.remove();
       if (onSave) onSave(cfg);
     };
+  }
+
+  function openAiQuestionModal({ q, qNum, showCheck, mode, cacheId, onReveal }) {
+    let canShowAns = !!showCheck;
+    let hintOnly = !canShowAns;
+    const keyFor = () => `${hintOnly ? 'hint' : 'sol'}:${lang}:${cacheId}`;
+    const ov = document.createElement('div');
+    ov.className = 'ai-pop-ov';
+    document.body.appendChild(ov);
+
+    let aiBusy = false;
+    let ac = null;
+    const closePop = () => {
+      if (ac) try { ac.abort(); } catch (_) {}
+      document.removeEventListener('keydown', onEsc);
+      ov.remove();
+    };
+    const onEsc = e => { if (e.key === 'Escape') closePop(); };
+    document.addEventListener('keydown', onEsc);
+    ov.onclick = e => { if (e.target === ov) closePop(); };
+
+    function renderPop(errTxt) {
+      const info = buildAiQuestionPrompt(q, 'Explain why the answer is right and give 4 key Railway PYQ facts on this topic.', hintOnly);
+      const ansChip = canShowAns
+        ? `<div class="ai-pop-ans">✓ Answer: ${esc(info.ansLine)}</div>`
+        : `<div class="ai-pop-ans hint">${mode === 'cbt' ? '⏱ CBT Active — Answer hidden so your score stays honest' : '💡 Hint Mode — Pick an option or reveal AI solution'}</div>`;
+      const pillsHtml = canShowAns
+        ? `<button type="button" class="ai-pill-btn" data-aiq="Explain clearly why the answer is right, give 4 important Railway PYQ facts on this topic, and a quick memory trick.">✨ Key Facts &amp; Tricks</button>
+           <button type="button" class="ai-pill-btn" data-aiq="Give 3 similar Railway exam one-liner practice questions &amp; answers from this topic.">❓ Related PYQs</button>
+           <button type="button" class="ai-pill-btn" data-aiq="Explain why the other 3 options are incorrect or what they refer to.">🆚 Why Others Wrong?</button>
+           <button type="button" class="ai-pill-btn" data-aiq="Explain this concept simply in Hindi + key English terms for fast revision.">🇮🇳 Simple Hindi</button>`
+        : `<button type="button" class="ai-pill-btn" data-aiq="Give a background concept clue without naming or hinting at which option (A/B/C/D) is correct.">💡 Concept Hint (No Answer)</button>
+           ${mode === 'practice' ? `<button type="button" class="ai-pill-btn reveal" id="aiPopRevealBtn">👁 Reveal Solution + AI Facts</button>` : ''}`;
+
+      const hist = aiSessionCache.get(keyFor()) || [];
+      let msgsHtml = '';
+      if (!hist.length && !aiBusy && !errTxt) {
+        msgsHtml = `<div class="ai-msg bot" style="color:var(--muted)">Tap any quick pill above or ask your doubt below to get instant facts &amp; explanations for <b>Q${qNum}</b>.</div>`;
+      } else {
+        msgsHtml = hist.map(m => m.role === 'user'
+          ? `<div class="ai-msg user">${esc(m.display || m.content)}</div>`
+          : `<div class="ai-msg bot">${fmtAiMarkdown(m.content)}</div>`
+        ).join('');
+      }
+      if (aiBusy) {
+        msgsHtml += `<div class="ai-msg bot" style="display:flex;align-items:center;gap:9px;color:var(--muted)"><span class="ai-dots"><i></i><i></i><i></i></span><span>Generating AI explanation (${esc(aiProviderLabel())})…</span></div>`;
+      }
+      if (errTxt) {
+        msgsHtml += `<div class="ai-msg err">${esc(errTxt)} · Tip: tap <b>🔗 ChatGPT</b> or switch <b>⚙ Provider</b>.</div>`;
+      }
+
+      const prevInp = ov.querySelector('#aiPopInp')?.value || '';
+      ov.innerHTML = `<div class="ai-pop-card" role="dialog" aria-modal="true" aria-label="AI Solution & Fact Tutor">
+        <div class="ai-pop-head">
+          <div class="ai-pop-ic">✨</div>
+          <div class="ai-pop-meta">
+            <h3>AI Solution &amp; Fact Tutor</h3>
+            <p>Q${qNum}${q.tp ? ' · ' + esc(q.tp) : ''}</p>
+          </div>
+          <button type="button" class="ai-prov-chip" id="aiPopProvBtn" title="Configure AI Provider">${esc(aiProviderLabel())}</button>
+          <button type="button" class="ai-pop-x" id="aiPopClose" aria-label="Close">×</button>
+        </div>
+        <div class="ai-pop-qctx">
+          <div class="ai-pop-qstem">${esc(info.stem)}</div>
+          ${ansChip}
+        </div>
+        <div class="ai-pop-pills">${pillsHtml}</div>
+        <div class="ai-pop-body" id="aiPopMsgs">${msgsHtml}</div>
+        <div class="ai-pop-foot">
+          <form class="ai-inp-row" id="aiPopForm">
+            <input type="text" id="aiPopInp" placeholder="${canShowAns ? 'Ask a doubt, trick, or related fact…' : 'Ask a concept doubt (no answer spoiler)…'}" value="${esc(prevInp)}">
+            <button type="submit" class="ai-send" id="aiPopSend" ${aiBusy?'disabled':''}>${aiBusy?'…':'Ask ↵'}</button>
+          </form>
+          <div class="ai-pop-tools">
+            <button type="button" class="ai-sm-btn" id="aiPopCopy">📋 Copy Prompt</button>
+            <a class="ai-sm-btn" id="aiPopCg" target="_blank" rel="noopener noreferrer" href="https://chatgpt.com/?q=${encodeURIComponent(info.externalPrompt)}">🔗 ChatGPT</a>
+            ${hist.length ? `<button type="button" class="ai-sm-btn" id="aiPopClear">🗑 Clear</button>` : ''}
+            <button type="button" class="ai-sm-btn" id="aiPopCfg" style="margin-left:auto">⚙ Provider</button>
+          </div>
+        </div>
+      </div>`;
+
+      const box = ov.querySelector('#aiPopMsgs');
+      if (box) box.scrollTop = box.scrollHeight;
+      ov.querySelector('#aiPopClose').onclick = closePop;
+      const openCfg = () => openAiSettingsModal(() => renderPop());
+      ov.querySelector('#aiPopProvBtn').onclick = openCfg;
+      ov.querySelector('#aiPopCfg').onclick = openCfg;
+      ov.querySelector('#aiPopCopy').onclick = () => {
+        const b = ov.querySelector('#aiPopCopy');
+        const txt = info.externalPrompt;
+        const flash = () => { if (b) { b.textContent = '✓ Copied'; setTimeout(() => { if (b && b.isConnected) b.textContent = '📋 Copy Prompt'; }, 1400); } };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(flash).catch(() => {});
+        else { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); flash(); } catch (_) {} ta.remove(); }
+      };
+      if (ov.querySelector('#aiPopClear')) {
+        ov.querySelector('#aiPopClear').onclick = () => { aiSessionCache.delete(keyFor()); renderPop(); };
+      }
+      if (ov.querySelector('#aiPopRevealBtn')) {
+        ov.querySelector('#aiPopRevealBtn').onclick = () => {
+          canShowAns = true; hintOnly = false;
+          if (onReveal) onReveal();
+          renderPop();
+          if (!(aiSessionCache.get(keyFor()) || []).length) {
+            runQuery('✨ Key Facts & Tricks', 'Explain clearly why the answer is right, give 4 important Railway PYQ facts on this topic, and a quick memory trick.');
+          }
+        };
+      }
+      ov.querySelectorAll('[data-aiq]').forEach(b => {
+        b.disabled = aiBusy;
+        b.onclick = () => runQuery(b.textContent.trim(), b.dataset.aiq);
+      });
+      ov.querySelector('#aiPopForm').onsubmit = e => {
+        e.preventDefault();
+        const inp = ov.querySelector('#aiPopInp');
+        const txt = (inp.value || '').trim();
+        if (!txt || aiBusy) return;
+        inp.value = '';
+        runQuery(txt, txt);
+      };
+    }
+
+    async function runQuery(displayLabel, taskPrompt) {
+      if (aiBusy) return;
+      const cacheKey = keyFor();
+      const prev = aiSessionCache.get(cacheKey) || [];
+      const built = buildAiQuestionPrompt(q, taskPrompt, hintOnly);
+      const apiMsgs = prev.length === 0
+        ? built.messages
+        : [
+            { role: 'system', content: built.sys },
+            { role: 'user', content: built.contextBlock },
+            { role: 'assistant', content: 'Ready. Ask any question or facts related to this MCQ.' },
+            ...prev.map(m => ({ role: m.role, content: m.content })),
+            { role: 'user', content: taskPrompt },
+          ];
+      const nextHist = prev.concat([{ role: 'user', display: displayLabel, content: taskPrompt }]);
+      aiSessionCache.set(cacheKey, nextHist);
+      aiBusy = true;
+      ac = new AbortController();
+      renderPop();
+      let err = '';
+      try {
+        const reply = await callAiChat(apiMsgs, null, ac.signal);
+        aiSessionCache.set(cacheKey, nextHist.concat([{ role: 'assistant', content: reply }]));
+      } catch (e) {
+        aiSessionCache.set(cacheKey, prev);
+        if (!e || e.name !== 'AbortError') err = e.message || String(e);
+      } finally {
+        aiBusy = false;
+        ac = null;
+        if (ov.isConnected) renderPop(err);
+      }
+    }
+
+    renderPop();
+    if (canShowAns && !(aiSessionCache.get(keyFor()) || []).length) {
+      runQuery('✨ Key Facts & Tricks', 'Explain clearly why the answer is right, give 4 important Railway PYQ facts on this topic, and a quick memory trick.');
+    }
   }
 
   const ALLOWED_TAGS = new Set([
@@ -1910,29 +2102,7 @@
 
       const qImgHtml = q.qi ? `<img src="${esc(q.qi)}" alt="Question image">` : '';
       const qTblHtml = q.qt ? renderTableHtml(q.qt) : '';
-      const solHtml = showCheck ? `<div class="sol-box"><div class="lbl">Solution · ${myAns === q.a ? 'Correct ✓' : (myAns != null ? 'Incorrect ✗' : 'Unattempted')}</div><div>${formatLang(q.s, q.sh) || 'No solution provided.'}</div></div>` : '';
-      const aiCacheKey = `${lang}:${q.qid || k}`;
-      const aiBoxHtml = showCheck ? `<div class="ai-box" id="aiBox">
-        <div class="ai-head">
-          <span class="ai-ttl">✨ AI Facts &amp; Doubt Tutor</span>
-          <span class="ai-prov-pill" id="aiProvPill">${esc(aiProviderLabel())}</span>
-          <div class="ai-head-acts">
-            <button type="button" class="ai-sm-btn" id="aiCopyBtn">📋 Copy</button>
-            <a class="ai-sm-btn" id="aiChatGptLink" target="_blank" rel="noopener noreferrer" href="#">🔗 ChatGPT</a>
-            <button type="button" class="ai-sm-btn" id="aiSettingsBtn">⚙ Provider</button>
-          </div>
-        </div>
-        <div class="ai-acts">
-          <button type="button" class="ai-pill-btn" data-aiq="Give why the answer is right, 4 important Railway PYQ facts on this topic, and a quick memory trick.">✨ Key Facts &amp; Tricks</button>
-          <button type="button" class="ai-pill-btn" data-aiq="Give 3 similar Railway exam practice Q&A (one-liner) based on this exact topic.">❓ Related PYQs</button>
-          <button type="button" class="ai-pill-btn" data-aiq="Explain this concept simply in Hindi + key English terms for revision.">🇮🇳 Simple Hindi</button>
-        </div>
-        <div class="ai-msgs" id="aiMsgs"></div>
-        <form class="ai-inp-row" id="aiAskForm">
-          <input type="text" id="aiAskInp" placeholder="Ask any doubt or extra fact on this question…">
-          <button type="submit" class="ai-send" id="aiSendBtn">Ask</button>
-        </form>
-      </div>` : '';
+      const solHtml = showCheck ? `<div class="sol-box"><div class="lbl">Solution · ${myAns === q.a ? 'Correct ✓' : (myAns != null ? 'Incorrect ✗' : 'Unattempted')}</div><div>${formatLang(q.s, q.sh) || 'No solution provided.'}</div><div><button type="button" class="btn-sol-ai" id="solAiBtn">✨ Open AI Solution &amp; Facts Popup</button></div></div>` : '';
 
       document.getElementById('cbtMain').innerHTML = `
         <div class="sec-row">
@@ -1954,6 +2124,7 @@
               </select>
               <button class="btn-save-q ${savedIds.has(q.qid)?'saved':''}" id="cardSaveBtn">${savedIds.has(q.qid)?'★ Saved':'🔖 Save'}</button>
               <button class="btn-report-q ${flaggedIds.has(q.qid)?'flagged':''}" id="cardFlagBtn">${flaggedIds.has(q.qid)?'⚑ Flagged':'❗ Report'}</button>
+              <button type="button" class="btn-ai-q" id="cardAiBtn" title="AI Solution &amp; Facts">✨ AI</button>
             </div>
           </div>
           <div class="qbox-body">
@@ -1961,92 +2132,20 @@
           </div>
           <div class="cbt-opts">${optsHtml}</div>
           ${mode !== 'solution' ? `<div class="ed-clear-wrap"><button class="btn-clear-red" id="edClearBtn">Clear Response</button></div>` : ''}
-          ${solHtml}${aiBoxHtml}
+          ${solHtml}
         </div>
       `;
 
-      if (showCheck) {
-        const promptPreview = buildAiQuestionPrompt(q, 'Explain why the answer is right and give 4 important Railway exam facts on this topic.');
-        const cgLink = document.getElementById('aiChatGptLink');
-        if (cgLink) cgLink.href = 'https://chatgpt.com/?q=' + encodeURIComponent(promptPreview.externalPrompt);
-        const cpBtn = document.getElementById('aiCopyBtn');
-        if (cpBtn) cpBtn.onclick = () => {
-          const txt = promptPreview.externalPrompt;
-          const okFlash = () => { cpBtn.textContent = '✓ Copied'; setTimeout(() => { if (cpBtn) cpBtn.textContent = '📋 Copy'; }, 1400); };
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(txt).then(okFlash).catch(() => {});
-          } else {
-            const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
-            try { document.execCommand('copy'); okFlash(); } catch (_) {}
-            ta.remove();
-          }
-        };
-        document.getElementById('aiSettingsBtn').onclick = () => openAiSettingsModal(() => {
-          const p = document.getElementById('aiProvPill');
-          if (p) p.textContent = aiProviderLabel();
-        });
-
-        let aiBusy = false;
-        const renderAiMsgs = (errTxt) => {
-          const box = document.getElementById('aiMsgs');
-          if (!box) return;
-          const hist = aiSessionCache.get(aiCacheKey) || [];
-          let h = hist.map(m => m.role === 'user'
-            ? `<div class="ai-msg user">${esc(m.display || m.content)}</div>`
-            : `<div class="ai-msg bot">${fmtAiMarkdown(m.content)}</div>`
-          ).join('');
-          if (aiBusy) h += `<div class="ai-msg bot" style="color:var(--muted)">Thinking… (${esc(aiProviderLabel())})</div>`;
-          if (errTxt) h += `<div class="ai-msg err">${esc(errTxt)} · Tip: tap <b>🔗 ChatGPT</b> above or switch <b>⚙ Provider</b>.</div>`;
-          box.innerHTML = h;
-          box.scrollTop = box.scrollHeight;
-        };
-        renderAiMsgs();
-
-        const runAiQuery = async (displayLabel, taskPrompt) => {
-          if (aiBusy) return;
-          const prev = aiSessionCache.get(aiCacheKey) || [];
-          const built = buildAiQuestionPrompt(q, taskPrompt);
-          const apiMsgs = prev.length === 0
-            ? built.messages
-            : [
-                { role: 'system', content: built.sys },
-                { role: 'user', content: built.contextBlock },
-                { role: 'assistant', content: 'Ready. Ask any question or facts related to this MCQ.' },
-                ...prev.map(m => ({ role: m.role, content: m.content })),
-                { role: 'user', content: taskPrompt },
-              ];
-          const nextHist = prev.concat([{ role: 'user', display: displayLabel, content: taskPrompt }]);
-          aiSessionCache.set(aiCacheKey, nextHist);
-          aiBusy = true;
-          document.querySelectorAll('#aiBox button').forEach(btn => { if (btn.id !== 'aiSettingsBtn' && btn.id !== 'aiCopyBtn') btn.disabled = true; });
-          renderAiMsgs();
-          let err = '';
-          try {
-            const reply = await callAiChat(apiMsgs);
-            aiSessionCache.set(aiCacheKey, nextHist.concat([{ role: 'assistant', content: reply }]));
-          } catch (e) {
-            err = e.message || String(e);
-            aiSessionCache.set(aiCacheKey, prev);
-          } finally {
-            aiBusy = false;
-            const stillSame = document.getElementById('aiBox') && keyOf(secIdx, qIdx) === k;
-            if (stillSame) {
-              document.querySelectorAll('#aiBox button').forEach(btn => { btn.disabled = false; });
-              renderAiMsgs(err);
-            }
-          }
-        };
-
-        document.querySelectorAll('#aiBox [data-aiq]').forEach(b => b.onclick = () => runAiQuery(b.textContent.trim(), b.dataset.aiq));
-        document.getElementById('aiAskForm').onsubmit = e => {
-          e.preventDefault();
-          const inp = document.getElementById('aiAskInp');
-          const txt = (inp.value || '').trim();
-          if (!txt) return;
-          inp.value = '';
-          runAiQuery(txt, txt);
-        };
-      }
+      const launchAiPop = () => openAiQuestionModal({
+        q,
+        qNum: qIdx + 1,
+        showCheck,
+        mode,
+        cacheId: q.qid || k,
+        onReveal: () => { if (mode === 'practice') { checked[k] = true; paintAll(); } },
+      });
+      document.getElementById('cardAiBtn').onclick = launchAiPop;
+      if (document.getElementById('solAiBtn')) document.getElementById('solAiBtn').onclick = launchAiPop;
 
       document.querySelectorAll('#cbtMain .sec-pill').forEach(b => b.onclick = () => { secIdx = Number(b.dataset.si); qIdx = 0; paintAll(); });
       document.getElementById('cardLangSel').onchange = e => { lang = e.target.value; try { localStorage.setItem('mmh_rrb_lang', lang); } catch (er) {} paintAll(); };
