@@ -88,6 +88,8 @@ def extract_question_record(qobj: dict) -> dict:
         rec["option_images"] = opts_img
     if qobj.get("question_image"):
         rec["question_image"] = qobj["question_image"]
+    if qobj.get("solution_image"):
+        rec["solution_image"] = str(qobj["solution_image"]).strip()
     if qobj.get("question_table"):
         rec["question_table"] = qobj["question_table"]
     return rec
@@ -111,6 +113,8 @@ def row_to_viewer_q(row: dict) -> dict:
         out["oi"] = row["option_images"]
     if row.get("question_image"):
         out["qi"] = row["question_image"]
+    if row.get("solution_image"):
+        out["si"] = row["solution_image"]
     if row.get("question_table"):
         out["qt"] = row["question_table"]
     return out

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02T14:42:47+05:30",
+  "generated_at": "2026-12-02T15:06:39+05:30",
   "mathEnabled": true,
   "boardsOrder": [
     "ssc",
@@ -5216,6 +5216,484 @@
           "PART-1"
         ]
       },
+      "RRB-SUB-24-REASONING-NUMBER-SERIES": {
+        "subject": "Reasoning",
+        "year": "2024",
+        "group": "NUMBER SERIES",
+        "subtopic": "NUMBER SERIES",
+        "totalQs": 332,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10",
+          "PART-11",
+          "PART-12",
+          "PART-13",
+          "PART-14"
+        ]
+      },
+      "RRB-SUB-24-REASONING-LETTER-AND-ALPHANUMERIC-SERIES": {
+        "subject": "Reasoning",
+        "year": "2024",
+        "group": "LETTER & ALPHANUMERIC SERIES",
+        "subtopic": "LETTER & ALPHANUMERIC SERIES",
+        "totalQs": 560,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10",
+          "PART-11",
+          "PART-12",
+          "PART-13",
+          "PART-14",
+          "PART-15",
+          "PART-16",
+          "PART-17",
+          "PART-18",
+          "PART-19",
+          "PART-20",
+          "PART-21",
+          "PART-22",
+          "PART-23"
+        ]
+      },
+      "RRB-SUB-24-REASONING-NUMBER-ANALOGY": {
+        "subject": "Reasoning",
+        "year": "2024",
+        "group": "NUMBER ANALOGY",
+        "subtopic": "NUMBER ANALOGY",
+        "totalQs": 209,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9"
+        ]
+      },
+      "RRB-SUB-24-REASONING-LETTER-ALPHABETICAL-ANALOGY": {
+        "subject": "Reasoning",
+        "year": "2024",
+        "group": "LETTER/ALPHABETICAL ANALOGY",
+        "subtopic": "LETTER/ALPHABETICAL ANALOGY",
+        "totalQs": 472,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10",
+          "PART-11",
+          "PART-12",
+          "PART-13",
+          "PART-14",
+          "PART-15",
+          "PART-16",
+          "PART-17",
+          "PART-18",
+          "PART-19"
+        ]
+      },
+      "RRB-SUB-24-REASONING-CODING-AND-DECODING": {
+        "subject": "Reasoning",
+        "year": "2024",
+        "group": "CODING & DECODING",
+        "subtopic": "CODING & DECODING",
+        "totalQs": 355,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10",
+          "PART-11",
+          "PART-12",
+          "PART-13",
+          "PART-14",
+          "PART-15"
+        ]
+      },
+      "RRB-SUB-24-REASONING-DIGIT-OPERATIONS": {
+        "subject": "Reasoning",
+        "year": "2024",
+        "group": "DIGIT OPERATIONS",
+        "subtopic": "DIGIT OPERATIONS",
+        "totalQs": 323,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10",
+          "PART-11",
+          "PART-12",
+          "PART-13"
+        ]
+      },
+      "RRB-SUB-24-REASONING-MATHEMATICAL-OPERATIONS": {
+        "subject": "Reasoning",
+        "year": "2024",
+        "group": "MATHEMATICAL OPERATIONS",
+        "subtopic": "MATHEMATICAL OPERATIONS",
+        "totalQs": 296,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10",
+          "PART-11",
+          "PART-12"
+        ]
+      },
+      "RRB-SUB-24-REASONING-ODD-ONE-OUT": {
+        "subject": "Reasoning",
+        "year": "2024",
+        "group": "ODD ONE OUT",
+        "subtopic": "ODD ONE OUT",
+        "totalQs": 369,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10",
+          "PART-11",
+          "PART-12",
+          "PART-13",
+          "PART-14",
+          "PART-15"
+        ]
+      },
+      "RRB-SUB-24-REASONING-WORD-FORMATION-AND-LETTER-WORD-POSITION": {
+        "subject": "Reasoning",
+        "year": "2024",
+        "group": "WORD FORMATION & LETTER/WORD POSITION",
+        "subtopic": "WORD FORMATION & LETTER/WORD POSITION",
+        "totalQs": 52,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3"
+        ]
+      },
+      "RRB-SUB-24-REASONING-SEATING-AND-MIXED-ARRANGEMENT": {
+        "subject": "Reasoning",
+        "year": "2024",
+        "group": "SEATING & MIXED ARRANGEMENT",
+        "subtopic": "SEATING & MIXED ARRANGEMENT",
+        "totalQs": 533,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10",
+          "PART-11",
+          "PART-12",
+          "PART-13",
+          "PART-14",
+          "PART-15",
+          "PART-16",
+          "PART-17",
+          "PART-18",
+          "PART-19",
+          "PART-20",
+          "PART-21",
+          "PART-22"
+        ]
+      },
+      "RRB-SUB-24-REASONING-BLOOD-RELATIONS": {
+        "subject": "Reasoning",
+        "year": "2024",
+        "group": "BLOOD RELATIONS",
+        "subtopic": "BLOOD RELATIONS",
+        "totalQs": 159,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7"
+        ]
+      },
+      "RRB-SUB-24-REASONING-DIRECTION-AND-DISTANCE": {
+        "subject": "Reasoning",
+        "year": "2024",
+        "group": "DIRECTION & DISTANCE",
+        "subtopic": "DIRECTION & DISTANCE",
+        "totalQs": 261,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10",
+          "PART-11"
+        ]
+      },
+      "RRB-SUB-24-REASONING-ORDER-AND-RANKING": {
+        "subject": "Reasoning",
+        "year": "2024",
+        "group": "ORDER & RANKING",
+        "subtopic": "ORDER & RANKING",
+        "totalQs": 149,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6"
+        ]
+      },
+      "RRB-SUB-24-REASONING-AGE-PROBLEMS": {
+        "subject": "Reasoning",
+        "year": "2024",
+        "group": "AGE PROBLEMS",
+        "subtopic": "AGE PROBLEMS",
+        "totalQs": 23,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "RRB-SUB-24-REASONING-SYLLOGISM": {
+        "subject": "Reasoning",
+        "year": "2024",
+        "group": "SYLLOGISM",
+        "subtopic": "SYLLOGISM",
+        "totalQs": 240,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10"
+        ]
+      },
+      "RRB-SUB-24-REASONING-VENN-DIAGRAMS": {
+        "subject": "Reasoning",
+        "year": "2024",
+        "group": "VENN DIAGRAMS",
+        "subtopic": "VENN DIAGRAMS",
+        "totalQs": 16,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "RRB-SUB-24-REASONING-STATEMENT-AND-CONCLUSION": {
+        "subject": "Reasoning",
+        "year": "2024",
+        "group": "STATEMENT & CONCLUSION",
+        "subtopic": "STATEMENT & CONCLUSION",
+        "totalQs": 9,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "RRB-SUB-24-REASONING-STATEMENT-ASSUMPTION-AND-ARGUMENT": {
+        "subject": "Reasoning",
+        "year": "2024",
+        "group": "STATEMENT, ASSUMPTION & ARGUMENT",
+        "subtopic": "STATEMENT, ASSUMPTION & ARGUMENT",
+        "totalQs": 21,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "RRB-SUB-24-REASONING-STATEMENT-AND-COURSE-OF-ACTION": {
+        "subject": "Reasoning",
+        "year": "2024",
+        "group": "STATEMENT & COURSE OF ACTION",
+        "subtopic": "STATEMENT & COURSE OF ACTION",
+        "totalQs": 16,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "RRB-SUB-24-REASONING-DATA-SUFFICIENCY": {
+        "subject": "Reasoning",
+        "year": "2024",
+        "group": "DATA SUFFICIENCY",
+        "subtopic": "DATA SUFFICIENCY",
+        "totalQs": 18,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "RRB-SUB-24-REASONING-MISCELLANEOUS": {
+        "subject": "Reasoning",
+        "year": "2024",
+        "group": "MISCELLANEOUS",
+        "subtopic": "MISCELLANEOUS",
+        "totalQs": 1,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "RRB-SUB-24-COMPUTER-COMPUTER-BASICS-HARDWARE-AND-MEMORY": {
+        "subject": "Computer",
+        "year": "2024",
+        "group": "Computer Basics, Hardware & Memory",
+        "subtopic": "Computer Basics, Hardware & Memory",
+        "totalQs": 92,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4"
+        ]
+      },
+      "RRB-SUB-24-COMPUTER-SOFTWARE-AND-ITS-TYPES": {
+        "subject": "Computer",
+        "year": "2024",
+        "group": "Software & Its Types",
+        "subtopic": "Software & Its Types",
+        "totalQs": 3,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "RRB-SUB-24-COMPUTER-OPERATING-SYSTEM-AND-WINDOWS": {
+        "subject": "Computer",
+        "year": "2024",
+        "group": "Operating System & Windows",
+        "subtopic": "Operating System & Windows",
+        "totalQs": 162,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7"
+        ]
+      },
+      "RRB-SUB-24-COMPUTER-MS-WORD": {
+        "subject": "Computer",
+        "year": "2024",
+        "group": "MS Word",
+        "subtopic": "MS Word",
+        "totalQs": 48,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "RRB-SUB-24-COMPUTER-MS-EXCEL": {
+        "subject": "Computer",
+        "year": "2024",
+        "group": "MS Excel",
+        "subtopic": "MS Excel",
+        "totalQs": 42,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "RRB-SUB-24-COMPUTER-MS-POWERPOINT": {
+        "subject": "Computer",
+        "year": "2024",
+        "group": "MS PowerPoint",
+        "subtopic": "MS PowerPoint",
+        "totalQs": 59,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3"
+        ]
+      },
+      "RRB-SUB-24-COMPUTER-NETWORKING-INTERNET-AND-PROTOCOLS": {
+        "subject": "Computer",
+        "year": "2024",
+        "group": "Networking, Internet & Protocols",
+        "subtopic": "Networking, Internet & Protocols",
+        "totalQs": 16,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "RRB-SUB-24-COMPUTER-EMAIL-COMMUNICATION-AND-E-BANKING": {
+        "subject": "Computer",
+        "year": "2024",
+        "group": "Email, Communication & E-Banking",
+        "subtopic": "Email, Communication & E-Banking",
+        "totalQs": 9,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "RRB-SUB-24-COMPUTER-CYBER-SECURITY-AND-THREATS": {
+        "subject": "Computer",
+        "year": "2024",
+        "group": "Cyber Security & Threats",
+        "subtopic": "Cyber Security & Threats",
+        "totalQs": 10,
+        "parts": [
+          "PART-1"
+        ]
+      },
       "RRB-SUB-25-GK-STATIC-GK-ALL-MIXED": {
         "subject": "GK",
         "year": "2025",
@@ -7488,6 +7966,428 @@
         "parts": [
           "PART-1",
           "PART-2"
+        ]
+      },
+      "RRB-SUB-25-REASONING-NUMBER-SERIES": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "NUMBER SERIES",
+        "subtopic": "NUMBER SERIES",
+        "totalQs": 231,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10"
+        ]
+      },
+      "RRB-SUB-25-REASONING-LETTER-AND-ALPHANUMERIC-SERIES": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "LETTER & ALPHANUMERIC SERIES",
+        "subtopic": "LETTER & ALPHANUMERIC SERIES",
+        "totalQs": 512,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10",
+          "PART-11",
+          "PART-12",
+          "PART-13",
+          "PART-14",
+          "PART-15",
+          "PART-16",
+          "PART-17",
+          "PART-18",
+          "PART-19",
+          "PART-20",
+          "PART-21"
+        ]
+      },
+      "RRB-SUB-25-REASONING-NUMBER-ANALOGY": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "NUMBER ANALOGY",
+        "subtopic": "NUMBER ANALOGY",
+        "totalQs": 231,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10"
+        ]
+      },
+      "RRB-SUB-25-REASONING-LETTER-ALPHABETICAL-ANALOGY": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "LETTER/ALPHABETICAL ANALOGY",
+        "subtopic": "LETTER/ALPHABETICAL ANALOGY",
+        "totalQs": 335,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10",
+          "PART-11",
+          "PART-12",
+          "PART-13",
+          "PART-14"
+        ]
+      },
+      "RRB-SUB-25-REASONING-CODING-AND-DECODING": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "CODING & DECODING",
+        "subtopic": "CODING & DECODING",
+        "totalQs": 264,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10",
+          "PART-11"
+        ]
+      },
+      "RRB-SUB-25-REASONING-DIGIT-OPERATIONS": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "DIGIT OPERATIONS",
+        "subtopic": "DIGIT OPERATIONS",
+        "totalQs": 141,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6"
+        ]
+      },
+      "RRB-SUB-25-REASONING-MATHEMATICAL-OPERATIONS": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "MATHEMATICAL OPERATIONS",
+        "subtopic": "MATHEMATICAL OPERATIONS",
+        "totalQs": 222,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9"
+        ]
+      },
+      "RRB-SUB-25-REASONING-ODD-ONE-OUT": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "ODD ONE OUT",
+        "subtopic": "ODD ONE OUT",
+        "totalQs": 285,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10",
+          "PART-11",
+          "PART-12"
+        ]
+      },
+      "RRB-SUB-25-REASONING-WORD-FORMATION-AND-LETTER-WORD-POSITION": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "WORD FORMATION & LETTER/WORD POSITION",
+        "subtopic": "WORD FORMATION & LETTER/WORD POSITION",
+        "totalQs": 174,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7"
+        ]
+      },
+      "RRB-SUB-25-REASONING-DICTIONARY-ALPHABETICAL-ORDER": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "DICTIONARY / ALPHABETICAL ORDER",
+        "subtopic": "DICTIONARY / ALPHABETICAL ORDER",
+        "totalQs": 3,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "RRB-SUB-25-REASONING-SEATING-AND-MIXED-ARRANGEMENT": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "SEATING & MIXED ARRANGEMENT",
+        "subtopic": "SEATING & MIXED ARRANGEMENT",
+        "totalQs": 512,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10",
+          "PART-11",
+          "PART-12",
+          "PART-13",
+          "PART-14",
+          "PART-15",
+          "PART-16",
+          "PART-17",
+          "PART-18",
+          "PART-19",
+          "PART-20",
+          "PART-21"
+        ]
+      },
+      "RRB-SUB-25-REASONING-BLOOD-RELATIONS": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "BLOOD RELATIONS",
+        "subtopic": "BLOOD RELATIONS",
+        "totalQs": 209,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9"
+        ]
+      },
+      "RRB-SUB-25-REASONING-DIRECTION-AND-DISTANCE": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "DIRECTION & DISTANCE",
+        "subtopic": "DIRECTION & DISTANCE",
+        "totalQs": 136,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6"
+        ]
+      },
+      "RRB-SUB-25-REASONING-ORDER-AND-RANKING": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "ORDER & RANKING",
+        "subtopic": "ORDER & RANKING",
+        "totalQs": 74,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3"
+        ]
+      },
+      "RRB-SUB-25-REASONING-CLOCK-AND-CALENDAR": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "CLOCK & CALENDAR",
+        "subtopic": "CLOCK & CALENDAR",
+        "totalQs": 4,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "RRB-SUB-25-REASONING-AGE-PROBLEMS": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "AGE PROBLEMS",
+        "subtopic": "AGE PROBLEMS",
+        "totalQs": 7,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "RRB-SUB-25-REASONING-SYLLOGISM": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "SYLLOGISM",
+        "subtopic": "SYLLOGISM",
+        "totalQs": 133,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6"
+        ]
+      },
+      "RRB-SUB-25-REASONING-VENN-DIAGRAMS": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "VENN DIAGRAMS",
+        "subtopic": "VENN DIAGRAMS",
+        "totalQs": 17,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "RRB-SUB-25-REASONING-DATA-SUFFICIENCY": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "DATA SUFFICIENCY",
+        "subtopic": "DATA SUFFICIENCY",
+        "totalQs": 102,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5"
+        ]
+      },
+      "RRB-SUB-25-COMPUTER-COMPUTER-BASICS-HARDWARE-AND-MEMORY": {
+        "subject": "Computer",
+        "year": "2025",
+        "group": "Computer Basics, Hardware & Memory",
+        "subtopic": "Computer Basics, Hardware & Memory",
+        "totalQs": 87,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4"
+        ]
+      },
+      "RRB-SUB-25-COMPUTER-SOFTWARE-AND-ITS-TYPES": {
+        "subject": "Computer",
+        "year": "2025",
+        "group": "Software & Its Types",
+        "subtopic": "Software & Its Types",
+        "totalQs": 35,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "RRB-SUB-25-COMPUTER-OPERATING-SYSTEM-AND-WINDOWS": {
+        "subject": "Computer",
+        "year": "2025",
+        "group": "Operating System & Windows",
+        "subtopic": "Operating System & Windows",
+        "totalQs": 94,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4"
+        ]
+      },
+      "RRB-SUB-25-COMPUTER-MS-WORD": {
+        "subject": "Computer",
+        "year": "2025",
+        "group": "MS Word",
+        "subtopic": "MS Word",
+        "totalQs": 20,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "RRB-SUB-25-COMPUTER-MS-EXCEL": {
+        "subject": "Computer",
+        "year": "2025",
+        "group": "MS Excel",
+        "subtopic": "MS Excel",
+        "totalQs": 15,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "RRB-SUB-25-COMPUTER-MS-POWERPOINT": {
+        "subject": "Computer",
+        "year": "2025",
+        "group": "MS PowerPoint",
+        "subtopic": "MS PowerPoint",
+        "totalQs": 10,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "RRB-SUB-25-COMPUTER-NETWORKING-INTERNET-AND-PROTOCOLS": {
+        "subject": "Computer",
+        "year": "2025",
+        "group": "Networking, Internet & Protocols",
+        "subtopic": "Networking, Internet & Protocols",
+        "totalQs": 16,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "RRB-SUB-25-COMPUTER-EMAIL-COMMUNICATION-AND-E-BANKING": {
+        "subject": "Computer",
+        "year": "2025",
+        "group": "Email, Communication & E-Banking",
+        "subtopic": "Email, Communication & E-Banking",
+        "totalQs": 2,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "RRB-SUB-25-COMPUTER-CYBER-SECURITY-AND-THREATS": {
+        "subject": "Computer",
+        "year": "2025",
+        "group": "Cyber Security & Threats",
+        "subtopic": "Cyber Security & Threats",
+        "totalQs": 10,
+        "parts": [
+          "PART-1"
         ]
       }
     }
@@ -12125,6 +13025,595 @@
           "PART-1"
         ]
       },
+      "SSC-SUB-26-REASONING-NUMBER-SERIES": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "NUMBER SERIES",
+        "subtopic": "NUMBER SERIES",
+        "totalQs": 49,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-REASONING-LETTER-AND-ALPHANUMERIC-SERIES": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "LETTER & ALPHANUMERIC SERIES",
+        "subtopic": "LETTER & ALPHANUMERIC SERIES",
+        "totalQs": 72,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3"
+        ]
+      },
+      "SSC-SUB-26-REASONING-MISSING-NUMBER": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "MISSING NUMBER",
+        "subtopic": "MISSING NUMBER",
+        "totalQs": 31,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-REASONING-NUMBER-ANALOGY": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "NUMBER ANALOGY",
+        "subtopic": "NUMBER ANALOGY",
+        "totalQs": 15,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-REASONING-LETTER-ALPHABETICAL-ANALOGY": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "LETTER/ALPHABETICAL ANALOGY",
+        "subtopic": "LETTER/ALPHABETICAL ANALOGY",
+        "totalQs": 40,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-REASONING-WORD-ANALOGY": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "WORD ANALOGY",
+        "subtopic": "WORD ANALOGY",
+        "totalQs": 39,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-REASONING-CODING-AND-DECODING": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "CODING & DECODING",
+        "subtopic": "CODING & DECODING",
+        "totalQs": 126,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6"
+        ]
+      },
+      "SSC-SUB-26-REASONING-MATHEMATICAL-OPERATIONS": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "MATHEMATICAL OPERATIONS",
+        "subtopic": "MATHEMATICAL OPERATIONS",
+        "totalQs": 121,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5"
+        ]
+      },
+      "SSC-SUB-26-REASONING-ODD-ONE-OUT": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "ODD ONE OUT",
+        "subtopic": "ODD ONE OUT",
+        "totalQs": 57,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3"
+        ]
+      },
+      "SSC-SUB-26-REASONING-WORD-FORMATION-AND-LETTER-WORD-POSITION": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "WORD FORMATION & LETTER/WORD POSITION",
+        "subtopic": "WORD FORMATION & LETTER/WORD POSITION",
+        "totalQs": 39,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-REASONING-ADDRESS-SENTENCE-MATCHING": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "ADDRESS/SENTENCE MATCHING",
+        "subtopic": "ADDRESS/SENTENCE MATCHING",
+        "totalQs": 31,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-REASONING-DICTIONARY-ALPHABETICAL-ORDER": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "DICTIONARY / ALPHABETICAL ORDER",
+        "subtopic": "DICTIONARY / ALPHABETICAL ORDER",
+        "totalQs": 6,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-REASONING-SEATING-AND-MIXED-ARRANGEMENT": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "SEATING & MIXED ARRANGEMENT",
+        "subtopic": "SEATING & MIXED ARRANGEMENT",
+        "totalQs": 55,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3"
+        ]
+      },
+      "SSC-SUB-26-REASONING-BLOOD-RELATIONS": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "BLOOD RELATIONS",
+        "subtopic": "BLOOD RELATIONS",
+        "totalQs": 53,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3"
+        ]
+      },
+      "SSC-SUB-26-REASONING-DIRECTION-AND-DISTANCE": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "DIRECTION & DISTANCE",
+        "subtopic": "DIRECTION & DISTANCE",
+        "totalQs": 27,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-REASONING-ORDER-AND-RANKING": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "ORDER & RANKING",
+        "subtopic": "ORDER & RANKING",
+        "totalQs": 16,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-REASONING-CLOCK-AND-CALENDAR": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "CLOCK & CALENDAR",
+        "subtopic": "CLOCK & CALENDAR",
+        "totalQs": 45,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-REASONING-AGE-PROBLEMS": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "AGE PROBLEMS",
+        "subtopic": "AGE PROBLEMS",
+        "totalQs": 30,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-REASONING-INEQUALITY": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "INEQUALITY",
+        "subtopic": "INEQUALITY",
+        "totalQs": 19,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-REASONING-INPUT-OUTPUT": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "INPUT-OUTPUT",
+        "subtopic": "INPUT-OUTPUT",
+        "totalQs": 9,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-REASONING-SYLLOGISM": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "SYLLOGISM",
+        "subtopic": "SYLLOGISM",
+        "totalQs": 51,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3"
+        ]
+      },
+      "SSC-SUB-26-REASONING-VENN-DIAGRAMS": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "VENN DIAGRAMS",
+        "subtopic": "VENN DIAGRAMS",
+        "totalQs": 1,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-REASONING-DATA-SUFFICIENCY": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "DATA SUFFICIENCY",
+        "subtopic": "DATA SUFFICIENCY",
+        "totalQs": 8,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-REASONING-CRITICAL-REASONING": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "CRITICAL REASONING",
+        "subtopic": "CRITICAL REASONING",
+        "totalQs": 123,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5"
+        ]
+      },
+      "SSC-SUB-26-REASONING-STATEMENT-AND-CONCLUSION": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "STATEMENT & CONCLUSION",
+        "subtopic": "STATEMENT & CONCLUSION",
+        "totalQs": 70,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3"
+        ]
+      },
+      "SSC-SUB-26-REASONING-STATEMENT-ASSUMPTION-AND-ARGUMENT": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "STATEMENT, ASSUMPTION & ARGUMENT",
+        "subtopic": "STATEMENT, ASSUMPTION & ARGUMENT",
+        "totalQs": 42,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-REASONING-FIGURE-SERIES-AND-FIGURE-ANALOGY": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "FIGURE SERIES & FIGURE ANALOGY",
+        "subtopic": "FIGURE SERIES & FIGURE ANALOGY",
+        "totalQs": 14,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-REASONING-EMBEDDED-FIGURES": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "EMBEDDED FIGURES",
+        "subtopic": "EMBEDDED FIGURES",
+        "totalQs": 7,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-REASONING-COUNTING-FIGURES": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "COUNTING FIGURES",
+        "subtopic": "COUNTING FIGURES",
+        "totalQs": 8,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-REASONING-PAPER-FOLDING-CUTTING-AND-MIRROR-WATER-IMAGES": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "PAPER FOLDING, CUTTING & MIRROR/WATER IMAGES",
+        "subtopic": "PAPER FOLDING, CUTTING & MIRROR/WATER IMAGES",
+        "totalQs": 9,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-REASONING-MATRIX": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "MATRIX",
+        "subtopic": "MATRIX",
+        "totalQs": 3,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-REASONING-FIGURE-COMPLETING": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "FIGURE COMPLETING",
+        "subtopic": "FIGURE COMPLETING",
+        "totalQs": 1,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-REASONING-MISCELLANEOUS": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "MISCELLANEOUS",
+        "subtopic": "MISCELLANEOUS",
+        "totalQs": 8,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-ENGLISH-SYNONYM": {
+        "subject": "English",
+        "year": "2026",
+        "group": "SYNONYM",
+        "subtopic": "SYNONYM",
+        "totalQs": 119,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5"
+        ]
+      },
+      "SSC-SUB-26-ENGLISH-ANTONYM": {
+        "subject": "English",
+        "year": "2026",
+        "group": "ANTONYM",
+        "subtopic": "ANTONYM",
+        "totalQs": 108,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5"
+        ]
+      },
+      "SSC-SUB-26-ENGLISH-ONE-WORD-SUBSTITUTION": {
+        "subject": "English",
+        "year": "2026",
+        "group": "ONE WORD SUBSTITUTION",
+        "subtopic": "ONE WORD SUBSTITUTION",
+        "totalQs": 117,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5"
+        ]
+      },
+      "SSC-SUB-26-ENGLISH-IDIOMS-AND-PHRASES": {
+        "subject": "English",
+        "year": "2026",
+        "group": "IDIOMS AND PHRASES",
+        "subtopic": "IDIOMS AND PHRASES",
+        "totalQs": 119,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5"
+        ]
+      },
+      "SSC-SUB-26-ENGLISH-HOMOPHONES-AND-HOMONYMS": {
+        "subject": "English",
+        "year": "2026",
+        "group": "HOMOPHONES AND HOMONYMS",
+        "subtopic": "HOMOPHONES AND HOMONYMS",
+        "totalQs": 41,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-ENGLISH-SPELLING-CHECK": {
+        "subject": "English",
+        "year": "2026",
+        "group": "SPELLING CHECK",
+        "subtopic": "SPELLING CHECK",
+        "totalQs": 179,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8"
+        ]
+      },
+      "SSC-SUB-26-ENGLISH-ACTIVE-PASSIVE-VOICE": {
+        "subject": "English",
+        "year": "2026",
+        "group": "ACTIVE PASSIVE VOICE",
+        "subtopic": "ACTIVE PASSIVE VOICE",
+        "totalQs": 126,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6"
+        ]
+      },
+      "SSC-SUB-26-ENGLISH-DIRECT-INDIRECT-NARRATION": {
+        "subject": "English",
+        "year": "2026",
+        "group": "DIRECT INDIRECT (NARRATION)",
+        "subtopic": "DIRECT INDIRECT (NARRATION)",
+        "totalQs": 130,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6"
+        ]
+      },
+      "SSC-SUB-26-ENGLISH-FILL-IN-THE-BLANKS": {
+        "subject": "English",
+        "year": "2026",
+        "group": "FILL IN THE BLANKS",
+        "subtopic": "FILL IN THE BLANKS",
+        "totalQs": 111,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5"
+        ]
+      },
+      "SSC-SUB-26-ENGLISH-SENTENCE-IMPROVEMENT": {
+        "subject": "English",
+        "year": "2026",
+        "group": "SENTENCE IMPROVEMENT",
+        "subtopic": "SENTENCE IMPROVEMENT",
+        "totalQs": 84,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4"
+        ]
+      },
+      "SSC-SUB-26-ENGLISH-SENTENCE-REARRANGEMENT": {
+        "subject": "English",
+        "year": "2026",
+        "group": "SENTENCE REARRANGEMENT",
+        "subtopic": "SENTENCE REARRANGEMENT",
+        "totalQs": 58,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3"
+        ]
+      },
+      "SSC-SUB-26-ENGLISH-SPOTTING-ERRORS": {
+        "subject": "English",
+        "year": "2026",
+        "group": "SPOTTING ERRORS",
+        "subtopic": "SPOTTING ERRORS",
+        "totalQs": 114,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5"
+        ]
+      },
+      "SSC-SUB-26-ENGLISH-PARA-JUMBLES-PQRS": {
+        "subject": "English",
+        "year": "2026",
+        "group": "Para Jumbles (PQRS)",
+        "subtopic": "Para Jumbles (PQRS)",
+        "totalQs": 116,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5"
+        ]
+      },
+      "SSC-SUB-26-ENGLISH-CLOZE-TEST": {
+        "subject": "English",
+        "year": "2026",
+        "group": "Cloze Test",
+        "subtopic": "Cloze Test",
+        "totalQs": 235,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10"
+        ]
+      },
+      "SSC-SUB-26-ENGLISH-PASSAGE": {
+        "subject": "English",
+        "year": "2026",
+        "group": "PASSAGE",
+        "subtopic": "PASSAGE",
+        "totalQs": 110,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5"
+        ]
+      },
+      "SSC-SUB-26-ENGLISH-PHRASAL-VERBS": {
+        "subject": "English",
+        "year": "2026",
+        "group": "PHRASAL VERBS",
+        "subtopic": "PHRASAL VERBS",
+        "totalQs": 8,
+        "parts": [
+          "PART-1"
+        ]
+      },
       "SSC-SUB-25-GA-STG-SPORTS-STATIC-AND-CURRENT": {
         "subject": "GK",
         "year": "2025",
@@ -14354,6 +15843,1015 @@
           "PART-1"
         ]
       },
+      "SSC-SUB-25-REASONING-MATHEMATICAL-OPERATIONS": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "MATHEMATICAL OPERATIONS",
+        "subtopic": "MATHEMATICAL OPERATIONS",
+        "totalQs": 516,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10",
+          "PART-11",
+          "PART-12",
+          "PART-13",
+          "PART-14",
+          "PART-15",
+          "PART-16",
+          "PART-17",
+          "PART-18",
+          "PART-19",
+          "PART-20",
+          "PART-21"
+        ]
+      },
+      "SSC-SUB-25-REASONING-ADDRESS-SENTENCE-MATCHING": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "ADDRESS/SENTENCE MATCHING",
+        "subtopic": "ADDRESS/SENTENCE MATCHING",
+        "totalQs": 102,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4"
+        ]
+      },
+      "SSC-SUB-25-REASONING-AGE-PROBLEMS": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "AGE PROBLEMS",
+        "subtopic": "AGE PROBLEMS",
+        "totalQs": 42,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-25-REASONING-ALPHANUMERIC-SERIES": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "ALPHANUMERIC SERIES",
+        "subtopic": "ALPHANUMERIC SERIES",
+        "totalQs": 129,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5"
+        ]
+      },
+      "SSC-SUB-25-REASONING-BLOOD-RELATIONS": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "BLOOD RELATIONS",
+        "subtopic": "BLOOD RELATIONS",
+        "totalQs": 166,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7"
+        ]
+      },
+      "SSC-SUB-25-REASONING-CALENDAR": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "CALENDAR",
+        "subtopic": "CALENDAR",
+        "totalQs": 116,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5"
+        ]
+      },
+      "SSC-SUB-25-REASONING-CLOCK": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "CLOCK",
+        "subtopic": "CLOCK",
+        "totalQs": 30,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-25-REASONING-CODING-AND-DECODING": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "CODING & DECODING",
+        "subtopic": "CODING & DECODING",
+        "totalQs": 361,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10",
+          "PART-11",
+          "PART-12",
+          "PART-13",
+          "PART-14"
+        ]
+      },
+      "SSC-SUB-25-REASONING-DECISION-MAKING": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "DECISION MAKING",
+        "subtopic": "DECISION MAKING",
+        "totalQs": 226,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9"
+        ]
+      },
+      "SSC-SUB-25-REASONING-DICTIONARY-ALPHABETICAL-ORDER": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "DICTIONARY / ALPHABETICAL ORDER",
+        "subtopic": "DICTIONARY / ALPHABETICAL ORDER",
+        "totalQs": 55,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-25-REASONING-DIRECTION-AND-DISTANCE": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "DIRECTION & DISTANCE",
+        "subtopic": "DIRECTION & DISTANCE",
+        "totalQs": 73,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3"
+        ]
+      },
+      "SSC-SUB-25-REASONING-FIGURE-ANALOGY": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "FIGURE ANALOGY",
+        "subtopic": "FIGURE ANALOGY",
+        "totalQs": 78,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3"
+        ]
+      },
+      "SSC-SUB-25-REASONING-FIGURE-COMPLETING": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "FIGURE COMPLETING",
+        "subtopic": "FIGURE COMPLETING",
+        "totalQs": 20,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-25-REASONING-FIGURE-SERIES": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "FIGURE SERIES",
+        "subtopic": "FIGURE SERIES",
+        "totalQs": 79,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3"
+        ]
+      },
+      "SSC-SUB-25-REASONING-INEQUALITY": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "INEQUALITY",
+        "subtopic": "INEQUALITY",
+        "totalQs": 26,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-25-REASONING-INPUT-OUTPUT": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "INPUT-OUTPUT",
+        "subtopic": "INPUT-OUTPUT",
+        "totalQs": 18,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-25-REASONING-LETTER-SERIES": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "LETTER SERIES",
+        "subtopic": "LETTER SERIES",
+        "totalQs": 311,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10",
+          "PART-11",
+          "PART-12"
+        ]
+      },
+      "SSC-SUB-25-REASONING-LETTER-ALPHABETICAL-ANALOGY": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "LETTER/ALPHABETICAL ANALOGY",
+        "subtopic": "LETTER/ALPHABETICAL ANALOGY",
+        "totalQs": 197,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8"
+        ]
+      },
+      "SSC-SUB-25-REASONING-LETTER-WORD-POSITION-ANALYSIS": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "LETTER/WORD POSITION ANALYSIS",
+        "subtopic": "LETTER/WORD POSITION ANALYSIS",
+        "totalQs": 23,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-25-REASONING-MISCELLANEOUS": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "MISCELLANEOUS",
+        "subtopic": "MISCELLANEOUS",
+        "totalQs": 54,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-25-REASONING-MISSING-NUMBER": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "MISSING NUMBER",
+        "subtopic": "MISSING NUMBER",
+        "totalQs": 38,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-25-REASONING-MIXED-ANALOGY": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "MIXED ANALOGY",
+        "subtopic": "MIXED ANALOGY",
+        "totalQs": 90,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4"
+        ]
+      },
+      "SSC-SUB-25-REASONING-MIXED-ARRANGEMENT": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "MIXED ARRANGEMENT",
+        "subtopic": "MIXED ARRANGEMENT",
+        "totalQs": 25,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-25-REASONING-NON-VERBAL-COUNTING-FIGURES": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "NON-VERBAL: COUNTING FIGURES",
+        "subtopic": "NON-VERBAL: COUNTING FIGURES",
+        "totalQs": 49,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-25-REASONING-NON-VERBAL-EMBEDDED-FIGURES": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "NON-VERBAL: EMBEDDED FIGURES",
+        "subtopic": "NON-VERBAL: EMBEDDED FIGURES",
+        "totalQs": 18,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-25-REASONING-NON-VERBAL-MIRROR-AND-WATER-IMAGES": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "NON-VERBAL: MIRROR & WATER IMAGES",
+        "subtopic": "NON-VERBAL: MIRROR & WATER IMAGES",
+        "totalQs": 17,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-25-REASONING-NON-VERBAL-PAPER-FOLDING-AND-CUTTING": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "NON-VERBAL: PAPER FOLDING & CUTTING",
+        "subtopic": "NON-VERBAL: PAPER FOLDING & CUTTING",
+        "totalQs": 27,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-25-REASONING-NUMBER-ANALOGY": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "NUMBER ANALOGY",
+        "subtopic": "NUMBER ANALOGY",
+        "totalQs": 267,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10",
+          "PART-11"
+        ]
+      },
+      "SSC-SUB-25-REASONING-NUMBER-SERIES": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "NUMBER SERIES",
+        "subtopic": "NUMBER SERIES",
+        "totalQs": 413,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10",
+          "PART-11",
+          "PART-12",
+          "PART-13",
+          "PART-14",
+          "PART-15",
+          "PART-16"
+        ]
+      },
+      "SSC-SUB-25-REASONING-ODD-ONE-OUT": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "ODD ONE OUT",
+        "subtopic": "ODD ONE OUT",
+        "totalQs": 378,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10",
+          "PART-11",
+          "PART-12",
+          "PART-13",
+          "PART-14",
+          "PART-15"
+        ]
+      },
+      "SSC-SUB-25-REASONING-ORDER-AND-RANKING": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "ORDER & RANKING",
+        "subtopic": "ORDER & RANKING",
+        "totalQs": 115,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5"
+        ]
+      },
+      "SSC-SUB-25-REASONING-SEATING-ARRANGEMENT": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "SEATING ARRANGEMENT",
+        "subtopic": "SEATING ARRANGEMENT",
+        "totalQs": 108,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4"
+        ]
+      },
+      "SSC-SUB-25-REASONING-STATEMENT-AND-ARGUMENT": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "STATEMENT & ARGUMENT",
+        "subtopic": "STATEMENT & ARGUMENT",
+        "totalQs": 20,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-25-REASONING-STATEMENT-AND-ASSUMPTION": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "STATEMENT & ASSUMPTION",
+        "subtopic": "STATEMENT & ASSUMPTION",
+        "totalQs": 30,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-25-REASONING-STATEMENT-AND-CONCLUSION": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "STATEMENT & CONCLUSION",
+        "subtopic": "STATEMENT & CONCLUSION",
+        "totalQs": 106,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4"
+        ]
+      },
+      "SSC-SUB-25-REASONING-STATEMENT-AND-COURSE-OF-ACTION": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "STATEMENT & COURSE OF ACTION",
+        "subtopic": "STATEMENT & COURSE OF ACTION",
+        "totalQs": 27,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-25-REASONING-SYLLOGISM": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "SYLLOGISM",
+        "subtopic": "SYLLOGISM",
+        "totalQs": 111,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4"
+        ]
+      },
+      "SSC-SUB-25-REASONING-VENN-DIAGRAMS": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "VENN DIAGRAMS",
+        "subtopic": "VENN DIAGRAMS",
+        "totalQs": 25,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-25-REASONING-WORD-ANALOGY": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "WORD ANALOGY",
+        "subtopic": "WORD ANALOGY",
+        "totalQs": 118,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5"
+        ]
+      },
+      "SSC-SUB-25-REASONING-WORD-FORMATION": {
+        "subject": "Reasoning",
+        "year": "2025",
+        "group": "WORD FORMATION",
+        "subtopic": "WORD FORMATION",
+        "totalQs": 101,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4"
+        ]
+      },
+      "SSC-SUB-25-ENGLISH-ANTONYM": {
+        "subject": "English",
+        "year": "2025",
+        "group": "ANTONYM",
+        "subtopic": "ANTONYM",
+        "totalQs": 349,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10",
+          "PART-11",
+          "PART-12",
+          "PART-13",
+          "PART-14"
+        ]
+      },
+      "SSC-SUB-25-ENGLISH-SYNONYM": {
+        "subject": "English",
+        "year": "2025",
+        "group": "SYNONYM",
+        "subtopic": "SYNONYM",
+        "totalQs": 294,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10",
+          "PART-11",
+          "PART-12"
+        ]
+      },
+      "SSC-SUB-25-ENGLISH-HOMOPHONES-AND-HOMONYMS": {
+        "subject": "English",
+        "year": "2025",
+        "group": "HOMOPHONES AND HOMONYMS",
+        "subtopic": "HOMOPHONES AND HOMONYMS",
+        "totalQs": 214,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8"
+        ]
+      },
+      "SSC-SUB-25-ENGLISH-ONE-WORD-SUBSTITUTION": {
+        "subject": "English",
+        "year": "2025",
+        "group": "ONE WORD SUBSTITUTION",
+        "subtopic": "ONE WORD SUBSTITUTION",
+        "totalQs": 396,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10",
+          "PART-11",
+          "PART-12",
+          "PART-13",
+          "PART-14",
+          "PART-15",
+          "PART-16"
+        ]
+      },
+      "SSC-SUB-25-ENGLISH-IDIOMS-AND-PHRASES": {
+        "subject": "English",
+        "year": "2025",
+        "group": "IDIOMS AND PHRASES",
+        "subtopic": "IDIOMS AND PHRASES",
+        "totalQs": 322,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10",
+          "PART-11",
+          "PART-12",
+          "PART-13"
+        ]
+      },
+      "SSC-SUB-25-ENGLISH-PHRASAL-VERBS": {
+        "subject": "English",
+        "year": "2025",
+        "group": "PHRASAL VERBS",
+        "subtopic": "PHRASAL VERBS",
+        "totalQs": 43,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-25-ENGLISH-CONFUSING-WORDS": {
+        "subject": "English",
+        "year": "2025",
+        "group": "CONFUSING WORDS",
+        "subtopic": "CONFUSING WORDS",
+        "totalQs": 16,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-25-ENGLISH-SPELLING-CHECK": {
+        "subject": "English",
+        "year": "2025",
+        "group": "SPELLING CHECK",
+        "subtopic": "SPELLING CHECK",
+        "totalQs": 523,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10",
+          "PART-11",
+          "PART-12",
+          "PART-13",
+          "PART-14",
+          "PART-15",
+          "PART-16",
+          "PART-17",
+          "PART-18",
+          "PART-19",
+          "PART-20",
+          "PART-21"
+        ]
+      },
+      "SSC-SUB-25-ENGLISH-WORD-USAGE": {
+        "subject": "English",
+        "year": "2025",
+        "group": "WORD USAGE",
+        "subtopic": "WORD USAGE",
+        "totalQs": 12,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-25-ENGLISH-ACTIVE-PASSIVE-VOICE": {
+        "subject": "English",
+        "year": "2025",
+        "group": "ACTIVE PASSIVE VOICE",
+        "subtopic": "ACTIVE PASSIVE VOICE",
+        "totalQs": 520,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10",
+          "PART-11",
+          "PART-12",
+          "PART-13",
+          "PART-14",
+          "PART-15",
+          "PART-16",
+          "PART-17",
+          "PART-18",
+          "PART-19",
+          "PART-20",
+          "PART-21"
+        ]
+      },
+      "SSC-SUB-25-ENGLISH-DIRECT-INDIRECT-NARRATION": {
+        "subject": "English",
+        "year": "2025",
+        "group": "DIRECT INDIRECT (NARRATION)",
+        "subtopic": "DIRECT INDIRECT (NARRATION)",
+        "totalQs": 419,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10",
+          "PART-11",
+          "PART-12",
+          "PART-13",
+          "PART-14",
+          "PART-15",
+          "PART-16",
+          "PART-17"
+        ]
+      },
+      "SSC-SUB-25-ENGLISH-FILL-IN-THE-BLANKS": {
+        "subject": "English",
+        "year": "2025",
+        "group": "FILL IN THE BLANKS",
+        "subtopic": "FILL IN THE BLANKS",
+        "totalQs": 353,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10",
+          "PART-11",
+          "PART-12",
+          "PART-13",
+          "PART-14"
+        ]
+      },
+      "SSC-SUB-25-ENGLISH-SPOTTING-ERRORS": {
+        "subject": "English",
+        "year": "2025",
+        "group": "SPOTTING ERRORS",
+        "subtopic": "SPOTTING ERRORS",
+        "totalQs": 341,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10",
+          "PART-11",
+          "PART-12",
+          "PART-13",
+          "PART-14"
+        ]
+      },
+      "SSC-SUB-25-ENGLISH-SENTENCE-IMPROVEMENT": {
+        "subject": "English",
+        "year": "2025",
+        "group": "SENTENCE IMPROVEMENT",
+        "subtopic": "SENTENCE IMPROVEMENT",
+        "totalQs": 343,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10",
+          "PART-11",
+          "PART-12",
+          "PART-13",
+          "PART-14"
+        ]
+      },
+      "SSC-SUB-25-ENGLISH-SENTENCE-REARRANGEMENT": {
+        "subject": "English",
+        "year": "2025",
+        "group": "SENTENCE REARRANGEMENT",
+        "subtopic": "SENTENCE REARRANGEMENT",
+        "totalQs": 80,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3"
+        ]
+      },
+      "SSC-SUB-25-ENGLISH-PARA-JUMBLES-PQRS": {
+        "subject": "English",
+        "year": "2025",
+        "group": "Para Jumbles (PQRS)",
+        "subtopic": "Para Jumbles (PQRS)",
+        "totalQs": 516,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10",
+          "PART-11",
+          "PART-12",
+          "PART-13",
+          "PART-14",
+          "PART-15",
+          "PART-16",
+          "PART-17",
+          "PART-18",
+          "PART-19",
+          "PART-20",
+          "PART-21"
+        ]
+      },
+      "SSC-SUB-25-ENGLISH-SENTENCE-COMPLETION": {
+        "subject": "English",
+        "year": "2025",
+        "group": "SENTENCE COMPLETION",
+        "subtopic": "SENTENCE COMPLETION",
+        "totalQs": 25,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-25-ENGLISH-CLOZE-TEST": {
+        "subject": "English",
+        "year": "2025",
+        "group": "Cloze Test",
+        "subtopic": "Cloze Test",
+        "totalQs": 300,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10",
+          "PART-11",
+          "PART-12"
+        ]
+      },
+      "SSC-SUB-25-ENGLISH-PASSAGE": {
+        "subject": "English",
+        "year": "2025",
+        "group": "PASSAGE",
+        "subtopic": "PASSAGE",
+        "totalQs": 905,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10",
+          "PART-11",
+          "PART-12",
+          "PART-13",
+          "PART-14",
+          "PART-15",
+          "PART-16",
+          "PART-17",
+          "PART-18",
+          "PART-19",
+          "PART-20",
+          "PART-21",
+          "PART-22",
+          "PART-23",
+          "PART-24",
+          "PART-25",
+          "PART-26",
+          "PART-27",
+          "PART-28",
+          "PART-29",
+          "PART-30",
+          "PART-31",
+          "PART-32",
+          "PART-33",
+          "PART-34",
+          "PART-35",
+          "PART-36"
+        ]
+      },
+      "SSC-SUB-25-ENGLISH-READING-COMPREHENSION": {
+        "subject": "English",
+        "year": "2025",
+        "group": "READING COMPREHENSION",
+        "subtopic": "READING COMPREHENSION",
+        "totalQs": 764,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7",
+          "PART-8",
+          "PART-9",
+          "PART-10",
+          "PART-11",
+          "PART-12",
+          "PART-13",
+          "PART-14",
+          "PART-15",
+          "PART-16",
+          "PART-17",
+          "PART-18",
+          "PART-19",
+          "PART-20",
+          "PART-21",
+          "PART-22",
+          "PART-23",
+          "PART-24",
+          "PART-25",
+          "PART-26",
+          "PART-27",
+          "PART-28",
+          "PART-29",
+          "PART-30"
+        ]
+      },
+      "SSC-SUB-25-ENGLISH-MISCELLANEOUS": {
+        "subject": "English",
+        "year": "2025",
+        "group": "MISCELLANEOUS",
+        "subtopic": "MISCELLANEOUS",
+        "totalQs": 9,
+        "parts": [
+          "PART-1"
+        ]
+      },
       "SSC-SUB-26-SELECTION-POST-GA-STG-ALL": {
         "subject": "GK",
         "year": "2026",
@@ -15736,6 +18234,478 @@
           "PART-1"
         ]
       },
+      "SSC-SUB-26-SELECTION-POST-REASONING-NUMBER-SERIES": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "NUMBER SERIES",
+        "subtopic": "NUMBER SERIES",
+        "totalQs": 34,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-REASONING-LETTER-AND-ALPHANUMERIC-SERIES": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "LETTER & ALPHANUMERIC SERIES",
+        "subtopic": "LETTER & ALPHANUMERIC SERIES",
+        "totalQs": 39,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-REASONING-MISSING-NUMBER": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "MISSING NUMBER",
+        "subtopic": "MISSING NUMBER",
+        "totalQs": 24,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-REASONING-NUMBER-ANALOGY": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "NUMBER ANALOGY",
+        "subtopic": "NUMBER ANALOGY",
+        "totalQs": 6,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-REASONING-LETTER-ALPHABETICAL-ANALOGY": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "LETTER/ALPHABETICAL ANALOGY",
+        "subtopic": "LETTER/ALPHABETICAL ANALOGY",
+        "totalQs": 27,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-REASONING-WORD-ANALOGY": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "WORD ANALOGY",
+        "subtopic": "WORD ANALOGY",
+        "totalQs": 26,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-REASONING-CODING-AND-DECODING": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "CODING & DECODING",
+        "subtopic": "CODING & DECODING",
+        "totalQs": 85,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-REASONING-MATHEMATICAL-OPERATIONS": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "MATHEMATICAL OPERATIONS",
+        "subtopic": "MATHEMATICAL OPERATIONS",
+        "totalQs": 86,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-REASONING-ODD-ONE-OUT": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "ODD ONE OUT",
+        "subtopic": "ODD ONE OUT",
+        "totalQs": 25,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-REASONING-WORD-FORMATION-AND-LETTER-WORD-POSITION": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "WORD FORMATION & LETTER/WORD POSITION",
+        "subtopic": "WORD FORMATION & LETTER/WORD POSITION",
+        "totalQs": 20,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-REASONING-ADDRESS-SENTENCE-MATCHING": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "ADDRESS/SENTENCE MATCHING",
+        "subtopic": "ADDRESS/SENTENCE MATCHING",
+        "totalQs": 8,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-REASONING-DICTIONARY-ALPHABETICAL-ORDER": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "DICTIONARY / ALPHABETICAL ORDER",
+        "subtopic": "DICTIONARY / ALPHABETICAL ORDER",
+        "totalQs": 7,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-REASONING-SEATING-AND-MIXED-ARRANGEMENT": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "SEATING & MIXED ARRANGEMENT",
+        "subtopic": "SEATING & MIXED ARRANGEMENT",
+        "totalQs": 15,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-REASONING-BLOOD-RELATIONS": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "BLOOD RELATIONS",
+        "subtopic": "BLOOD RELATIONS",
+        "totalQs": 45,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-REASONING-DIRECTION-AND-DISTANCE": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "DIRECTION & DISTANCE",
+        "subtopic": "DIRECTION & DISTANCE",
+        "totalQs": 12,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-REASONING-ORDER-AND-RANKING": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "ORDER & RANKING",
+        "subtopic": "ORDER & RANKING",
+        "totalQs": 3,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-REASONING-CLOCK-AND-CALENDAR": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "CLOCK & CALENDAR",
+        "subtopic": "CLOCK & CALENDAR",
+        "totalQs": 39,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-REASONING-AGE-PROBLEMS": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "AGE PROBLEMS",
+        "subtopic": "AGE PROBLEMS",
+        "totalQs": 19,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-REASONING-INEQUALITY": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "INEQUALITY",
+        "subtopic": "INEQUALITY",
+        "totalQs": 6,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-REASONING-SYLLOGISM": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "SYLLOGISM",
+        "subtopic": "SYLLOGISM",
+        "totalQs": 34,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-REASONING-DATA-SUFFICIENCY": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "DATA SUFFICIENCY",
+        "subtopic": "DATA SUFFICIENCY",
+        "totalQs": 3,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-REASONING-STATEMENT-AND-CONCLUSION": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "STATEMENT & CONCLUSION",
+        "subtopic": "STATEMENT & CONCLUSION",
+        "totalQs": 27,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-REASONING-STATEMENT-ASSUMPTION-AND-ARGUMENT": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "STATEMENT, ASSUMPTION & ARGUMENT",
+        "subtopic": "STATEMENT, ASSUMPTION & ARGUMENT",
+        "totalQs": 23,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-REASONING-PAPER-FOLDING-CUTTING-AND-MIRROR-WATER-IMAGES": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "PAPER FOLDING, CUTTING & MIRROR/WATER IMAGES",
+        "subtopic": "PAPER FOLDING, CUTTING & MIRROR/WATER IMAGES",
+        "totalQs": 1,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-REASONING-MATRIX": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "MATRIX",
+        "subtopic": "MATRIX",
+        "totalQs": 4,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-REASONING-MISCELLANEOUS": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "MISCELLANEOUS",
+        "subtopic": "MISCELLANEOUS",
+        "totalQs": 8,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-REASONING-SITUATIONAL-JUDGEMENT": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "SITUATIONAL JUDGEMENT",
+        "subtopic": "SITUATIONAL JUDGEMENT",
+        "totalQs": 28,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-REASONING-ELIGIBILITY": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "ELIGIBILITY",
+        "subtopic": "ELIGIBILITY",
+        "totalQs": 21,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-ENGLISH-SYNONYM": {
+        "subject": "English",
+        "year": "2026",
+        "group": "SYNONYM",
+        "subtopic": "SYNONYM",
+        "totalQs": 50,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-ENGLISH-ANTONYM": {
+        "subject": "English",
+        "year": "2026",
+        "group": "ANTONYM",
+        "subtopic": "ANTONYM",
+        "totalQs": 47,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-ENGLISH-ONE-WORD-SUBSTITUTION": {
+        "subject": "English",
+        "year": "2026",
+        "group": "ONE WORD SUBSTITUTION",
+        "subtopic": "ONE WORD SUBSTITUTION",
+        "totalQs": 57,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-ENGLISH-IDIOMS-AND-PHRASES": {
+        "subject": "English",
+        "year": "2026",
+        "group": "IDIOMS AND PHRASES",
+        "subtopic": "IDIOMS AND PHRASES",
+        "totalQs": 46,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-ENGLISH-HOMOPHONES-AND-HOMONYMS": {
+        "subject": "English",
+        "year": "2026",
+        "group": "HOMOPHONES AND HOMONYMS",
+        "subtopic": "HOMOPHONES AND HOMONYMS",
+        "totalQs": 18,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-ENGLISH-SPELLING-CHECK": {
+        "subject": "English",
+        "year": "2026",
+        "group": "SPELLING CHECK",
+        "subtopic": "SPELLING CHECK",
+        "totalQs": 67,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-ENGLISH-ACTIVE-PASSIVE-VOICE": {
+        "subject": "English",
+        "year": "2026",
+        "group": "ACTIVE PASSIVE VOICE",
+        "subtopic": "ACTIVE PASSIVE VOICE",
+        "totalQs": 22,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-ENGLISH-DIRECT-INDIRECT-NARRATION": {
+        "subject": "English",
+        "year": "2026",
+        "group": "DIRECT INDIRECT (NARRATION)",
+        "subtopic": "DIRECT INDIRECT (NARRATION)",
+        "totalQs": 28,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-ENGLISH-FILL-IN-THE-BLANKS": {
+        "subject": "English",
+        "year": "2026",
+        "group": "FILL IN THE BLANKS",
+        "subtopic": "FILL IN THE BLANKS",
+        "totalQs": 46,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-ENGLISH-SENTENCE-IMPROVEMENT": {
+        "subject": "English",
+        "year": "2026",
+        "group": "SENTENCE IMPROVEMENT",
+        "subtopic": "SENTENCE IMPROVEMENT",
+        "totalQs": 20,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-ENGLISH-SENTENCE-REARRANGEMENT": {
+        "subject": "English",
+        "year": "2026",
+        "group": "SENTENCE REARRANGEMENT",
+        "subtopic": "SENTENCE REARRANGEMENT",
+        "totalQs": 12,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-ENGLISH-SPOTTING-ERRORS": {
+        "subject": "English",
+        "year": "2026",
+        "group": "SPOTTING ERRORS",
+        "subtopic": "SPOTTING ERRORS",
+        "totalQs": 56,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-ENGLISH-PARA-JUMBLES-PQRS": {
+        "subject": "English",
+        "year": "2026",
+        "group": "Para Jumbles (PQRS)",
+        "subtopic": "Para Jumbles (PQRS)",
+        "totalQs": 56,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-ENGLISH-CLOZE-TEST": {
+        "subject": "English",
+        "year": "2026",
+        "group": "Cloze Test",
+        "subtopic": "Cloze Test",
+        "totalQs": 120,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-ENGLISH-PASSAGE": {
+        "subject": "English",
+        "year": "2026",
+        "group": "PASSAGE",
+        "subtopic": "PASSAGE",
+        "totalQs": 15,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-SELECTION-POST-ENGLISH-PHRASAL-VERBS": {
+        "subject": "English",
+        "year": "2026",
+        "group": "PHRASAL VERBS",
+        "subtopic": "PHRASAL VERBS",
+        "totalQs": 15,
+        "parts": [
+          "PART-1"
+        ]
+      },
       "SSC-SUB-26-STENO-GA-STG-ALL": {
         "subject": "GK",
         "year": "2026",
@@ -16922,6 +19892,521 @@
         "totalQs": 2,
         "parts": [
           "PART-1"
+        ]
+      },
+      "SSC-SUB-26-STENO-REASONING-NUMBER-SERIES": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "NUMBER SERIES",
+        "subtopic": "NUMBER SERIES",
+        "totalQs": 14,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-STENO-REASONING-LETTER-AND-ALPHANUMERIC-SERIES": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "LETTER & ALPHANUMERIC SERIES",
+        "subtopic": "LETTER & ALPHANUMERIC SERIES",
+        "totalQs": 31,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-STENO-REASONING-MISSING-NUMBER": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "MISSING NUMBER",
+        "subtopic": "MISSING NUMBER",
+        "totalQs": 7,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-STENO-REASONING-NUMBER-ANALOGY": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "NUMBER ANALOGY",
+        "subtopic": "NUMBER ANALOGY",
+        "totalQs": 10,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-STENO-REASONING-LETTER-ALPHABETICAL-ANALOGY": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "LETTER/ALPHABETICAL ANALOGY",
+        "subtopic": "LETTER/ALPHABETICAL ANALOGY",
+        "totalQs": 15,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-STENO-REASONING-WORD-ANALOGY": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "WORD ANALOGY",
+        "subtopic": "WORD ANALOGY",
+        "totalQs": 9,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-STENO-REASONING-CODING-AND-DECODING": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "CODING & DECODING",
+        "subtopic": "CODING & DECODING",
+        "totalQs": 26,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-STENO-REASONING-MATHEMATICAL-OPERATIONS": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "MATHEMATICAL OPERATIONS",
+        "subtopic": "MATHEMATICAL OPERATIONS",
+        "totalQs": 23,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-STENO-REASONING-ODD-ONE-OUT": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "ODD ONE OUT",
+        "subtopic": "ODD ONE OUT",
+        "totalQs": 42,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-STENO-REASONING-WORD-FORMATION-AND-LETTER-WORD-POSITION": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "WORD FORMATION & LETTER/WORD POSITION",
+        "subtopic": "WORD FORMATION & LETTER/WORD POSITION",
+        "totalQs": 21,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-STENO-REASONING-ADDRESS-SENTENCE-MATCHING": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "ADDRESS/SENTENCE MATCHING",
+        "subtopic": "ADDRESS/SENTENCE MATCHING",
+        "totalQs": 23,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-STENO-REASONING-SEATING-AND-MIXED-ARRANGEMENT": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "SEATING & MIXED ARRANGEMENT",
+        "subtopic": "SEATING & MIXED ARRANGEMENT",
+        "totalQs": 40,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-STENO-REASONING-BLOOD-RELATIONS": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "BLOOD RELATIONS",
+        "subtopic": "BLOOD RELATIONS",
+        "totalQs": 8,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-STENO-REASONING-DIRECTION-AND-DISTANCE": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "DIRECTION & DISTANCE",
+        "subtopic": "DIRECTION & DISTANCE",
+        "totalQs": 15,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-STENO-REASONING-ORDER-AND-RANKING": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "ORDER & RANKING",
+        "subtopic": "ORDER & RANKING",
+        "totalQs": 11,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-STENO-REASONING-CLOCK-AND-CALENDAR": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "CLOCK & CALENDAR",
+        "subtopic": "CLOCK & CALENDAR",
+        "totalQs": 6,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-STENO-REASONING-AGE-PROBLEMS": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "AGE PROBLEMS",
+        "subtopic": "AGE PROBLEMS",
+        "totalQs": 11,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-STENO-REASONING-INEQUALITY": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "INEQUALITY",
+        "subtopic": "INEQUALITY",
+        "totalQs": 13,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-STENO-REASONING-INPUT-OUTPUT": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "INPUT-OUTPUT",
+        "subtopic": "INPUT-OUTPUT",
+        "totalQs": 9,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-STENO-REASONING-SYLLOGISM": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "SYLLOGISM",
+        "subtopic": "SYLLOGISM",
+        "totalQs": 17,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-STENO-REASONING-VENN-DIAGRAMS": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "VENN DIAGRAMS",
+        "subtopic": "VENN DIAGRAMS",
+        "totalQs": 1,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-STENO-REASONING-DATA-SUFFICIENCY": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "DATA SUFFICIENCY",
+        "subtopic": "DATA SUFFICIENCY",
+        "totalQs": 5,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-STENO-REASONING-STATEMENT-AND-CONCLUSION": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "STATEMENT & CONCLUSION",
+        "subtopic": "STATEMENT & CONCLUSION",
+        "totalQs": 48,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-STENO-REASONING-STATEMENT-ASSUMPTION-AND-ARGUMENT": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "STATEMENT, ASSUMPTION & ARGUMENT",
+        "subtopic": "STATEMENT, ASSUMPTION & ARGUMENT",
+        "totalQs": 28,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-STENO-REASONING-FIGURE-SERIES-AND-FIGURE-ANALOGY": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "FIGURE SERIES & FIGURE ANALOGY",
+        "subtopic": "FIGURE SERIES & FIGURE ANALOGY",
+        "totalQs": 9,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-STENO-REASONING-EMBEDDED-FIGURES": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "EMBEDDED FIGURES",
+        "subtopic": "EMBEDDED FIGURES",
+        "totalQs": 6,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-STENO-REASONING-COUNTING-FIGURES": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "COUNTING FIGURES",
+        "subtopic": "COUNTING FIGURES",
+        "totalQs": 8,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-STENO-REASONING-PAPER-FOLDING-CUTTING-AND-MIRROR-WATER-IMAGES": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "PAPER FOLDING, CUTTING & MIRROR/WATER IMAGES",
+        "subtopic": "PAPER FOLDING, CUTTING & MIRROR/WATER IMAGES",
+        "totalQs": 9,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-STENO-REASONING-FIGURE-COMPLETING": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "FIGURE COMPLETING",
+        "subtopic": "FIGURE COMPLETING",
+        "totalQs": 1,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-STENO-REASONING-MISCELLANEOUS": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "MISCELLANEOUS",
+        "subtopic": "MISCELLANEOUS",
+        "totalQs": 28,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-STENO-REASONING-SITUATIONAL-JUDGEMENT": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "SITUATIONAL JUDGEMENT",
+        "subtopic": "SITUATIONAL JUDGEMENT",
+        "totalQs": 54,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3"
+        ]
+      },
+      "SSC-SUB-26-STENO-REASONING-ELIGIBILITY": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "ELIGIBILITY",
+        "subtopic": "ELIGIBILITY",
+        "totalQs": 2,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-STENO-ENGLISH-SYNONYM": {
+        "subject": "English",
+        "year": "2026",
+        "group": "SYNONYM",
+        "subtopic": "SYNONYM",
+        "totalQs": 69,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3"
+        ]
+      },
+      "SSC-SUB-26-STENO-ENGLISH-ANTONYM": {
+        "subject": "English",
+        "year": "2026",
+        "group": "ANTONYM",
+        "subtopic": "ANTONYM",
+        "totalQs": 61,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3"
+        ]
+      },
+      "SSC-SUB-26-STENO-ENGLISH-ONE-WORD-SUBSTITUTION": {
+        "subject": "English",
+        "year": "2026",
+        "group": "ONE WORD SUBSTITUTION",
+        "subtopic": "ONE WORD SUBSTITUTION",
+        "totalQs": 60,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3"
+        ]
+      },
+      "SSC-SUB-26-STENO-ENGLISH-IDIOMS-AND-PHRASES": {
+        "subject": "English",
+        "year": "2026",
+        "group": "IDIOMS AND PHRASES",
+        "subtopic": "IDIOMS AND PHRASES",
+        "totalQs": 71,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3"
+        ]
+      },
+      "SSC-SUB-26-STENO-ENGLISH-HOMOPHONES-AND-HOMONYMS": {
+        "subject": "English",
+        "year": "2026",
+        "group": "HOMOPHONES AND HOMONYMS",
+        "subtopic": "HOMOPHONES AND HOMONYMS",
+        "totalQs": 24,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-STENO-ENGLISH-SPELLING-CHECK": {
+        "subject": "English",
+        "year": "2026",
+        "group": "SPELLING CHECK",
+        "subtopic": "SPELLING CHECK",
+        "totalQs": 112,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5"
+        ]
+      },
+      "SSC-SUB-26-STENO-ENGLISH-ACTIVE-PASSIVE-VOICE": {
+        "subject": "English",
+        "year": "2026",
+        "group": "ACTIVE PASSIVE VOICE",
+        "subtopic": "ACTIVE PASSIVE VOICE",
+        "totalQs": 104,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5"
+        ]
+      },
+      "SSC-SUB-26-STENO-ENGLISH-DIRECT-INDIRECT-NARRATION": {
+        "subject": "English",
+        "year": "2026",
+        "group": "DIRECT INDIRECT (NARRATION)",
+        "subtopic": "DIRECT INDIRECT (NARRATION)",
+        "totalQs": 102,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5"
+        ]
+      },
+      "SSC-SUB-26-STENO-ENGLISH-FILL-IN-THE-BLANKS": {
+        "subject": "English",
+        "year": "2026",
+        "group": "FILL IN THE BLANKS",
+        "subtopic": "FILL IN THE BLANKS",
+        "totalQs": 63,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3"
+        ]
+      },
+      "SSC-SUB-26-STENO-ENGLISH-SENTENCE-IMPROVEMENT": {
+        "subject": "English",
+        "year": "2026",
+        "group": "SENTENCE IMPROVEMENT",
+        "subtopic": "SENTENCE IMPROVEMENT",
+        "totalQs": 62,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3"
+        ]
+      },
+      "SSC-SUB-26-STENO-ENGLISH-SENTENCE-REARRANGEMENT": {
+        "subject": "English",
+        "year": "2026",
+        "group": "SENTENCE REARRANGEMENT",
+        "subtopic": "SENTENCE REARRANGEMENT",
+        "totalQs": 61,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3"
+        ]
+      },
+      "SSC-SUB-26-STENO-ENGLISH-SPOTTING-ERRORS": {
+        "subject": "English",
+        "year": "2026",
+        "group": "SPOTTING ERRORS",
+        "subtopic": "SPOTTING ERRORS",
+        "totalQs": 56,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3"
+        ]
+      },
+      "SSC-SUB-26-STENO-ENGLISH-PARA-JUMBLES-PQRS": {
+        "subject": "English",
+        "year": "2026",
+        "group": "Para Jumbles (PQRS)",
+        "subtopic": "Para Jumbles (PQRS)",
+        "totalQs": 45,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-STENO-ENGLISH-CLOZE-TEST": {
+        "subject": "English",
+        "year": "2026",
+        "group": "Cloze Test",
+        "subtopic": "Cloze Test",
+        "totalQs": 110,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5"
+        ]
+      },
+      "SSC-SUB-26-STENO-ENGLISH-PASSAGE": {
+        "subject": "English",
+        "year": "2026",
+        "group": "PASSAGE",
+        "subtopic": "PASSAGE",
+        "totalQs": 100,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4"
         ]
       },
       "SSC-SUB-26-CGL-GA-STG-ALL": {
@@ -18666,6 +22151,577 @@
         "parts": [
           "PART-1"
         ]
+      },
+      "SSC-SUB-26-CGL-REASONING-NUMBER-SERIES": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "Number Series",
+        "subtopic": "Number Series",
+        "totalQs": 60,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3"
+        ]
+      },
+      "SSC-SUB-26-CGL-REASONING-LETTER-AND-ALPHANUMERIC-SERIES": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "Letter & Alphanumeric Series",
+        "subtopic": "Letter & Alphanumeric Series",
+        "totalQs": 63,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3"
+        ]
+      },
+      "SSC-SUB-26-CGL-REASONING-MISSING-NUMBER": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "Missing Number",
+        "subtopic": "Missing Number",
+        "totalQs": 35,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-CGL-REASONING-NUMBER-ANALOGY": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "Number Analogy",
+        "subtopic": "Number Analogy",
+        "totalQs": 17,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-CGL-REASONING-LETTER-ALPHABETICAL-ANALOGY": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "Letter/Alphabetical Analogy",
+        "subtopic": "Letter/Alphabetical Analogy",
+        "totalQs": 31,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-CGL-REASONING-WORD-ANALOGY": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "Word Analogy",
+        "subtopic": "Word Analogy",
+        "totalQs": 30,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-CGL-REASONING-CODING-AND-DECODING": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "Coding & Decoding",
+        "subtopic": "Coding & Decoding",
+        "totalQs": 89,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4"
+        ]
+      },
+      "SSC-SUB-26-CGL-REASONING-MATHEMATICAL-OPERATIONS": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "Mathematical Operations",
+        "subtopic": "Mathematical Operations",
+        "totalQs": 75,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3"
+        ]
+      },
+      "SSC-SUB-26-CGL-REASONING-ODD-ONE-OUT": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "Odd One Out",
+        "subtopic": "Odd One Out",
+        "totalQs": 91,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4"
+        ]
+      },
+      "SSC-SUB-26-CGL-REASONING-WORD-FORMATION-AND-LETTER-WORD-POSITION": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "Word Formation & Letter/Word Position",
+        "subtopic": "Word Formation & Letter/Word Position",
+        "totalQs": 27,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-CGL-REASONING-ADDRESS-SENTENCE-MATCHING": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "Address/Sentence Matching",
+        "subtopic": "Address/Sentence Matching",
+        "totalQs": 47,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-CGL-REASONING-DICTIONARY-ALPHABETICAL-ORDER": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "Dictionary / Alphabetical Order",
+        "subtopic": "Dictionary / Alphabetical Order",
+        "totalQs": 4,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-CGL-REASONING-SEATING-AND-MIXED-ARRANGEMENT": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "Seating & Mixed Arrangement",
+        "subtopic": "Seating & Mixed Arrangement",
+        "totalQs": 10,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-CGL-REASONING-BLOOD-RELATIONS": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "Blood Relations",
+        "subtopic": "Blood Relations",
+        "totalQs": 41,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-CGL-REASONING-DIRECTION-AND-DISTANCE": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "Direction & Distance",
+        "subtopic": "Direction & Distance",
+        "totalQs": 3,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-CGL-REASONING-ORDER-AND-RANKING": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "Order & Ranking",
+        "subtopic": "Order & Ranking",
+        "totalQs": 14,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-CGL-REASONING-CLOCK-AND-CALENDAR": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "Clock & Calendar",
+        "subtopic": "Clock & Calendar",
+        "totalQs": 5,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-CGL-REASONING-AGE-PROBLEMS": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "Age Problems",
+        "subtopic": "Age Problems",
+        "totalQs": 2,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-CGL-REASONING-INEQUALITY": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "Inequality",
+        "subtopic": "Inequality",
+        "totalQs": 1,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-CGL-REASONING-SYLLOGISM": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "Syllogism",
+        "subtopic": "Syllogism",
+        "totalQs": 41,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-CGL-REASONING-VENN-DIAGRAMS": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "Venn Diagrams",
+        "subtopic": "Venn Diagrams",
+        "totalQs": 44,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-CGL-REASONING-STATEMENT-AND-CONCLUSION": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "Statement & Conclusion",
+        "subtopic": "Statement & Conclusion",
+        "totalQs": 91,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4"
+        ]
+      },
+      "SSC-SUB-26-CGL-REASONING-STATEMENT-ASSUMPTION-AND-ARGUMENT": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "Statement, Assumption & Argument",
+        "subtopic": "Statement, Assumption & Argument",
+        "totalQs": 58,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3"
+        ]
+      },
+      "SSC-SUB-26-CGL-REASONING-STATEMENT-AND-COURSE-OF-ACTION": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "Statement & Course of Action",
+        "subtopic": "Statement & Course of Action",
+        "totalQs": 14,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-CGL-REASONING-FIGURE-SERIES-AND-FIGURE-ANALOGY": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "Figure Series & Figure Analogy",
+        "subtopic": "Figure Series & Figure Analogy",
+        "totalQs": 55,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3"
+        ]
+      },
+      "SSC-SUB-26-CGL-REASONING-EMBEDDED-FIGURES": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "Embedded Figures",
+        "subtopic": "Embedded Figures",
+        "totalQs": 28,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-CGL-REASONING-COUNTING-FIGURES": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "Counting Figures",
+        "subtopic": "Counting Figures",
+        "totalQs": 17,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-CGL-REASONING-PAPER-FOLDING-CUTTING-AND-MIRROR-WATER-IMAGES": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "Paper Folding, Cutting & Mirror/Water Images",
+        "subtopic": "Paper Folding, Cutting & Mirror/Water Images",
+        "totalQs": 36,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-CGL-REASONING-MATRIX": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "Matrix",
+        "subtopic": "Matrix",
+        "totalQs": 21,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-CGL-REASONING-DICE-AND-CUBE": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "Dice & Cube",
+        "subtopic": "Dice & Cube",
+        "totalQs": 23,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-CGL-REASONING-FIGURE-COMPLETING": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "Figure Completing",
+        "subtopic": "Figure Completing",
+        "totalQs": 23,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-CGL-REASONING-MISCELLANEOUS": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "Miscellaneous",
+        "subtopic": "Miscellaneous",
+        "totalQs": 86,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4"
+        ]
+      },
+      "SSC-SUB-26-CGL-REASONING-SITUATIONAL-JUDGEMENT": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "Situational Judgement",
+        "subtopic": "Situational Judgement",
+        "totalQs": 107,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5"
+        ]
+      },
+      "SSC-SUB-26-CGL-REASONING-ELIGIBILITY": {
+        "subject": "Reasoning",
+        "year": "2026",
+        "group": "Eligibility",
+        "subtopic": "Eligibility",
+        "totalQs": 36,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-CGL-ENGLISH-SYNONYM": {
+        "subject": "English",
+        "year": "2026",
+        "group": "Synonym",
+        "subtopic": "Synonym",
+        "totalQs": 38,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-CGL-ENGLISH-ANTONYM": {
+        "subject": "English",
+        "year": "2026",
+        "group": "Antonym",
+        "subtopic": "Antonym",
+        "totalQs": 67,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3"
+        ]
+      },
+      "SSC-SUB-26-CGL-ENGLISH-ONE-WORD-SUBSTITUTION": {
+        "subject": "English",
+        "year": "2026",
+        "group": "One Word Substitution",
+        "subtopic": "One Word Substitution",
+        "totalQs": 55,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3"
+        ]
+      },
+      "SSC-SUB-26-CGL-ENGLISH-IDIOMS-AND-PHRASES": {
+        "subject": "English",
+        "year": "2026",
+        "group": "Idioms and Phrases",
+        "subtopic": "Idioms and Phrases",
+        "totalQs": 106,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5"
+        ]
+      },
+      "SSC-SUB-26-CGL-ENGLISH-PHRASAL-VERBS": {
+        "subject": "English",
+        "year": "2026",
+        "group": "Phrasal Verbs",
+        "subtopic": "Phrasal Verbs",
+        "totalQs": 18,
+        "parts": [
+          "PART-1"
+        ]
+      },
+      "SSC-SUB-26-CGL-ENGLISH-HOMOPHONES-AND-HOMONYMS": {
+        "subject": "English",
+        "year": "2026",
+        "group": "Homophones and Homonyms",
+        "subtopic": "Homophones and Homonyms",
+        "totalQs": 50,
+        "parts": [
+          "PART-1",
+          "PART-2"
+        ]
+      },
+      "SSC-SUB-26-CGL-ENGLISH-SPELLING-CHECK": {
+        "subject": "English",
+        "year": "2026",
+        "group": "Spelling Check",
+        "subtopic": "Spelling Check",
+        "totalQs": 122,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5"
+        ]
+      },
+      "SSC-SUB-26-CGL-ENGLISH-FILL-IN-THE-BLANKS": {
+        "subject": "English",
+        "year": "2026",
+        "group": "Fill in the Blanks",
+        "subtopic": "Fill in the Blanks",
+        "totalQs": 83,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4"
+        ]
+      },
+      "SSC-SUB-26-CGL-ENGLISH-SPOTTING-ERRORS": {
+        "subject": "English",
+        "year": "2026",
+        "group": "Spotting Errors",
+        "subtopic": "Spotting Errors",
+        "totalQs": 90,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4"
+        ]
+      },
+      "SSC-SUB-26-CGL-ENGLISH-SENTENCE-IMPROVEMENT": {
+        "subject": "English",
+        "year": "2026",
+        "group": "Sentence Improvement",
+        "subtopic": "Sentence Improvement",
+        "totalQs": 81,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4"
+        ]
+      },
+      "SSC-SUB-26-CGL-ENGLISH-ACTIVE-PASSIVE-VOICE": {
+        "subject": "English",
+        "year": "2026",
+        "group": "Active Passive Voice",
+        "subtopic": "Active Passive Voice",
+        "totalQs": 86,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4"
+        ]
+      },
+      "SSC-SUB-26-CGL-ENGLISH-DIRECT-INDIRECT-NARRATION": {
+        "subject": "English",
+        "year": "2026",
+        "group": "Direct Indirect (Narration)",
+        "subtopic": "Direct Indirect (Narration)",
+        "totalQs": 92,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4"
+        ]
+      },
+      "SSC-SUB-26-CGL-ENGLISH-PARA-JUMBLES-PQRS": {
+        "subject": "English",
+        "year": "2026",
+        "group": "Para Jumbles (PQRS)",
+        "subtopic": "Para Jumbles (PQRS)",
+        "totalQs": 172,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6",
+          "PART-7"
+        ]
+      },
+      "SSC-SUB-26-CGL-ENGLISH-CLOZE-TEST": {
+        "subject": "English",
+        "year": "2026",
+        "group": "Cloze Test",
+        "subtopic": "Cloze Test",
+        "totalQs": 140,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5",
+          "PART-6"
+        ]
+      },
+      "SSC-SUB-26-CGL-ENGLISH-PASSAGE": {
+        "subject": "English",
+        "year": "2026",
+        "group": "Passage",
+        "subtopic": "Passage",
+        "totalQs": 125,
+        "parts": [
+          "PART-1",
+          "PART-2",
+          "PART-3",
+          "PART-4",
+          "PART-5"
+        ]
       }
     }
   },
@@ -18727,5 +22783,6 @@
       "mocks": {},
       "chapters": {}
     }
-  }
+  },
+  "allSubjectsEnabled": false
 }

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mmh-rrb-cache-v4';
+const CACHE_NAME = 'mmh-rrb-cache-v5';
 const RUNTIME_ASSET_CACHE = 'mmh-runtime-assets-v1';
 const CORE_SHELL = [
   './',
@@ -15,8 +15,9 @@ const CORE_SHELL = [
 
 function isTrustedCdnAsset(url) {
   if (url.origin === 'https://cdn.jsdelivr.net' && url.pathname.startsWith('/npm/mathjax@3/')) return true;
-  if (url.origin === 'https://raw.githubusercontent.com' && url.pathname.startsWith('/mockmatrixhub/mmhimg/')) return true;
-  if (url.origin === 'https://res.cloudinary.com' && url.pathname.startsWith('/mc6kb3uo/')) return true;
+  if (url.origin === 'https://raw.githubusercontent.com' && url.pathname.startsWith('/mockmatrixhub/')) return true;
+  if (url.origin === 'https://res.cloudinary.com') return true;
+  if (url.origin === 'https://cdn.testbook.com') return true;
   return false;
 }
 

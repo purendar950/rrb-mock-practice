@@ -364,6 +364,8 @@ def build_ssc_chapterwise(cache_dir: str, out_dir: str, manifest: dict) -> dict:
                             vq["oi"] = rec["option_images"]
                         if rec.get("question_image"):
                             vq["qi"] = rec["question_image"]
+                        if rec.get("solution_image"):
+                            vq["si"] = rec["solution_image"]
                         if rec.get("question_table"):
                             vq["qt"] = rec["question_table"]
                         viewer_data[subj]["qbank"][qid] = vq
