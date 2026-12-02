@@ -1,0 +1,99 @@
+{
+  "source": "https://mockmatrixhub.in/",
+  "scope": "SSC complete GK + Computer Knowledge — Exam-wise (7 exams) & Chapter-wise (ssc-sub 2025/2026 + exam-ssc-sub 2026)",
+  "fetch_errors": 0,
+  "combined_unique_question_count": 13684,
+  "examwise": {
+    "exam_count": 7,
+    "mock_count": 381,
+    "mocks_catalog_total": 385,
+    "question_count": 9895,
+    "unique_question_count": 9895,
+    "skipped_none_in_mts": 1,
+    "by_exam": {
+      "cgl": {
+        "mocks_total": 142,
+        "mocks_with_data": 142,
+        "GK": 3550,
+        "Computer": 160
+      },
+      "chsl": {
+        "mocks_total": 51,
+        "mocks_with_data": 51,
+        "GK": 1270,
+        "Computer": 15
+      },
+      "gd": {
+        "mocks_total": 60,
+        "mocks_with_data": 60,
+        "GK": 1200,
+        "Computer": 0
+      },
+      "selection-post": {
+        "mocks_total": 56,
+        "mocks_with_data": 56,
+        "GK": 1400,
+        "Computer": 0
+      },
+      "mts": {
+        "mocks_total": 36,
+        "mocks_with_data": 36,
+        "GK": 900,
+        "Computer": 0
+      },
+      "steno": {
+        "mocks_total": 20,
+        "mocks_with_data": 20,
+        "GK": 1000,
+        "Computer": 0
+      },
+      "cpo": {
+        "mocks_total": 20,
+        "mocks_with_data": 16,
+        "GK": 400,
+        "Computer": 0
+      }
+    }
+  },
+  "chapterwise": {
+    "quiz_count": 635,
+    "total_rows": 15622,
+    "unique_question_count": 11849,
+    "unique_by_subject": {
+      "Computer": 645,
+      "GK": 11204
+    },
+    "breakdown": {
+      "Computer_2025_ssc-sub_all": {
+        "quizzes": 8,
+        "total_rows": 645,
+        "unique_questions": 645
+      },
+      "GK_2025_ssc-sub_all": {
+        "quizzes": 142,
+        "total_rows": 8650,
+        "unique_questions": 8649
+      },
+      "GK_2026_exam-ssc-sub_cgl": {
+        "quizzes": 136,
+        "total_rows": 2650,
+        "unique_questions": 1325
+      },
+      "GK_2026_exam-ssc-sub_selection-post": {
+        "quizzes": 109,
+        "total_rows": 1350,
+        "unique_questions": 675
+      },
+      "GK_2026_exam-ssc-sub_steno": {
+        "quizzes": 117,
+        "total_rows": 1100,
+        "unique_questions": 550
+      },
+      "GK_2026_ssc-sub_all": {
+        "quizzes": 123,
+        "total_rows": 1227,
+        "unique_questions": 1224
+      }
+    }
+  }
+}

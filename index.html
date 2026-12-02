@@ -6,11 +6,11 @@
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="RRB PYQ CBT">
+<meta name="apple-mobile-web-app-title" content="PYQ Hub CBT">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<title>Railway GK &amp; Science — EDIQUITY &amp; TCS Test Engines | Mock Matrix Hub</title>
+<title>Railway &amp; SSC GK, Science &amp; Computer — EDIQUITY &amp; TCS Test Engines | Mock Matrix Hub</title>
 <script>
   window.MathJax = { tex: { inlineMath: [['\\(','\\)'], ['$', '$']] }, svg: { fontCache: 'none' } };
 </script>
@@ -99,6 +99,11 @@
   .row-card .badge{font-size:10px;font-weight:800;border-radius:6px;padding:2px 7px;flex:0 0 auto}
   .badge-gk{background:var(--gk-soft);color:var(--gk)}
   .badge-sci{background:var(--sci-soft);color:var(--sci)}
+  .badge-comp{background:#fef3c7;color:#b45309}
+  body.dark .badge-comp{background:#422006;color:#fbbf24}
+  .board-bar{display:inline-flex;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:3px;gap:3px;margin-bottom:12px;box-shadow:var(--shadow)}
+  .board-bar button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:800;padding:7px 14px;border-radius:9px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background .15s,color .15s}
+  .board-bar button.active{background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff;box-shadow:0 2px 8px rgba(37,99,235,.25)}
   .badge-free{background:var(--ok-bg);color:var(--ok)}
   .badge-paid{background:var(--badge-soon);color:var(--badge-soon-txt)}
   .badge-resume{background:#dbeafe;color:#1d4ed8}
@@ -469,16 +474,169 @@
 <script>
 (function(){
   const root = document.getElementById('root');
+  const BOARD_KEY = 'mmh_active_board';
+  let activeBoard = 'rrb';
   let lang = 'en';
   let savedIface = 'ediquity';
   let savedMode = 'cbt';
   try {
+    if (localStorage.getItem(BOARD_KEY) === 'ssc') activeBoard = 'ssc';
     const sl = localStorage.getItem('mmh_rrb_lang');
     if (sl === 'en' || sl === 'hi' || sl === 'both') lang = sl;
     if (localStorage.getItem('mmh_rrb_theme') === 'dark') document.body.classList.add('dark');
     if (localStorage.getItem('mmh_test_interface') === 'tcs') savedIface = 'tcs';
     if (localStorage.getItem('mmh_rrb_test_mode') === 'practice') savedMode = 'practice';
   } catch (e) {}
+
+  const BOARDS = {
+    rrb: {
+      id: 'rrb',
+      label: 'Railway (RRB)',
+      short: 'RRB',
+      emoji: '🚂',
+      title: 'Railway GK & Science · Dual Engine',
+      sub: 'EDIQUITY & TCS CBT Engines · 7 RRB Exams + Chapter-wise (EN / HI)',
+      aiTutor: 'Railway RRB (NTPC / Group D / ALP / JE / Technician) GK & Science exam tutor',
+      aiExamShort: 'Railway RRB',
+      examsDesc: '7 active Railway exams · 12,603 Qs (GK + dedicated Science)',
+      chDesc: 'GK (6,359 Qs) & Science (3,494 Qs) · 2024 & 2025',
+      mgHeading: 'Merged Topics (2024+25)',
+      mgDesc: 'Same topic combined in one test · GK + Science (9,853 Qs)',
+      searchHeading: '12,603 Unique RRB PYQs',
+      searchPh: 'Article 356, Ohm, मुगल…',
+      chSearchPh: 'Physics, Polity, Biology, Static GK…',
+      mgSearchPh: 'Indus Valley, Polity, Cell, Static GK…',
+      examHeading: 'Select Railway Exam',
+      chYears: ['2025', '2024'],
+      chFolders: [],
+      secSb: 'Science',
+      secSbLabel: 'Science',
+      secSbBadge: 'Science',
+      secSbBadgeCls: 'badge-sci',
+      secSbEmoji: '🔬',
+      examGlobal: 'MMH_EXAMWISE',
+      examFile: 'data-examwise.js',
+      chBanks: [
+        { sb: 'GK', label: 'General Knowledge (GK)', short: 'GK', file: 'data-chapter-gk.js', globalKey: 'MMH_CHAPTER_GK' },
+        { sb: 'Science', label: 'Science', short: 'Science', file: 'data-chapter-sci.js', globalKey: 'MMH_CHAPTER_SCI' },
+      ],
+      offlineGroupLabel: 'Railway Pack (~71 MB · 12,603 Qs)',
+      offlineBundles: [
+        { file: 'data-examwise.js', label: 'Railway Exam-wise Question Bank (~38 MB)' },
+        { file: 'data-chapter-gk.js', label: 'Railway Chapter-wise GK Bank (~22 MB)' },
+        { file: 'data-chapter-sci.js', label: 'Railway Chapter-wise Science Bank (~11 MB)' },
+      ],
+      exams: [
+        { eid: 'ntpc-ug', name: 'RRB NTPC UG', sub: 'GK section intact (3,620 Qs)', icon: '🚆', badge: '90 mocks' },
+        { eid: 'ntpcg', name: 'RRB NTPC Graduate Level', sub: 'GK / General Awareness intact (2,990 Qs)', icon: '🎓', badge: '74 mocks' },
+        { eid: 'group-d', name: 'RRB Group D', sub: 'Dedicated GK (960) + Science (1,200) sections', icon: '👥', badge: '48 mocks' },
+        { eid: 'rrb-technician-gr3', name: 'RRB Technician Grade III', sub: 'Dedicated GK (420) + Science (1,680) sections', icon: '⚙️', badge: '42 mocks' },
+        { eid: 'alp', name: 'RRB ALP', sub: 'GA & Science intact (628 Qs)', icon: '🛠️', badge: '34 mocks' },
+        { eid: 'rrb-je', name: 'RRB JE', sub: 'Dedicated GK (344) + Science (691) sections', icon: '📐', badge: '23 mocks' },
+        { eid: 'rrb-technician-gr1', name: 'RRB Technician Grade I', sub: 'Dedicated GK section (70 Qs)', icon: '📡', badge: '7 mocks' },
+        { eid: 'rrb-section-controller', name: 'RRB Section Controller', sub: '8 mocks · Math, Reasoning & English only', icon: '🚦', badge: '0 GK/Sci', locked: true },
+      ],
+    },
+    ssc: {
+      id: 'ssc',
+      label: 'SSC (CGL / CHSL / GD)',
+      short: 'SSC',
+      emoji: '🏛️',
+      title: 'SSC GK & Computer · Dual Engine',
+      sub: 'EDIQUITY & TCS CBT Engines · 7 SSC Exams + Chapter-wise (EN / HI)',
+      aiTutor: 'SSC (CGL / CHSL / MTS / CPO / Steno / Selection Post / GD) GK & Computer exam tutor',
+      aiExamShort: 'SSC',
+      examsDesc: '7 SSC exams · 381 mocks · 9,895 Qs (GK + Computer)',
+      chDesc: 'GK (11,204 Qs) & Computer (645 Qs) · 2025 & 2026 Folders',
+      mgHeading: 'Merged Topics (2025+26)',
+      mgDesc: 'Deduplicated 2025 + CGL/Phase/Steno 2026 topics (11,849 Qs)',
+      searchHeading: '13,684 Unique SSC PYQs',
+      searchPh: 'Article 356, MS Excel, Ashoka, Ctrl+…',
+      chSearchPh: 'Static GK, Polity, MS Excel, Modern History…',
+      mgSearchPh: 'Census, Indus Valley, Networking, Folk Dances…',
+      examHeading: 'Select SSC Exam',
+      chYears: ['2026', '2025'],
+      chFolders: [
+        { id: '', label: 'All Folders (Combined + 2026 Exams)' },
+        { id: 'ssc-sub', label: 'All SSC Combined (ssc-sub 2025+26)' },
+        { id: 'cgl', label: 'SSC CGL 2026 Folder (136 sets)' },
+        { id: 'selection-post', label: 'SSC Phase 2026 Folder (109 sets)' },
+        { id: 'steno', label: 'SSC Steno 2026 Folder (117 sets)' },
+      ],
+      secSb: 'Computer',
+      secSbLabel: 'Computer',
+      secSbBadge: 'Computer',
+      secSbBadgeCls: 'badge-comp',
+      secSbEmoji: '💻',
+      examGlobal: 'MMH_SSC_EXAMWISE',
+      examFile: 'data-ssc-examwise.js',
+      chBanks: [
+        { sb: 'GK', label: 'General Awareness (GK)', short: 'GK', file: 'data-ssc-chapter-gk.js', globalKey: 'MMH_SSC_CHAPTER_GK' },
+        { sb: 'Computer', label: 'Computer Knowledge', short: 'Computer', file: 'data-ssc-chapter-comp.js', globalKey: 'MMH_SSC_CHAPTER_COMP' },
+      ],
+      offlineGroupLabel: 'SSC Pack (~73 MB · 13,684 Qs)',
+      offlineBundles: [
+        { file: 'data-ssc-examwise.js', label: 'SSC Exam-wise Question Bank (~33 MB)' },
+        { file: 'data-ssc-chapter-gk.js', label: 'SSC Chapter-wise GK Bank (~38 MB)' },
+        { file: 'data-ssc-chapter-comp.js', label: 'SSC Chapter-wise Computer Bank (~2 MB)' },
+      ],
+      exams: [
+        { eid: 'cgl', name: 'SSC CGL', sub: 'Tier 1 GK (3,350) + Tier 2 GK (200) & Computer (160)', icon: '🎓', badge: '142 mocks' },
+        { eid: 'gd', name: 'SSC GD Constable', sub: 'GK section intact (1,200 Qs)', icon: '🛡️', badge: '60 mocks' },
+        { eid: 'selection-post', name: 'SSC Selection Post', sub: 'Phase 13 & 14 · Matric / HSL / Grad GK (1,400 Qs)', icon: '🪪', badge: '56 mocks' },
+        { eid: 'chsl', name: 'SSC CHSL', sub: 'Tier 1 GA (1,250) + Tier 2 GA (20) & Computer (15)', icon: '📓', badge: '51 mocks' },
+        { eid: 'mts', name: 'SSC MTS', sub: 'GK extracted cleanly from English+GK (900 Qs)', icon: '💼', badge: '36 mocks' },
+        { eid: 'steno', name: 'SSC Stenographer', sub: 'General Awareness intact (50 Qs/mock · 1,000 Qs)', icon: '⌨️', badge: '20 mocks' },
+        { eid: 'cpo', name: 'SSC CPO', sub: 'Tier 1 GA (400 Qs · Tier 2 is English only)', icon: '🚓', badge: '16 mocks' },
+      ],
+    },
+  };
+  const boardCfg = (b = activeBoard) => BOARDS[b] || BOARDS.rrb;
+  const SSC_EXAM_ID_SET = new Set(BOARDS.ssc.exams.map(e => e.eid));
+  function sbBadgeCls(sb) {
+    if (sb === 'Science') return 'badge-sci';
+    if (sb === 'Computer') return 'badge-comp';
+    return 'badge-gk';
+  }
+  function sbEmoji(sb) {
+    if (sb === 'Science') return '🔬';
+    if (sb === 'Computer') return '💻';
+    return '📖';
+  }
+  function boardForTestDesc(td) {
+    if (!td) return activeBoard;
+    if (td.board && BOARDS[td.board]) return td.board;
+    if (td.eid && SSC_EXAM_ID_SET.has(td.eid)) return 'ssc';
+    if (td.mockId && /^(CGL|CHSL|MTS|CPO|STENO|SELECTION-POST|GD)-/i.test(td.mockId)) return 'ssc';
+    if (td.qzId && /^SSC-/i.test(td.qzId)) return 'ssc';
+    if (td.sb === 'Computer') return 'ssc';
+    if (td.sb === 'Science') return 'rrb';
+    return activeBoard;
+  }
+  function boardForAttKey(ak, s) {
+    if (s && s.td) return boardForTestDesc(s.td);
+    if (!ak) return activeBoard;
+    if (ak.startsWith('merged:ssc:')) return 'ssc';
+    if (ak.startsWith('mock:')) {
+      const m = ak.slice(5);
+      return /^(CGL|CHSL|MTS|CPO|STENO|SELECTION-POST|GD)-/i.test(m) ? 'ssc' : 'rrb';
+    }
+    if (ak.startsWith('ch:')) return /^ch:SSC-/i.test(ak) ? 'ssc' : 'rrb';
+    if (ak.startsWith('topic:')) {
+      const eid = ak.slice(6).split(':')[0];
+      return SSC_EXAM_ID_SET.has(eid) ? 'ssc' : 'rrb';
+    }
+    return activeBoard;
+  }
+  function detectQuestionBoard(q) {
+    if (q && q._board && BOARDS[q._board]) return q._board;
+    if (q && q.sb === 'Computer') return 'ssc';
+    if (q && q.sb === 'Science') return 'rrb';
+    const raw = (q && (q.q || q.qh)) || '';
+    if (/\[SSC[^\]]*\]/i.test(raw)) return 'ssc';
+    if (/\[(?:RRB|RPF)[^\]]*\]/i.test(raw)) return 'rrb';
+    return activeBoard;
+  }
 
   let savedIds = new Set();
   let flaggedIds = new Set();
@@ -532,7 +690,7 @@
   let curNavObj = null;
   function saveNav(obj) {
     if (!obj) return;
-    curNavObj = { ...obj, ts: Date.now() };
+    curNavObj = { board: activeBoard, ...obj, ts: Date.now() };
     try {
       const json = JSON.stringify(curNavObj);
       try { sessionStorage.setItem(NAV_KEY, json); } catch (_) {}
@@ -556,7 +714,7 @@
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v1';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v2';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -1039,13 +1197,14 @@
     }).join('\n');
     const ansLabel = optLabels[q.a] || String((q.a ?? 0) + 1);
     const ansText = stripHtmlPlain(lang === 'hi' ? ((q.oh && q.oh[q.a]) || (q.o && q.o[q.a])) : ((q.o && q.o[q.a]) || (q.oh && q.oh[q.a])));
+    const bCfg = boardCfg(detectQuestionBoard(q));
     const replyLang = lang === 'hi' ? 'Hindi (हिन्दी)' : (lang === 'both' ? 'simple English with key Hindi terms' : 'concise English');
     const sys = hintOnly
-      ? `You are a helpful Railway RRB GK & Science exam tutor. Always answer in ${replyLang}. NEVER reveal or hint which option letter or text is correct; only explain background concepts cleanly with '-' bullets, straight quotes, and no decorative ASCII art.`
-      : `You are a concise Railway RRB (NTPC / Group D / ALP / JE / Technician) GK & Science exam tutor. Always answer in ${replyLang}. Use crisp '-' bullet points, **bold** keywords, straight quotes, and clean formatting without decorative symbols.`;
+      ? `You are a helpful ${bCfg.aiExamShort} exam tutor. Always answer in ${replyLang}. NEVER reveal or hint which option letter or text is correct; only explain background concepts cleanly with '-' bullets, straight quotes, and no decorative ASCII art.`
+      : `You are a concise ${bCfg.aiTutor}. Always answer in ${replyLang}. Use crisp '-' bullet points, **bold** keywords, straight quotes, and clean formatting without decorative symbols.`;
     const contextBlock = hintOnly
-      ? `Topic: ${q.tp || q.sb || 'Railway GK & Science'}\nQuestion: ${stem}\nOptions:\n${opts}`
-      : `Topic: ${q.tp || q.sb || 'Railway GK & Science'}\nQuestion: ${stem}\nOptions:\n${opts}\nCorrect Answer: ${ansLabel}) ${ansText}`;
+      ? `Topic: ${q.tp || q.sb || bCfg.aiExamShort}\nQuestion: ${stem}\nOptions:\n${opts}`
+      : `Topic: ${q.tp || q.sb || bCfg.aiExamShort}\nQuestion: ${stem}\nOptions:\n${opts}\nCorrect Answer: ${ansLabel}) ${ansText}`;
     const user = `${contextBlock}\n\nRequest: ${taskText}`;
     return {
       sys,
@@ -1053,7 +1212,7 @@
       ansLine: `${ansLabel}) ${ansText}`,
       contextBlock,
       messages: [{ role: 'system', content: sys }, { role: 'user', content: user }],
-      externalPrompt: `${user}\n\n(Answer concisely in ${replyLang} for Railway RRB exam prep.)`,
+      externalPrompt: `${user}\n\n(Answer concisely in ${replyLang} for ${bCfg.aiExamShort} exam prep.)`,
     };
   }
   function fmtAiMarkdown(raw) {
@@ -1414,14 +1573,18 @@
     document.addEventListener('keydown', onEsc);
     ov.onclick = e => { if (e.target === ov) closePop(); };
 
+    const aiExam = boardCfg(detectQuestionBoard(q)).aiExamShort;
+    const defaultExplainPrompt = `Explain why the answer is right and give 4 key ${aiExam} PYQ facts on this topic.`;
+    const keyFactsPrompt = `Explain clearly why the answer is right, give 4 important ${aiExam} PYQ facts on this topic, and a quick memory trick.`;
+
     function renderPop(errTxt) {
-      const info = buildAiQuestionPrompt(q, 'Explain why the answer is right and give 4 key Railway PYQ facts on this topic.', hintOnly);
+      const info = buildAiQuestionPrompt(q, defaultExplainPrompt, hintOnly);
       const ansChip = canShowAns
         ? `<div class="ai-pop-ans">✓ Answer: ${esc(info.ansLine)}</div>`
         : `<div class="ai-pop-ans hint">${mode === 'cbt' ? '⏱ CBT Active — Answer hidden so your score stays honest' : '💡 Hint Mode — Pick an option or reveal AI solution'}</div>`;
       const pillsHtml = canShowAns
-        ? `<button type="button" class="ai-pill-btn" data-aiq="Explain clearly why the answer is right, give 4 important Railway PYQ facts on this topic, and a quick memory trick.">✨ Key Facts &amp; Tricks</button>
-           <button type="button" class="ai-pill-btn" data-aiq="Give 3 similar Railway exam one-liner practice questions &amp; answers from this topic.">❓ Related PYQs</button>
+        ? `<button type="button" class="ai-pill-btn" data-aiq="${esc(keyFactsPrompt)}">✨ Key Facts &amp; Tricks</button>
+           <button type="button" class="ai-pill-btn" data-aiq="Give 3 similar ${esc(aiExam)} exam one-liner practice questions &amp; answers from this topic.">❓ Related PYQs</button>
            <button type="button" class="ai-pill-btn" data-aiq="Explain why the other 3 options are incorrect or what they refer to.">🆚 Why Others Wrong?</button>
            <button type="button" class="ai-pill-btn" data-aiq="Explain this concept simply in Hindi + key English terms for fast revision.">🇮🇳 Simple Hindi</button>`
         : `<button type="button" class="ai-pill-btn" data-aiq="Give a background concept clue without naming or hinting at which option (A/B/C/D) is correct.">💡 Concept Hint (No Answer)</button>
@@ -1511,7 +1674,7 @@
           if (onReveal) onReveal();
           renderPop();
           if (!(aiSessionCache.get(keyFor()) || []).length) {
-            runQuery('✨ Key Facts & Tricks', 'Explain clearly why the answer is right, give 4 important Railway PYQ facts on this topic, and a quick memory trick.');
+            runQuery('✨ Key Facts & Tricks', keyFactsPrompt);
           }
         };
       }
@@ -1564,7 +1727,7 @@
 
     renderPop();
     if (canShowAns && !(aiSessionCache.get(keyFor()) || []).length) {
-      runQuery('✨ Key Facts & Tricks', 'Explain clearly why the answer is right, give 4 important Railway PYQ facts on this topic, and a quick memory trick.');
+      runQuery('✨ Key Facts & Tricks', keyFactsPrompt);
     }
   }
 
@@ -1612,7 +1775,7 @@
 
   function splitExamTag(raw) {
     const s = String(raw || '');
-    const m = s.match(/(\s*(?:<br\s*\/?>)?\s*\[(?:RRB|RPF|SSC)[^\]]+\]\s*)$/i);
+    const m = s.match(/(\s*(?:<br\s*\/?>)?\s*\[(?:RRB|RPF|SSC|Delhi\s+Police)[^\]]+\]\s*)$/i);
     if (!m) return { body: s, tag: '' };
     return { body: s.slice(0, m.index), tag: m[1].replace(/<br\s*\/?>/gi, '').replace(/^[\s\[]+|[\s\]]+$/g, '') };
   }
@@ -1633,33 +1796,55 @@
   }
 
   const loadedScripts = {};
+  const globalCorpusCache = { rrb: null, ssc: null, both: null };
   function loadScript(file, checkFn) {
     if (checkFn()) return Promise.resolve();
     if (loadedScripts[file]) return loadedScripts[file];
     loadedScripts[file] = new Promise((res, rej) => {
       const s = document.createElement('script'); s.src = file;
-      s.onload = () => res(); s.onerror = () => rej(new Error('Could not load ' + file));
+      s.onload = () => { globalCorpusCache.rrb = globalCorpusCache.ssc = globalCorpusCache.both = null; res(); };
+      s.onerror = () => rej(new Error('Could not load ' + file));
       document.body.appendChild(s);
     });
     return loadedScripts[file];
   }
-  const ensureExamwise = () => loadScript('data-examwise.js', () => Array.isArray(window.MMH_EXAMWISE));
-  const ensureChapters = () => Promise.all([
-    loadScript('data-chapter-gk.js', () => !!window.MMH_CHAPTER_GK),
-    loadScript('data-chapter-sci.js', () => !!window.MMH_CHAPTER_SCI),
-  ]);
-  const ensureAllBanks = () => Promise.all([ensureExamwise(), ensureChapters()]);
+  const ensureExamwise = (b = activeBoard) => {
+    const c = boardCfg(b);
+    return loadScript(c.examFile, () => Array.isArray(window[c.examGlobal]));
+  };
+  const ensureChapters = (b = activeBoard) => {
+    const c = boardCfg(b);
+    return Promise.all(c.chBanks.map(bk => loadScript(bk.file, () => !!window[bk.globalKey])));
+  };
+  const ensureAllBanks = (b = activeBoard) => {
+    if (b === 'both') return Promise.all([ensureExamwise('rrb'), ensureChapters('rrb'), ensureExamwise('ssc'), ensureChapters('ssc')]);
+    return Promise.all([ensureExamwise(b), ensureChapters(b)]);
+  };
+  async function ensureUsedBoards() {
+    const need = new Set([activeBoard]);
+    const idx = getAttemptIdx();
+    for (const [ak, s] of Object.entries(idx)) need.add(boardForAttKey(ak, s));
+    await Promise.all(Array.from(need).map(b => ensureAllBanks(b)));
+    // Also check if any bookmarked/mistaken QID is missing and try loading the other board
+    const corp = getGlobalCorpus('both');
+    const missingBm = Array.from(savedIds).some(id => !corp.byQid.has(id));
+    const missingMs = Object.keys(getMistakeMap()).some(id => !corp.byQid.has(id));
+    if (missingBm || missingMs) {
+      await ensureAllBanks('both');
+    }
+  }
 
   const stripTagsFast = raw => String(raw || '').replace(/<[^>]+>/g, ' ').toLowerCase();
-  let globalCorpusCache = null;
-  function getGlobalCorpus() {
-    if (globalCorpusCache) return globalCorpusCache;
+  function getGlobalCorpus(scope = activeBoard) {
+    const key = (scope === 'both' || scope === 'ssc' || scope === 'rrb') ? scope : activeBoard;
+    if (globalCorpusCache[key]) return globalCorpusCache[key];
     const byQid = new Map();
-    const addQ = (id, q, srcKind, ctxLabel) => {
+    const addQ = (id, q, srcKind, ctxLabel, qBoard) => {
       if (!id || !q) return;
       const existing = byQid.get(id);
       if (existing) {
         existing._srcs.add(srcKind);
+        if (qBoard) existing._boards.add(qBoard);
         if (ctxLabel && !existing._ctxs.includes(ctxLabel) && existing._ctxs.length < 3) existing._ctxs.push(ctxLabel);
         return;
       }
@@ -1667,6 +1852,8 @@
       const item = {
         ...q,
         qid: id,
+        _board: qBoard,
+        _boards: new Set([qBoard]),
         __ctx: ctxLabel || q.__ctx || '',
         _srcs: new Set([srcKind]),
         _ctxs: ctxLabel ? [ctxLabel] : [],
@@ -1674,24 +1861,30 @@
       };
       byQid.set(id, item);
     };
-    if (Array.isArray(window.MMH_EXAMWISE)) {
-      for (const m of window.MMH_EXAMWISE) {
-        const exName = (EXAMS_ORDER.find(e => e.eid === m.eid) || {}).name || m.eid;
-        for (const q of m.qs) addQ(q.qid, q, 'exam', `${exName} · ${m.y}`);
+    const boardsToScan = key === 'both' ? ['rrb', 'ssc'] : [key];
+    for (const bId of boardsToScan) {
+      const bCfg = boardCfg(bId);
+      const ew = window[bCfg.examGlobal];
+      if (Array.isArray(ew)) {
+        for (const m of ew) {
+          const exName = (bCfg.exams.find(e => e.eid === m.eid) || {}).name || m.eid;
+          for (const q of m.qs) addQ(q.qid, q, 'exam', `${exName} · ${m.y}`, bId);
+        }
+      }
+      for (const bk of bCfg.chBanks) {
+        const bank = window[bk.globalKey];
+        if (!bank || !bank.qbank) continue;
+        for (const [qid, q] of Object.entries(bank.qbank)) {
+          addQ(qid, { ...q, sb: q.sb || bk.sb }, 'ch', `${bCfg.short} Chapter PYQ · ${q.sb || bk.sb}`, bId);
+        }
       }
     }
-    for (const [defSb, bank] of [['GK', window.MMH_CHAPTER_GK], ['Science', window.MMH_CHAPTER_SCI]]) {
-      if (!bank || !bank.qbank) continue;
-      for (const [qid, q] of Object.entries(bank.qbank)) {
-        addQ(qid, { ...q, sb: q.sb || defSb }, 'ch', `Chapter PYQ · ${q.sb || defSb}`);
-      }
-    }
-    globalCorpusCache = { byQid, list: Array.from(byQid.values()) };
-    return globalCorpusCache;
+    globalCorpusCache[key] = { byQid, list: Array.from(byQid.values()) };
+    return globalCorpusCache[key];
   }
 
-  function runGlobalSearch(qStr, subjFilter, srcFilter) {
-    const corpus = getGlobalCorpus();
+  function runGlobalSearch(qStr, subjFilter, srcFilter, boardScope = activeBoard) {
+    const corpus = getGlobalCorpus(boardScope);
     const terms = String(qStr || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
     const out = [];
     for (const item of corpus.list) {
@@ -1713,14 +1906,18 @@
     if (attKey === 'rev:saved') return { kind: 'saved' };
     if (attKey.startsWith('rev:mistakes:')) return { kind: 'mistakes', cat: attKey.slice('rev:mistakes:'.length) };
     if (attKey.startsWith('rev:htopic:')) return { kind: 'htopic', cat: attKey.slice('rev:htopic:'.length) };
-    if (attKey.startsWith('merged:')) return { kind: 'merged', key: attKey.slice('merged:'.length) };
+    if (attKey.startsWith('merged:ssc:')) return { kind: 'merged', board: 'ssc', key: attKey.slice('merged:ssc:'.length) };
+    if (attKey.startsWith('merged:')) return { kind: 'merged', board: 'rrb', key: attKey.slice('merged:'.length) };
     if (attKey.startsWith('mock:')) {
       const rest = attKey.slice(5);
       const sep = rest.lastIndexOf(':');
       const mockId = sep >= 0 ? rest.slice(0, sep) : rest;
       const subjRaw = sep >= 0 ? rest.slice(sep + 1) : 'all';
-      const m = Array.isArray(window.MMH_EXAMWISE) ? window.MMH_EXAMWISE.find(x => x.z === mockId) : null;
-      if (m) return { kind: 'mock', eid: m.eid, mockId: m.z, subj: subjRaw === 'all' ? '' : subjRaw };
+      for (const bId of [activeBoard, activeBoard === 'ssc' ? 'rrb' : 'ssc']) {
+        const ew = window[boardCfg(bId).examGlobal];
+        const m = Array.isArray(ew) ? ew.find(x => x.z === mockId) : null;
+        if (m) return { kind: 'mock', board: bId, eid: m.eid, mockId: m.z, subj: subjRaw === 'all' ? '' : subjRaw };
+      }
     }
     if (attKey.startsWith('topic:')) {
       const p1 = attKey.indexOf(':', 6);
@@ -1730,7 +1927,8 @@
           const eid = attKey.slice(6, p1);
           const subjRaw = attKey.slice(p1 + 1, p2);
           const tp = attKey.slice(p2 + 1);
-          return { kind: 'topic', eid, subj: subjRaw === 'all' ? '' : subjRaw, year: '', tier: '', tp };
+          const bId = SSC_EXAM_ID_SET.has(eid) ? 'ssc' : 'rrb';
+          return { kind: 'topic', board: bId, eid, subj: subjRaw === 'all' ? '' : subjRaw, year: '', tier: '', tp };
         }
       }
     }
@@ -1739,9 +1937,12 @@
       const sep = rest.lastIndexOf(':');
       const qzId = sep >= 0 ? rest.slice(0, sep) : rest;
       const part = sep >= 0 ? rest.slice(sep + 1) : 'ALL';
-      for (const [sb, bank] of [['GK', window.MMH_CHAPTER_GK], ['Science', window.MMH_CHAPTER_SCI]]) {
-        const qz = bank && Array.isArray(bank.quizzes) ? bank.quizzes.find(x => x.id === qzId) : null;
-        if (qz) return { kind: 'ch', sb, c: qz.c, qzId, part };
+      for (const bId of [activeBoard, activeBoard === 'ssc' ? 'rrb' : 'ssc']) {
+        for (const bk of boardCfg(bId).chBanks) {
+          const bank = window[bk.globalKey];
+          const qz = bank && Array.isArray(bank.quizzes) ? bank.quizzes.find(x => x.id === qzId) : null;
+          if (qz) return { kind: 'ch', board: bId, sb: qz.sb || bk.sb, c: qz.c, qzId, part };
+        }
       }
     }
     return null;
@@ -1752,7 +1953,7 @@
     const perf = getPerfMap();
     const missing = Object.entries(idx).filter(([ak, s]) => s && (s.status === 'completed' || (s.answered || 0) > 0) && !perf[ak]);
     if (!missing.length) return;
-    await ensureAllBanks();
+    await ensureUsedBoards();
     for (const [ak, s] of missing) {
       const desc = testDescFromAttKey(ak, s);
       if (!desc) continue;
@@ -1772,20 +1973,23 @@
     }
   }
 
-  let activeMode = 'examwise', activeChSubj = 'GK', activeChYr = '', activeChQ = '', activeMergedSubj = 'GK', activeMergedChap = '', activeMergedQ = '', activeRevTab = 'overview', currentBrowseRender = null;
+  let activeMode = 'examwise', activeChSubj = 'GK', activeChYr = '', activeChFolder = '', activeChQ = '', activeMergedSubj = 'GK', activeMergedChap = '', activeMergedQ = '', activeRevTab = 'overview', currentBrowseRender = null;
   function saveHomeNav() {
-    saveNav({ v: 'home', activeMode, activeChSubj, activeChYr, activeChQ, activeMergedSubj, activeMergedChap, activeMergedQ, activeRevTab });
+    saveNav({ v: 'home', board: activeBoard, activeMode, activeChSubj, activeChYr, activeChFolder, activeChQ, activeMergedSubj, activeMergedChap, activeMergedQ, activeRevTab });
   }
-  const EXAMS_ORDER = [
-    { eid: 'ntpc-ug', name: 'RRB NTPC UG', sub: 'GK section intact (3,620 Qs)', icon: '🚆', badge: '90 mocks' },
-    { eid: 'ntpcg', name: 'RRB NTPC Graduate Level', sub: 'GK / General Awareness intact (2,990 Qs)', icon: '🎓', badge: '74 mocks' },
-    { eid: 'group-d', name: 'RRB Group D', sub: 'Dedicated GK (960) + Science (1,200) sections', icon: '👥', badge: '48 mocks' },
-    { eid: 'rrb-technician-gr3', name: 'RRB Technician Grade III', sub: 'Dedicated GK (420) + Science (1,680) sections', icon: '⚙️', badge: '42 mocks' },
-    { eid: 'alp', name: 'RRB ALP', sub: 'GA & Science intact (628 Qs)', icon: '🛠️', badge: '34 mocks' },
-    { eid: 'rrb-je', name: 'RRB JE', sub: 'Dedicated GK (344) + Science (691) sections', icon: '📐', badge: '23 mocks' },
-    { eid: 'rrb-technician-gr1', name: 'RRB Technician Grade I', sub: 'Dedicated GK section (70 Qs)', icon: '📡', badge: '7 mocks' },
-    { eid: 'rrb-section-controller', name: 'RRB Section Controller', sub: '8 mocks · Math, Reasoning & English only', icon: '🚦', badge: '0 GK/Sci', locked: true },
-  ];
+  function switchBoard(nextBoard) {
+    if (!BOARDS[nextBoard] || nextBoard === activeBoard) return;
+    activeBoard = nextBoard;
+    try { localStorage.setItem(BOARD_KEY, activeBoard); } catch (_) {}
+    activeChSubj = 'GK';
+    activeChYr = '';
+    activeChFolder = '';
+    activeChQ = '';
+    activeMergedSubj = 'GK';
+    activeMergedChap = '';
+    activeMergedQ = '';
+    renderHome();
+  }
 
   function setUiIface(iface) {
     document.documentElement.classList.toggle('ui-tcs', iface === 'tcs');
@@ -1794,12 +1998,13 @@
   function browseShell(innerHtml) {
     setUiIface('ediquity');
     document.body.classList.remove('pal-collapsed');
+    const b = boardCfg();
     root.innerHTML = `<div class="wrap">
       <header class="browse-hdr">
         <div class="logo">MMH</div>
         <div>
-          <h1>Railway GK &amp; Science · Dual Engine</h1>
-          <div class="sub">EDIQUITY &amp; TCS CBT Engines · Exam-wise + Chapter-wise (EN / HI)</div>
+          <h1>${esc(b.title)}</h1>
+          <div class="sub">${esc(b.sub)}</div>
         </div>
         <div class="hdr-actions">
           <div class="lang-seg" id="langSeg">
@@ -1840,9 +2045,14 @@
 
   function renderHome(init) {
     if (init && typeof init === 'object') {
+      if (init.board && BOARDS[init.board]) {
+        activeBoard = init.board;
+        try { localStorage.setItem(BOARD_KEY, activeBoard); } catch (_) {}
+      }
       if (init.activeMode) activeMode = init.activeMode;
       if (init.activeChSubj !== undefined) activeChSubj = init.activeChSubj;
       if (init.activeChYr !== undefined) activeChYr = init.activeChYr;
+      if (init.activeChFolder !== undefined) activeChFolder = init.activeChFolder;
       if (init.activeChQ !== undefined) activeChQ = init.activeChQ;
       if (init.activeMergedSubj !== undefined) activeMergedSubj = init.activeMergedSubj;
       if (init.activeMergedChap !== undefined) activeMergedChap = init.activeMergedChap;
@@ -1851,26 +2061,31 @@
     }
     currentBrowseRender = () => renderHome();
     saveHomeNav();
+    const b = boardCfg();
     const mistCnt = Object.keys(getMistakeMap()).length;
     const pausedCnt = Object.values(getAttemptIdx()).filter(a => a && a.status === 'in_progress').length;
     const revSub = `${savedIds.size} Saved · ${mistCnt} Mistakes${pausedCnt ? ` · ${pausedCnt} Paused` : ''}`;
     browseShell(`
+      <div class="board-bar" id="boardBar" role="tablist" aria-label="Select Exam Board">
+        <button type="button" data-board="rrb" class="${activeBoard==='rrb'?'active':''}">🚂 Railway (RRB)</button>
+        <button type="button" data-board="ssc" class="${activeBoard==='ssc'?'active':''}">🏛️ SSC (CGL · CHSL · GD)</button>
+      </div>
       <form class="gsearch-bar" id="homeSearchForm">
-        <input type="search" id="homeSearchInp" placeholder="🔍 Global Search across 12,603 unique GK &amp; Science Qs (Article 356, Ohm, मुगल…)">
+        <input type="search" id="homeSearchInp" placeholder="🔍 Global Search · ${esc(b.searchHeading)} (${esc(b.searchPh)})">
         <button type="submit" class="btn-blue">Search</button>
       </form>
       <div class="mode-tabs">
         <button class="mode-card ${activeMode==='examwise'?'active':''}" id="tabExamwise">
           <div class="ic">📝</div>
-          <div><h2>Exam-wise Mocks</h2><p>8 Railway exams · 12,603 Qs (GK + dedicated Science)</p></div>
+          <div><h2>Exam-wise Mocks</h2><p>${esc(b.examsDesc)}</p></div>
         </button>
         <button class="mode-card ${activeMode==='chapterwise'?'active':''}" id="tabChapterwise">
           <div class="ic">📚</div>
-          <div><h2>Chapter-wise PYQ</h2><p>GK (6,359 Qs) &amp; Science (3,494 Qs) · 2024 &amp; 2025</p></div>
+          <div><h2>Chapter-wise PYQ</h2><p>${esc(b.chDesc)}</p></div>
         </button>
         <button class="mode-card ${activeMode==='merged'?'active':''}" id="tabMerged">
           <div class="ic">🔗</div>
-          <div><h2>Merged Topics (2024+25)</h2><p>Same topic combined in one test · GK + Science (9,853 Qs)</p></div>
+          <div><h2>${esc(b.mgHeading)}</h2><p>${esc(b.mgDesc)}</p></div>
         </button>
         <button class="mode-card ${activeMode==='revision'?'active':''}" id="tabRevision">
           <div class="ic">🎯</div>
@@ -1879,10 +2094,14 @@
       </div>
       <div id="modeBody"></div>
     `);
+    document.getElementById('boardBar').onclick = e => {
+      const btn = e.target.closest('button[data-board]');
+      if (btn) switchBoard(btn.dataset.board);
+    };
     document.getElementById('homeSearchForm').onsubmit = e => {
       e.preventDefault();
       const qVal = (document.getElementById('homeSearchInp').value || '').trim();
-      openGlobalSearch({ q: qVal });
+      openGlobalSearch({ q: qVal, board: activeBoard });
     };
     document.getElementById('tabExamwise').onclick = () => { activeMode = 'examwise'; renderHome(); };
     document.getElementById('tabChapterwise').onclick = () => { activeMode = 'chapterwise'; renderHome(); };
@@ -1896,7 +2115,8 @@
 
   function renderExamwiseHome() {
     const body = document.getElementById('modeBody');
-    const cards = EXAMS_ORDER.map(ex => `
+    const b = boardCfg();
+    const cards = b.exams.map(ex => `
       <button class="exam ${ex.locked?'locked':''}" data-eid="${esc(ex.eid)}">
         <div class="ic">${ex.icon}</div>
         <div class="text">
@@ -1905,23 +2125,27 @@
         </div>
         <span class="chev">›</span>
       </button>`).join('');
-    body.innerHTML = `<div class="section-title">Select Railway Exam</div><div class="exams">${cards}</div>`;
-    body.querySelectorAll('.exam:not(.locked)').forEach(b => b.onclick = () => openExam(b.dataset.eid));
+    body.innerHTML = `<div class="section-title">${esc(b.examHeading)}</div><div class="exams">${cards}</div>`;
+    body.querySelectorAll('.exam:not(.locked)').forEach(el => el.onclick = () => openExam(el.dataset.eid, { board: activeBoard }));
   }
 
   async function openExam(eid, init) {
+    const board = (init && init.board && BOARDS[init.board]) ? init.board : (SSC_EXAM_ID_SET.has(eid) ? 'ssc' : activeBoard);
+    activeBoard = board;
+    const bCfg = boardCfg(board);
     let year = init?.year || '', subj = init?.subj || '', tier = init?.tier || '', topicMode = !!init?.topicMode, topicCat = init?.topicCat || '', searchQ = init?.q || '';
-    const saveExamNav = () => saveNav({ v: 'exam', eid, year, subj, tier, topicMode, topicCat, q: searchQ });
-    currentBrowseRender = () => openExam(eid, { year, subj, tier, topicMode, topicCat, q: searchQ });
+    const saveExamNav = () => saveNav({ v: 'exam', board, eid, year, subj, tier, topicMode, topicCat, q: searchQ });
+    currentBrowseRender = () => openExam(eid, { board, year, subj, tier, topicMode, topicCat, q: searchQ });
     saveExamNav();
     browseShell('<div class="panel loading">Loading exam-wise question bank…</div>');
-    try { await ensureExamwise(); } catch (e) {
-      document.getElementById('browseBody').innerHTML = `<div class="panel">Failed to load data-examwise.js: ${esc(e.message)}</div>`;
+    try { await ensureExamwise(board); } catch (e) {
+      document.getElementById('browseBody').innerHTML = `<div class="panel">Failed to load ${esc(bCfg.examFile)}: ${esc(e.message)}</div>`;
       return;
     }
-    const mocks = window.MMH_EXAMWISE.filter(m => m.eid === eid);
-    const meta = EXAMS_ORDER.find(x => x.eid === eid) || { name: eid };
-    const hasDedicatedSci = mocks.some(m => m.qs.some(x => x.sb === 'Science'));
+    const mocks = (window[bCfg.examGlobal] || []).filter(m => m.eid === eid);
+    const meta = bCfg.exams.find(x => x.eid === eid) || { name: eid };
+    const secSb = bCfg.secSb;
+    const hasDedicatedSec = mocks.some(m => m.qs.some(x => x.sb === secSb));
     const years = Array.from(new Set(mocks.map(m => m.y))).sort().reverse();
     const tiers = Array.from(new Set(mocks.map(m => m.tr)));
     const parseTopic = tp => {
@@ -1936,10 +2160,10 @@
       const chipHtml = (items, cur, attr, allLabel) =>
         `<button class="chip ${cur===''?'active':''}" data-${attr}="">${allLabel}</button>` +
         items.map(v => `<button class="chip ${cur===v?'active':''}" data-${attr}="${esc(v)}">${esc(v.toUpperCase())}</button>`).join('');
-      const subjChipsHtml = hasDedicatedSci
-        ? `<button class="chip ${subj===''?'active':''}" data-s="">GK + Science</button>
+      const subjChipsHtml = hasDedicatedSec
+        ? `<button class="chip ${subj===''?'active':''}" data-s="">GK + ${esc(secSb)}</button>
            <button class="chip ${subj==='GK'?'active':''}" data-s="GK">GK Section</button>
-           <button class="chip ${subj==='Science'?'active':''}" data-s="Science">Science Section</button>`
+           <button class="chip ${subj===secSb?'active':''}" data-s="${esc(secSb)}">${esc(secSb)} Section</button>`
         : `<button class="chip ${subj===''?'active':''}" data-s="">Full GK Section</button>`;
 
       document.getElementById('browseBody').innerHTML = `
@@ -1978,14 +2202,14 @@
         const q = searchQ.trim().toLowerCase();
         const filteredMocks = mocks.filter(m => (!year || m.y === year) && (!tier || m.tr === tier));
         const listEl = document.getElementById('exList');
-        const exBack = () => openExam(eid, { year, subj, tier, topicMode, topicCat, q: searchQ });
+        const exBack = () => openExam(eid, { board, year, subj, tier, topicMode, topicCat, q: searchQ });
         if (!topicMode) {
           const shown = filteredMocks.map(m => ({ m, qs: m.qs.filter(x => !subj || x.sb === subj) }))
             .filter(it => it.qs.length > 0 && (!q || it.m.t.toLowerCase().includes(q)))
             .sort((a, b) => b.m.y.localeCompare(a.m.y) || a.m.t.localeCompare(b.m.t));
           listEl.innerHTML = shown.length ? shown.map(({ m, qs }) => {
-            const gkC = qs.filter(x => x.sb === 'GK').length, scC = qs.filter(x => x.sb === 'Science').length;
-            const secSummary = hasDedicatedSci ? `GK ${gkC} · Science ${scC}` : `GK section (${gkC} Qs)`;
+            const gkC = qs.filter(x => x.sb === 'GK').length, secC = qs.filter(x => x.sb === secSb).length;
+            const secSummary = (hasDedicatedSec && secC > 0) ? `GK ${gkC} · ${secSb} ${secC}` : `GK section (${gkC} Qs)`;
             const ak = `mock:${m.z}:${subj || 'all'}`;
             const ab = attBadgeHtml(ak);
             return `<button class="row-card" data-mid="${esc(m.z)}">
@@ -1997,7 +2221,7 @@
             const found = shown.find(it => it.m.z === b.dataset.mid);
             if (found) {
               const ak = `mock:${found.m.z}:${subj || 'all'}`;
-              const td = { kind: 'mock', eid, mockId: found.m.z, subj, year, tier };
+              const td = { kind: 'mock', board, eid, mockId: found.m.z, subj, year, tier };
               promptStartTest(ak, found.m.z, found.m.t, found.qs.map(x => ({ ...x, __ctx: meta.name + ' · ' + found.m.y })), exBack, td);
             }
           });
@@ -2052,9 +2276,9 @@
               orderedTopics.push(t);
               const ak = `topic:${eid}:${subj || 'all'}:${t.tp}`;
               const ab = attBadgeHtml(ak);
-              const sbText = t.sbs.size > 1 ? 'GK + Science' : t.sb;
-              const sbBadge = t.sbs.size > 1 ? 'GK+Sci' : t.sb;
-              const badgeCls = (t.sb === 'Science' && t.sbs.size === 1) ? 'badge-sci' : 'badge-gk';
+              const sbText = t.sbs.size > 1 ? `GK + ${secSb}` : t.sb;
+              const sbBadge = t.sbs.size > 1 ? `GK+${bCfg.short === 'SSC' ? 'Comp' : 'Sci'}` : t.sb;
+              const badgeCls = t.sbs.size > 1 ? 'badge-gk' : sbBadgeCls(t.sb);
               htmlParts.push(`<button class="row-card" data-ti="${idx}">
                 <span class="txt"><h3>${esc(t.tp)}</h3><p>${esc(sbText)} · ${t.qs.length} questions</p></span>
                 ${ab || `<span class="badge ${badgeCls}">${esc(sbBadge)}</span>`}
@@ -2065,7 +2289,7 @@
           listEl.querySelectorAll('.row-card').forEach(b => b.onclick = () => {
             const t = orderedTopics[Number(b.dataset.ti)];
             if (t) {
-              const td = { kind: 'topic', eid, subj, year, tier, topicCat, tp: t.tp };
+              const td = { kind: 'topic', board, eid, subj, year, tier, topicCat, tp: t.tp };
               promptStartTest(`topic:${eid}:${subj || 'all'}:${t.tp}`, t.tp, `${meta.name} · ${t.tp}`, t.qs, exBack, td);
             }
           });
@@ -2076,27 +2300,37 @@
     draw();
   }
 
+  function matchChapterFolder(qz, folderFilter) {
+    if (!folderFilter) return true;
+    if (folderFilter === 'ssc-sub') return qz.src === 'ssc-sub';
+    return qz.ef === folderFilter;
+  }
+
   async function renderChapterwiseHome() {
     const body = document.getElementById('modeBody');
-    body.innerHTML = '<div class="panel loading">Loading chapter-wise GK &amp; Science banks…</div>';
-    try { await ensureChapters(); } catch (e) {
+    const board = activeBoard;
+    const bCfg = boardCfg(board);
+    body.innerHTML = `<div class="panel loading">Loading ${esc(bCfg.short)} chapter-wise banks…</div>`;
+    try { await ensureChapters(board); } catch (e) {
       body.innerHTML = `<div class="panel">Failed to load chapter bundles: ${esc(e.message)}</div>`;
       return;
     }
     let subjFilter = activeChSubj !== undefined ? activeChSubj : 'GK';
     let yearFilter = activeChYr || '';
+    let folderFilter = activeChFolder || '';
     function paintChapters() {
       activeChQ = document.getElementById('chSearch')?.value || '';
       saveHomeNav();
-      const allQuizzes = [
-        ...(subjFilter === 'Science' ? [] : window.MMH_CHAPTER_GK.quizzes),
-        ...(subjFilter === 'GK' ? [] : window.MMH_CHAPTER_SCI.quizzes),
-      ].filter(qz => !yearFilter || qz.y === yearFilter);
+      const allQuizzes = bCfg.chBanks.flatMap(bk => {
+        if (subjFilter && subjFilter !== bk.sb) return [];
+        const bank = window[bk.globalKey];
+        return (bank && Array.isArray(bank.quizzes)) ? bank.quizzes : [];
+      }).filter(qz => (!yearFilter || qz.y === yearFilter) && matchChapterFolder(qz, folderFilter));
 
       const chMap = new Map();
       for (const qz of allQuizzes) {
         const key = qz.sb + '::' + qz.c;
-        if (!chMap.has(key)) chMap.set(key, { sb: qz.sb, c: qz.c, quizzes: [], qids: new Set() });
+        if (!chMap.has(key)) chMap.set(key, { board, sb: qz.sb, c: qz.c, quizzes: [], qids: new Set() });
         const rec = chMap.get(key);
         rec.quizzes.push(qz);
         if (!qz.am) for (const p of qz.parts) for (const id of p.qids) rec.qids.add(id);
@@ -2110,25 +2344,26 @@
       const listEl = document.getElementById('chList');
       listEl.innerHTML = chapters.length ? chapters.map((c, idx) => `
         <button class="row-card" data-ci="${idx}">
-          <span class="emoji">${c.sb === 'Science' ? '🔬' : '📖'}</span>
+          <span class="emoji">${sbEmoji(c.sb)}</span>
           <span class="txt"><h3>${esc(c.c)}</h3><p>${esc(c.sb)} · ${c.qids.size.toLocaleString()} unique Qs · ${c.quizzes.length} sets</p></span>
-          <span class="badge ${c.sb==='Science'?'badge-sci':'badge-gk'}">${esc(c.sb)}</span>
+          <span class="badge ${sbBadgeCls(c.sb)}">${esc(c.sb)}</span>
           <span class="count">${c.qids.size}</span><span class="chev">›</span></button>`).join('') : '<div class="empty">No chapters match.</div>';
       listEl.querySelectorAll('.row-card').forEach(b => b.onclick = () => openChapter(chapters[Number(b.dataset.ci)]));
     }
 
+    const subjBtns = bCfg.chBanks.map(bk => `<button class="chip ${subjFilter===bk.sb?'active':''}" data-s="${esc(bk.sb)}">${esc(bk.label)}</button>`).join('') +
+      `<button class="chip ${subjFilter===''?'active':''}" data-s="">All (GK + ${esc(bCfg.secSbLabel)})</button>`;
+    const yrBtns = `<button class="chip ${yearFilter===''?'active':''}" data-y="">All Years (${esc(bCfg.chYears.slice().reverse().join(' + '))})</button>` +
+      bCfg.chYears.map(y => `<button class="chip ${yearFilter===y?'active':''}" data-y="${esc(y)}">${esc(y)}</button>`).join('');
+    const folderBar = bCfg.chFolders.length
+      ? `<div class="chips" id="chFolderChips">${bCfg.chFolders.map(f => `<button class="chip ${folderFilter===f.id?'active':''}" data-f="${esc(f.id)}">${esc(f.label)}</button>`).join('')}</div>`
+      : '';
+
     body.innerHTML = `
-      <div class="chips" id="chSubjChips">
-        <button class="chip ${subjFilter==='GK'?'active':''}" data-s="GK">General Knowledge (GK)</button>
-        <button class="chip ${subjFilter==='Science'?'active':''}" data-s="Science">Science</button>
-        <button class="chip ${subjFilter===''?'active':''}" data-s="">All (GK + Science)</button>
-      </div>
-      <div class="chips" id="chYrChips">
-        <button class="chip ${yearFilter===''?'active':''}" data-y="">All Years (2024 + 2025)</button>
-        <button class="chip ${yearFilter==='2025'?'active':''}" data-y="2025">2025</button>
-        <button class="chip ${yearFilter==='2024'?'active':''}" data-y="2024">2024</button>
-      </div>
-      <input class="search" id="chSearch" placeholder="Search chapters (Physics, Polity, Biology, Static GK…)" value="${esc(activeChQ)}">
+      <div class="chips" id="chSubjChips">${subjBtns}</div>
+      <div class="chips" id="chYrChips">${yrBtns}</div>
+      ${folderBar}
+      <input class="search" id="chSearch" placeholder="Search chapters (${esc(bCfg.chSearchPh)})" value="${esc(activeChQ)}">
       <div class="list" id="chList"></div>
     `;
     document.querySelectorAll('#chSubjChips .chip').forEach(b => b.onclick = () => {
@@ -2141,25 +2376,30 @@
       document.querySelectorAll('#chYrChips .chip').forEach(x => x.classList.toggle('active', x.dataset.y === yearFilter));
       paintChapters();
     });
+    if (document.getElementById('chFolderChips')) {
+      document.querySelectorAll('#chFolderChips .chip').forEach(b => b.onclick = () => {
+        folderFilter = b.dataset.f; activeChFolder = folderFilter;
+        document.querySelectorAll('#chFolderChips .chip').forEach(x => x.classList.toggle('active', x.dataset.f === folderFilter));
+        paintChapters();
+      });
+    }
     document.getElementById('chSearch').oninput = paintChapters;
     paintChapters();
   }
 
-  let mergedTopicsCache = null;
-  function getMergedTopicIndex() {
-    if (mergedTopicsCache) return mergedTopicsCache;
-    const normStem = q => ((q.en || q.hi || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim().toLowerCase());
+  const mergedTopicsCache = { rrb: null, ssc: null };
+  function getMergedTopicIndex(board = activeBoard) {
+    if (mergedTopicsCache[board]) return mergedTopicsCache[board];
+    const bCfg = boardCfg(board);
+    const normStem = q => ((q.q || q.qh || q.en || q.hi || '').replace(/\[(?:RRB|RPF|SSC|Delhi\s+Police)[^\]]+\]/gi, '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim().toLowerCase());
     const map = new Map();
-    const sources = [
-      { bank: window.MMH_CHAPTER_GK, defSb: 'GK' },
-      { bank: window.MMH_CHAPTER_SCI, defSb: 'Science' },
-    ];
-    for (const { bank, defSb } of sources) {
+    for (const bk of bCfg.chBanks) {
+      const bank = window[bk.globalKey];
       if (!bank || !Array.isArray(bank.quizzes)) continue;
       for (const qz of bank.quizzes) {
-        const sb = qz.sb || defSb;
+        const sb = qz.sb || bk.sb;
         const key = `${sb}::${qz.c}::${qz.st}`;
-        if (!map.has(key)) map.set(key, { key, sb, c: qz.c, st: qz.st, am: !!qz.am, qbank: bank.qbank, quizzes: [] });
+        if (!map.has(key)) map.set(key, { key, board, sb, c: qz.c, st: qz.st, am: !!qz.am, qbank: bank.qbank, quizzes: [] });
         map.get(key).quizzes.push(qz);
       }
     }
@@ -2169,7 +2409,7 @@
       const seenId = new Set();
       const seenTxt = new Set();
       const entries = [];
-      let n25 = 0, n24 = 0;
+      const yrCounts = {};
       for (const qz of rec.quizzes) {
         for (const p of qz.parts) {
           for (const id of p.qids) {
@@ -2181,25 +2421,44 @@
             seenId.add(id);
             if (txt) seenTxt.add(txt);
             entries.push({ id, y: qz.y });
-            if (qz.y === '2025') n25++;
-            else if (qz.y === '2024') n24++;
+            yrCounts[qz.y] = (yrCounts[qz.y] || 0) + 1;
           }
         }
       }
-      items.push({ key: rec.key, sb: rec.sb, c: rec.c, st: rec.st, am: rec.am, qbank: rec.qbank, entries, n25, n24, qidsSet: seenId });
+      const yrs = Object.keys(yrCounts).sort((a, b) => b.localeCompare(a));
+      items.push({ key: rec.key, board, sb: rec.sb, c: rec.c, st: rec.st, am: rec.am, qbank: rec.qbank, entries, yrCounts, yrs, qidsSet: seenId });
     }
-    mergedTopicsCache = items;
+    mergedTopicsCache[board] = items;
     return items;
+  }
+
+  function formatMergedYearInfo(it) {
+    const yrs = it.yrs || [];
+    if (yrs.length > 1) {
+      return {
+        yrLabel: yrs.join(' + '),
+        splitDesc: yrs.map(y => `${y}: ${it.yrCounts[y]}`).join(' + ') + ' merged in one',
+        yrTag: yrs.slice().reverse().join('+'),
+      };
+    }
+    const y = yrs[0] || '';
+    return {
+      yrLabel: y ? `${y} only` : 'Single year',
+      splitDesc: `${y}: ${it.yrCounts[y] || it.entries.length} (single year)`,
+      yrTag: y,
+    };
   }
 
   async function renderMergedHome() {
     const body = document.getElementById('modeBody');
-    body.innerHTML = '<div class="panel loading">Merging 2024 &amp; 2025 topics…</div>';
-    try { await ensureChapters(); } catch (e) {
+    const board = activeBoard;
+    const bCfg = boardCfg(board);
+    body.innerHTML = `<div class="panel loading">Merging ${esc(bCfg.short)} topic banks…</div>`;
+    try { await ensureChapters(board); } catch (e) {
       body.innerHTML = `<div class="panel">Failed to load chapter bundles: ${esc(e.message)}</div>`;
       return;
     }
-    const allMerged = getMergedTopicIndex();
+    const allMerged = getMergedTopicIndex(board);
     let subjFilter = activeMergedSubj !== undefined ? activeMergedSubj : 'GK';
     let chapFilter = activeMergedChap || '';
 
@@ -2254,17 +2513,14 @@
         for (const it of g.items) {
           const idx = orderedItems.length;
           orderedItems.push(it);
-          const ak = `merged:${it.key}`;
+          const ak = board === 'ssc' ? `merged:ssc:${it.key}` : `merged:${it.key}`;
           const a = idxMap[ak];
-          const yrLabel = (it.n25 && it.n24) ? '2025 + 2024' : (it.n25 ? '2025 only' : '2024 only');
-          const splitDesc = (it.n25 && it.n24)
-            ? `2025: ${it.n25} + 2024: ${it.n24} merged in one`
-            : `${it.n25 ? '2025: ' + it.n25 : '2024: ' + it.n24} (single year)`;
+          const { yrLabel, splitDesc } = formatMergedYearInfo(it);
           const badge = a?.status === 'in_progress'
             ? `<span class="badge badge-resume">▶ RESUME (${a.answered}/${a.total})</span>`
             : (a?.status === 'completed'
               ? `<span class="badge badge-done">✓ ${a.score}/${a.total}</span>`
-              : `<span class="badge ${it.sb==='Science'?'badge-sci':'badge-gk'}">${esc(yrLabel)}</span>`);
+              : `<span class="badge ${sbBadgeCls(it.sb)}">${esc(yrLabel)}</span>`);
           const titleTxt = it.am ? `ALL MIXED · Full Chapter (${yrLabel})` : `${it.st} (${yrLabel})`;
           htmlParts.push(`<button class="row-card" data-mi="${idx}">
             <span class="emoji">${it.am ? '📦' : '🔗'}</span>
@@ -2279,24 +2535,23 @@
       listEl.querySelectorAll('.row-card').forEach(b => b.onclick = () => {
         const it = orderedItems[Number(b.dataset.mi)];
         if (!it) return;
-        const qs = it.entries.map(e => ({ ...it.qbank[e.id], qid: e.id, __ctx: `${it.c} · ${e.y}` }));
-        const yrTag = (it.n25 && it.n24) ? '2024+2025' : (it.n25 ? '2025' : '2024');
+        const qs = it.entries.map(e => ({ ...it.qbank[e.id], qid: e.id, _board: board, __ctx: `${it.c} · ${e.y}` }));
+        const { yrTag } = formatMergedYearInfo(it);
         const label = it.am ? `${it.c} · Full Chapter (${yrTag})` : `${it.c}: ${it.st} (${yrTag})`;
-        promptStartTest(`merged:${it.key}`, label, label, qs, () => {
+        const ak = board === 'ssc' ? `merged:ssc:${it.key}` : `merged:${it.key}`;
+        promptStartTest(ak, label, label, qs, () => {
           activeMode = 'merged';
           renderHome();
-        }, { kind: 'merged', key: it.key });
+        }, { kind: 'merged', board, key: it.key });
       });
     }
 
+    const mgSubjBtns = bCfg.chBanks.map(bk => `<button class="chip ${subjFilter===bk.sb?'active':''}" data-s="${esc(bk.sb)}">${esc(bk.label)}</button>`).join('') +
+      `<button class="chip ${subjFilter===''?'active':''}" data-s="">All (GK + ${esc(bCfg.secSbLabel)})</button>`;
     body.innerHTML = `
-      <div class="chips" id="mgSubjChips">
-        <button class="chip ${subjFilter==='GK'?'active':''}" data-s="GK">General Knowledge (GK)</button>
-        <button class="chip ${subjFilter==='Science'?'active':''}" data-s="Science">Science</button>
-        <button class="chip ${subjFilter===''?'active':''}" data-s="">All (GK + Science)</button>
-      </div>
+      <div class="chips" id="mgSubjChips">${mgSubjBtns}</div>
       <div class="chips" id="mgChapChips"></div>
-      <input class="search" id="mgSearch" placeholder="Search merged 2024+2025 topics (Indus Valley, Polity, Cell, Static GK…)" value="${esc(activeMergedQ)}">
+      <input class="search" id="mgSearch" placeholder="Search ${esc(bCfg.mgHeading)} (${esc(bCfg.mgSearchPh)})" value="${esc(activeMergedQ)}">
       <div class="list" id="mgList"></div>
     `;
     document.querySelectorAll('#mgSubjChips .chip').forEach(b => b.onclick = () => {
@@ -2386,25 +2641,38 @@
   }
 
   async function openGlobalSearch(init) {
+    let boardScope = (init?.board && (init.board === 'both' || BOARDS[init.board])) ? init.board : activeBoard;
+    if (boardScope !== 'both' && BOARDS[boardScope]) activeBoard = boardScope;
     let qStr = init?.q || '', subjFilter = init?.subj || '', srcFilter = init?.src || '', showLim = 50;
-    const saveSrNav = () => saveNav({ v: 'search', q: qStr, subj: subjFilter, src: srcFilter });
-    currentBrowseRender = () => openGlobalSearch({ q: qStr, subj: subjFilter, src: srcFilter });
+    const saveSrNav = () => saveNav({ v: 'search', board: boardScope, q: qStr, subj: subjFilter, src: srcFilter });
+    currentBrowseRender = () => openGlobalSearch({ board: boardScope, q: qStr, subj: subjFilter, src: srcFilter });
     saveSrNav();
-    browseShell('<div class="panel loading">Loading all GK &amp; Science question banks for search…</div>');
-    try { await ensureAllBanks(); } catch (e) {
+    const scopeTitle = boardScope === 'both' ? 'All Railway + SSC PYQs' : boardCfg(boardScope).searchHeading;
+    browseShell(`<div class="panel loading">Loading ${esc(scopeTitle)} for search…</div>`);
+    try { await ensureAllBanks(boardScope); } catch (e) {
       document.getElementById('browseBody').innerHTML = `<div class="panel">Failed to load banks: ${esc(e.message)}</div>`;
       return;
     }
+    const subjChips = boardScope === 'both'
+      ? `<button class="chip ${subjFilter==='GK'?'active':''}" data-s="GK">GK</button>
+         <button class="chip ${subjFilter==='Science'?'active':''}" data-s="Science">Science</button>
+         <button class="chip ${subjFilter==='Computer'?'active':''}" data-s="Computer">Computer</button>`
+      : `<button class="chip ${subjFilter==='GK'?'active':''}" data-s="GK">GK</button>
+         <button class="chip ${subjFilter===boardCfg(boardScope).secSb?'active':''}" data-s="${esc(boardCfg(boardScope).secSb)}">${esc(boardCfg(boardScope).secSbLabel)}</button>`;
 
     document.getElementById('browseBody').innerHTML = `
-      <div class="toprow"><button class="back" id="backBtn">← Back</button><div class="where">Global Question Search (12,603 Unique PYQs)</div></div>
+      <div class="toprow"><button class="back" id="backBtn">← Back</button><div class="where">Global Question Search · ${esc(scopeTitle)}</div></div>
       <div class="gsearch-bar">
-        <input type="search" id="gsInp" placeholder="Search question text in English or Hindi (Article 356, Ohm, मुगल, Cell…)" value="${esc(qStr)}">
+        <input type="search" id="gsInp" placeholder="Search EN/HI text (${esc(boardScope === 'both' ? 'Article 356, Ohm, MS Excel, मुगल…' : boardCfg(boardScope).searchPh)})" value="${esc(qStr)}">
+      </div>
+      <div class="chips" id="gsBoard">
+        <button class="chip ${boardScope==='rrb'?'active':''}" data-b="rrb">🚂 Railway (12,603 Qs)</button>
+        <button class="chip ${boardScope==='ssc'?'active':''}" data-b="ssc">🏛️ SSC (13,684 Qs)</button>
+        <button class="chip ${boardScope==='both'?'active':''}" data-b="both">🌐 Both Boards</button>
       </div>
       <div class="chips" id="gsSubj">
         <button class="chip ${subjFilter===''?'active':''}" data-s="">All Subjects</button>
-        <button class="chip ${subjFilter==='GK'?'active':''}" data-s="GK">GK</button>
-        <button class="chip ${subjFilter==='Science'?'active':''}" data-s="Science">Science</button>
+        ${subjChips}
         <button class="chip ${srcFilter===''?'active':''}" data-src="">All Banks</button>
         <button class="chip ${srcFilter==='exam'?'active':''}" data-src="exam">Exam-wise Only</button>
         <button class="chip ${srcFilter==='ch'?'active':''}" data-src="ch">Chapter-wise Only</button>
@@ -2426,7 +2694,7 @@
         listEl.innerHTML = '';
         return;
       }
-      const hits = runGlobalSearch(qStr, subjFilter, srcFilter);
+      const hits = runGlobalSearch(qStr, subjFilter, srcFilter, boardScope);
       const quizCap = Math.min(hits.length, 50);
       bar.innerHTML = `
         <span style="font-size:13px;font-weight:700">${hits.length.toLocaleString()} matching question${hits.length === 1 ? '' : 's'}</span>
@@ -2434,9 +2702,9 @@
       `;
       if (document.getElementById('gsStartQuizBtn')) {
         document.getElementById('gsStartQuizBtn').onclick = () => {
-          const td = { kind: 'search', q: qStr, subj: subjFilter, src: srcFilter, limit: 50 };
+          const td = { kind: 'search', board: boardScope, q: qStr, subj: subjFilter, src: srcFilter, limit: 50 };
           const title = qStr.trim() ? `Search: ${qStr.trim()} (${quizCap} Qs)` : `Filtered PYQs (${quizCap} Qs)`;
-          promptStartTest(null, 'search-quiz', title, hits.slice(0, 50), () => openGlobalSearch({ q: qStr, subj: subjFilter, src: srcFilter }), td);
+          promptStartTest(null, 'search-quiz', title, hits.slice(0, 50), () => openGlobalSearch({ board: boardScope, q: qStr, subj: subjFilter, src: srcFilter }), td);
         };
       }
       if (!hits.length) {
@@ -2453,6 +2721,9 @@
       }
     }
 
+    document.querySelectorAll('#gsBoard [data-b]').forEach(b => b.onclick = () => {
+      openGlobalSearch({ board: b.dataset.b, q: gsInp.value || '', subj: '', src: srcFilter });
+    });
     document.querySelectorAll('#gsSubj [data-s]').forEach(b => b.onclick = () => {
       subjFilter = b.dataset.s; showLim = 50;
       document.querySelectorAll('#gsSubj [data-s]').forEach(x => x.classList.toggle('active', x.dataset.s === subjFilter));
@@ -2556,7 +2827,7 @@
           const ak = el.dataset.openak;
           const s = idxMap[ak];
           revBody.innerHTML = '<div class="panel loading">Opening saved test…</div>';
-          await ensureAllBanks();
+          await ensureAllBanks(boardForAttKey(ak, s));
           const td = testDescFromAttKey(ak, s);
           const resolved = td ? await resolveTestDesc(td) : null;
           if (!resolved) { drawRevTab(); return; }
@@ -2579,8 +2850,8 @@
           return;
         }
         revBody.innerHTML = '<div class="panel loading">Loading bookmarked questions…</div>';
-        await ensureAllBanks();
-        const corpus = getGlobalCorpus();
+        await ensureUsedBoards();
+        const corpus = getGlobalCorpus('both');
         const bmList = Array.from(savedIds).map(id => corpus.byQid.get(id)).filter(Boolean);
         revBody.innerHTML = `
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
@@ -2615,10 +2886,10 @@
           return;
         }
         revBody.innerHTML = '<div class="panel loading">Loading Mistake Bank…</div>';
-        await ensureAllBanks();
+        await ensureUsedBoards();
         await syncPastAttemptsToPerf();
         const freshMap = getMistakeMap();
-        const corpus = getGlobalCorpus();
+        const corpus = getGlobalCorpus('both');
         const allItems = Object.values(freshMap)
           .map(rec => ({ rec, q: corpus.byQid.get(rec.qid) }))
           .filter(x => !!x.q)
@@ -2671,7 +2942,7 @@
 
       if (tab === 'heatmap') {
         revBody.innerHTML = '<div class="panel loading">Analyzing Topic Accuracy &amp; Speed Insights…</div>';
-        await ensureAllBanks();
+        await ensureUsedBoards();
         await syncPastAttemptsToPerf();
         const perfMap = getPerfMap();
         const catStats = new Map();
@@ -2776,9 +3047,8 @@
 
       if (tab === 'offline') {
         const bundles = [
-          { file: 'data-examwise.js', label: 'Exam-wise Question Bank (~38 MB)' },
-          { file: 'data-chapter-gk.js', label: 'Chapter-wise GK Bank (~22 MB)' },
-          { file: 'data-chapter-sci.js', label: 'Chapter-wise Science Bank (~11 MB)' },
+          ...BOARDS.rrb.offlineBundles.map(x => ({ ...x, board: 'rrb' })),
+          ...BOARDS.ssc.offlineBundles.map(x => ({ ...x, board: 'ssc' })),
         ];
         const hasSw = 'serviceWorker' in navigator && /^https?:$/i.test(location.protocol);
         const hasCaches = typeof caches !== 'undefined';
@@ -2789,20 +3059,24 @@
             for (const b of bundles) cachedMap[b.file] = !!(await c.match('./' + b.file, { ignoreSearch: true }) || await c.match(b.file, { ignoreSearch: true }));
           } catch (_) {}
         }
-        const allReady = bundles.every(b => cachedMap[b.file]);
+        const rrbReady = bundles.filter(b => b.board === 'rrb').every(b => cachedMap[b.file]);
+        const sscReady = bundles.filter(b => b.board === 'ssc').every(b => cachedMap[b.file]);
+        const allReady = rrbReady && sscReady;
         const online = navigator.onLine !== false;
         revBody.innerHTML = `
           <div class="rev-card">
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
               <div>
                 <div style="font-weight:800;font-size:15px">Android Offline App (PWA)</div>
-                <div style="font-size:12px;color:var(--muted)">Install to your phone home screen and practice all 12,603 unique GK &amp; Science PYQs without internet.</div>
+                <div style="font-size:12px;color:var(--muted)">Install to your home screen and practice Railway (12,603 Qs) &amp; SSC (13,684 Qs) offline without internet.</div>
               </div>
               <span class="off-pill ${online?'off-on':'off-off'}" style="margin-left:auto">${online ? '🟢 Online' : '🟡 Offline Mode'}</span>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
-              <button type="button" class="btn-blue" id="offDlAllBtn" ${!hasCaches?'disabled':''}>${allReady ? '✓ All Offline Packs Ready (Re-sync)' : '⬇ Download All Offline Packs (~71 MB)'}</button>
-              ${deferredInstallPrompt ? `<button type="button" class="btn-ghost" id="offInstBtn">📲 Install Android App</button>` : ''}
+              <button type="button" class="btn-blue" id="offDlRrbBtn" ${!hasCaches?'disabled':''}>${rrbReady ? '✓ Railway Cached (~71 MB)' : '⬇ Railway Pack (~71 MB)'}</button>
+              <button type="button" class="btn-blue" id="offDlSscBtn" ${!hasCaches?'disabled':''}>${sscReady ? '✓ SSC Cached (~73 MB)' : '⬇ SSC Pack (~73 MB)'}</button>
+              <button type="button" class="btn-ghost" id="offDlAllBtn" ${!hasCaches?'disabled':''}>${allReady ? '✓ Both Ready (Re-sync)' : '⬇ Both Boards (~144 MB)'}</button>
+              ${deferredInstallPrompt ? `<button type="button" class="btn-ghost" id="offInstBtn">📲 Install App</button>` : ''}
               ${hasCaches ? `<button type="button" class="btn-ghost" id="offClearBtn">🗑 Clear Cache</button>` : ''}
             </div>
             <div id="offProgTxt" style="font-size:12px;color:var(--accent-dark);margin-top:8px;font-weight:700"></div>
@@ -2810,7 +3084,7 @@
           </div>
           <div class="list">
             ${bundles.map(b => `<div class="rev-card" style="display:flex;align-items:center;gap:10px;margin:0">
-              <span>📦</span>
+              <span>${b.board==='ssc'?'🏛️':'🚂'}</span>
               <div style="flex:1"><b>${esc(b.label)}</b><div style="font-size:11.5px;color:var(--muted)">${esc(b.file)}</div></div>
               <span class="badge ${cachedMap[b.file]?'badge-done':'badge-paid'}">${cachedMap[b.file] ? '✓ Cached Offline' : 'Not Cached'}</span>
             </div>`).join('')}
@@ -2828,30 +3102,34 @@
             drawRevTab();
           };
         }
-        document.getElementById('offDlAllBtn').onclick = async () => {
+        async function downloadPack(targetBoard) {
           if (!hasCaches) return;
-          const btn = document.getElementById('offDlAllBtn');
           const pEl = document.getElementById('offProgTxt');
-          btn.disabled = true;
+          const btns = ['offDlRrbBtn', 'offDlSscBtn', 'offDlAllBtn'].map(id => document.getElementById(id)).filter(Boolean);
+          btns.forEach(b => b.disabled = true);
+          const list = targetBoard === 'both' ? bundles : bundles.filter(b => b.board === targetBoard);
           try {
             const cache = await caches.open(PWA_CACHE_NAME);
-            for (const f of ['./', './index.html', './quiz.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './railway-summary.json']) {
+            for (const f of ['./', './index.html', './quiz.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './railway-summary.json', './ssc-summary.json']) {
               try { const r = await fetch(f, { cache: 'reload' }); if (r.ok) await cache.put(f, r); } catch (_) {}
             }
-            for (let i = 0; i < bundles.length; i++) {
-              const b = bundles[i];
-              pEl.textContent = `Downloading ${b.label} (${i + 1}/${bundles.length})…`;
+            for (let i = 0; i < list.length; i++) {
+              const b = list[i];
+              pEl.textContent = `Downloading ${b.label} (${i + 1}/${list.length})…`;
               const r = await fetch('./' + b.file);
               if (!r.ok) throw new Error(`HTTP ${r.status} for ${b.file}`);
               await cache.put('./' + b.file, r);
             }
-            pEl.textContent = '✓ All question banks cached offline!';
+            pEl.textContent = '✓ Offline packs cached!';
             setTimeout(() => { if (revBody.isConnected) drawRevTab(); }, 500);
           } catch (e) {
             pEl.textContent = `✗ Offline download failed: ${e.message || String(e)}`;
-            btn.disabled = false;
+            btns.forEach(b => b.disabled = false);
           }
-        };
+        }
+        document.getElementById('offDlRrbBtn').onclick = () => downloadPack('rrb');
+        document.getElementById('offDlSscBtn').onclick = () => downloadPack('ssc');
+        document.getElementById('offDlAllBtn').onclick = () => downloadPack('both');
         if (document.getElementById('offClearBtn')) {
           document.getElementById('offClearBtn').onclick = () => {
             showConfirmDlg('Clear Offline Cache?', 'Remove downloaded question bundles from offline cache?', 'Clear Cache', async () => {
@@ -2867,12 +3145,27 @@
     drawRevTab();
   }
 
+  function getChapterQbank(board, sb) {
+    const bk = boardCfg(board).chBanks.find(x => x.sb === sb) || boardCfg(board).chBanks[0];
+    return bk ? window[bk.globalKey] : null;
+  }
+  function qzFolderTag(qz) {
+    if (qz.ef === 'cgl') return ' · SSC CGL 2026';
+    if (qz.ef === 'selection-post') return ' · SSC Phase 2026';
+    if (qz.ef === 'steno') return ' · SSC Steno 2026';
+    if (qz.src === 'ssc-sub') return ' · Combined';
+    return '';
+  }
+
   function openChapter(chRec, init) {
+    const board = chRec.board || (chRec.sb === 'Computer' ? 'ssc' : activeBoard);
+    activeBoard = board;
     let searchQ = init?.q || '';
-    const saveChNav = () => saveNav({ v: 'chapter', sb: chRec.sb, c: chRec.c, q: searchQ, chSubj: activeChSubj, chYr: activeChYr });
+    const saveChNav = () => saveNav({ v: 'chapter', board, sb: chRec.sb, c: chRec.c, q: searchQ, chSubj: activeChSubj, chYr: activeChYr, chFolder: activeChFolder });
     currentBrowseRender = () => openChapter(chRec, { q: searchQ });
     saveChNav();
-    const qbank = chRec.sb === 'Science' ? window.MMH_CHAPTER_SCI.qbank : window.MMH_CHAPTER_GK.qbank;
+    const bank = getChapterQbank(board, chRec.sb);
+    const qbank = (bank && bank.qbank) || {};
     const sorted = chRec.quizzes.slice().sort((a, b) => (b.am - a.am) || b.y.localeCompare(a.y) || a.st.localeCompare(b.st));
     browseShell(`
       <div class="toprow"><button class="back" id="backBtn">← Back</button><div class="where">${esc(chRec.sb)} · ${esc(chRec.c)}</div></div>
@@ -2884,7 +3177,7 @@
       searchQ = document.getElementById('stSearch').value || '';
       saveChNav();
       const q = searchQ.trim().toLowerCase();
-      const shown = sorted.filter(qz => !q || qz.st.toLowerCase().includes(q) || qz.t.toLowerCase().includes(q));
+      const shown = sorted.filter(qz => !q || qz.st.toLowerCase().includes(q) || qz.t.toLowerCase().includes(q) || (qz.ef || '').toLowerCase().includes(q));
       const idxMap = getAttemptIdx();
       const listEl = document.getElementById('stList');
       listEl.innerHTML = shown.length ? shown.map((qz, idx) => {
@@ -2897,25 +3190,26 @@
           : (singleDone ? `<span class="badge badge-done">✓ ${singleDone.score}/${singleDone.total}</span>` : `<span class="badge ${qz.ty==='free'?'badge-free':'badge-paid'}">${esc(qz.ty.toUpperCase())}</span>`);
         return `<button class="row-card" data-qi="${idx}">
           <span class="emoji">${qz.am ? '📦' : '🔖'}</span>
-          <span class="txt"><h3>${esc(qz.st)} (${esc(qz.y)})</h3><p>${esc(qz.t)} · ${qz.parts.length} part(s)</p></span>
+          <span class="txt"><h3>${esc(qz.st)} (${esc(qz.y)})</h3><p>${esc(qz.t)} · ${qz.parts.length} part(s)${esc(qzFolderTag(qz))}</p></span>
           ${badge}
           <span class="count">${tot} Qs</span><span class="chev">›</span></button>`;
       }).join('') : '<div class="empty">No subtopics match.</div>';
-      listEl.querySelectorAll('.row-card').forEach(b => b.onclick = () => openQuizParts(shown[Number(b.dataset.qi)], qbank, () => openChapter(chRec, { q: searchQ })));
+      listEl.querySelectorAll('.row-card').forEach(b => b.onclick = () => openQuizParts(shown[Number(b.dataset.qi)], qbank, () => openChapter(chRec, { q: searchQ }), board));
     }
     document.getElementById('stSearch').oninput = paint;
     paint();
   }
 
-  function openQuizParts(qz, qbank, backFn) {
-    currentBrowseRender = () => openQuizParts(qz, qbank, backFn);
-    const buildQs = qids => qids.map(id => qbank[id] ? { ...qbank[id], qid: id, __ctx: `${qz.c} · ${qz.y}` } : null).filter(Boolean);
+  function openQuizParts(qz, qbank, backFn, boardOpt) {
+    const board = boardOpt || ((/^SSC-/i.test(qz.id) || qz.sb === 'Computer') ? 'ssc' : activeBoard);
+    currentBrowseRender = () => openQuizParts(qz, qbank, backFn, board);
+    const buildQs = qids => qids.map(id => qbank[id] ? { ...qbank[id], qid: id, _board: board, __ctx: `${qz.c} · ${qz.y}` } : null).filter(Boolean);
     if (qz.parts.length === 1) {
-      const td = { kind: 'ch', sb: qz.sb, c: qz.c, qzId: qz.id, part: qz.parts[0].p, chYr: activeChYr };
+      const td = { kind: 'ch', board, sb: qz.sb, c: qz.c, qzId: qz.id, part: qz.parts[0].p, chYr: activeChYr, chFolder: activeChFolder };
       promptStartTest(`ch:${qz.id}:${qz.parts[0].p}`, qz.id, `${qz.st} (${qz.y})`, buildQs(qz.parts[0].qids), backFn, td);
       return;
     }
-    saveNav({ v: 'parts', sb: qz.sb, c: qz.c, qzId: qz.id, chSubj: activeChSubj, chYr: activeChYr });
+    saveNav({ v: 'parts', board, sb: qz.sb, c: qz.c, qzId: qz.id, chSubj: activeChSubj, chYr: activeChYr, chFolder: activeChFolder });
     const allQids = qz.parts.flatMap(p => p.qids);
     const idxMap = getAttemptIdx();
     function partBadge(ak) {
@@ -2943,13 +3237,13 @@
     `);
     document.getElementById('backBtn').onclick = backFn;
     document.getElementById('allPartsBtn').onclick = () => {
-      const td = { kind: 'ch', sb: qz.sb, c: qz.c, qzId: qz.id, part: 'ALL', chYr: activeChYr };
-      promptStartTest(`ch:${qz.id}:ALL`, qz.id, `${qz.st} (${qz.y}) · All Parts`, buildQs(allQids), () => openQuizParts(qz, qbank, backFn), td);
+      const td = { kind: 'ch', board, sb: qz.sb, c: qz.c, qzId: qz.id, part: 'ALL', chYr: activeChYr, chFolder: activeChFolder };
+      promptStartTest(`ch:${qz.id}:ALL`, qz.id, `${qz.st} (${qz.y}) · All Parts`, buildQs(allQids), () => openQuizParts(qz, qbank, backFn, board), td);
     };
     document.querySelectorAll('.row-card[data-pi]').forEach(b => b.onclick = () => {
       const p = qz.parts[Number(b.dataset.pi)];
-      const td = { kind: 'ch', sb: qz.sb, c: qz.c, qzId: qz.id, part: p.p, chYr: activeChYr };
-      promptStartTest(`ch:${qz.id}:${p.p}`, `${qz.id}-${p.p}`, `${qz.st} (${qz.y}) · ${p.p}`, buildQs(p.qids), () => openQuizParts(qz, qbank, backFn), td);
+      const td = { kind: 'ch', board, sb: qz.sb, c: qz.c, qzId: qz.id, part: p.p, chYr: activeChYr, chFolder: activeChFolder };
+      promptStartTest(`ch:${qz.id}:${p.p}`, `${qz.id}-${p.p}`, `${qz.st} (${qz.y}) · ${p.p}`, buildQs(p.qids), () => openQuizParts(qz, qbank, backFn, board), td);
     });
   }
 
@@ -3815,28 +4109,32 @@
   async function resolveTestDesc(desc) {
     if (!desc || !desc.kind) return null;
     if (desc.kind === 'mock') {
-      await ensureExamwise();
-      const m = window.MMH_EXAMWISE.find(x => x.z === desc.mockId && x.eid === desc.eid);
+      const board = boardForTestDesc(desc);
+      const bCfg = boardCfg(board);
+      await ensureExamwise(board);
+      const m = (window[bCfg.examGlobal] || []).find(x => x.z === desc.mockId && x.eid === desc.eid);
       if (!m) return null;
-      const meta = EXAMS_ORDER.find(x => x.eid === desc.eid) || { name: desc.eid };
-      const qs = m.qs.filter(x => !desc.subj || x.sb === desc.subj).map(x => ({ ...x, __ctx: meta.name + ' · ' + m.y }));
+      const meta = bCfg.exams.find(x => x.eid === desc.eid) || { name: desc.eid };
+      const qs = m.qs.filter(x => !desc.subj || x.sb === desc.subj).map(x => ({ ...x, _board: board, __ctx: meta.name + ' · ' + m.y }));
       if (!qs.length) return null;
       return {
         attKey: `mock:${m.z}:${desc.subj || 'all'}`,
         testId: m.z,
         title: m.t,
         questions: qs,
-        backFn: () => openExam(desc.eid, { year: desc.year || '', subj: desc.subj || '', tier: desc.tier || '' }),
+        backFn: () => openExam(desc.eid, { board, year: desc.year || '', subj: desc.subj || '', tier: desc.tier || '' }),
       };
     }
     if (desc.kind === 'topic') {
-      await ensureExamwise();
-      const meta = EXAMS_ORDER.find(x => x.eid === desc.eid) || { name: desc.eid };
-      const mocks = window.MMH_EXAMWISE.filter(m => m.eid === desc.eid && (!desc.year || m.y === desc.year) && (!desc.tier || m.tr === desc.tier));
+      const board = boardForTestDesc(desc);
+      const bCfg = boardCfg(board);
+      await ensureExamwise(board);
+      const meta = bCfg.exams.find(x => x.eid === desc.eid) || { name: desc.eid };
+      const mocks = (window[bCfg.examGlobal] || []).filter(m => m.eid === desc.eid && (!desc.year || m.y === desc.year) && (!desc.tier || m.tr === desc.tier));
       const qs = [];
       for (const m of mocks) for (const x of m.qs) {
         if (desc.subj && x.sb !== desc.subj) continue;
-        if ((x.tp || 'Miscellaneous') === desc.tp) qs.push({ ...x, __ctx: m.t });
+        if ((x.tp || 'Miscellaneous') === desc.tp) qs.push({ ...x, _board: board, __ctx: m.t });
       }
       if (!qs.length) return null;
       return {
@@ -3844,19 +4142,20 @@
         testId: desc.tp,
         title: `${meta.name} · ${desc.tp}`,
         questions: qs,
-        backFn: () => openExam(desc.eid, { year: desc.year || '', subj: desc.subj || '', tier: desc.tier || '', topicMode: true, topicCat: desc.topicCat || '' }),
+        backFn: () => openExam(desc.eid, { board, year: desc.year || '', subj: desc.subj || '', tier: desc.tier || '', topicMode: true, topicCat: desc.topicCat || '' }),
       };
     }
     if (desc.kind === 'ch') {
-      await ensureChapters();
-      const bank = desc.sb === 'Science' ? window.MMH_CHAPTER_SCI : window.MMH_CHAPTER_GK;
-      const qz = bank.quizzes.find(x => x.id === desc.qzId);
+      const board = boardForTestDesc(desc);
+      await ensureChapters(board);
+      const bank = getChapterQbank(board, desc.sb);
+      const qz = bank && Array.isArray(bank.quizzes) ? bank.quizzes.find(x => x.id === desc.qzId) : null;
       if (!qz) return null;
-      const buildQs = qids => qids.map(id => bank.qbank[id] ? { ...bank.qbank[id], qid: id, __ctx: `${qz.c} · ${qz.y}` } : null).filter(Boolean);
+      const buildQs = qids => qids.map(id => bank.qbank[id] ? { ...bank.qbank[id], qid: id, _board: board, __ctx: `${qz.c} · ${qz.y}` } : null).filter(Boolean);
       const makeChBack = () => {
         const allQz = bank.quizzes.filter(x => x.sb === qz.sb && x.c === qz.c && (!desc.chYr || x.y === desc.chYr));
-        const chRec = { sb: qz.sb, c: qz.c, quizzes: allQz.length ? allQz : bank.quizzes.filter(x => x.sb === qz.sb && x.c === qz.c) };
-        if (qz.parts.length > 1) return () => openQuizParts(qz, bank.qbank, () => openChapter(chRec));
+        const chRec = { board, sb: qz.sb, c: qz.c, quizzes: allQz.length ? allQz : bank.quizzes.filter(x => x.sb === qz.sb && x.c === qz.c) };
+        if (qz.parts.length > 1) return () => openQuizParts(qz, bank.qbank, () => openChapter(chRec), board);
         return () => openChapter(chRec);
       };
       if (desc.part === 'ALL') {
@@ -3875,24 +4174,25 @@
       };
     }
     if (desc.kind === 'merged') {
-      await ensureChapters();
-      const all = getMergedTopicIndex();
+      const board = boardForTestDesc(desc);
+      await ensureChapters(board);
+      const all = getMergedTopicIndex(board);
       const it = all.find(x => x.key === desc.key);
       if (!it) return null;
-      const qs = it.entries.map(e => ({ ...it.qbank[e.id], qid: e.id, __ctx: `${it.c} · ${e.y}` }));
-      const yrTag = (it.n25 && it.n24) ? '2024+2025' : (it.n25 ? '2025' : '2024');
+      const qs = it.entries.map(e => ({ ...it.qbank[e.id], qid: e.id, _board: board, __ctx: `${it.c} · ${e.y}` }));
+      const { yrTag } = formatMergedYearInfo(it);
       const label = it.am ? `${it.c} · Full Chapter (${yrTag})` : `${it.c}: ${it.st} (${yrTag})`;
       return {
-        attKey: `merged:${it.key}`,
+        attKey: board === 'ssc' ? `merged:ssc:${it.key}` : `merged:${it.key}`,
         testId: label,
         title: label,
         questions: qs,
-        backFn: () => { activeMode = 'merged'; renderHome(); },
+        backFn: () => { activeBoard = board; activeMode = 'merged'; renderHome(); },
       };
     }
     if (desc.kind === 'saved') {
-      await ensureAllBanks();
-      const corpus = getGlobalCorpus();
+      await ensureUsedBoards();
+      const corpus = getGlobalCorpus('both');
       const qs = Array.from(savedIds).map(id => corpus.byQid.get(id)).filter(Boolean);
       if (!qs.length) return null;
       return {
@@ -3904,8 +4204,8 @@
       };
     }
     if (desc.kind === 'mistakes') {
-      await ensureAllBanks();
-      const corpus = getGlobalCorpus();
+      await ensureUsedBoards();
+      const corpus = getGlobalCorpus('both');
       const mmap = getMistakeMap();
       const qs = Object.values(mmap)
         .map(rec => ({ rec, q: corpus.byQid.get(rec.qid) }))
@@ -3922,8 +4222,8 @@
       };
     }
     if (desc.kind === 'speed') {
-      await ensureAllBanks();
-      const corpus = getGlobalCorpus();
+      await ensureUsedBoards();
+      const corpus = getGlobalCorpus('both');
       const qs = (desc.qids || []).map(id => corpus.byQid.get(id)).filter(Boolean);
       if (!qs.length) return null;
       return {
@@ -3935,8 +4235,8 @@
       };
     }
     if (desc.kind === 'htopic' && desc.cat) {
-      await ensureAllBanks();
-      const corpus = getGlobalCorpus();
+      await ensureUsedBoards();
+      const corpus = getGlobalCorpus('both');
       const target = desc.cat;
       const qs = corpus.list.filter(q => parseTopicCat(q.tp || q.sb) === target || (q.tp || '') === target).slice(0, 100);
       if (!qs.length) return null;
@@ -3949,15 +4249,16 @@
       };
     }
     if (desc.kind === 'search') {
-      await ensureAllBanks();
-      const hits = runGlobalSearch(desc.q || '', desc.subj || '', desc.src || '').slice(0, desc.limit || 50);
+      const bScope = (desc.board && (desc.board === 'both' || BOARDS[desc.board])) ? desc.board : activeBoard;
+      await ensureAllBanks(bScope);
+      const hits = runGlobalSearch(desc.q || '', desc.subj || '', desc.src || '', bScope).slice(0, desc.limit || 50);
       if (!hits.length) return null;
       return {
         attKey: null,
         testId: 'search-quiz',
         title: desc.q ? `Search: ${desc.q} (${hits.length} Qs)` : `Filtered PYQs (${hits.length} Qs)`,
         questions: hits,
-        backFn: () => openGlobalSearch({ q: desc.q || '', subj: desc.subj || '', src: desc.src || '' }),
+        backFn: () => openGlobalSearch({ board: bScope, q: desc.q || '', subj: desc.subj || '', src: desc.src || '' }),
       };
     }
     if (desc.kind === 'retry' && desc.parent) {
@@ -3979,6 +4280,12 @@
   async function bootApp() {
     const nav = readSavedNav();
     if (!nav || !nav.v) { renderHome(); return; }
+    if (nav.board && BOARDS[nav.board]) {
+      activeBoard = nav.board;
+      try { localStorage.setItem(BOARD_KEY, activeBoard); } catch (_) {}
+    } else if (nav.testDesc) {
+      activeBoard = boardForTestDesc(nav.testDesc);
+    }
     try {
       if (nav.v === 'search') {
         await openGlobalSearch(nav);
@@ -3986,9 +4293,11 @@
       }
       if (nav.v === 'home') {
         renderHome({
+          board: nav.board || activeBoard,
           activeMode: nav.activeMode || 'examwise',
           activeChSubj: nav.activeChSubj,
           activeChYr: nav.activeChYr,
+          activeChFolder: nav.activeChFolder,
           activeChQ: nav.activeChQ,
           activeMergedSubj: nav.activeMergedSubj,
           activeMergedChap: nav.activeMergedChap,
@@ -4002,17 +4311,21 @@
         return;
       }
       if (nav.v === 'chapter' || nav.v === 'parts') {
+        const board = (nav.board && BOARDS[nav.board]) ? nav.board : ((/^SSC-/i.test(nav.qzId || '') || nav.sb === 'Computer') ? 'ssc' : activeBoard);
+        activeBoard = board;
         if (nav.chSubj !== undefined) activeChSubj = nav.chSubj;
         if (nav.chYr !== undefined) activeChYr = nav.chYr;
+        if (nav.chFolder !== undefined) activeChFolder = nav.chFolder;
         browseShell('<div class="panel loading">Restoring previous view…</div>');
-        await ensureChapters();
-        const bank = nav.sb === 'Science' ? window.MMH_CHAPTER_SCI : window.MMH_CHAPTER_GK;
-        const quizzes = bank.quizzes.filter(qz => qz.sb === nav.sb && qz.c === nav.c && (!activeChYr || qz.y === activeChYr));
-        const chRec = { sb: nav.sb, c: nav.c, quizzes: quizzes.length ? quizzes : bank.quizzes.filter(qz => qz.sb === nav.sb && qz.c === nav.c) };
+        await ensureChapters(board);
+        const bank = getChapterQbank(board, nav.sb);
+        if (!bank) { renderHome(); return; }
+        const quizzes = bank.quizzes.filter(qz => qz.sb === nav.sb && qz.c === nav.c && (!activeChYr || qz.y === activeChYr) && matchChapterFolder(qz, activeChFolder));
+        const chRec = { board, sb: nav.sb, c: nav.c, quizzes: quizzes.length ? quizzes : bank.quizzes.filter(qz => qz.sb === nav.sb && qz.c === nav.c) };
         if (!chRec.quizzes.length) { renderHome(); return; }
         if (nav.v === 'parts' && nav.qzId) {
           const qz = chRec.quizzes.find(x => x.id === nav.qzId) || bank.quizzes.find(x => x.id === nav.qzId);
-          if (qz) { openQuizParts(qz, bank.qbank, () => openChapter(chRec)); return; }
+          if (qz) { openQuizParts(qz, bank.qbank, () => openChapter(chRec), board); return; }
         }
         openChapter(chRec, nav);
         return;

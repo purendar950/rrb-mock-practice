@@ -1,11 +1,13 @@
-# RRB Mock Practice — Dual CBT Engines (`EDIQUITY` & `TCS`)
+# RRB & SSC Mock Practice — Dual CBT Engines (`EDIQUITY` & `TCS`)
 
-Bilingual (`EN` / `HI` / `EN+HI`) Railway GK & Science exam-wise and chapter-wise practice web app featuring both **EDIQUITY** and **TCS** CBT test interfaces, timed mock simulation, instant practice mode, and automatic save & resume progress.
+Bilingual (`EN` / `HI` / `EN+HI`) **Railway (RRB)** & **SSC** GK, Science & Computer PYQ practice web app with a 1-tap **Board Switcher (`🚂 Railway` | `🏛️ SSC`)**, featuring **EDIQUITY** and **TCS** CBT test interfaces, AI Tutor popup (free Pollinations + custom providers), Revision & Insights Hub, Global Search, and Offline Android PWA support.
 
 ## Live Demo
 - GitHub Pages: `https://purendar950.github.io/rrb-mock-practice/`
 
-## Question Bank Summary (`railway-summary.json`)
+## Question Bank Summary
+
+### Railway (`railway-summary.json`)
 - **Exam-wise (`318` active mocks · `12,603` unique questions)**:
   - **RRB NTPC UG**: `90` mocks (`3,620` GK intact)
   - **RRB NTPC Graduate Level**: `74` mocks (`2,990` GK/GA intact)
@@ -18,11 +20,18 @@ Bilingual (`EN` / `HI` / `EN+HI`) Railway GK & Science exam-wise and chapter-wis
   - **General Knowledge (GK)**: `226` quizzes (`6,359` unique Qs)
   - **Science**: `98` quizzes (`3,494` unique Qs)
 
-## Features
-- **Select Test Interface Picker** on test start: switch between **EDIQUITY** and **TCS** CBT layouts.
-- **Two Modes**: **Timed CBT Exam** (Instructions -> Symbols -> CBT Timer -> Submit -> Result & Solutions) and **Instant Practice**.
-- **Save & Resume**: In-progress attempts (`secIdx`, `qIdx`, answers, marks, per-question time, remaining timer) and completed scores persist automatically in `localStorage`.
-- **Bilingual**: Instant switching between English (`EN`), Hindi (`HI`), and Both (`EN+HI`), plus Dark Mode and Zoom `-/+`.
+### SSC (`ssc-summary.json`) — `13,684` Combined Unique PYQs
+- **Exam-wise (`381` active mocks across `7` SSC exams · `9,895` unique questions)**:
+  - **SSC CGL**: `142` mocks (`3,550` GK + `160` Tier 2 Computer)
+  - **SSC GD Constable**: `60` mocks (`1,200` GK)
+  - **SSC Selection Post**: `56` mocks (`1,400` GK across Matric / HSL / Grad)
+  - **SSC CHSL**: `51` mocks (`1,270` GK + `15` Tier 2 Computer)
+  - **SSC MTS**: `36` mocks (`900` GK extracted cleanly from English+GK)
+  - **SSC Stenographer**: `20` mocks (`1,000` General Awareness)
+  - **SSC CPO**: `16` Tier 1 mocks (`400` GA; Tier 2 is English only)
+- **Chapter-wise (`635` quizzes across `2025` & `2026` · `11,849` unique questions)**:
+  - **General Awareness (`ssc-sub` 2025+2026 & `exam-ssc-sub` CGL/Phase/Steno 2026)**: `627` quizzes (`11,204` unique Qs)
+  - **Computer Knowledge (`ssc-sub` 2025)**: `8` quizzes (`645` unique Qs)
 
 ## Run Locally
 ```bash

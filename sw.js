@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mmh-rrb-cache-v1';
+const CACHE_NAME = 'mmh-rrb-cache-v2';
 const CORE_SHELL = [
   './',
   './index.html',
@@ -8,6 +8,7 @@ const CORE_SHELL = [
   './icon-512.png',
   './icon.svg',
   './railway-summary.json',
+  './ssc-summary.json',
 ];
 
 self.addEventListener('install', event => {
