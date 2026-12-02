@@ -3,7 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#2563eb">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RRB PYQ CBT">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <title>Railway GK &amp; Science — EDIQUITY &amp; TCS Test Engines | Mock Matrix Hub</title>
 <script>
   window.MathJax = { tex: { inlineMath: [['\\(','\\)'], ['$', '$']] }, svg: { fontCache: 'none' } };
@@ -54,7 +60,7 @@
   .section-title{margin:18px 2px 10px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px}
   .section-title:after{content:"";height:1px;background:var(--line-soft);flex:1}
 
-  .mode-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-bottom:14px}
+  .mode-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:10px;margin-bottom:12px}
   .mode-card{display:flex;align-items:center;gap:11px;background:var(--card);border:2px solid var(--line-soft);border-radius:13px;padding:12px 14px;color:var(--ink);font:inherit;text-align:left;cursor:pointer;box-shadow:var(--shadow)}
   .mode-card.active{border-color:var(--accent-dark);background:var(--accent-soft)}
   .mode-card .ic{font-size:22px;flex:0 0 auto}
@@ -428,6 +434,33 @@
   .ai-pop-switch{display:flex;gap:5px;flex-wrap:wrap;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line-soft);align-items:center}
   .ai-sw-chip{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:99px;padding:3px 9px;font:700 11px inherit;cursor:pointer}
   .ai-sw-chip.on{background:#4f46e5;border-color:#4f46e5;color:#fff}
+
+  /* ── Global Search, Revision Hub, Heatmap & Offline PWA ── */
+  .gsearch-bar{display:flex;gap:8px;margin-bottom:12px}
+  .gsearch-bar input{flex:1;min-width:0;padding:10px 13px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13.5px;outline:none;box-shadow:var(--shadow)}
+  .gsearch-bar input:focus{border-color:var(--accent-dark)}
+  .stat-grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+  .stat-mini{background:var(--card);border:1px solid var(--line-soft);border-radius:12px;padding:10px 8px;text-align:center;box-shadow:var(--shadow)}
+  .stat-mini small{display:block;font-size:10.5px;font-weight:700;text-transform:uppercase;color:var(--muted);letter-spacing:.03em}
+  .stat-mini strong{display:block;font-size:19px;margin-top:2px;color:var(--ink)}
+  @media(max-width:600px){.stat-grid-4{grid-template-columns:1fr 1fr}}
+  .rev-card{background:var(--card);border:1px solid var(--line-soft);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow);margin-bottom:8px}
+  .rev-card-top{display:flex;align-items:flex-start;gap:10px}
+  .rev-card-q{font-size:13.5px;line-height:1.5;color:var(--ink);flex:1;min-width:0}
+  .rev-card-meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:7px;font-size:11.5px;color:var(--muted)}
+  .rev-sol{margin-top:9px;padding:9px 11px;border-radius:8px;background:var(--accent-soft);border-left:3px solid var(--accent-dark);font-size:12.5px;display:none}
+  .rev-sol.open{display:block}
+  .hm-row{background:var(--card);border:1px solid var(--line-soft);border-radius:11px;padding:10px 13px;box-shadow:var(--shadow);margin-bottom:7px}
+  .hm-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .hm-name{font-weight:700;font-size:13.5px;flex:1;min-width:140px}
+  .hm-meta{font-size:11.5px;color:var(--muted)}
+  .hm-pct{font-size:12px;font-weight:800;padding:2px 8px;border-radius:99px}
+  .hm-low{background:var(--bad-bg);color:var(--bad)}.hm-mid{background:var(--badge-soon);color:var(--badge-soon-txt)}.hm-high{background:var(--ok-bg);color:var(--ok)}
+  .hm-bar-bg{height:6px;background:var(--bg);border-radius:99px;overflow:hidden;margin-top:7px}
+  .hm-bar{height:100%;border-radius:99px}
+  .hm-bar.low{background:var(--bad)}.hm-bar.mid{background:#d97706}.hm-bar.high{background:var(--ok)}
+  .off-pill{font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;display:inline-flex;align-items:center;gap:4px}
+  .off-on{background:var(--ok-bg);color:var(--ok)}.off-off{background:var(--badge-soon);color:var(--badge-soon-txt)}
 </style>
 </head>
 <body>
@@ -520,6 +553,99 @@
     try { const s = parse(sessionStorage.getItem(NAV_KEY) || ''); if (s) return s; } catch (_) {}
     try { const l = parse(localStorage.getItem(NAV_KEY) || ''); if (l) return l; } catch (_) {}
     return null;
+  }
+
+  /* ── PWA / Offline Service Worker & Install Hook ── */
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v1';
+  let deferredInstallPrompt = null;
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    const btn = document.getElementById('pwaInstallBtn');
+    if (btn) btn.style.display = 'inline-flex';
+  });
+  if ('serviceWorker' in navigator && /^https?:$/i.test(location.protocol)) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+
+  /* ── Mistake Bank & Topic/Speed Analytics Persistence ── */
+  const MISTAKES_KEY = 'mmh_rrb_mistakes_v1';
+  const PERF_KEY = 'mmh_rrb_perf_v1';
+  function getMistakeMap() {
+    try { return JSON.parse(localStorage.getItem(MISTAKES_KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function saveMistakeMap(m) {
+    try { localStorage.setItem(MISTAKES_KEY, JSON.stringify(m)); } catch (e) {}
+  }
+  function recordMistakeBatch(entries) {
+    if (!Array.isArray(entries) || !entries.length) return;
+    const m = getMistakeMap();
+    let changed = false;
+    for (const { q, isCorrect } of entries) {
+      if (!q || !q.qid) continue;
+      if (!isCorrect) {
+        const prev = m[q.qid] || { qid: q.qid, w: 0, s: 0 };
+        m[q.qid] = {
+          qid: q.qid,
+          w: (prev.w || 0) + 1,
+          s: 0,
+          tp: q.tp || prev.tp || '',
+          sb: q.sb || prev.sb || 'GK',
+          at: Date.now(),
+        };
+        changed = true;
+      } else if (m[q.qid]) {
+        const ns = (m[q.qid].s || 0) + 1;
+        if (ns >= 2) delete m[q.qid];
+        else m[q.qid] = { ...m[q.qid], s: ns, at: Date.now() };
+        changed = true;
+      }
+    }
+    if (changed) saveMistakeMap(m);
+  }
+  function removeMistake(qid) {
+    const m = getMistakeMap();
+    if (m[qid]) { delete m[qid]; saveMistakeMap(m); }
+  }
+
+  function getPerfMap() {
+    try { return JSON.parse(localStorage.getItem(PERF_KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function savePerfMap(m) {
+    try { localStorage.setItem(PERF_KEY, JSON.stringify(m)); } catch (e) {}
+  }
+  function recordPerfSnapshot(perfKey, title, attKey, sections, answers, qTime) {
+    if (!perfKey) return;
+    const topics = {};
+    sections.forEach((sec, sI) => sec.qs.forEach((q, i) => {
+      const k = `${sI}:${i}`;
+      const my = answers[k];
+      const tp = q.tp || q.sb || 'Miscellaneous';
+      const secSpent = Number(qTime[k] || 0);
+      if (!topics[tp]) topics[tp] = { r: 0, w: 0, sk: 0, sec: 0, nt: 0, fIds: [], sIds: [] };
+      const t = topics[tp];
+      if (my == null) { t.sk++; }
+      else if (my === q.a) { t.r++; }
+      else {
+        t.w++;
+        if (secSpent > 0 && secSpent < 10 && q.qid && t.fIds.length < 30 && !t.fIds.includes(q.qid)) t.fIds.push(q.qid);
+      }
+      if (secSpent > 0) {
+        t.sec += secSpent;
+        t.nt++;
+        if (secSpent >= 45 && q.qid && t.sIds.length < 30 && !t.sIds.includes(q.qid)) t.sIds.push(q.qid);
+      }
+    }));
+    const all = getPerfMap();
+    all[perfKey] = { title: title || perfKey, attKey: attKey || '', ts: Date.now(), topics };
+    savePerfMap(all);
+  }
+  function parseTopicCat(tp) {
+    const raw = (tp || 'Miscellaneous').trim();
+    const idx = raw.indexOf(':');
+    return idx >= 0 ? (raw.slice(0, idx).trim() || 'Other') : raw;
   }
   function fmtTimerCompact(sec) {
     sec = Math.max(0, Math.floor(sec || 0));
@@ -1522,10 +1648,133 @@
     loadScript('data-chapter-gk.js', () => !!window.MMH_CHAPTER_GK),
     loadScript('data-chapter-sci.js', () => !!window.MMH_CHAPTER_SCI),
   ]);
+  const ensureAllBanks = () => Promise.all([ensureExamwise(), ensureChapters()]);
 
-  let activeMode = 'examwise', activeChSubj = 'GK', activeChYr = '', activeChQ = '', activeMergedSubj = 'GK', activeMergedChap = '', activeMergedQ = '', currentBrowseRender = null;
+  const stripTagsFast = raw => String(raw || '').replace(/<[^>]+>/g, ' ').toLowerCase();
+  let globalCorpusCache = null;
+  function getGlobalCorpus() {
+    if (globalCorpusCache) return globalCorpusCache;
+    const byQid = new Map();
+    const addQ = (id, q, srcKind, ctxLabel) => {
+      if (!id || !q) return;
+      const existing = byQid.get(id);
+      if (existing) {
+        existing._srcs.add(srcKind);
+        if (ctxLabel && !existing._ctxs.includes(ctxLabel) && existing._ctxs.length < 3) existing._ctxs.push(ctxLabel);
+        return;
+      }
+      const oArr = q.o || [], ohArr = q.oh || [];
+      const item = {
+        ...q,
+        qid: id,
+        __ctx: ctxLabel || q.__ctx || '',
+        _srcs: new Set([srcKind]),
+        _ctxs: ctxLabel ? [ctxLabel] : [],
+        _search: stripTagsFast(`${q.q || ''} ${q.qh || ''} ${oArr[0] || ''} ${oArr[1] || ''} ${oArr[2] || ''} ${oArr[3] || ''} ${ohArr[0] || ''} ${ohArr[1] || ''} ${ohArr[2] || ''} ${ohArr[3] || ''} ${q.tp || ''} ${q.sb || ''} ${q.s || ''} ${q.sh || ''}`),
+      };
+      byQid.set(id, item);
+    };
+    if (Array.isArray(window.MMH_EXAMWISE)) {
+      for (const m of window.MMH_EXAMWISE) {
+        const exName = (EXAMS_ORDER.find(e => e.eid === m.eid) || {}).name || m.eid;
+        for (const q of m.qs) addQ(q.qid, q, 'exam', `${exName} · ${m.y}`);
+      }
+    }
+    for (const [defSb, bank] of [['GK', window.MMH_CHAPTER_GK], ['Science', window.MMH_CHAPTER_SCI]]) {
+      if (!bank || !bank.qbank) continue;
+      for (const [qid, q] of Object.entries(bank.qbank)) {
+        addQ(qid, { ...q, sb: q.sb || defSb }, 'ch', `Chapter PYQ · ${q.sb || defSb}`);
+      }
+    }
+    globalCorpusCache = { byQid, list: Array.from(byQid.values()) };
+    return globalCorpusCache;
+  }
+
+  function runGlobalSearch(qStr, subjFilter, srcFilter) {
+    const corpus = getGlobalCorpus();
+    const terms = String(qStr || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const out = [];
+    for (const item of corpus.list) {
+      if (subjFilter && item.sb !== subjFilter) continue;
+      if (srcFilter && !item._srcs.has(srcFilter)) continue;
+      if (terms.length) {
+        let ok = true;
+        for (const t of terms) { if (!item._search.includes(t)) { ok = false; break; } }
+        if (!ok) continue;
+      }
+      out.push(item);
+    }
+    return out;
+  }
+
+  function testDescFromAttKey(attKey, summary) {
+    if (summary && summary.td) return summary.td;
+    if (!attKey) return null;
+    if (attKey === 'rev:saved') return { kind: 'saved' };
+    if (attKey.startsWith('rev:mistakes:')) return { kind: 'mistakes', cat: attKey.slice('rev:mistakes:'.length) };
+    if (attKey.startsWith('rev:htopic:')) return { kind: 'htopic', cat: attKey.slice('rev:htopic:'.length) };
+    if (attKey.startsWith('merged:')) return { kind: 'merged', key: attKey.slice('merged:'.length) };
+    if (attKey.startsWith('mock:')) {
+      const rest = attKey.slice(5);
+      const sep = rest.lastIndexOf(':');
+      const mockId = sep >= 0 ? rest.slice(0, sep) : rest;
+      const subjRaw = sep >= 0 ? rest.slice(sep + 1) : 'all';
+      const m = Array.isArray(window.MMH_EXAMWISE) ? window.MMH_EXAMWISE.find(x => x.z === mockId) : null;
+      if (m) return { kind: 'mock', eid: m.eid, mockId: m.z, subj: subjRaw === 'all' ? '' : subjRaw };
+    }
+    if (attKey.startsWith('topic:')) {
+      const p1 = attKey.indexOf(':', 6);
+      if (p1 > 6) {
+        const p2 = attKey.indexOf(':', p1 + 1);
+        if (p2 > p1) {
+          const eid = attKey.slice(6, p1);
+          const subjRaw = attKey.slice(p1 + 1, p2);
+          const tp = attKey.slice(p2 + 1);
+          return { kind: 'topic', eid, subj: subjRaw === 'all' ? '' : subjRaw, year: '', tier: '', tp };
+        }
+      }
+    }
+    if (attKey.startsWith('ch:')) {
+      const rest = attKey.slice(3);
+      const sep = rest.lastIndexOf(':');
+      const qzId = sep >= 0 ? rest.slice(0, sep) : rest;
+      const part = sep >= 0 ? rest.slice(sep + 1) : 'ALL';
+      for (const [sb, bank] of [['GK', window.MMH_CHAPTER_GK], ['Science', window.MMH_CHAPTER_SCI]]) {
+        const qz = bank && Array.isArray(bank.quizzes) ? bank.quizzes.find(x => x.id === qzId) : null;
+        if (qz) return { kind: 'ch', sb, c: qz.c, qzId, part };
+      }
+    }
+    return null;
+  }
+
+  async function syncPastAttemptsToPerf() {
+    const idx = getAttemptIdx();
+    const perf = getPerfMap();
+    const missing = Object.entries(idx).filter(([ak, s]) => s && (s.status === 'completed' || (s.answered || 0) > 0) && !perf[ak]);
+    if (!missing.length) return;
+    await ensureAllBanks();
+    for (const [ak, s] of missing) {
+      const desc = testDescFromAttKey(ak, s);
+      if (!desc) continue;
+      const resolved = await resolveTestDesc(desc);
+      const st = loadAttempt(ak);
+      if (!resolved || !st || !st.answers) continue;
+      const secs = buildSections(resolved.questions);
+      recordPerfSnapshot(ak, s.title || resolved.title, ak, secs, st.answers, st.qTime || {});
+      if (s.status === 'completed') {
+        const batch = [];
+        secs.forEach((sec, sI) => sec.qs.forEach((q, i) => {
+          const my = st.answers[`${sI}:${i}`];
+          if (my != null) batch.push({ q, isCorrect: my === q.a });
+        }));
+        recordMistakeBatch(batch);
+      }
+    }
+  }
+
+  let activeMode = 'examwise', activeChSubj = 'GK', activeChYr = '', activeChQ = '', activeMergedSubj = 'GK', activeMergedChap = '', activeMergedQ = '', activeRevTab = 'overview', currentBrowseRender = null;
   function saveHomeNav() {
-    saveNav({ v: 'home', activeMode, activeChSubj, activeChYr, activeChQ, activeMergedSubj, activeMergedChap, activeMergedQ });
+    saveNav({ v: 'home', activeMode, activeChSubj, activeChYr, activeChQ, activeMergedSubj, activeMergedChap, activeMergedQ, activeRevTab });
   }
   const EXAMS_ORDER = [
     { eid: 'ntpc-ug', name: 'RRB NTPC UG', sub: 'GK section intact (3,620 Qs)', icon: '🚆', badge: '90 mocks' },
@@ -1558,12 +1807,23 @@
             <button type="button" data-l="hi" class="${lang==='hi'?'active':''}">HI</button>
             <button type="button" data-l="both" class="${lang==='both'?'active':''}">EN+HI</button>
           </div>
+          <button class="icon-btn" id="pwaInstallBtn" style="display:${deferredInstallPrompt?'inline-flex':'none'}" title="Install Android App">📲 App</button>
           <button class="icon-btn" id="aiCfgBtn" title="${esc(aiProviderLabel())}">🤖 AI</button>
           <button class="icon-btn" id="themeBtn" title="Toggle theme">◐</button>
         </div>
       </header>
       <div id="browseBody">${innerHtml}</div>
     </div>`;
+    if (document.getElementById('pwaInstallBtn')) {
+      document.getElementById('pwaInstallBtn').onclick = async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        try { await deferredInstallPrompt.userChoice; } catch (_) {}
+        deferredInstallPrompt = null;
+        const pb = document.getElementById('pwaInstallBtn');
+        if (pb) pb.style.display = 'none';
+      };
+    }
     document.getElementById('aiCfgBtn').onclick = () => openAiSettingsModal(() => {
       const b = document.getElementById('aiCfgBtn');
       if (b) b.title = aiProviderLabel();
@@ -1587,10 +1847,18 @@
       if (init.activeMergedSubj !== undefined) activeMergedSubj = init.activeMergedSubj;
       if (init.activeMergedChap !== undefined) activeMergedChap = init.activeMergedChap;
       if (init.activeMergedQ !== undefined) activeMergedQ = init.activeMergedQ;
+      if (init.activeRevTab) activeRevTab = init.activeRevTab;
     }
     currentBrowseRender = () => renderHome();
     saveHomeNav();
+    const mistCnt = Object.keys(getMistakeMap()).length;
+    const pausedCnt = Object.values(getAttemptIdx()).filter(a => a && a.status === 'in_progress').length;
+    const revSub = `${savedIds.size} Saved · ${mistCnt} Mistakes${pausedCnt ? ` · ${pausedCnt} Paused` : ''}`;
     browseShell(`
+      <form class="gsearch-bar" id="homeSearchForm">
+        <input type="search" id="homeSearchInp" placeholder="🔍 Global Search across 12,603 unique GK &amp; Science Qs (Article 356, Ohm, मुगल…)">
+        <button type="submit" class="btn-blue">Search</button>
+      </form>
       <div class="mode-tabs">
         <button class="mode-card ${activeMode==='examwise'?'active':''}" id="tabExamwise">
           <div class="ic">📝</div>
@@ -1604,15 +1872,26 @@
           <div class="ic">🔗</div>
           <div><h2>Merged Topics (2024+25)</h2><p>Same topic combined in one test · GK + Science (9,853 Qs)</p></div>
         </button>
+        <button class="mode-card ${activeMode==='revision'?'active':''}" id="tabRevision">
+          <div class="ic">🎯</div>
+          <div><h2>Revision &amp; Insights</h2><p>${esc(revSub)} · Heatmap &amp; Offline</p></div>
+        </button>
       </div>
       <div id="modeBody"></div>
     `);
+    document.getElementById('homeSearchForm').onsubmit = e => {
+      e.preventDefault();
+      const qVal = (document.getElementById('homeSearchInp').value || '').trim();
+      openGlobalSearch({ q: qVal });
+    };
     document.getElementById('tabExamwise').onclick = () => { activeMode = 'examwise'; renderHome(); };
     document.getElementById('tabChapterwise').onclick = () => { activeMode = 'chapterwise'; renderHome(); };
     document.getElementById('tabMerged').onclick = () => { activeMode = 'merged'; renderHome(); };
+    document.getElementById('tabRevision').onclick = () => { activeMode = 'revision'; renderHome(); };
     if (activeMode === 'examwise') renderExamwiseHome();
     else if (activeMode === 'chapterwise') renderChapterwiseHome();
-    else renderMergedHome();
+    else if (activeMode === 'merged') renderMergedHome();
+    else renderRevisionHome();
   }
 
   function renderExamwiseHome() {
@@ -2027,6 +2306,565 @@
     });
     document.getElementById('mgSearch').oninput = paintMerged;
     paintMerged();
+  }
+
+  function showConfirmDlg(title, msg, okLabel, onOk) {
+    const ov = document.createElement('div');
+    ov.className = 'dlg-ov';
+    ov.innerHTML = `<div class="dlg-box"><h3>${esc(title)}</h3><p>${esc(msg)}</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-ghost" id="cdCancel">Cancel</button><button class="btn-blue" id="cdOk">${esc(okLabel || 'Confirm')}</button></div></div>`;
+    document.body.appendChild(ov);
+    ov.querySelector('#cdCancel').onclick = () => ov.remove();
+    ov.onclick = e => { if (e.target === ov) ov.remove(); };
+    ov.querySelector('#cdOk').onclick = () => { ov.remove(); onOk(); };
+  }
+
+  function bindPreviewCards(containerEl, list, opts) {
+    containerEl.querySelectorAll('[data-psol]').forEach(b => b.onclick = () => {
+      const box = containerEl.querySelector(`#psol-${b.dataset.psol}`);
+      if (!box) return;
+      const on = box.classList.toggle('open');
+      b.textContent = on ? '👁 Hide Answer' : '👁 Answer & Sol';
+    });
+    containerEl.querySelectorAll('[data-psave]').forEach(b => b.onclick = () => {
+      const q = list[Number(b.dataset.psave)];
+      if (!q || !q.qid) return;
+      toggleSave(q.qid);
+      const saved = savedIds.has(q.qid);
+      b.textContent = saved ? '★ Saved' : '🔖 Save';
+      b.className = 'ai-sm-btn';
+      if (opts && opts.onSaveToggle) opts.onSaveToggle(q, saved);
+    });
+    containerEl.querySelectorAll('[data-pai]').forEach(b => b.onclick = () => {
+      const idx = Number(b.dataset.pai);
+      const q = list[idx];
+      if (!q) return;
+      openAiQuestionModal({ q, qNum: idx + 1, showCheck: true, mode: 'solution', cacheId: q.qid || `pv_${idx}` });
+    });
+    if (opts && opts.onRemove) {
+      containerEl.querySelectorAll('[data-prem]').forEach(b => b.onclick = () => {
+        const q = list[Number(b.dataset.prem)];
+        if (q) opts.onRemove(q);
+      });
+    }
+    if (window.MathJax && window.MathJax.typesetPromise) {
+      window.MathJax.typesetPromise([containerEl]).catch(() => {});
+    }
+  }
+
+  function previewCardsHtml(list, limit, extraBadgeFn, allowRemove) {
+    const optLbl = ['A', 'B', 'C', 'D'];
+    return list.slice(0, limit).map((q, idx) => {
+      const qImg = q.qi ? `<img src="${esc(q.qi)}" style="max-width:100%;max-height:180px;border-radius:6px;margin-top:6px" alt="">` : '';
+      const qTbl = q.qt ? renderTableHtml(q.qt) : '';
+      const ansOpt = (q.o && q.o[q.a]) || (q.oh && q.oh[q.a]) || '';
+      const ansOptH = (q.oh && q.oh[q.a]) || '';
+      const ansTxt = lang === 'hi' ? sanitizeHtml(ansOptH || ansOpt) : (lang === 'both' && ansOptH && ansOptH !== ansOpt ? `${sanitizeHtml(ansOpt)} / ${sanitizeHtml(ansOptH)}` : sanitizeHtml(ansOpt));
+      const solTxt = formatLang(q.s, q.sh);
+      const isSav = savedIds.has(q.qid);
+      const srcStr = (q._ctxs && q._ctxs.length ? q._ctxs.slice(0, 2).join(' · ') : (q.__ctx || ''));
+      return `<div class="rev-card">
+        <div class="rev-card-top">
+          <div class="rev-card-q"><b>Q${idx + 1}.</b> ${formatQuestionHtml(q.q, q.qh)}${qImg}${qTbl}</div>
+        </div>
+        <div class="rev-card-meta">
+          ${q.tp ? `<span class="badge badge-gk">${esc(q.tp)}</span>` : ''}
+          ${extraBadgeFn ? extraBadgeFn(q) : ''}
+          ${srcStr ? `<span>${esc(srcStr)}</span>` : ''}
+          <div style="margin-left:auto;display:flex;gap:5px;flex-wrap:wrap">
+            <button type="button" class="ai-sm-btn" data-psol="${idx}">👁 Answer &amp; Sol</button>
+            <button type="button" class="ai-sm-btn" data-psave="${idx}">${isSav ? '★ Saved' : '🔖 Save'}</button>
+            <button type="button" class="ai-sm-btn" data-pai="${idx}">✨ AI</button>
+            ${allowRemove ? `<button type="button" class="ai-sm-btn" data-prem="${idx}" title="Remove">✕</button>` : ''}
+          </div>
+        </div>
+        <div class="rev-sol" id="psol-${idx}">
+          <div><b>Answer: ${optLbl[q.a] || ''})</b> ${ansTxt}</div>
+          ${solTxt ? `<div style="margin-top:5px">${solTxt}</div>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  async function openGlobalSearch(init) {
+    let qStr = init?.q || '', subjFilter = init?.subj || '', srcFilter = init?.src || '', showLim = 50;
+    const saveSrNav = () => saveNav({ v: 'search', q: qStr, subj: subjFilter, src: srcFilter });
+    currentBrowseRender = () => openGlobalSearch({ q: qStr, subj: subjFilter, src: srcFilter });
+    saveSrNav();
+    browseShell('<div class="panel loading">Loading all GK &amp; Science question banks for search…</div>');
+    try { await ensureAllBanks(); } catch (e) {
+      document.getElementById('browseBody').innerHTML = `<div class="panel">Failed to load banks: ${esc(e.message)}</div>`;
+      return;
+    }
+
+    document.getElementById('browseBody').innerHTML = `
+      <div class="toprow"><button class="back" id="backBtn">← Back</button><div class="where">Global Question Search (12,603 Unique PYQs)</div></div>
+      <div class="gsearch-bar">
+        <input type="search" id="gsInp" placeholder="Search question text in English or Hindi (Article 356, Ohm, मुगल, Cell…)" value="${esc(qStr)}">
+      </div>
+      <div class="chips" id="gsSubj">
+        <button class="chip ${subjFilter===''?'active':''}" data-s="">All Subjects</button>
+        <button class="chip ${subjFilter==='GK'?'active':''}" data-s="GK">GK</button>
+        <button class="chip ${subjFilter==='Science'?'active':''}" data-s="Science">Science</button>
+        <button class="chip ${srcFilter===''?'active':''}" data-src="">All Banks</button>
+        <button class="chip ${srcFilter==='exam'?'active':''}" data-src="exam">Exam-wise Only</button>
+        <button class="chip ${srcFilter==='ch'?'active':''}" data-src="ch">Chapter-wise Only</button>
+      </div>
+      <div id="gsBar" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"></div>
+      <div id="gsList"></div>
+    `;
+
+    document.getElementById('backBtn').onclick = () => renderHome();
+    const gsInp = document.getElementById('gsInp');
+
+    function paintSearch() {
+      qStr = gsInp.value || '';
+      saveSrNav();
+      const bar = document.getElementById('gsBar');
+      const listEl = document.getElementById('gsList');
+      if (qStr.trim().length < 2 && !subjFilter && !srcFilter) {
+        bar.innerHTML = `<span style="font-size:13px;color:var(--muted)">Type at least 2 characters (e.g. <b>Article 356</b>, <b>Ohm</b>, <b>सिंधु</b>) or pick a filter.</span>`;
+        listEl.innerHTML = '';
+        return;
+      }
+      const hits = runGlobalSearch(qStr, subjFilter, srcFilter);
+      const quizCap = Math.min(hits.length, 50);
+      bar.innerHTML = `
+        <span style="font-size:13px;font-weight:700">${hits.length.toLocaleString()} matching question${hits.length === 1 ? '' : 's'}</span>
+        ${hits.length ? `<button type="button" class="btn-blue" id="gsStartQuizBtn" style="margin-left:auto">🚀 Practice ${quizCap < hits.length ? `Top ${quizCap}` : hits.length} Qs</button>` : ''}
+      `;
+      if (document.getElementById('gsStartQuizBtn')) {
+        document.getElementById('gsStartQuizBtn').onclick = () => {
+          const td = { kind: 'search', q: qStr, subj: subjFilter, src: srcFilter, limit: 50 };
+          const title = qStr.trim() ? `Search: ${qStr.trim()} (${quizCap} Qs)` : `Filtered PYQs (${quizCap} Qs)`;
+          promptStartTest(null, 'search-quiz', title, hits.slice(0, 50), () => openGlobalSearch({ q: qStr, subj: subjFilter, src: srcFilter }), td);
+        };
+      }
+      if (!hits.length) {
+        listEl.innerHTML = '<div class="empty">No matching questions found. Try shorter keywords.</div>';
+        return;
+      }
+      const moreBtn = hits.length > showLim
+        ? `<button type="button" class="btn-ghost" id="gsMoreBtn" style="width:100%;margin-top:8px">Show More (${Math.min(hits.length, showLim + 50)} / ${hits.length})</button>`
+        : '';
+      listEl.innerHTML = previewCardsHtml(hits, showLim, null, false) + moreBtn;
+      bindPreviewCards(listEl, hits, {});
+      if (document.getElementById('gsMoreBtn')) {
+        document.getElementById('gsMoreBtn').onclick = () => { showLim += 50; paintSearch(); };
+      }
+    }
+
+    document.querySelectorAll('#gsSubj [data-s]').forEach(b => b.onclick = () => {
+      subjFilter = b.dataset.s; showLim = 50;
+      document.querySelectorAll('#gsSubj [data-s]').forEach(x => x.classList.toggle('active', x.dataset.s === subjFilter));
+      paintSearch();
+    });
+    document.querySelectorAll('#gsSubj [data-src]').forEach(b => b.onclick = () => {
+      srcFilter = b.dataset.src; showLim = 50;
+      document.querySelectorAll('#gsSubj [data-src]').forEach(x => x.classList.toggle('active', x.dataset.src === srcFilter));
+      paintSearch();
+    });
+    let srTimer = null;
+    gsInp.oninput = () => { clearTimeout(srTimer); srTimer = setTimeout(() => { showLim = 50; paintSearch(); }, 180); };
+    paintSearch();
+    if (!qStr) gsInp.focus();
+  }
+
+  async function renderRevisionHome() {
+    const body = document.getElementById('modeBody');
+    let tab = activeRevTab || 'overview';
+    let mistCat = '', hmSort = 'weak', hmBySubtopic = false;
+
+    const tabsHtml = () => `
+      <div class="chips" id="revSubTabs">
+        <button class="chip ${tab==='overview'?'active':''}" data-rt="overview">📌 Paused &amp; History</button>
+        <button class="chip ${tab==='bookmarks'?'active':''}" data-rt="bookmarks">🔖 Bookmarks (${savedIds.size})</button>
+        <button class="chip ${tab==='mistakes'?'active':''}" data-rt="mistakes">✗ Mistakes (${Object.keys(getMistakeMap()).length})</button>
+        <button class="chip ${tab==='heatmap'?'active':''}" data-rt="heatmap">📊 Heatmap &amp; Speed</button>
+        <button class="chip ${tab==='offline'?'active':''}" data-rt="offline">📲 Offline App</button>
+      </div>
+      <div id="revBody"></div>
+    `;
+    body.innerHTML = tabsHtml();
+    const backHere = (useTab) => () => { activeMode = 'revision'; activeRevTab = useTab || tab; renderHome(); };
+
+    async function drawRevTab() {
+      activeRevTab = tab;
+      saveHomeNav();
+      body.querySelectorAll('#revSubTabs .chip').forEach(b => b.classList.toggle('active', b.dataset.rt === tab));
+      const revBody = document.getElementById('revBody');
+      if (!revBody) return;
+
+      if (tab === 'overview') {
+        const idxMap = getAttemptIdx();
+        const entries = Object.entries(idxMap).sort((a, b) => ((b[1]?.updatedAt || 0) - (a[1]?.updatedAt || 0)));
+        const paused = entries.filter(([, s]) => s && s.status === 'in_progress');
+        const completed = entries.filter(([, s]) => s && s.status === 'completed');
+        const mistCnt = Object.keys(getMistakeMap()).length;
+        const revRows = (arr, isPaused) => arr.map(([ak, s], idx) => {
+          const ttl = s.title || ak.replace(/^(mock|topic|ch|merged):/, '').replace(/::/g, ' · ');
+          const badge = isPaused
+            ? `<span class="badge badge-resume">▶ Q${(s.qIdx || 0) + 1} (${s.answered || 0}/${s.total || '?'})</span>`
+            : `<span class="badge badge-done">✓ ${s.score}/${s.total}</span>`;
+          const metaStr = `${String(s.iface || 'ediquity').toUpperCase()}${s.runMode === 'practice' ? ' · Practice' : ' · CBT'}${s.timeLeft && isPaused ? ` · ${fmtTimerCompact(s.timeLeft)} left` : ''}`;
+          return `<div class="row-card" style="cursor:default">
+            <span class="emoji">${isPaused ? '⏸' : '✅'}</span>
+            <span class="txt" style="cursor:pointer" data-openak="${esc(ak)}"><h3>${esc(ttl)}</h3><p>${esc(metaStr)}</p></span>
+            ${badge}
+            <button type="button" class="ai-sm-btn" data-openak="${esc(ak)}">${isPaused ? 'Resume ›' : 'Open ›'}</button>
+            <button type="button" class="ai-sm-btn" data-delak="${esc(ak)}" title="Remove saved entry">🗑</button>
+          </div>`;
+        }).join('');
+
+        revBody.innerHTML = `
+          <div class="stat-grid-4">
+            <div class="stat-mini" style="cursor:pointer" id="stBm"><small>Bookmarks</small><strong style="color:var(--accent-dark)">${savedIds.size}</strong></div>
+            <div class="stat-mini" style="cursor:pointer" id="stMs"><small>Mistake Bank</small><strong style="color:var(--bad)">${mistCnt}</strong></div>
+            <div class="stat-mini"><small>Paused Tests</small><strong style="color:#d97706">${paused.length}</strong></div>
+            <div class="stat-mini" style="cursor:pointer" id="stHm"><small>Completed</small><strong style="color:var(--ok)">${completed.length}</strong></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+            ${savedIds.size ? `<button type="button" class="btn-blue" id="ovStartSaved">🔖 Practice ${savedIds.size} Saved Qs</button>` : ''}
+            ${mistCnt ? `<button type="button" class="btn-ghost" id="ovStartMist">✗ Drill ${mistCnt} Mistakes</button>` : ''}
+            <button type="button" class="btn-ghost" id="ovHeatBtn">📊 Topic Accuracy Heatmap</button>
+          </div>
+          ${paused.length ? `<div class="section-title">Continue Paused Tests (${paused.length})</div><div class="list">${revRows(paused, true)}</div>` : ''}
+          <div class="section-title">Completed History (${completed.length})</div>
+          ${completed.length ? `<div class="list">${revRows(completed.slice(0, 30), false)}</div>` : '<div class="empty">Complete any mock or topic quiz to see your history and accuracy analytics here.</div>'}
+        `;
+
+        document.getElementById('stBm').onclick = () => { tab = 'bookmarks'; drawRevTab(); };
+        document.getElementById('stMs').onclick = () => { tab = 'mistakes'; drawRevTab(); };
+        document.getElementById('stHm').onclick = () => { tab = 'heatmap'; drawRevTab(); };
+        document.getElementById('ovHeatBtn').onclick = () => { tab = 'heatmap'; drawRevTab(); };
+        if (document.getElementById('ovStartSaved')) {
+          document.getElementById('ovStartSaved').onclick = async () => {
+            revBody.innerHTML = '<div class="panel loading">Loading saved bookmarks…</div>';
+            const res = await resolveTestDesc({ kind: 'saved' });
+            if (res && res.questions.length) promptStartTest(res.attKey, res.testId, res.title, res.questions, backHere('overview'), { kind: 'saved' });
+            else drawRevTab();
+          };
+        }
+        if (document.getElementById('ovStartMist')) {
+          document.getElementById('ovStartMist').onclick = async () => {
+            revBody.innerHTML = '<div class="panel loading">Loading mistake bank…</div>';
+            const res = await resolveTestDesc({ kind: 'mistakes', cat: '' });
+            if (res && res.questions.length) promptStartTest(res.attKey, res.testId, res.title, res.questions, backHere('overview'), { kind: 'mistakes', cat: '' });
+            else drawRevTab();
+          };
+        }
+        revBody.querySelectorAll('[data-openak]').forEach(el => el.onclick = async () => {
+          const ak = el.dataset.openak;
+          const s = idxMap[ak];
+          revBody.innerHTML = '<div class="panel loading">Opening saved test…</div>';
+          await ensureAllBanks();
+          const td = testDescFromAttKey(ak, s);
+          const resolved = td ? await resolveTestDesc(td) : null;
+          if (!resolved) { drawRevTab(); return; }
+          promptStartTest(resolved.attKey, resolved.testId, resolved.title, resolved.questions, backHere('overview'), td);
+        });
+        revBody.querySelectorAll('[data-delak]').forEach(el => el.onclick = () => {
+          const ak = el.dataset.delak;
+          showConfirmDlg('Delete Saved Attempt?', 'This removes saved answers & score for this test from your browser.', 'Delete', () => {
+            clearAttempt(ak);
+            const pf = getPerfMap(); if (pf[ak]) { delete pf[ak]; savePerfMap(pf); }
+            drawRevTab();
+          });
+        });
+        return;
+      }
+
+      if (tab === 'bookmarks') {
+        if (!savedIds.size) {
+          revBody.innerHTML = '<div class="panel empty">No bookmarked questions yet. Tap <b>🔖 Save</b> on any question to collect it here.</div>';
+          return;
+        }
+        revBody.innerHTML = '<div class="panel loading">Loading bookmarked questions…</div>';
+        await ensureAllBanks();
+        const corpus = getGlobalCorpus();
+        const bmList = Array.from(savedIds).map(id => corpus.byQid.get(id)).filter(Boolean);
+        revBody.innerHTML = `
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+            <span style="font-size:13px;font-weight:700">${bmList.length} Saved Questions</span>
+            <button type="button" class="btn-blue" id="bmPracticeBtn" style="margin-left:auto">🚀 Practice All ${bmList.length}</button>
+            <button type="button" class="btn-ghost" id="bmClearBtn">Clear All</button>
+          </div>
+          <div id="bmCards">${previewCardsHtml(bmList, 80, null, false)}</div>
+        `;
+        document.getElementById('bmPracticeBtn').onclick = () => {
+          promptStartTest('rev:saved', 'Saved Bookmarks', `Saved Bookmarks (${bmList.length} Qs)`, bmList, backHere('bookmarks'), { kind: 'saved' });
+        };
+        document.getElementById('bmClearBtn').onclick = () => {
+          showConfirmDlg('Clear All Bookmarks?', `Remove all ${bmList.length} saved bookmarks?`, 'Clear All', () => {
+            savedIds.clear();
+            try { localStorage.setItem('mmh_rrb_saved', '[]'); } catch (_) {}
+            body.querySelector('[data-rt="bookmarks"]').textContent = '🔖 Bookmarks (0)';
+            drawRevTab();
+          });
+        };
+        bindPreviewCards(document.getElementById('bmCards'), bmList, {
+          onSaveToggle: () => { body.querySelector('[data-rt="bookmarks"]').textContent = `🔖 Bookmarks (${savedIds.size})`; },
+        });
+        return;
+      }
+
+      if (tab === 'mistakes') {
+        const rawMap = getMistakeMap();
+        const mEntries = Object.values(rawMap);
+        if (!mEntries.length) {
+          revBody.innerHTML = '<div class="panel empty">Your Mistake Bank is clean! Wrong answers during Practice or Tests are saved here automatically until you answer them right twice.</div>';
+          return;
+        }
+        revBody.innerHTML = '<div class="panel loading">Loading Mistake Bank…</div>';
+        await ensureAllBanks();
+        await syncPastAttemptsToPerf();
+        const freshMap = getMistakeMap();
+        const corpus = getGlobalCorpus();
+        const allItems = Object.values(freshMap)
+          .map(rec => ({ rec, q: corpus.byQid.get(rec.qid) }))
+          .filter(x => !!x.q)
+          .sort((a, b) => (b.rec.w - a.rec.w) || ((b.rec.at || 0) - (a.rec.at || 0)));
+        const cats = Array.from(new Set(allItems.map(x => parseTopicCat(x.q.tp || x.rec.tp)))).sort((a, b) => a.localeCompare(b));
+        if (mistCat && !cats.includes(mistCat)) mistCat = '';
+        const shown = allItems.filter(x => !mistCat || parseTopicCat(x.q.tp || x.rec.tp) === mistCat);
+        const shownQs = shown.map(x => x.q);
+
+        revBody.innerHTML = `
+          <p style="font-size:12.5px;color:var(--muted);margin:0 0 8px">Questions answered wrong are added automatically and clear once answered <b>right 2 times</b>.</p>
+          <div class="chips" id="mCatChips">
+            <button class="chip ${mistCat===''?'active':''}" data-mc="">All Topics (${allItems.length})</button>
+            ${cats.map(c => `<button class="chip ${mistCat===c?'active':''}" data-mc="${esc(c)}">${esc(c)}</button>`).join('')}
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+            <span style="font-size:13px;font-weight:700">${shown.length} Active Mistakes</span>
+            <button type="button" class="btn-blue" id="mStartBtn" style="margin-left:auto">🔥 Practice ${shown.length} Mistakes</button>
+            <button type="button" class="btn-ghost" id="mClearBtn">Clear All</button>
+          </div>
+          <div id="mCards">${previewCardsHtml(shownQs, 80, q => {
+            const rec = freshMap[q.qid];
+            if (!rec) return '';
+            return `<span class="badge" style="background:var(--bad-bg);color:var(--bad)">✗ Wrong ${rec.w}×</span>` +
+              (rec.s ? `<span class="badge" style="background:var(--ok-bg);color:var(--ok)">✓ ${rec.s}/2 to clear</span>` : '');
+          }, true)}</div>
+        `;
+        document.querySelectorAll('#mCatChips .chip').forEach(b => b.onclick = () => { mistCat = b.dataset.mc; drawRevTab(); });
+        document.getElementById('mStartBtn').onclick = () => {
+          const td = { kind: 'mistakes', cat: mistCat };
+          const ttl = mistCat ? `Mistake Bank · ${mistCat} (${shownQs.length} Qs)` : `Mistake Bank (${shownQs.length} Qs)`;
+          promptStartTest(`rev:mistakes:${mistCat || 'all'}`, 'Mistake Bank', ttl, shownQs, backHere('mistakes'), td);
+        };
+        document.getElementById('mClearBtn').onclick = () => {
+          showConfirmDlg('Reset Mistake Bank?', 'Clear all tracked wrong questions?', 'Clear All', () => {
+            saveMistakeMap({});
+            body.querySelector('[data-rt="mistakes"]').textContent = '✗ Mistakes (0)';
+            drawRevTab();
+          });
+        };
+        bindPreviewCards(document.getElementById('mCards'), shownQs, {
+          onRemove: q => {
+            removeMistake(q.qid);
+            body.querySelector('[data-rt="mistakes"]').textContent = `✗ Mistakes (${Object.keys(getMistakeMap()).length})`;
+            drawRevTab();
+          },
+        });
+        return;
+      }
+
+      if (tab === 'heatmap') {
+        revBody.innerHTML = '<div class="panel loading">Analyzing Topic Accuracy &amp; Speed Insights…</div>';
+        await ensureAllBanks();
+        await syncPastAttemptsToPerf();
+        const perfMap = getPerfMap();
+        const catStats = new Map();
+        const subStats = new Map();
+        const fastQidSet = new Set();
+        const slowQidSet = new Set();
+        let totR = 0, totW = 0, totSk = 0, totSec = 0, totNt = 0;
+
+        for (const pRec of Object.values(perfMap)) {
+          for (const [tp, t] of Object.entries(pRec.topics || {})) {
+            const cat = parseTopicCat(tp);
+            totR += t.r || 0; totW += t.w || 0; totSk += t.sk || 0;
+            totSec += t.sec || 0; totNt += t.nt || 0;
+            (t.fIds || []).forEach(id => fastQidSet.add(id));
+            (t.sIds || []).forEach(id => slowQidSet.add(id));
+
+            for (const [m, key] of [[catStats, cat], [subStats, tp]]) {
+              if (!m.has(key)) m.set(key, { name: key, r: 0, w: 0, sk: 0, sec: 0, nt: 0 });
+              const x = m.get(key);
+              x.r += t.r || 0; x.w += t.w || 0; x.sk += t.sk || 0;
+              x.sec += t.sec || 0; x.nt += t.nt || 0;
+            }
+          }
+        }
+        const totAtt = totR + totW;
+        if (!totAtt && !totSk) {
+          revBody.innerHTML = '<div class="panel empty">No test analytics yet. Answer questions in Instant Practice or submit a CBT mock to unlock your Topic Accuracy Heatmap &amp; Speed Insights.</div>';
+          return;
+        }
+        const overallAcc = totAtt ? Math.round(totR / totAtt * 100) : 0;
+        const avgSec = totNt ? Math.round(totSec / totNt) : 0;
+        const rowsSrc = Array.from((hmBySubtopic ? subStats : catStats).values()).map(x => {
+          const att = x.r + x.w;
+          const acc = att ? Math.round(x.r / att * 100) : 0;
+          const avg = x.nt ? Math.round(x.sec / x.nt) : 0;
+          return { ...x, att, acc, avg };
+        }).filter(x => x.att > 0);
+        rowsSrc.sort((a, b) => {
+          if (hmSort === 'strong') return (b.acc - a.acc) || (b.att - a.att);
+          if (hmSort === 'slow') return (b.avg - a.avg) || (a.acc - b.acc);
+          if (hmSort === 'most') return (b.att - a.att) || (a.acc - b.acc);
+          return (a.acc - b.acc) || (b.w - a.w);
+        });
+
+        revBody.innerHTML = `
+          <div class="stat-grid-4">
+            <div class="stat-mini"><small>Overall Accuracy</small><strong style="color:${overallAcc>=75?'var(--ok)':(overallAcc>=50?'#d97706':'var(--bad)')}">${overallAcc}%</strong></div>
+            <div class="stat-mini"><small>Attempted</small><strong>${totAtt} <small style="display:inline;font-size:11px">(${totR}✓ ${totW}✗)</small></strong></div>
+            <div class="stat-mini"><small>Avg Time / Q</small><strong>${avgSec ? avgSec + 's' : '—'}</strong></div>
+            <div class="stat-mini"><small>Hurried Wrong (&lt;10s)</small><strong style="color:var(--bad)">${fastQidSet.size}</strong></div>
+          </div>
+          ${(fastQidSet.size || slowQidSet.size) ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+            ${fastQidSet.size ? `<button type="button" class="btn-ghost" id="drillFastBtn">⚡ Drill ${fastQidSet.size} Hurried Mistakes (&lt;10s)</button>` : ''}
+            ${slowQidSet.size ? `<button type="button" class="btn-ghost" id="drillSlowBtn">🐢 Drill ${slowQidSet.size} Slow Questions (≥45s)</button>` : ''}
+          </div>` : ''}
+          <div class="chips">
+            <button class="chip ${!hmBySubtopic?'active':''}" id="hmModeCat">By Category</button>
+            <button class="chip ${hmBySubtopic?'active':''}" id="hmModeSub">By Subtopic</button>
+            <button class="chip ${hmSort==='weak'?'active':''}" data-hms="weak">Weakest First</button>
+            <button class="chip ${hmSort==='strong'?'active':''}" data-hms="strong">Strongest First</button>
+            <button class="chip ${hmSort==='slow'?'active':''}" data-hms="slow">Slowest Avg</button>
+            <button class="chip ${hmSort==='most'?'active':''}" data-hms="most">Most Practiced</button>
+          </div>
+          <div>${rowsSrc.map(x => {
+            const tierCls = x.acc >= 75 ? 'high' : (x.acc >= 50 ? 'mid' : 'low');
+            return `<div class="hm-row">
+              <div class="hm-top">
+                <span class="hm-name">${esc(x.name)}</span>
+                <span class="hm-meta">✓ ${x.r} · ✗ ${x.w}${x.avg ? ` · ⏱ ${x.avg}s/Q` : ''}</span>
+                <span class="hm-pct hm-${tierCls}">${x.acc}%</span>
+                <button type="button" class="ai-sm-btn" data-hm-drill="${esc(x.name)}">Practice ›</button>
+              </div>
+              <div class="hm-bar-bg"><div class="hm-bar ${tierCls}" style="width:${Math.max(4, x.acc)}%"></div></div>
+            </div>`;
+          }).join('') || '<div class="empty">No attempted topics recorded yet.</div>'}</div>
+        `;
+
+        document.getElementById('hmModeCat').onclick = () => { hmBySubtopic = false; drawRevTab(); };
+        document.getElementById('hmModeSub').onclick = () => { hmBySubtopic = true; drawRevTab(); };
+        revBody.querySelectorAll('[data-hms]').forEach(b => b.onclick = () => { hmSort = b.dataset.hms; drawRevTab(); });
+        if (document.getElementById('drillFastBtn')) {
+          document.getElementById('drillFastBtn').onclick = async () => {
+            const qids = Array.from(fastQidSet).slice(0, 100);
+            const res = await resolveTestDesc({ kind: 'speed', title: 'Hurried Mistakes (<10s)', qids });
+            if (res && res.questions.length) promptStartTest(null, 'Speed Drill', res.title, res.questions, backHere('heatmap'), { kind: 'speed', title: res.title, qids });
+          };
+        }
+        if (document.getElementById('drillSlowBtn')) {
+          document.getElementById('drillSlowBtn').onclick = async () => {
+            const qids = Array.from(slowQidSet).slice(0, 100);
+            const res = await resolveTestDesc({ kind: 'speed', title: 'Slow Questions (≥45s)', qids });
+            if (res && res.questions.length) promptStartTest(null, 'Speed Drill', res.title, res.questions, backHere('heatmap'), { kind: 'speed', title: res.title, qids });
+          };
+        }
+        revBody.querySelectorAll('[data-hm-drill]').forEach(b => b.onclick = async () => {
+          const cat = b.dataset.hmDrill;
+          const res = await resolveTestDesc({ kind: 'htopic', cat });
+          if (res && res.questions.length) promptStartTest(res.attKey, res.testId, res.title, res.questions, backHere('heatmap'), { kind: 'htopic', cat });
+        });
+        return;
+      }
+
+      if (tab === 'offline') {
+        const bundles = [
+          { file: 'data-examwise.js', label: 'Exam-wise Question Bank (~38 MB)' },
+          { file: 'data-chapter-gk.js', label: 'Chapter-wise GK Bank (~22 MB)' },
+          { file: 'data-chapter-sci.js', label: 'Chapter-wise Science Bank (~11 MB)' },
+        ];
+        const hasSw = 'serviceWorker' in navigator && /^https?:$/i.test(location.protocol);
+        const hasCaches = typeof caches !== 'undefined';
+        let cachedMap = {};
+        if (hasCaches) {
+          try {
+            const c = await caches.open(PWA_CACHE_NAME);
+            for (const b of bundles) cachedMap[b.file] = !!(await c.match('./' + b.file, { ignoreSearch: true }) || await c.match(b.file, { ignoreSearch: true }));
+          } catch (_) {}
+        }
+        const allReady = bundles.every(b => cachedMap[b.file]);
+        const online = navigator.onLine !== false;
+        revBody.innerHTML = `
+          <div class="rev-card">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <div>
+                <div style="font-weight:800;font-size:15px">Android Offline App (PWA)</div>
+                <div style="font-size:12px;color:var(--muted)">Install to your phone home screen and practice all 12,603 unique GK &amp; Science PYQs without internet.</div>
+              </div>
+              <span class="off-pill ${online?'off-on':'off-off'}" style="margin-left:auto">${online ? '🟢 Online' : '🟡 Offline Mode'}</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+              <button type="button" class="btn-blue" id="offDlAllBtn" ${!hasCaches?'disabled':''}>${allReady ? '✓ All Offline Packs Ready (Re-sync)' : '⬇ Download All Offline Packs (~71 MB)'}</button>
+              ${deferredInstallPrompt ? `<button type="button" class="btn-ghost" id="offInstBtn">📲 Install Android App</button>` : ''}
+              ${hasCaches ? `<button type="button" class="btn-ghost" id="offClearBtn">🗑 Clear Cache</button>` : ''}
+            </div>
+            <div id="offProgTxt" style="font-size:12px;color:var(--accent-dark);margin-top:8px;font-weight:700"></div>
+            ${!deferredInstallPrompt ? `<div style="font-size:12px;color:var(--muted);margin-top:8px">Chrome Android tip: tap <b>⋮ Menu → Add to Home screen / Install app</b> to launch full-screen like an app.</div>` : ''}
+          </div>
+          <div class="list">
+            ${bundles.map(b => `<div class="rev-card" style="display:flex;align-items:center;gap:10px;margin:0">
+              <span>📦</span>
+              <div style="flex:1"><b>${esc(b.label)}</b><div style="font-size:11.5px;color:var(--muted)">${esc(b.file)}</div></div>
+              <span class="badge ${cachedMap[b.file]?'badge-done':'badge-paid'}">${cachedMap[b.file] ? '✓ Cached Offline' : 'Not Cached'}</span>
+            </div>`).join('')}
+          </div>
+        `;
+        if (!hasSw) {
+          document.getElementById('offProgTxt').textContent = 'Note: Offline Service Worker requires http:// or https:// (GitHub Pages or localhost).';
+        }
+        if (document.getElementById('offInstBtn')) {
+          document.getElementById('offInstBtn').onclick = async () => {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            try { await deferredInstallPrompt.userChoice; } catch (_) {}
+            deferredInstallPrompt = null;
+            drawRevTab();
+          };
+        }
+        document.getElementById('offDlAllBtn').onclick = async () => {
+          if (!hasCaches) return;
+          const btn = document.getElementById('offDlAllBtn');
+          const pEl = document.getElementById('offProgTxt');
+          btn.disabled = true;
+          try {
+            const cache = await caches.open(PWA_CACHE_NAME);
+            for (const f of ['./', './index.html', './quiz.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './railway-summary.json']) {
+              try { const r = await fetch(f, { cache: 'reload' }); if (r.ok) await cache.put(f, r); } catch (_) {}
+            }
+            for (let i = 0; i < bundles.length; i++) {
+              const b = bundles[i];
+              pEl.textContent = `Downloading ${b.label} (${i + 1}/${bundles.length})…`;
+              const r = await fetch('./' + b.file);
+              if (!r.ok) throw new Error(`HTTP ${r.status} for ${b.file}`);
+              await cache.put('./' + b.file, r);
+            }
+            pEl.textContent = '✓ All question banks cached offline!';
+            setTimeout(() => { if (revBody.isConnected) drawRevTab(); }, 500);
+          } catch (e) {
+            pEl.textContent = `✗ Offline download failed: ${e.message || String(e)}`;
+            btn.disabled = false;
+          }
+        };
+        if (document.getElementById('offClearBtn')) {
+          document.getElementById('offClearBtn').onclick = () => {
+            showConfirmDlg('Clear Offline Cache?', 'Remove downloaded question bundles from offline cache?', 'Clear Cache', async () => {
+              await caches.delete(PWA_CACHE_NAME);
+              drawRevTab();
+            });
+          };
+        }
+      }
+    }
+
+    body.querySelectorAll('#revSubTabs .chip').forEach(b => b.onclick = () => { tab = b.dataset.rt; drawRevTab(); });
+    drawRevTab();
   }
 
   function openChapter(chRec, init) {
@@ -2496,6 +3334,8 @@
       }
       const summaryObj = {
         status,
+        title: title || '',
+        td: testDesc || null,
         iface,
         runMode: stateObj.runMode,
         secIdx,
@@ -2528,21 +3368,24 @@
 
     function startTicker() {
       stopTimer();
-      if (mode !== 'cbt') return;
+      if (mode !== 'cbt' && mode !== 'practice') return;
       let tickSave = 0;
       activeTimerId = setInterval(() => {
-        if (paused || mode !== 'cbt') return;
-        elapsed++; timeLeft--; tickSave++;
+        if (paused || (mode !== 'cbt' && mode !== 'practice')) return;
+        elapsed++; tickSave++;
         const k = keyOf(secIdx, qIdx);
         qTime[k] = (qTime[k] || 0) + 1;
         const qtEl = document.getElementById('qTimerVal');
         if (qtEl) qtEl.textContent = `: ${fmtQTime(qTime[k])}`;
-        const tEl = document.getElementById('cbtTimer');
-        if (tEl) tEl.textContent = fmtTime(Math.max(0, timeLeft));
-        const lm = document.getElementById('lastMinsLbl');
-        if (lm) lm.textContent = `Last ${Math.max(1, Math.ceil(timeLeft / 60))} Minutes`;
-        if (tickSave % 5 === 0) persistProgress('in_progress');
-        if (timeLeft <= 0) { stopTimer(); submitTest(); }
+        if (mode === 'cbt') {
+          timeLeft--;
+          const tEl = document.getElementById('cbtTimer');
+          if (tEl) tEl.textContent = fmtTime(Math.max(0, timeLeft));
+          const lm = document.getElementById('lastMinsLbl');
+          if (lm) lm.textContent = `Last ${Math.max(1, Math.ceil(timeLeft / 60))} Minutes`;
+          if (tickSave % 5 === 0) persistProgress('in_progress');
+          if (timeLeft <= 0) { stopTimer(); submitTest(); }
+        }
       }, 1000);
     }
 
@@ -2756,8 +3599,14 @@
       }
       document.querySelectorAll('#cbtMain .cbt-opt').forEach(b => b.onclick = () => {
         if (mode === 'solution' && (!reattemptInSol || solRevealed[k])) return;
-        answers[k] = Number(b.dataset.oi);
-        if (mode === 'practice') checked[k] = true;
+        const picked = Number(b.dataset.oi);
+        const wasChecked = !!checked[k];
+        answers[k] = picked;
+        if (mode === 'practice') {
+          checked[k] = true;
+          if (!wasChecked) recordMistakeBatch([{ q, isCorrect: picked === q.a }]);
+          recordPerfSnapshot(attKey || ('prac_' + testId), title, attKey || '', sections, answers, qTime);
+        }
         if (mode === 'solution' && reattemptInSol) solRevealed[k] = true;
         paintAll();
       });
@@ -2892,6 +3741,13 @@
       stopTimer();
       cleanupListeners();
       persistProgress('completed');
+      const batch = [];
+      sections.forEach((sec, sI) => sec.qs.forEach((q, i) => {
+        const my = answers[keyOf(sI, i)];
+        if (my != null) batch.push({ q, isCorrect: my === q.a });
+      }));
+      recordMistakeBatch(batch);
+      recordPerfSnapshot(attKey || ('sub_' + testId), title, attKey || '', sections, answers, qTime);
       mode = 'solution';
       showResults();
     }
@@ -3034,6 +3890,76 @@
         backFn: () => { activeMode = 'merged'; renderHome(); },
       };
     }
+    if (desc.kind === 'saved') {
+      await ensureAllBanks();
+      const corpus = getGlobalCorpus();
+      const qs = Array.from(savedIds).map(id => corpus.byQid.get(id)).filter(Boolean);
+      if (!qs.length) return null;
+      return {
+        attKey: 'rev:saved',
+        testId: 'Saved Bookmarks',
+        title: `Saved Bookmarks (${qs.length} Qs)`,
+        questions: qs,
+        backFn: () => { activeMode = 'revision'; activeRevTab = 'bookmarks'; renderHome(); },
+      };
+    }
+    if (desc.kind === 'mistakes') {
+      await ensureAllBanks();
+      const corpus = getGlobalCorpus();
+      const mmap = getMistakeMap();
+      const qs = Object.values(mmap)
+        .map(rec => ({ rec, q: corpus.byQid.get(rec.qid) }))
+        .filter(x => x.q && (!desc.cat || parseTopicCat(x.q.tp || x.rec.tp) === desc.cat))
+        .sort((a, b) => (b.rec.w - a.rec.w) || ((b.rec.at || 0) - (a.rec.at || 0)))
+        .map(x => x.q);
+      if (!qs.length) return null;
+      return {
+        attKey: `rev:mistakes:${desc.cat || 'all'}`,
+        testId: 'Mistake Bank',
+        title: desc.cat ? `Mistake Bank · ${desc.cat} (${qs.length} Qs)` : `Mistake Bank (${qs.length} Qs)`,
+        questions: qs,
+        backFn: () => { activeMode = 'revision'; activeRevTab = 'mistakes'; renderHome(); },
+      };
+    }
+    if (desc.kind === 'speed') {
+      await ensureAllBanks();
+      const corpus = getGlobalCorpus();
+      const qs = (desc.qids || []).map(id => corpus.byQid.get(id)).filter(Boolean);
+      if (!qs.length) return null;
+      return {
+        attKey: null,
+        testId: 'Speed Drill',
+        title: desc.title || `Speed Drill (${qs.length} Qs)`,
+        questions: qs,
+        backFn: () => { activeMode = 'revision'; activeRevTab = 'heatmap'; renderHome(); },
+      };
+    }
+    if (desc.kind === 'htopic' && desc.cat) {
+      await ensureAllBanks();
+      const corpus = getGlobalCorpus();
+      const target = desc.cat;
+      const qs = corpus.list.filter(q => parseTopicCat(q.tp || q.sb) === target || (q.tp || '') === target).slice(0, 100);
+      if (!qs.length) return null;
+      return {
+        attKey: `rev:htopic:${target}`,
+        testId: target,
+        title: `Topic Drill · ${target} (${qs.length} Qs)`,
+        questions: qs,
+        backFn: () => { activeMode = 'revision'; activeRevTab = 'heatmap'; renderHome(); },
+      };
+    }
+    if (desc.kind === 'search') {
+      await ensureAllBanks();
+      const hits = runGlobalSearch(desc.q || '', desc.subj || '', desc.src || '').slice(0, desc.limit || 50);
+      if (!hits.length) return null;
+      return {
+        attKey: null,
+        testId: 'search-quiz',
+        title: desc.q ? `Search: ${desc.q} (${hits.length} Qs)` : `Filtered PYQs (${hits.length} Qs)`,
+        questions: hits,
+        backFn: () => openGlobalSearch({ q: desc.q || '', subj: desc.subj || '', src: desc.src || '' }),
+      };
+    }
     if (desc.kind === 'retry' && desc.parent) {
       const parent = await resolveTestDesc(desc.parent);
       if (!parent) return null;
@@ -3054,6 +3980,10 @@
     const nav = readSavedNav();
     if (!nav || !nav.v) { renderHome(); return; }
     try {
+      if (nav.v === 'search') {
+        await openGlobalSearch(nav);
+        return;
+      }
       if (nav.v === 'home') {
         renderHome({
           activeMode: nav.activeMode || 'examwise',
@@ -3063,6 +3993,7 @@
           activeMergedSubj: nav.activeMergedSubj,
           activeMergedChap: nav.activeMergedChap,
           activeMergedQ: nav.activeMergedQ,
+          activeRevTab: nav.activeRevTab || 'overview',
         });
         return;
       }

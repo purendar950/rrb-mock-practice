@@ -1,0 +1,74 @@
+const CACHE_NAME = 'mmh-rrb-cache-v1';
+const CORE_SHELL = [
+  './',
+  './index.html',
+  './quiz.html',
+  './manifest.webmanifest',
+  './icon-192.png',
+  './icon-512.png',
+  './icon.svg',
+  './railway-summary.json',
+];
+
+self.addEventListener('install', event => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(async cache => {
+      for (const url of CORE_SHELL) {
+        try { await cache.add(url); } catch (_) {}
+      }
+    }).then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil(
+    caches.keys().then(keys =>
+      Promise.all(keys.filter(k => k.startsWith('mmh-rrb-cache-') && k !== CACHE_NAME).map(k => caches.delete(k)))
+    ).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', event => {
+  const req = event.request;
+  if (req.method !== 'GET' || req.headers.has('range')) return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+
+  const isDataBundle = /\/data-[^/]+\.js$/i.test(url.pathname) || /\/icon-|\.(png|svg|webmanifest|json)$/i.test(url.pathname);
+  if (isDataBundle) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then(async cache => {
+        const hit = await cache.match(req, { ignoreSearch: true });
+        if (hit) return hit;
+        const resp = await fetch(req);
+        if (resp && resp.ok && resp.status === 200) {
+          cache.put(req, resp.clone()).catch(() => {});
+        }
+        return resp;
+      })
+    );
+    return;
+  }
+
+  // HTML / shell: network-first so updates land immediately, with instant offline fallback
+  if (req.mode === 'navigate' || /\/($|index\.html$|quiz\.html$)/i.test(url.pathname)) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then(async cache => {
+        try {
+          const resp = await fetch(req);
+          if (resp && resp.ok && resp.status === 200) {
+            cache.put(req, resp.clone()).catch(() => {});
+          }
+          return resp;
+        } catch (_) {
+          const hit = (await cache.match(req, { ignoreSearch: true }))
+            || (await cache.match('./index.html'))
+            || (await cache.match('./quiz.html'))
+            || (await cache.match('./'));
+          if (hit) return hit;
+          throw _;
+        }
+      })
+    );
+  }
+});
