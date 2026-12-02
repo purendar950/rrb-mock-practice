@@ -623,6 +623,7 @@
   const boardCfg = (b = activeBoard) => BOARDS[b] || BOARDS.rrb;
   const quizBoardOf = qz => (/^SSC-/i.test(qz?.id || '') || qz?.sb === 'Computer' || qz?.src === 'ssc-sub' || qz?.src === 'exam-ssc-sub') ? 'ssc' : 'rrb';
   const SSC_EXAM_ID_SET = new Set(BOARDS.ssc.exams.map(e => e.eid));
+  const RRB_EXAM_ID_SET = new Set(BOARDS.rrb.exams.map(e => e.eid));
   function sbBadgeCls(sb) {
     if (sb === 'Science') return 'badge-sci';
     if (sb === 'Computer') return 'badge-comp';
@@ -636,28 +637,35 @@
   function boardForTestDesc(td) {
     if (!td) return activeBoard;
     if (td.board && (td.board === 'both' || BOARDS[td.board])) return td.board;
-    if (td.eid && SSC_EXAM_ID_SET.has(td.eid)) return 'ssc';
-    if (td.mockId && /^(CGL|CHSL|MTS|CPO|STENO|SELECTION-POST|GD)-/i.test(td.mockId)) return 'ssc';
-    if (td.qzId && /^SSC-/i.test(td.qzId)) return 'ssc';
+    if (td.eid) {
+      if (SSC_EXAM_ID_SET.has(td.eid)) return 'ssc';
+      if (RRB_EXAM_ID_SET.has(td.eid)) return 'rrb';
+    }
+    if (td.mockId) return /^(CGL|CHSL|MTS|CPO|STENO|SELECTION-POST|GD|SSC)-/i.test(td.mockId) ? 'ssc' : 'rrb';
+    if (td.qzId) return /^SSC-/i.test(td.qzId) ? 'ssc' : 'rrb';
+    if (td.kind === 'merged' && /^(GK|Science)::/i.test(td.key || '')) return 'rrb';
     if (td.sb === 'Computer') return 'ssc';
     if (td.sb === 'Science') return 'rrb';
     return activeBoard;
   }
   function boardForAttKey(ak, s) {
+    if (s && s.td && s.td.board && (s.td.board === 'both' || BOARDS[s.td.board])) return s.td.board;
+    if (ak) {
+      if (ak.startsWith('merged:both:')) return 'both';
+      if (ak.startsWith('merged:ssc:')) return 'ssc';
+      if (ak.startsWith('merged:')) return 'rrb';
+      if (ak.startsWith('mock:')) {
+        const m = ak.slice(5);
+        return /^(CGL|CHSL|MTS|CPO|STENO|SELECTION-POST|GD|SSC)-/i.test(m) ? 'ssc' : 'rrb';
+      }
+      if (ak.startsWith('ch:')) return /^ch:SSC-/i.test(ak) ? 'ssc' : 'rrb';
+      if (ak.startsWith('topic:')) {
+        const eid = ak.slice(6).split(':')[0];
+        if (SSC_EXAM_ID_SET.has(eid)) return 'ssc';
+        if (RRB_EXAM_ID_SET.has(eid)) return 'rrb';
+      }
+    }
     if (s && s.td) return boardForTestDesc(s.td);
-    if (!ak) return activeBoard;
-    if (ak.startsWith('merged:both:')) return 'both';
-    if (ak.startsWith('merged:ssc:')) return 'ssc';
-    if (ak.startsWith('merged:')) return 'rrb';
-    if (ak.startsWith('mock:')) {
-      const m = ak.slice(5);
-      return /^(CGL|CHSL|MTS|CPO|STENO|SELECTION-POST|GD)-/i.test(m) ? 'ssc' : 'rrb';
-    }
-    if (ak.startsWith('ch:')) return /^ch:SSC-/i.test(ak) ? 'ssc' : 'rrb';
-    if (ak.startsWith('topic:')) {
-      const eid = ak.slice(6).split(':')[0];
-      return SSC_EXAM_ID_SET.has(eid) ? 'ssc' : 'rrb';
-    }
     return activeBoard;
   }
   function detectQuestionBoard(q) {
@@ -717,7 +725,7 @@
 
   /* ── Global Per-Question Attempt Ledger (syncs progress across RRB, SSC, Chapter, Exam & Both) ── */
   const QID_ATT_KEY = 'mmh_rrb_qans_v1';
-  const QID_ATT_IDX_KEY = 'mmh_rrb_qans_idx_v1';
+  const QID_ATT_IDX_KEY = 'mmh_rrb_qans_idx_v2';
   let qidLedgerCache = null;
   let qidLedgerMetaCache = null;
   function getQidLedger() {
@@ -731,7 +739,10 @@
   }
   function getQidLedgerMeta() {
     if (qidLedgerMetaCache) return qidLedgerMetaCache;
-    try { qidLedgerMetaCache = JSON.parse(localStorage.getItem(QID_ATT_IDX_KEY) || '{}') || {}; } catch (e) { qidLedgerMetaCache = {}; }
+    try {
+      localStorage.removeItem('mmh_rrb_qans_idx_v1');
+      qidLedgerMetaCache = JSON.parse(localStorage.getItem(QID_ATT_IDX_KEY) || '{}') || {};
+    } catch (e) { qidLedgerMetaCache = {}; }
     return qidLedgerMetaCache;
   }
   function saveQidLedgerMeta() {
@@ -753,37 +764,71 @@
     if (!desc || !desc.kind) return null;
     if (desc.kind === 'mock') {
       const b = boardForTestDesc(desc);
-      const ew = window[boardCfg(b).examGlobal];
-      if (!Array.isArray(ew)) return null;
-      const m = ew.find(x => x.z === desc.mockId && x.eid === desc.eid);
-      return m ? m.qs.filter(x => !desc.subj || x.sb === desc.subj) : [];
+      const tryBoards = b === 'both' ? ['rrb', 'ssc'] : [b, b === 'ssc' ? 'rrb' : 'ssc'];
+      let anyMissing = false;
+      for (const bId of tryBoards) {
+        const ew = window[boardCfg(bId).examGlobal];
+        if (!Array.isArray(ew)) { anyMissing = true; continue; }
+        const m = ew.find(x => x.z === desc.mockId && (!desc.eid || x.eid === desc.eid));
+        if (m) return m.qs.filter(x => !desc.subj || x.sb === desc.subj);
+      }
+      return anyMissing ? null : [];
     }
     if (desc.kind === 'topic') {
-      const b = boardForTestDesc(desc);
-      const ew = window[boardCfg(b).examGlobal];
-      if (!Array.isArray(ew)) return null;
-      const mocks = ew.filter(m => m.eid === desc.eid && (!desc.year || m.y === desc.year) && (!desc.tier || m.tr === desc.tier));
-      const qs = [];
-      for (const m of mocks) for (const x of m.qs) {
-        if (desc.subj && x.sb !== desc.subj) continue;
-        if ((x.tp || 'Miscellaneous') === desc.tp) qs.push(x);
+      let b = boardForTestDesc(desc);
+      if (b === 'both') b = SSC_EXAM_ID_SET.has(desc.eid) ? 'ssc' : 'rrb';
+      const tryBoards = [b, b === 'ssc' ? 'rrb' : 'ssc'];
+      let anyMissing = false;
+      for (const bId of tryBoards) {
+        const ew = window[boardCfg(bId).examGlobal];
+        if (!Array.isArray(ew)) { anyMissing = true; continue; }
+        const mocks = ew.filter(m => m.eid === desc.eid && (!desc.year || m.y === desc.year) && (!desc.tier || m.tr === desc.tier));
+        if (mocks.length) {
+          const qs = [];
+          for (const m of mocks) for (const x of m.qs) {
+            if (desc.subj && x.sb !== desc.subj) continue;
+            if ((x.tp || 'Miscellaneous') === desc.tp) qs.push(x);
+          }
+          return qs;
+        }
       }
-      return qs;
+      return anyMissing ? null : [];
     }
     if (desc.kind === 'ch') {
       const b = quizBoardOf({ id: desc.qzId, sb: desc.sb });
-      const bank = getChapterQbank(b, desc.sb);
-      if (!bank || !Array.isArray(bank.quizzes)) return null;
-      const qz = bank.quizzes.find(x => x.id === desc.qzId);
-      if (!qz) return [];
-      const qids = desc.part === 'ALL' ? qz.parts.flatMap(p => p.qids) : ((qz.parts.find(p => p.p === desc.part) || qz.parts[0])?.qids || []);
-      return qids.map(id => bank.qbank[id] ? { ...bank.qbank[id], qid: id } : null).filter(Boolean);
+      const tryBanks = [];
+      const primary = getChapterQbank(b, desc.sb);
+      if (primary) tryBanks.push(primary);
+      for (const bk of boardCfg(b).chBanks) {
+        const bank = window[bk.globalKey];
+        if (bank && bank !== primary) tryBanks.push(bank);
+      }
+      if (!tryBanks.length) return null;
+      for (const bank of tryBanks) {
+        if (!Array.isArray(bank.quizzes)) continue;
+        const qz = bank.quizzes.find(x => x.id === desc.qzId);
+        if (qz) {
+          const qids = desc.part === 'ALL' ? qz.parts.flatMap(p => p.qids) : ((qz.parts.find(p => String(p.p) === String(desc.part)) || qz.parts[0])?.qids || []);
+          return qids.map(id => bank.qbank[id] ? { ...bank.qbank[id], qid: id } : null).filter(Boolean);
+        }
+      }
+      const allLoaded = boardCfg(b).chBanks.every(bk => window[bk.globalKey]);
+      return allLoaded ? [] : null;
     }
     if (desc.kind === 'merged') {
-      const sc = boardForTestDesc(desc);
+      let sc = boardForTestDesc(desc);
+      if (ak) {
+        if (ak.startsWith('merged:both:')) sc = 'both';
+        else if (ak.startsWith('merged:ssc:')) sc = 'ssc';
+        else if (ak.startsWith('merged:')) sc = 'rrb';
+      }
       const reqBanks = sc === 'both' ? BOARDS.both.chBanks : boardCfg(sc).chBanks;
       if (reqBanks.some(bk => !window[bk.globalKey])) return null;
-      const it = getMergedTopicIndex(sc).find(x => x.key === desc.key);
+      let it = getMergedTopicIndex(sc).find(x => x.key === desc.key);
+      if (!it && desc.key) {
+        const norm = String(desc.key).replace(/^(?:GK|Science|Computer)::/i, '').toLowerCase();
+        it = getMergedTopicIndex(sc).find(x => x.key === norm || x.key.toLowerCase() === String(desc.key).toLowerCase());
+      }
       return it ? buildMergedTestQs(it) : [];
     }
     return [];
@@ -809,7 +854,8 @@
       const qs = resolveAttemptSyncForLedger(ak, s);
       if (qs === null) continue;
       const st = loadAttempt(ak);
-      if (st && st.answers && qs.length) {
+      const ansKeys = st && st.answers ? Object.keys(st.answers) : [];
+      if (qs.length && ansKeys.length) {
         const secs = buildSections(qs);
         secs.forEach((sec, sI) => sec.qs.forEach((q, i) => {
           const picked = st.answers[`${sI}:${i}`];
@@ -822,8 +868,10 @@
           }
         }));
       }
-      meta[ak] = stamp;
-      metaDirty = true;
+      if (qs.length > 0 || !ansKeys.length) {
+        meta[ak] = stamp;
+        metaDirty = true;
+      }
     }
     if (ledgerDirty) saveQidLedger();
     if (metaDirty) saveQidLedgerMeta();
@@ -905,7 +953,7 @@
     if (p.done > 0) {
       return p.done >= p.total
         ? `<span class="badge badge-done">✓ ${p.right}/${p.total} Done</span>`
-        : `<span class="badge badge-resume">▶ ${p.done}/${p.total} Done</span>`;
+        : `<span class="badge badge-resume">▶ RESUME (${p.done}/${p.total})</span>`;
     }
     return fallbackHtml || '';
   }
@@ -2146,7 +2194,8 @@
       const sep = rest.lastIndexOf(':');
       const mockId = sep >= 0 ? rest.slice(0, sep) : rest;
       const subjRaw = sep >= 0 ? rest.slice(sep + 1) : 'all';
-      for (const bId of [activeBoard, activeBoard === 'ssc' ? 'rrb' : 'ssc']) {
+      const scanOrder = activeBoard === 'ssc' ? ['ssc', 'rrb'] : ['rrb', 'ssc'];
+      for (const bId of scanOrder) {
         const ew = window[boardCfg(bId).examGlobal];
         const m = Array.isArray(ew) ? ew.find(x => x.z === mockId) : null;
         if (m) return { kind: 'mock', board: bId, eid: m.eid, mockId: m.z, subj: subjRaw === 'all' ? '' : subjRaw };
@@ -2170,7 +2219,8 @@
       const sep = rest.lastIndexOf(':');
       const qzId = sep >= 0 ? rest.slice(0, sep) : rest;
       const part = sep >= 0 ? rest.slice(sep + 1) : 'ALL';
-      for (const bId of [activeBoard, activeBoard === 'ssc' ? 'rrb' : 'ssc']) {
+      const scanOrder = activeBoard === 'ssc' ? ['ssc', 'rrb'] : ['rrb', 'ssc'];
+      for (const bId of scanOrder) {
         for (const bk of boardCfg(bId).chBanks) {
           const bank = window[bk.globalKey];
           const qz = bank && Array.isArray(bank.quizzes) ? bank.quizzes.find(x => x.id === qzId) : null;
@@ -4554,7 +4604,7 @@
         const allQids = qz.parts.flatMap(p => p.qids);
         return { attKey: `ch:${qz.id}:ALL`, testId: qz.id, title: `${qz.st} (${qz.y}) · All Parts`, questions: buildQs(allQids), backFn: makeChBack() };
       }
-      const partObj = qz.parts.find(p => p.p === desc.part) || qz.parts[0];
+      const partObj = qz.parts.find(p => String(p.p) === String(desc.part)) || qz.parts[0];
       if (!partObj) return null;
       const single = qz.parts.length === 1;
       return {
@@ -4569,7 +4619,11 @@
       const scope = boardForTestDesc(desc);
       await ensureChapters(scope);
       const all = getMergedTopicIndex(scope);
-      const it = all.find(x => x.key === desc.key);
+      let it = all.find(x => x.key === desc.key);
+      if (!it && desc.key) {
+        const norm = String(desc.key).replace(/^(?:GK|Science|Computer)::/i, '').toLowerCase();
+        it = all.find(x => x.key === norm || x.key.toLowerCase() === String(desc.key).toLowerCase());
+      }
       if (!it) return null;
       const qs = buildMergedTestQs(it);
       const { yrTag } = formatMergedYearInfo(it);
