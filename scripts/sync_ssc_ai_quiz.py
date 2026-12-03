@@ -405,12 +405,12 @@ def build_bundle(qd: dict, existing_stems: set[str]) -> dict:
         parts = [{"p": f"PART-{(idx // 25) + 1}", "qids": qids[idx:idx + 25]} for idx in range(0, len(qids), 25)]
         quizzes.append({
             "sb": "GK",
-            "y": "AI Bank",
+            "y": "Till 2024",
             "c": chap,
             "st": subtopic,
             "am": 0,
             "id": qz_id,
-            "t": f"SSC AI Quiz · {subtopic}",
+            "t": f"All PYQs till 2024 · {subtopic}",
             "ty": "free",
             "src": "ssc-ai",
             "parts": parts,
