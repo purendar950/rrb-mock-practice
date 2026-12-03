@@ -5129,7 +5129,7 @@
       await loadScript('data-ssc-ai-quiz.js', () => !!window.MMH_SSC_AI_QUIZ);
       sscAiLiveStatus = 'fallback';
       if (window.MMH_SSC_AI_QUIZ) updateSscAiBoardMeta(window.MMH_SSC_AI_QUIZ);
-    })().finally(() => { sscAiLivePromise = null; });
+    })().finally(() => { sscAiLivePromise = null; applyHiCacheToLoadedBanks(); });
     return sscAiLivePromise;
   }
 
@@ -8067,6 +8067,7 @@
     activeTestPopCleanup = popCleanupFn;
     function cleanupListeners() {
       if (prefetchTimer) { clearTimeout(prefetchTimer); prefetchTimer = null; }
+      window.__mmhTestHiRefresh = null;
       window.removeEventListener('pagehide', onPageHide);
       window.removeEventListener('beforeunload', onPageHide);
       document.removeEventListener('visibilitychange', onVisChange);
@@ -8213,6 +8214,13 @@
         tri.textContent = hidden ? '▶' : '◀';
       };
 
+      window.__mmhTestHiRefresh = () => {
+        if (document.getElementById('cbtMain') && lang !== 'en') {
+          const sy = window.scrollY;
+          paintAll();
+          window.scrollTo(0, sy);
+        }
+      };
       paintAll();
     }
 
@@ -9509,8 +9517,9 @@
   async function bootApp() {
     await initAppStorage();
     ensureHiCacheLoaded().then(() => {
-      if (lang !== 'en' && document.querySelectorAll('.rev-card').length && currentBrowseRender) {
-        currentBrowseRender();
+      if (lang !== 'en') {
+        if (typeof window.__mmhTestHiRefresh === 'function') window.__mmhTestHiRefresh();
+        else if (document.querySelectorAll('.rev-card').length && currentBrowseRender) currentBrowseRender();
       }
     }).catch(() => {});
     const nav = readSavedNav();

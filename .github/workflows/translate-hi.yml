@@ -1,0 +1,117 @@
+name: Translate All PYQs till 2024 to Hindi
+
+on:
+  workflow_dispatch:
+    inputs:
+      engine:
+        description: 'Translation engine (argos offline CTranslate2 or opus HuggingFace)'
+        required: false
+        default: 'argos'
+        type: choice
+        options:
+          - argos
+          - opus
+      chunk_size:
+        description: 'Questions per commit chunk'
+        required: false
+        default: '4500'
+      rounds:
+        description: 'Max commit rounds per run'
+        required: false
+        default: '6'
+      workers:
+        description: 'Parallel CPU worker processes for argos'
+        required: false
+        default: '4'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mmh-hi-translate
+  cancel-in-progress: false
+
+jobs:
+  translate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Cache Argos EN->HI model
+        if: inputs.engine != 'opus'
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.local/share/argos-translate
+            ~/.cache/argos-translate
+          key: argos-en-hi-v1-${{ runner.os }}
+
+      - name: Install Argos Translate & EN->HI language model
+        if: inputs.engine != 'opus'
+        run: |
+          pip install --no-cache-dir argostranslate
+          python3 - << 'PY'
+          import argostranslate.translate, argostranslate.package
+          langs = {l.code for l in argostranslate.translate.get_installed_languages()}
+          if 'en' in langs and 'hi' in langs:
+              print('Argos en->hi already cached.')
+          else:
+              argostranslate.package.update_package_index()
+              avail = argostranslate.package.get_available_packages()
+              pkg = next(p for p in avail if p.from_code == 'en' and p.to_code == 'hi')
+              argostranslate.package.install_from_path(pkg.download())
+              print('Argos en->hi installed cleanly.')
+          PY
+
+      - name: Install OPUS-MT dependencies (only if engine=opus)
+        if: inputs.engine == 'opus'
+        run: |
+          pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
+          pip install --no-cache-dir transformers sentencepiece
+
+      - name: Translate in resumable chunks and save directly to data-hi-cache.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          CHUNK="${{ inputs.chunk_size || '4500' }}"
+          ROUNDS="${{ inputs.rounds || '6' }}"
+          WORKERS="${{ inputs.workers || '4' }}"
+          ENGINE="${{ inputs.engine || 'argos' }}"
+
+          for R in $(seq 1 "$ROUNDS"); do
+            REMAIN=$(python3 scripts/translate_ssc_ai_hi.py --repo-dir . --count-remaining)
+            echo "=== Round $R/$ROUNDS · Remaining questions: $REMAIN ==="
+            if [ "$REMAIN" = "0" ]; then
+              echo "All questions already translated!"
+              break
+            fi
+
+            python3 scripts/translate_ssc_ai_hi.py \
+              --repo-dir . \
+              --engine "$ENGINE" \
+              --limit "$CHUNK" \
+              --save-every 1500 \
+              --workers "$WORKERS"
+
+            if ! git diff --quiet data-hi-cache.json; then
+              TOTAL_DONE=$(python3 -c "import json; print(len(json.load(open('data-hi-cache.json')).get('items', {})))")
+              git add data-hi-cache.json
+              git commit -m "Translate All PYQs till 2024 to Hindi ($TOTAL_DONE/16915)"
+              for TRY in 1 2 3; do
+                if git push origin HEAD:main; then
+                  break
+                fi
+                git pull --rebase --autostash origin main
+              done
+            fi
+          done
