@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mmh-rrb-cache-v14';
+const CACHE_NAME = 'mmh-rrb-cache-v15';
 const RUNTIME_ASSET_CACHE = 'mmh-runtime-assets-v1';
 const CORE_SHELL = [
   './',
@@ -11,6 +11,7 @@ const CORE_SHELL = [
   './railway-summary.json',
   './ssc-summary.json',
   './updates.json',
+  './data-hi-cache.json',
 ];
 
 function isTrustedCdnAsset(url) {
@@ -64,8 +65,8 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // updates.json & summaries: network-first so new releases appear immediately
-  if (/\/(updates|railway-summary|ssc-summary)\.json$/i.test(url.pathname)) {
+  // updates.json, summaries & data-hi-cache.json: network-first so new releases appear immediately
+  if (/\/(updates|railway-summary|ssc-summary|data-hi-cache)\.json$/i.test(url.pathname)) {
     event.respondWith(
       caches.open(CACHE_NAME).then(async cache => {
         try {

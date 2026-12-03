@@ -705,6 +705,21 @@
   .upd-item .u-cnt{font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;background:var(--ok-bg);color:var(--ok);flex:0 0 auto}
   .upd-foot{background:var(--card);border-top:1px solid var(--line-soft);padding:12px 16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
   @media(max-width:560px){.upd-ov{align-items:flex-end;padding:0}.upd-card{border-radius:20px 20px 0 0;max-height:92vh}.upd-stats-4{grid-template-columns:1fr 1fr}}
+
+  /* ── Instant Hindi Translation, GitHub Sync & Persistent Zoom Controls ── */
+  .hi-status-pill{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--badge-paid);color:var(--badge-paid-txt);border:1px solid var(--line-soft)}
+  .hi-status-pill.busy{background:var(--accent-soft);color:var(--accent-dark);border-color:rgba(99,102,241,.35)}
+  .hi-status-pill.ok{background:var(--ok-bg);color:var(--ok);border-color:rgba(22,163,74,.25)}
+  .hi-status-pill.err{background:var(--bad-bg);color:var(--bad);border-color:rgba(220,38,38,.3)}
+  .hi-trans-btn,.hi-auto-chip{border:1px solid rgba(37,99,235,.35);background:var(--accent-soft);color:var(--accent-dark);border-radius:99px;padding:3px 9px;font:700 11px inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+  .hi-trans-btn:hover:not(:disabled),.hi-auto-chip:hover{border-color:var(--accent-dark)}
+  .hi-trans-btn:disabled{opacity:.6;cursor:wait}
+  .hi-auto-chip{border-color:var(--line);background:var(--card);color:var(--muted)}
+  .hi-auto-chip.on{background:var(--ok-bg);color:var(--ok);border-color:rgba(22,163,74,.35)}
+  .gh-sync-card{background:var(--card);border:1px solid var(--line-soft);border-radius:12px;padding:11px 13px;margin-top:10px;box-shadow:var(--shadow)}
+  .gh-sync-card h4{margin:0 0 6px;font-size:13px;font-weight:800;display:flex;align-items:center;gap:6px}
+  .zoom-pct-btn{font-size:11px !important;padding:0 6px !important;min-width:40px !important}
+  .storage-pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--ok-bg);color:var(--ok);border:1px solid rgba(22,163,74,.25)}
 </style>
 </head>
 <body>
@@ -714,19 +729,38 @@
 (function(){
   const root = document.getElementById('root');
   const BOARD_KEY = 'mmh_active_board';
+  const QSCALE_KEY = 'mmh_rrb_qscale';
+  const AUTO_HI_KEY = 'mmh_auto_hi_trans';
+  const GH_HI_CFG_KEY = 'mmh_gh_hi_sync_v1';
   let activeBoard = 'rrb';
   let lang = 'en';
   let savedIface = 'ediquity';
   let savedMode = 'cbt';
+  let savedQScale = 1;
+  let autoHiTranslate = true;
   try {
     const sb0 = localStorage.getItem(BOARD_KEY);
-    if (sb0 === 'ssc' || sb0 === 'both') activeBoard = sb0;
+    if (sb0 === 'ssc' || sb0 === 'sscai' || sb0 === 'both') activeBoard = sb0;
     const sl = localStorage.getItem('mmh_rrb_lang');
     if (sl === 'en' || sl === 'hi' || sl === 'both') lang = sl;
     if (localStorage.getItem('mmh_rrb_theme') === 'dark') document.body.classList.add('dark');
     if (localStorage.getItem('mmh_test_interface') === 'tcs') savedIface = 'tcs';
     if (localStorage.getItem('mmh_rrb_test_mode') === 'practice') savedMode = 'practice';
+    const sq = parseFloat(localStorage.getItem(QSCALE_KEY) || '1');
+    if (isFinite(sq) && sq >= 0.8 && sq <= 1.4) savedQScale = +sq.toFixed(2);
+    if (localStorage.getItem(AUTO_HI_KEY) === '0') autoHiTranslate = false;
   } catch (e) {}
+  document.documentElement.style.setProperty('--qscale', savedQScale);
+  function setQScale(next) {
+    savedQScale = Math.max(0.8, Math.min(1.4, +Number(next || 1).toFixed(2)));
+    document.documentElement.style.setProperty('--qscale', savedQScale);
+    try { localStorage.setItem(QSCALE_KEY, String(savedQScale)); } catch (_) {}
+    return savedQScale;
+  }
+  function setAutoHiTranslate(val) {
+    autoHiTranslate = !!val;
+    try { localStorage.setItem(AUTO_HI_KEY, autoHiTranslate ? '1' : '0'); } catch (_) {}
+  }
 
   const BOARDS = {
     rrb: {
@@ -1025,56 +1059,417 @@
     return activeBoard;
   }
 
+  /* ── Unified IndexedDB Progress Store (Quota-Safe + Auto-Migrated from localStorage) ── */
+  const PROG_DB_NAME = 'mmh_rrb_progress_v1';
+  const PROG_STORE = 'kv';
+  const PENDING_ATT_CHK_KEY = 'mmh_rrb_pending_chk_v1';
+  const ATT_IDX_KEY = 'mmh_rrb_att_idx_v1';
+  const ATT_PREFIX = 'mmh_rrb_att_v1:';
+  const ATT_HIST_PREFIX = 'mmh_rrb_att_hist_v1:';
+  const QID_ATT_KEY = 'mmh_rrb_qans_v1';
+  const QID_ATT_IDX_KEY = 'mmh_rrb_qans_idx_v2';
+  const MISTAKES_KEY = 'mmh_rrb_mistakes_v1';
+  const PERF_KEY = 'mmh_rrb_perf_v1';
+  const AI_REPORT_KEY = 'mmh_rrb_ai_reports_v1';
+  const SAVED_LS_KEY = 'mmh_rrb_saved';
+  const FLAGGED_LS_KEY = 'mmh_rrb_flagged';
+  const HI_CACHE_LS_KEY = 'mmh_rrb_hi_trans_v1';
+
+  const memStore = {
+    attIdx: {},
+    qidLedger: {},
+    qidMeta: {},
+    perf: {},
+    mistakes: {},
+    aiReports: {},
+    hiCache: {},
+    savedList: [],
+    flaggedList: [],
+    attMap: new Map(),
+    histMap: new Map(),
+  };
+  let progressDb = null;
+  let idbReady = false;
+  let idbMigratedCount = 0;
+  const idbPendingPuts = new Map();
+  const idbPendingDels = new Set();
+  let idbFlushTimer = null;
+  let idbFlushPromise = null;
+
+  function openProgressDb() {
+    if (typeof indexedDB === 'undefined') return Promise.resolve(null);
+    return new Promise(res => {
+      try {
+        const req = indexedDB.open(PROG_DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(PROG_STORE)) db.createObjectStore(PROG_STORE);
+        };
+        req.onsuccess = () => res(req.result);
+        req.onerror = () => res(null);
+        req.onblocked = () => res(null);
+      } catch (_) { res(null); }
+    });
+  }
+  function readAllFromProgressDb(db) {
+    if (!db) return Promise.resolve([]);
+    return new Promise(res => {
+      try {
+        const rows = [];
+        const tx = db.transaction(PROG_STORE, 'readonly');
+        const req = tx.objectStore(PROG_STORE).openCursor();
+        req.onsuccess = () => {
+          const cur = req.result;
+          if (cur) { rows.push([cur.key, cur.value]); cur.continue(); }
+          else res(rows);
+        };
+        req.onerror = () => res(rows);
+      } catch (_) { res([]); }
+    });
+  }
+  function writeProgressDbBatch(db, entries, delKeys) {
+    if (!db || ((!entries || !entries.length) && (!delKeys || !delKeys.length))) return Promise.resolve(true);
+    return new Promise(res => {
+      try {
+        const tx = db.transaction(PROG_STORE, 'readwrite');
+        const store = tx.objectStore(PROG_STORE);
+        for (const [k, v] of (entries || [])) store.put(v, k);
+        for (const dk of (delKeys || [])) store.delete(dk);
+        tx.oncomplete = () => res(true);
+        tx.onerror = () => res(false);
+        tx.onabort = () => res(false);
+      } catch (_) { res(false); }
+    });
+  }
+  function flushIdbWrites() {
+    if (!idbReady || !progressDb) return Promise.resolve(false);
+    if (!idbPendingPuts.size && !idbPendingDels.size) return idbFlushPromise || Promise.resolve(true);
+    if (idbFlushTimer) { clearTimeout(idbFlushTimer); idbFlushTimer = null; }
+    const puts = Array.from(idbPendingPuts.entries());
+    const dels = Array.from(idbPendingDels);
+    idbPendingPuts.clear();
+    idbPendingDels.clear();
+    const run = async () => {
+      const ok = await writeProgressDbBatch(progressDb, puts, dels);
+      if (ok && !idbPendingPuts.size && !idbPendingDels.size) {
+        try { localStorage.removeItem(PENDING_ATT_CHK_KEY); } catch (_) {}
+        try { sessionStorage.removeItem(PENDING_ATT_CHK_KEY); } catch (_) {}
+      }
+      return ok;
+    };
+    idbFlushPromise = (idbFlushPromise || Promise.resolve()).then(run, run);
+    return idbFlushPromise;
+  }
+  function queueIdbPut(key, val, immediate) {
+    idbPendingDels.delete(key);
+    idbPendingPuts.set(key, val);
+    if (!idbReady) return;
+    if (immediate) { flushIdbWrites(); return; }
+    if (!idbFlushTimer) {
+      idbFlushTimer = setTimeout(() => { idbFlushTimer = null; flushIdbWrites(); }, 120);
+    }
+  }
+  function queueIdbDel(key) {
+    idbPendingPuts.delete(key);
+    idbPendingDels.add(key);
+    if (!idbReady) return;
+    if (!idbFlushTimer) {
+      idbFlushTimer = setTimeout(() => { idbFlushTimer = null; flushIdbWrites(); }, 120);
+    }
+  }
+  function writePendingAttCheckpoint(attKey, stateObj, summaryObj) {
+    if (!idbReady || !attKey || !stateObj) return;
+    const snap = JSON.stringify({ attKey, stateObj, summaryObj, ts: Date.now() });
+    try { sessionStorage.setItem(PENDING_ATT_CHK_KEY, snap); } catch (_) {}
+    try { localStorage.setItem(PENDING_ATT_CHK_KEY, snap); } catch (_) {}
+  }
+
   let savedIds = new Set();
   let flaggedIds = new Set();
-  try {
-    const raw = JSON.parse(localStorage.getItem('mmh_rrb_saved') || '[]');
-    if (Array.isArray(raw)) savedIds = new Set(raw);
-    const rf = JSON.parse(localStorage.getItem('mmh_rrb_flagged') || '[]');
-    if (Array.isArray(rf)) flaggedIds = new Set(rf);
-  } catch (e) {}
+  let qidLedgerCache = memStore.qidLedger;
+  let qidLedgerMetaCache = memStore.qidMeta;
+
+  function loadInitialMemFromLocalStorage() {
+    const parseLs = (k, def) => {
+      try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return (v != null && typeof v === 'object') ? v : def; } catch (_) { return def; }
+    };
+    const sv = parseLs(SAVED_LS_KEY, []); if (Array.isArray(sv)) { memStore.savedList = sv; savedIds = new Set(sv); }
+    const fl = parseLs(FLAGGED_LS_KEY, []); if (Array.isArray(fl)) { memStore.flaggedList = fl; flaggedIds = new Set(fl); }
+    memStore.attIdx = parseLs(ATT_IDX_KEY, {});
+    memStore.qidLedger = parseLs(QID_ATT_KEY, {});
+    memStore.qidMeta = parseLs(QID_ATT_IDX_KEY, {});
+    memStore.perf = parseLs(PERF_KEY, {});
+    memStore.mistakes = parseLs(MISTAKES_KEY, {});
+    memStore.aiReports = parseLs(AI_REPORT_KEY, {});
+    memStore.hiCache = parseLs(HI_CACHE_LS_KEY, {});
+    qidLedgerCache = memStore.qidLedger;
+    qidLedgerMetaCache = memStore.qidMeta;
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k) continue;
+        if (k.startsWith(ATT_PREFIX)) {
+          const v = parseLs(k, null);
+          if (v) memStore.attMap.set(k.slice(ATT_PREFIX.length), v);
+        } else if (k.startsWith(ATT_HIST_PREFIX)) {
+          const v = parseLs(k, null);
+          if (Array.isArray(v)) memStore.histMap.set(k.slice(ATT_HIST_PREFIX.length), v);
+        }
+      }
+    } catch (_) {}
+  }
+  loadInitialMemFromLocalStorage();
+
+  async function initAppStorage() {
+    progressDb = await openProgressDb();
+    if (!progressDb) { idbReady = false; return; }
+    idbReady = true;
+    const rows = await readAllFromProgressDb(progressDb);
+    const idbMem = {
+      attIdx: {}, qidLedger: {}, qidMeta: {}, perf: {}, mistakes: {}, aiReports: {}, hiCache: {},
+      savedList: [], flaggedList: [], attMap: new Map(), histMap: new Map(),
+    };
+    for (const [k, v] of rows) {
+      if (k === 'att_idx' && v && typeof v === 'object') idbMem.attIdx = v;
+      else if (k === 'qid_ledger' && v && typeof v === 'object') idbMem.qidLedger = v;
+      else if (k === 'qid_meta' && v && typeof v === 'object') idbMem.qidMeta = v;
+      else if (k === 'perf' && v && typeof v === 'object') idbMem.perf = v;
+      else if (k === 'mistakes' && v && typeof v === 'object') idbMem.mistakes = v;
+      else if (k === 'ai_reports' && v && typeof v === 'object') idbMem.aiReports = v;
+      else if (k === 'hi_cache' && v && typeof v === 'object') idbMem.hiCache = v;
+      else if (k === 'saved_ids' && Array.isArray(v)) idbMem.savedList = v;
+      else if (k === 'flagged_ids' && Array.isArray(v)) idbMem.flaggedList = v;
+      else if (typeof k === 'string' && k.startsWith('att:') && v && typeof v === 'object') idbMem.attMap.set(k.slice(4), v);
+      else if (typeof k === 'string' && k.startsWith('hist:') && Array.isArray(v)) idbMem.histMap.set(k.slice(5), v);
+    }
+
+    // Migrate & merge any legacy localStorage items into IndexedDB without data loss
+    const dirty = new Map();
+    const lsKeysToClean = [];
+    const mergeByTs = (dst, src, tsField) => {
+      let changed = false;
+      for (const [k, sv] of Object.entries(src || {})) {
+        if (!sv || typeof sv !== 'object') continue;
+        const dv = dst[k];
+        if (!dv || Number(sv[tsField] || 0) > Number(dv[tsField] || 0)) {
+          dst[k] = sv;
+          changed = true;
+        }
+      }
+      return changed;
+    };
+
+    const lsParse = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (_) { return null; } };
+    const lsSaved = lsParse(SAVED_LS_KEY);
+    const mergedSaved = Array.from(new Set([...(idbMem.savedList || []), ...(Array.isArray(lsSaved) ? lsSaved : [])]));
+    if (Array.isArray(lsSaved)) { lsKeysToClean.push(SAVED_LS_KEY); if (mergedSaved.length > (idbMem.savedList || []).length) dirty.set('saved_ids', mergedSaved); }
+    memStore.savedList = mergedSaved;
+    savedIds = new Set(mergedSaved);
+
+    const lsFlag = lsParse(FLAGGED_LS_KEY);
+    const mergedFlag = Array.from(new Set([...(idbMem.flaggedList || []), ...(Array.isArray(lsFlag) ? lsFlag : [])]));
+    if (Array.isArray(lsFlag)) { lsKeysToClean.push(FLAGGED_LS_KEY); if (mergedFlag.length > (idbMem.flaggedList || []).length) dirty.set('flagged_ids', mergedFlag); }
+    memStore.flaggedList = mergedFlag;
+    flaggedIds = new Set(mergedFlag);
+
+    const lsIdx = lsParse(ATT_IDX_KEY);
+    if (lsIdx && typeof lsIdx === 'object') {
+      lsKeysToClean.push(ATT_IDX_KEY);
+      if (mergeByTs(idbMem.attIdx, lsIdx, 'updatedAt')) dirty.set('att_idx', idbMem.attIdx);
+    }
+    memStore.attIdx = idbMem.attIdx;
+
+    const lsQid = lsParse(QID_ATT_KEY);
+    if (lsQid && typeof lsQid === 'object') {
+      lsKeysToClean.push(QID_ATT_KEY);
+      if (mergeByTs(idbMem.qidLedger, lsQid, 'at')) dirty.set('qid_ledger', idbMem.qidLedger);
+    }
+    memStore.qidLedger = idbMem.qidLedger;
+    qidLedgerCache = memStore.qidLedger;
+
+    const lsQidMeta = lsParse(QID_ATT_IDX_KEY);
+    if (lsQidMeta && typeof lsQidMeta === 'object') {
+      lsKeysToClean.push(QID_ATT_IDX_KEY);
+      let ch = false;
+      for (const [k, sv] of Object.entries(lsQidMeta)) {
+        if (Number(sv || 0) > Number(idbMem.qidMeta[k] || 0)) { idbMem.qidMeta[k] = sv; ch = true; }
+      }
+      if (ch) dirty.set('qid_meta', idbMem.qidMeta);
+    }
+    memStore.qidMeta = idbMem.qidMeta;
+    qidLedgerMetaCache = memStore.qidMeta;
+
+    const lsPerf = lsParse(PERF_KEY);
+    if (lsPerf && typeof lsPerf === 'object') {
+      lsKeysToClean.push(PERF_KEY);
+      if (mergeByTs(idbMem.perf, lsPerf, 'ts')) dirty.set('perf', idbMem.perf);
+    }
+    memStore.perf = idbMem.perf;
+
+    const lsMis = lsParse(MISTAKES_KEY);
+    if (lsMis && typeof lsMis === 'object') {
+      lsKeysToClean.push(MISTAKES_KEY);
+      if (mergeByTs(idbMem.mistakes, lsMis, 'at')) dirty.set('mistakes', idbMem.mistakes);
+    }
+    memStore.mistakes = idbMem.mistakes;
+
+    const lsAi = lsParse(AI_REPORT_KEY);
+    if (lsAi && typeof lsAi === 'object') {
+      lsKeysToClean.push(AI_REPORT_KEY);
+      if (mergeByTs(idbMem.aiReports, lsAi, 'ts')) dirty.set('ai_reports', idbMem.aiReports);
+    }
+    memStore.aiReports = idbMem.aiReports;
+
+    const lsHi = lsParse(HI_CACHE_LS_KEY);
+    if (lsHi && typeof lsHi === 'object') {
+      lsKeysToClean.push(HI_CACHE_LS_KEY);
+      if (mergeByTs(idbMem.hiCache, lsHi, 'ts')) dirty.set('hi_cache', idbMem.hiCache);
+    }
+    memStore.hiCache = idbMem.hiCache;
+
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k) continue;
+        if (k.startsWith(ATT_PREFIX)) {
+          const ak = k.slice(ATT_PREFIX.length);
+          const sv = lsParse(k);
+          lsKeysToClean.push(k);
+          if (sv && typeof sv === 'object') {
+            const dv = idbMem.attMap.get(ak);
+            if (!dv || Number(sv.updatedAt || 0) >= Number(dv.updatedAt || 0)) {
+              idbMem.attMap.set(ak, sv);
+              dirty.set('att:' + ak, sv);
+            }
+          }
+        } else if (k.startsWith(ATT_HIST_PREFIX)) {
+          const ak = k.slice(ATT_HIST_PREFIX.length);
+          const sv = lsParse(k);
+          lsKeysToClean.push(k);
+          if (Array.isArray(sv) && sv.length) {
+            const cur = idbMem.histMap.get(ak) || [];
+            const byTs = new Map();
+            for (const x of [...cur, ...sv]) if (x && x.ts != null) byTs.set(x.ts, x);
+            const merged = Array.from(byTs.values()).sort((a, b) => (a.ts || 0) - (b.ts || 0)).slice(-15);
+            if (merged.length > cur.length) {
+              idbMem.histMap.set(ak, merged);
+              dirty.set('hist:' + ak, merged);
+            }
+          }
+        }
+      }
+    } catch (_) {}
+    memStore.attMap = idbMem.attMap;
+    memStore.histMap = idbMem.histMap;
+
+    // Recover any interrupted pagehide checkpoint written right before tab exit
+    for (const storeObj of [sessionStorage, localStorage]) {
+      try {
+        const rawChk = storeObj.getItem(PENDING_ATT_CHK_KEY);
+        if (!rawChk) continue;
+        const chk = JSON.parse(rawChk);
+        if (chk && chk.attKey && chk.stateObj) {
+          const dv = memStore.attMap.get(chk.attKey);
+          if (!dv || Number(chk.stateObj.updatedAt || 0) >= Number(dv.updatedAt || 0)) {
+            memStore.attMap.set(chk.attKey, chk.stateObj);
+            dirty.set('att:' + chk.attKey, chk.stateObj);
+            if (chk.summaryObj) {
+              memStore.attIdx[chk.attKey] = chk.summaryObj;
+              dirty.set('att_idx', memStore.attIdx);
+            }
+          }
+        }
+      } catch (_) {}
+    }
+
+    if (dirty.size) {
+      const ok = await writeProgressDbBatch(progressDb, Array.from(dirty.entries()), []);
+      if (ok) {
+        idbMigratedCount = lsKeysToClean.length;
+        for (const k of lsKeysToClean) { try { localStorage.removeItem(k); } catch (_) {} }
+      }
+    } else if (lsKeysToClean.length) {
+      idbMigratedCount = lsKeysToClean.length;
+      for (const k of lsKeysToClean) { try { localStorage.removeItem(k); } catch (_) {} }
+    }
+    try { localStorage.removeItem('mmh_rrb_qans_idx_v1'); } catch (_) {}
+    try { localStorage.removeItem(PENDING_ATT_CHK_KEY); } catch (_) {}
+    try { sessionStorage.removeItem(PENDING_ATT_CHK_KEY); } catch (_) {}
+  }
+
+  function persistSavedIds() {
+    const arr = Array.from(savedIds);
+    memStore.savedList = arr;
+    if (idbReady) queueIdbPut('saved_ids', arr);
+    else { try { localStorage.setItem(SAVED_LS_KEY, JSON.stringify(arr)); } catch (_) {} }
+  }
+  function persistFlaggedIds() {
+    const arr = Array.from(flaggedIds);
+    memStore.flaggedList = arr;
+    if (idbReady) queueIdbPut('flagged_ids', arr);
+    else { try { localStorage.setItem(FLAGGED_LS_KEY, JSON.stringify(arr)); } catch (_) {} }
+  }
+  function clearAllSaved() {
+    savedIds.clear();
+    persistSavedIds();
+  }
   function toggleSave(qid) {
     if (savedIds.has(qid)) savedIds.delete(qid); else savedIds.add(qid);
-    try { localStorage.setItem('mmh_rrb_saved', JSON.stringify(Array.from(savedIds))); } catch (e) {}
+    persistSavedIds();
   }
   function toggleFlag(qid) {
     if (flaggedIds.has(qid)) flaggedIds.delete(qid); else flaggedIds.add(qid);
-    try { localStorage.setItem('mmh_rrb_flagged', JSON.stringify(Array.from(flaggedIds))); } catch (e) {}
+    persistFlaggedIds();
   }
 
   /* ── Attempt Persistence (Save & Resume / Completed Analysis) ── */
-  const ATT_IDX_KEY = 'mmh_rrb_att_idx_v1';
-  const ATT_PREFIX = 'mmh_rrb_att_v1:';
   function getAttemptIdx() {
-    try { return JSON.parse(localStorage.getItem(ATT_IDX_KEY) || '{}') || {}; } catch (e) { return {}; }
+    return memStore.attIdx || {};
   }
   function loadAttempt(attKey) {
     if (!attKey) return null;
-    try { return JSON.parse(localStorage.getItem(ATT_PREFIX + attKey) || 'null'); } catch (e) { return null; }
+    if (memStore.attMap.has(attKey)) return memStore.attMap.get(attKey) || null;
+    try {
+      const raw = JSON.parse(localStorage.getItem(ATT_PREFIX + attKey) || 'null');
+      if (raw) memStore.attMap.set(attKey, raw);
+      return raw;
+    } catch (e) { return null; }
   }
   function saveAttempt(attKey, stateObj, summaryObj) {
     if (!attKey) return;
-    try {
-      localStorage.setItem(ATT_PREFIX + attKey, JSON.stringify(stateObj));
-      const idx = getAttemptIdx();
-      idx[attKey] = summaryObj;
-      localStorage.setItem(ATT_IDX_KEY, JSON.stringify(idx));
-    } catch (e) {}
+    memStore.attMap.set(attKey, stateObj);
+    memStore.attIdx[attKey] = summaryObj;
+    if (idbReady) {
+      queueIdbPut('att:' + attKey, stateObj);
+      queueIdbPut('att_idx', memStore.attIdx);
+    } else {
+      try {
+        localStorage.setItem(ATT_PREFIX + attKey, JSON.stringify(stateObj));
+        localStorage.setItem(ATT_IDX_KEY, JSON.stringify(memStore.attIdx));
+      } catch (e) {}
+    }
   }
   function clearAttempt(attKey) {
     if (!attKey) return;
-    try {
-      localStorage.removeItem(ATT_PREFIX + attKey);
-      const idx = getAttemptIdx();
-      if (idx[attKey]) { delete idx[attKey]; localStorage.setItem(ATT_IDX_KEY, JSON.stringify(idx)); }
-    } catch (e) {}
+    memStore.attMap.delete(attKey);
+    const hadIdx = !!memStore.attIdx[attKey];
+    if (hadIdx) delete memStore.attIdx[attKey];
+    if (idbReady) {
+      queueIdbDel('att:' + attKey);
+      if (hadIdx) queueIdbPut('att_idx', memStore.attIdx);
+    } else {
+      try {
+        localStorage.removeItem(ATT_PREFIX + attKey);
+        if (hadIdx) localStorage.setItem(ATT_IDX_KEY, JSON.stringify(memStore.attIdx));
+      } catch (e) {}
+    }
   }
 
   /* ── Attempt History, Custom Cut-Off & Result Analytics Helpers ── */
-  const ATT_HIST_PREFIX = 'mmh_rrb_att_hist_v1:';
   const CUTOFF_KEY = 'mmh_rrb_cutoffs_v1';
   function getAttemptHistory(attKey) {
     if (!attKey) return [];
+    if (memStore.histMap.has(attKey)) return memStore.histMap.get(attKey) || [];
     try {
       const arr = JSON.parse(localStorage.getItem(ATT_HIST_PREFIX + attKey) || '[]');
       return Array.isArray(arr) ? arr : [];
@@ -1082,7 +1477,10 @@
   }
   function saveAttemptHistory(attKey, list) {
     if (!attKey) return;
-    try { localStorage.setItem(ATT_HIST_PREFIX + attKey, JSON.stringify(list)); } catch (e) {}
+    const clean = Array.isArray(list) ? list : [];
+    memStore.histMap.set(attKey, clean);
+    if (idbReady) queueIdbPut('hist:' + attKey, clean);
+    else { try { localStorage.setItem(ATT_HIST_PREFIX + attKey, JSON.stringify(clean)); } catch (e) {} }
   }
   function ensureHistorySeeded(attKey) {
     if (!attKey) return;
@@ -1113,14 +1511,20 @@
   }
   function appendAttemptHistory(attKey, snap) {
     if (!attKey || !snap) return;
-    let hist = getAttemptHistory(attKey);
+    let hist = getAttemptHistory(attKey).slice();
     if (hist.some(h => h.ts === snap.ts)) return;
     hist.push({ ...snap, num: hist.length + 1 });
-    if (hist.length > 10) hist = [hist[0], ...hist.slice(-9)];
-    try {
-      localStorage.setItem(ATT_HIST_PREFIX + attKey, JSON.stringify(hist));
-    } catch (e) {
-      try { localStorage.setItem(ATT_HIST_PREFIX + attKey, JSON.stringify(hist.slice(-3))); } catch (_) {}
+    if (idbReady) {
+      if (hist.length > 20) hist = [hist[0], ...hist.slice(-19)];
+      saveAttemptHistory(attKey, hist);
+    } else {
+      if (hist.length > 10) hist = [hist[0], ...hist.slice(-9)];
+      try {
+        memStore.histMap.set(attKey, hist);
+        localStorage.setItem(ATT_HIST_PREFIX + attKey, JSON.stringify(hist));
+      } catch (e) {
+        try { localStorage.setItem(ATT_HIST_PREFIX + attKey, JSON.stringify(hist.slice(-3))); } catch (_) {}
+      }
     }
   }
   function getTestCutoff(attKey, total) {
@@ -1492,30 +1896,25 @@
   }
 
   /* ── Global Per-Question Attempt Ledger (syncs progress across RRB, SSC, Chapter, Exam & Both) ── */
-  const QID_ATT_KEY = 'mmh_rrb_qans_v1';
-  const QID_ATT_IDX_KEY = 'mmh_rrb_qans_idx_v2';
-  let qidLedgerCache = null;
-  let qidLedgerMetaCache = null;
   function getQidLedger() {
-    if (qidLedgerCache) return qidLedgerCache;
-    try { qidLedgerCache = JSON.parse(localStorage.getItem(QID_ATT_KEY) || '{}') || {}; } catch (e) { qidLedgerCache = {}; }
+    qidLedgerCache = memStore.qidLedger || (memStore.qidLedger = {});
     return qidLedgerCache;
   }
   function saveQidLedger() {
     if (!qidLedgerCache) return;
-    try { localStorage.setItem(QID_ATT_KEY, JSON.stringify(qidLedgerCache)); } catch (e) {}
+    memStore.qidLedger = qidLedgerCache;
+    if (idbReady) queueIdbPut('qid_ledger', memStore.qidLedger);
+    else { try { localStorage.setItem(QID_ATT_KEY, JSON.stringify(memStore.qidLedger)); } catch (e) {} }
   }
   function getQidLedgerMeta() {
-    if (qidLedgerMetaCache) return qidLedgerMetaCache;
-    try {
-      localStorage.removeItem('mmh_rrb_qans_idx_v1');
-      qidLedgerMetaCache = JSON.parse(localStorage.getItem(QID_ATT_IDX_KEY) || '{}') || {};
-    } catch (e) { qidLedgerMetaCache = {}; }
+    qidLedgerMetaCache = memStore.qidMeta || (memStore.qidMeta = {});
     return qidLedgerMetaCache;
   }
   function saveQidLedgerMeta() {
     if (!qidLedgerMetaCache) return;
-    try { localStorage.setItem(QID_ATT_IDX_KEY, JSON.stringify(qidLedgerMetaCache)); } catch (e) {}
+    memStore.qidMeta = qidLedgerMetaCache;
+    if (idbReady) queueIdbPut('qid_meta', memStore.qidMeta);
+    else { try { localStorage.setItem(QID_ATT_IDX_KEY, JSON.stringify(memStore.qidMeta)); } catch (e) {} }
   }
   function recordQidAnswer(qid, ansIdx, isOk, deferFlush) {
     if (!qid) return;
@@ -1905,7 +2304,7 @@
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v14';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v15';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -1920,13 +2319,13 @@
   }
 
   /* ── Mistake Bank & Topic/Speed Analytics Persistence ── */
-  const MISTAKES_KEY = 'mmh_rrb_mistakes_v1';
-  const PERF_KEY = 'mmh_rrb_perf_v1';
   function getMistakeMap() {
-    try { return JSON.parse(localStorage.getItem(MISTAKES_KEY) || '{}') || {}; } catch (e) { return {}; }
+    return memStore.mistakes || (memStore.mistakes = {});
   }
   function saveMistakeMap(m) {
-    try { localStorage.setItem(MISTAKES_KEY, JSON.stringify(m)); } catch (e) {}
+    memStore.mistakes = m || {};
+    if (idbReady) queueIdbPut('mistakes', memStore.mistakes);
+    else { try { localStorage.setItem(MISTAKES_KEY, JSON.stringify(memStore.mistakes)); } catch (e) {} }
   }
   function recordMistakeBatch(entries) {
     if (!Array.isArray(entries) || !entries.length) return;
@@ -1960,10 +2359,12 @@
   }
 
   function getPerfMap() {
-    try { return JSON.parse(localStorage.getItem(PERF_KEY) || '{}') || {}; } catch (e) { return {}; }
+    return memStore.perf || (memStore.perf = {});
   }
   function savePerfMap(m) {
-    try { localStorage.setItem(PERF_KEY, JSON.stringify(m)); } catch (e) {}
+    memStore.perf = m || {};
+    if (idbReady) queueIdbPut('perf', memStore.perf);
+    else { try { localStorage.setItem(PERF_KEY, JSON.stringify(memStore.perf)); } catch (e) {} }
   }
   function recordPerfSnapshot(perfKey, title, attKey, sections, answers, qTime) {
     if (!perfKey) return;
@@ -2018,9 +2419,8 @@
 
   /* ── AI Tutor Engine (Free Pollinations + Unlimited Custom OpenAI-Compatible Providers) ── */
   const AI_CFG_KEY = 'mmh_rrb_ai_cfg';
-  const AI_REPORT_KEY = 'mmh_rrb_ai_reports_v1';
   function getAiReportStore() {
-    try { return JSON.parse(localStorage.getItem(AI_REPORT_KEY) || '{}') || {}; } catch (_) { return {}; }
+    return memStore.aiReports || (memStore.aiReports = {});
   }
   function loadAiReport(key) {
     if (!key) return null;
@@ -2031,17 +2431,26 @@
     if (!key) return;
     const store = getAiReportStore();
     store[key] = { ...rec, ts: Date.now() };
-    const entries = Object.entries(store).sort((a, b) => (b[1]?.ts || 0) - (a[1]?.ts || 0)).slice(0, 24);
-    const trimmed = Object.fromEntries(entries);
-    try { localStorage.setItem(AI_REPORT_KEY, JSON.stringify(trimmed)); }
-    catch (_) {
-      try { localStorage.setItem(AI_REPORT_KEY, JSON.stringify(Object.fromEntries(entries.slice(0, 8)))); } catch (__) {}
+    const cap = idbReady ? 80 : 24;
+    const entries = Object.entries(store).sort((a, b) => (b[1]?.ts || 0) - (a[1]?.ts || 0)).slice(0, cap);
+    memStore.aiReports = Object.fromEntries(entries);
+    if (idbReady) {
+      queueIdbPut('ai_reports', memStore.aiReports);
+    } else {
+      try { localStorage.setItem(AI_REPORT_KEY, JSON.stringify(memStore.aiReports)); }
+      catch (_) {
+        try { localStorage.setItem(AI_REPORT_KEY, JSON.stringify(Object.fromEntries(entries.slice(0, 8)))); } catch (__) {}
+      }
     }
   }
   function clearAiReport(key) {
     if (!key) return;
     const store = getAiReportStore();
-    if (store[key]) { delete store[key]; try { localStorage.setItem(AI_REPORT_KEY, JSON.stringify(store)); } catch (_) {} }
+    if (store[key]) {
+      delete store[key];
+      if (idbReady) queueIdbPut('ai_reports', store);
+      else { try { localStorage.setItem(AI_REPORT_KEY, JSON.stringify(store)); } catch (_) {} }
+    }
   }
   function copyTextWithFeedback(txt, btnEl, origLabel) {
     const flash = () => {
@@ -2418,17 +2827,18 @@
     return (d.textContent || '').replace(/\s+\n/g, '\n').replace(/[ \t]+/g, ' ').trim();
   }
   function buildAiQuestionPrompt(q, taskText, hintOnly) {
-    const qEn = stripHtmlPlain(q.q), qHi = stripHtmlPlain(q.qh);
+    const qEn = stripHtmlPlain(q.q), qHi = stripHtmlPlain(effectiveQh(q));
     const stem = lang === 'hi' ? (qHi || qEn) : (qEn || qHi);
     const optLabels = ['A', 'B', 'C', 'D'];
     const optCount = Math.max((q.o || []).length, (q.oi || []).length) || 4;
     const opts = [0, 1, 2, 3].slice(0, optCount).map(i => {
-      const oe = stripHtmlPlain((q.o && q.o[i]) || ''), oh = stripHtmlPlain((q.oh && q.oh[i]) || '');
+      const oe = stripHtmlPlain((q.o && q.o[i]) || ''), oh = stripHtmlPlain(effectiveOh(q, i));
       const txt = lang === 'hi' ? (oh || oe) : (oe || oh);
       return `${optLabels[i]}) ${txt}`;
     }).join('\n');
     const ansLabel = optLabels[q.a] || String((q.a ?? 0) + 1);
-    const ansText = stripHtmlPlain(lang === 'hi' ? ((q.oh && q.oh[q.a]) || (q.o && q.o[q.a])) : ((q.o && q.o[q.a]) || (q.oh && q.oh[q.a])));
+    const ansHi = stripHtmlPlain(effectiveOh(q, q.a));
+    const ansText = lang === 'hi' ? (ansHi || stripHtmlPlain(q.o && q.o[q.a])) : (stripHtmlPlain(q.o && q.o[q.a]) || ansHi);
     const bCfg = boardCfg(detectQuestionBoard(q));
     const replyLang = lang === 'hi' ? 'Hindi (हिन्दी)' : (lang === 'both' ? 'simple English with key Hindi terms' : 'concise English');
     const sys = hintOnly
@@ -2522,9 +2932,19 @@
           ${cardsHtml}
         </div>
         <button type="button" class="btn-ghost" id="aiAddNewBtn" style="width:100%;margin-bottom:10px;border-style:dashed">➕ Add Custom Provider (${store.providers.length} saved)</button>
-        <label style="display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);margin-bottom:12px;cursor:pointer">
+        <label style="display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);margin-bottom:10px;cursor:pointer">
           <input type="checkbox" id="aiFallbackChk" ${store.autoFallback?'checked':''}> Auto-fallback to next saved provider if limit reached
         </label>
+        <div class="gh-sync-card" style="margin-bottom:12px">
+          <h4>🇮🇳 Hindi Auto-Translate &amp; GitHub Save</h4>
+          <label style="display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink);margin-bottom:8px;cursor:pointer">
+            <input type="checkbox" id="aiAutoHiChk" ${autoHiTranslate?'checked':''}> Instantly translate English-only Qs when switched to HI / EN+HI
+          </label>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span style="font-size:11.5px;color:var(--muted)">Shared in GitHub: <b>${Object.keys(hiRepoCache.items || {}).length}</b> · New on device: <b>${getUnsyncedHiEntries().length}</b></span>
+            <button type="button" class="ai-sm-btn" id="aiOpenGhSyncBtn" style="margin-left:auto">☁ Configure / Save to GitHub</button>
+          </div>
+        </div>
         <div style="display:flex;gap:8px;justify-content:flex-end">
           <button type="button" class="btn-blue" id="aiDoneBtn">Done ✓</button>
         </div>
@@ -2552,6 +2972,12 @@
       document.getElementById('aiFallbackChk').onchange = e => {
         store.autoFallback = e.target.checked;
         saveAiCfg(store);
+      };
+      document.getElementById('aiAutoHiChk').onchange = e => {
+        setAutoHiTranslate(e.target.checked);
+      };
+      document.getElementById('aiOpenGhSyncBtn').onclick = () => {
+        openGitHubHiSyncModal(() => { if (ov.isConnected) renderListView(); });
       };
       document.getElementById('aiAddNewBtn').onclick = () => {
         editingId = '__new__';
@@ -3504,6 +3930,490 @@
 
   function solImgHtml(q) {
     return (q && q.si) ? `<img class="sol-img" src="${esc(q.si)}" alt="Solution figure" loading="lazy">` : '';
+  }
+
+  /* ── Shared GitHub + IndexedDB Instant Hindi Translation Engine ── */
+  const GH_SYNC_DEF = { repo: 'purendar950/rrb-mock-practice', branch: 'main', path: 'data-hi-cache.json', token: '', autoCommit: true, lastSyncAt: 0, lastErr: '' };
+  let hiRepoCache = { version: 1, updatedAt: 0, items: {} };
+  let hiRepoLoadPromise = null;
+  let hiRepoByText = new Map();
+  let hiLocalByText = new Map();
+  const hiTranslateInflight = new Map();
+  const hiTranslateErrors = new Map();
+  let ghSyncTimer = null;
+  let ghSyncInflight = null;
+
+  function getGhHiCfg() {
+    try {
+      const p = JSON.parse(localStorage.getItem(GH_HI_CFG_KEY) || 'null');
+      if (p && typeof p === 'object') return { ...GH_SYNC_DEF, ...p };
+    } catch (_) {}
+    return { ...GH_SYNC_DEF };
+  }
+  function saveGhHiCfg(cfg) {
+    try { localStorage.setItem(GH_HI_CFG_KEY, JSON.stringify({ ...GH_SYNC_DEF, ...(cfg || {}) })); } catch (_) {}
+    refreshGhSyncIndicators();
+  }
+  function hiTextHashKey(q) {
+    if (!q) return '';
+    const stem = splitExamTag(q.q || '').body.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+    const opts = (q.o || []).map(x => String(x || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase()).join('|');
+    if (!stem && !opts) return '';
+    return 'T_' + fnv64Hex(stem + '||' + opts);
+  }
+  function rebuildHiTextIndexes() {
+    hiRepoByText = new Map();
+    hiLocalByText = new Map();
+    for (const [k, v] of Object.entries(hiRepoCache.items || {})) {
+      if (!v || !v.qh) continue;
+      if (v.tk) hiRepoByText.set(v.tk, v);
+      if (k.startsWith('T_')) hiRepoByText.set(k, v);
+    }
+    for (const [k, v] of Object.entries(memStore.hiCache || {})) {
+      if (!v || !v.qh) continue;
+      if (v.tk) hiLocalByText.set(v.tk, v);
+      if (k.startsWith('T_')) hiLocalByText.set(k, v);
+    }
+  }
+  function getResolvedHi(q) {
+    if (!q) return null;
+    if (!q._hiSrc && ((q.qh && String(q.qh).trim()) || (Array.isArray(q.oh) && q.oh.some(x => x && String(x).trim())))) {
+      return { qh: q.qh || '', oh: Array.isArray(q.oh) ? q.oh : [], source: 'native' };
+    }
+    const qid = q.qid || '';
+    const tk = hiTextHashKey(q);
+    const localRec = (qid && memStore.hiCache[qid]) || (tk && (memStore.hiCache[tk] || hiLocalByText.get(tk)));
+    if (localRec && localRec.qh) {
+      return { qh: localRec.qh, oh: Array.isArray(localRec.oh) ? localRec.oh : [], source: localRec.synced ? 'github' : 'local' };
+    }
+    const repoRec = (qid && hiRepoCache.items?.[qid]) || (tk && (hiRepoCache.items?.[tk] || hiRepoByText.get(tk)));
+    if (repoRec && repoRec.qh) {
+      return { qh: repoRec.qh, oh: Array.isArray(repoRec.oh) ? repoRec.oh : [], source: 'github' };
+    }
+    if (q._hiSrc && q.qh) return { qh: q.qh, oh: Array.isArray(q.oh) ? q.oh : [], source: q._hiSrc };
+    return null;
+  }
+  function effectiveQh(q) {
+    if (!q) return '';
+    if (!q._hiSrc && q.qh && String(q.qh).trim()) return q.qh;
+    const hit = getResolvedHi(q);
+    return hit ? (hit.qh || '') : (q.qh || '');
+  }
+  function effectiveOh(q, i) {
+    if (!q) return '';
+    if (!q._hiSrc && q.oh && q.oh[i]) return q.oh[i];
+    const hit = getResolvedHi(q);
+    if (hit && hit.oh && hit.oh[i]) return hit.oh[i];
+    return (q.oh && q.oh[i]) || '';
+  }
+  function hasNativeHindi(q) {
+    return !!(q && !q._hiSrc && q.qh && String(q.qh).trim());
+  }
+  function hasAnyHindi(q) {
+    const r = getResolvedHi(q);
+    return !!(r && r.qh && String(r.qh).trim());
+  }
+  function applyHiToQuestionObj(q) {
+    if (!q || hasNativeHindi(q)) return false;
+    const r = getResolvedHi(q);
+    if (!r || !r.qh) return false;
+    if (q.qh === r.qh && q._hiSrc === r.source) return false;
+    q.qh = r.qh;
+    if (Array.isArray(r.oh) && r.oh.length) q.oh = r.oh.slice();
+    q._hiSrc = r.source;
+    return true;
+  }
+  function applyHiCacheToLoadedBanks() {
+    rebuildHiTextIndexes();
+    let changed = 0;
+    for (const key of Object.keys(window)) {
+      if (!key.startsWith('MMH_') || !window[key]) continue;
+      const val = window[key];
+      if (Array.isArray(val)) {
+        for (const m of val) for (const q of (m?.qs || [])) if (applyHiToQuestionObj(q)) changed++;
+      } else if (val && val.qbank && typeof val.qbank === 'object') {
+        for (const [id, q] of Object.entries(val.qbank)) {
+          if (q && !q.qid) q.qid = id;
+          if (applyHiToQuestionObj(q)) changed++;
+        }
+      }
+    }
+    if (changed > 0) { for (const k of Object.keys(globalCorpusCache)) delete globalCorpusCache[k]; }
+    return changed;
+  }
+  async function ensureHiCacheLoaded(force = false) {
+    if (hiRepoLoadPromise && !force) return hiRepoLoadPromise;
+    if (typeof fetch !== 'function' || !/^https?:$/i.test(location.protocol)) {
+      applyHiCacheToLoadedBanks();
+      return hiRepoCache;
+    }
+    hiRepoLoadPromise = (async () => {
+      try {
+        const url = force ? `./data-hi-cache.json?t=${Date.now()}` : './data-hi-cache.json';
+        const res = await fetch(url, { cache: force ? 'no-store' : 'no-cache' });
+        if (res && res.ok) {
+          const data = await res.json();
+          if (data && typeof data === 'object' && data.items && typeof data.items === 'object') {
+            hiRepoCache = { version: data.version || 1, updatedAt: data.updatedAt || 0, items: data.items };
+            // Mark matching local entries as synced if already identical in GitHub cache
+            let localDirty = false;
+            for (const [k, rec] of Object.entries(memStore.hiCache || {})) {
+              const rItem = hiRepoCache.items[k];
+              if (rec && !rec.synced && rItem && rItem.qh === rec.qh) {
+                rec.synced = true;
+                localDirty = true;
+              }
+            }
+            if (localDirty) saveHiCache();
+            applyHiCacheToLoadedBanks();
+            refreshGhSyncIndicators();
+          }
+        }
+      } catch (_) {}
+      return hiRepoCache;
+    })().finally(() => { hiRepoLoadPromise = null; });
+    return hiRepoLoadPromise;
+  }
+  function saveHiCache() {
+    if (!memStore.hiCache || typeof memStore.hiCache !== 'object') memStore.hiCache = {};
+    rebuildHiTextIndexes();
+    if (idbReady) queueIdbPut('hi_cache', memStore.hiCache);
+    else { try { localStorage.setItem(HI_CACHE_LS_KEY, JSON.stringify(memStore.hiCache)); } catch (_) {} }
+    refreshGhSyncIndicators();
+  }
+  function getUnsyncedHiEntries() {
+    const out = [];
+    for (const [k, v] of Object.entries(memStore.hiCache || {})) {
+      if (!v || !v.qh) continue;
+      if (!v.synced && (!hiRepoCache.items?.[k] || hiRepoCache.items[k].qh !== v.qh)) {
+        out.push({ key: k, rec: v });
+      }
+    }
+    return out;
+  }
+  function refreshGhSyncIndicators() {
+    const cnt = getUnsyncedHiEntries().length;
+    const ghBtn = document.getElementById('hdrGhSyncBtn');
+    if (ghBtn) {
+      ghBtn.style.display = cnt > 0 ? 'inline-flex' : 'none';
+      ghBtn.textContent = `☁ Sync HI (${cnt})`;
+    }
+    const testGhBtn = document.getElementById('cbtGhSyncBtn');
+    if (testGhBtn) {
+      testGhBtn.style.display = cnt > 0 ? 'inline-flex' : 'none';
+      testGhBtn.textContent = `☁ Sync HI (${cnt})`;
+    }
+  }
+  function parseHindiTranslationReply(raw, optCount) {
+    let txt = cleanAiText(raw || '');
+    const fence = txt.match(/```(?:json)?\s*([\s\S]*?)```/i);
+    if (fence) txt = fence[1].trim();
+    let parsed = null;
+    const tryParse = s => { try { return JSON.parse(s); } catch (_) { return null; } };
+    parsed = tryParse(txt);
+    if (!parsed) {
+      const a = txt.indexOf('{'), b = txt.lastIndexOf('}');
+      if (a >= 0 && b > a) parsed = tryParse(txt.slice(a, b + 1));
+    }
+    if (parsed && typeof parsed.q === 'string' && parsed.q.trim() && Array.isArray(parsed.o) && parsed.o.length >= optCount) {
+      return { qh: parsed.q.trim(), oh: parsed.o.slice(0, optCount).map(x => String(x || '').trim()) };
+    }
+    return null;
+  }
+  async function translateQuestionToHindi(q) {
+    if (!q) throw new Error('Invalid question');
+    const existing = getResolvedHi(q);
+    if (existing && existing.qh) {
+      applyHiToQuestionObj(q);
+      return existing;
+    }
+    const tk = hiTextHashKey(q);
+    const storeKey = q.qid || tk;
+    if (!storeKey) throw new Error('Question lacks ID');
+    if (hiTranslateInflight.has(storeKey)) return hiTranslateInflight.get(storeKey);
+
+    const job = (async () => {
+      hiTranslateErrors.delete(storeKey);
+      const pe = splitExamTag(q.q || '');
+      const optsArr = (q.o || []).map(x => String(x || ''));
+      const optCount = optsArr.length;
+      const payload = { q: pe.body.trim(), o: optsArr };
+      const sys = 'You are an expert bilingual translator for Indian SSC & Railway (RRB) exams. Translate the MCQ stem and options from English into natural, standard Hindi (Devanagari). Preserve numbers, dates, units, chemical/math symbols, $...$ or \\(...\\) formulas, HTML tags like <br>/<sub>/<sup>, and proper nouns accurately. NEVER reveal, mark, or hint which option is correct. Return ONLY valid JSON in the exact structure {"q":"Hindi question","o":["opt1","opt2",...]}.';
+      const user = `Translate to Hindi JSON with exact ${optCount} options in "o":\n${JSON.stringify(payload)}`;
+      const reply = await callAiChat([{ role: 'system', content: sys }, { role: 'user', content: user }]);
+      const res = parseHindiTranslationReply(reply, optCount);
+      if (!res || !res.qh || res.oh.some(x => !x)) {
+        throw new Error('Could not parse Hindi JSON from AI');
+      }
+      const qhFull = res.qh + (pe.tag ? ` [${pe.tag}]` : '');
+      const rec = { qh: qhFull, oh: res.oh, tk: tk || undefined, ts: Date.now(), synced: false };
+      memStore.hiCache[storeKey] = rec;
+      saveHiCache();
+      q.qh = qhFull;
+      q.oh = res.oh.slice();
+      q._hiSrc = 'local';
+      applyHiCacheToLoadedBanks();
+      const ghCfg = getGhHiCfg();
+      if (ghCfg.token && ghCfg.autoCommit) scheduleGitHubHiSync();
+      return { qh: qhFull, oh: res.oh, source: 'local' };
+    })();
+    hiTranslateInflight.set(storeKey, job);
+    try {
+      return await job;
+    } catch (e) {
+      hiTranslateErrors.set(storeKey, e?.message || 'Translation failed');
+      throw e;
+    } finally {
+      hiTranslateInflight.delete(storeKey);
+    }
+  }
+  function utf8ToB64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(bin);
+  }
+  function b64ToUtf8(b64) {
+    const bin = atob(String(b64 || '').replace(/\s+/g, ''));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder('utf-8').decode(bytes);
+  }
+  function buildMergedHiExportObj() {
+    const items = { ...(hiRepoCache.items || {}) };
+    for (const [k, v] of Object.entries(memStore.hiCache || {})) {
+      if (!v || !v.qh) continue;
+      items[k] = { qh: v.qh, oh: Array.isArray(v.oh) ? v.oh : [] };
+      if (v.tk) items[k].tk = v.tk;
+    }
+    return { version: 1, updatedAt: Date.now(), items };
+  }
+  function downloadHiCacheJson() {
+    const obj = buildMergedHiExportObj();
+    const blob = new Blob([JSON.stringify(obj)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'data-hi-cache.json';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  async function syncHiToGitHub(opts) {
+    if (ghSyncInflight) return ghSyncInflight;
+    ghSyncInflight = (async () => {
+      const cfg = getGhHiCfg();
+      const token = (cfg.token || '').trim();
+      const repo = (cfg.repo || GH_SYNC_DEF.repo).trim();
+      const branch = (cfg.branch || 'main').trim();
+      const filePath = (cfg.path || 'data-hi-cache.json').replace(/^\/+/, '').trim();
+      if (!token) throw new Error('Enter your GitHub Personal Access Token first.');
+      if (!/^[^/\s]+\/[^/\s]+$/.test(repo)) throw new Error('Repo must be owner/name.');
+      const pending = getUnsyncedHiEntries();
+      if (!pending.length && !(opts && opts.force)) {
+        return { added: 0, total: Object.keys(hiRepoCache.items || {}).length };
+      }
+
+      const apiUrl = `https://api.github.com/repos/${repo}/contents/${filePath}`;
+      const hdrs = {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+      };
+
+      const attemptCommit = async () => {
+        let sha = null;
+        let remoteObj = { version: 1, updatedAt: 0, items: {} };
+        const getResp = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`, { headers: hdrs, cache: 'no-store' });
+        if (getResp.status === 200) {
+          const meta = await getResp.json();
+          sha = meta.sha || null;
+          if (meta.content) {
+            try {
+              const parsed = JSON.parse(b64ToUtf8(meta.content));
+              if (parsed && parsed.items && typeof parsed.items === 'object') remoteObj = parsed;
+            } catch (_) {}
+          } else if (meta.git_url) {
+            const blobRes = await fetch(meta.git_url, { headers: hdrs, cache: 'no-store' });
+            if (blobRes.ok) {
+              const bm = await blobRes.json();
+              const parsed = JSON.parse(b64ToUtf8(bm.content || ''));
+              if (parsed && parsed.items && typeof parsed.items === 'object') remoteObj = parsed;
+            }
+          }
+        } else if (getResp.status !== 404) {
+          const errTxt = await getResp.text();
+          throw new Error(`GitHub GET ${getResp.status}: ${errTxt.slice(0, 140)}`);
+        }
+
+        const mergedItems = { ...(remoteObj.items || {}) };
+        let added = 0;
+        for (const [k, v] of Object.entries(memStore.hiCache || {})) {
+          if (!v || !v.qh) continue;
+          const prev = mergedItems[k];
+          if (!prev || prev.qh !== v.qh) added++;
+          mergedItems[k] = { qh: v.qh, oh: Array.isArray(v.oh) ? v.oh : [] };
+          if (v.tk) mergedItems[k].tk = v.tk;
+        }
+        const nextObj = { version: 1, updatedAt: Date.now(), items: mergedItems };
+        const body = {
+          message: `Save Hindi translations (+${added} Qs · total ${Object.keys(mergedItems).length})`,
+          content: utf8ToB64(JSON.stringify(nextObj)),
+          branch,
+        };
+        if (sha) body.sha = sha;
+        const putResp = await fetch(apiUrl, {
+          method: 'PUT',
+          headers: { ...hdrs, 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        if (!putResp.ok) {
+          const errTxt = await putResp.text();
+          const e = new Error(`GitHub PUT ${putResp.status}: ${errTxt.slice(0, 160)}`);
+          e.status = putResp.status;
+          throw e;
+        }
+        hiRepoCache = nextObj;
+        for (const [k, v] of Object.entries(memStore.hiCache || {})) {
+          if (v && v.qh) v.synced = true;
+        }
+        saveHiCache();
+        saveGhHiCfg({ ...cfg, lastSyncAt: Date.now(), lastErr: '' });
+        applyHiCacheToLoadedBanks();
+        return { added, total: Object.keys(mergedItems).length };
+      };
+
+      try {
+        return await attemptCommit();
+      } catch (e) {
+        if (e && e.status === 409) {
+          try { return await attemptCommit(); } catch (e2) {
+            saveGhHiCfg({ ...getGhHiCfg(), lastErr: e2?.message || 'GitHub conflict' });
+            throw e2;
+          }
+        }
+        saveGhHiCfg({ ...getGhHiCfg(), lastErr: e?.message || 'GitHub sync failed' });
+        throw e;
+      }
+    })().finally(() => { ghSyncInflight = null; });
+    return ghSyncInflight;
+  }
+  function scheduleGitHubHiSync() {
+    if (ghSyncTimer) clearTimeout(ghSyncTimer);
+    ghSyncTimer = setTimeout(() => {
+      ghSyncTimer = null;
+      const cfg = getGhHiCfg();
+      if (cfg.token && cfg.autoCommit && getUnsyncedHiEntries().length > 0) {
+        syncHiToGitHub().catch(() => {});
+      }
+    }, 8000);
+  }
+  function openGitHubHiSyncModal(onClose) {
+    let cfg = getGhHiCfg();
+    const ov = document.createElement('div');
+    ov.className = 'dlg-ov';
+    ov.innerHTML = `<div class="dlg-box" style="max-width:480px;max-height:92vh;overflow-y:auto" role="dialog" aria-modal="true" aria-label="GitHub Hindi Translation Sync"></div>`;
+    document.body.appendChild(ov);
+    const close = () => { ov.remove(); if (onClose) onClose(); };
+    ov.onclick = e => { if (e.target === ov) close(); };
+
+    let statusTxt = '';
+    let statusCls = '';
+    let busy = false;
+
+    function paint() {
+      cfg = getGhHiCfg();
+      const repoCnt = Object.keys(hiRepoCache.items || {}).length;
+      const localCnt = Object.keys(memStore.hiCache || {}).length;
+      const unsyncedCnt = getUnsyncedHiEntries().length;
+      const lastTxt = cfg.lastSyncAt ? `Last synced: ${new Date(cfg.lastSyncAt).toLocaleString()}` : (cfg.lastErr ? `Last error: ${cfg.lastErr}` : 'Not synced from this device yet');
+      const box = ov.firstElementChild;
+      box.innerHTML = `
+        <h3>☁ Save Hindi Translations to GitHub</h3>
+        <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px">Translated questions cache in your browser's <b>IndexedDB</b> automatically. Save your own fine-grained GitHub Token locally (never committed to code) to commit new translations into <code>data-hi-cache.json</code> so all devices share them without re-calling AI.</p>
+        <div class="stat-grid-4" style="grid-template-columns:repeat(3,1fr);margin-bottom:10px">
+          <div class="stat-mini"><small>In GitHub</small><strong style="color:var(--ok)">${repoCnt}</strong></div>
+          <div class="stat-mini"><small>On Device</small><strong>${localCnt}</strong></div>
+          <div class="stat-mini"><small>Unsynced</small><strong style="color:${unsyncedCnt?'#d97706':'var(--muted)'}">${unsyncedCnt}</strong></div>
+        </div>
+        <div class="ai-field">
+          <label for="ghRepoInp">Repository (owner/repo)</label>
+          <input type="text" id="ghRepoInp" value="${esc(cfg.repo)}">
+        </div>
+        <div class="ai-field" style="display:grid;grid-template-columns:1fr 1.4fr;gap:8px">
+          <div><label for="ghBranchInp">Branch</label><input type="text" id="ghBranchInp" value="${esc(cfg.branch)}"></div>
+          <div><label for="ghPathInp">Cache File Path</label><input type="text" id="ghPathInp" value="${esc(cfg.path)}"></div>
+        </div>
+        <div class="ai-field">
+          <label for="ghTokInp">GitHub Fine-grained PAT <span style="font-weight:400;color:var(--muted)">(Contents: Read &amp; Write · stays only on this device)</span></label>
+          <div style="display:flex;gap:6px">
+            <input type="password" id="ghTokInp" placeholder="github_pat_... / ghp_..." value="${esc(cfg.token)}" style="flex:1">
+            <button type="button" class="btn-ghost" id="ghShowTokBtn" style="padding:6px 10px">👁</button>
+          </div>
+          <div class="hint">${esc(lastTxt)}</div>
+        </div>
+        <label style="display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink);margin-bottom:7px;cursor:pointer">
+          <input type="checkbox" id="ghAutoCommitChk" ${cfg.autoCommit?'checked':''}> Auto-commit new translations to GitHub (8s batch)
+        </label>
+        <label style="display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink);margin-bottom:10px;cursor:pointer">
+          <input type="checkbox" id="ghAutoHiChk" ${autoHiTranslate?'checked':''}> Instantly translate English-only Qs when switched to HI / EN+HI
+        </label>
+        ${statusTxt ? `<div class="ai-test-out ${statusCls}" style="display:block">${esc(statusTxt)}</div>` : ''}
+        <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:8px">
+          <button type="button" class="btn-blue" id="ghPushNowBtn" ${busy?'disabled':''}>${busy ? '⏳ Syncing…' : `☁ Save ${unsyncedCnt} to GitHub`}</button>
+          <button type="button" class="btn-ghost" id="ghDlJsonBtn">⬇ Download JSON</button>
+          <button type="button" class="btn-ghost" id="ghReloadBtn" ${busy?'disabled':''}>🔄 Refresh</button>
+          <button type="button" class="btn-ghost" id="ghCloseBtn" style="margin-left:auto">Done ✓</button>
+        </div>
+      `;
+      const readInputs = () => ({
+        ...cfg,
+        repo: box.querySelector('#ghRepoInp').value.trim() || GH_SYNC_DEF.repo,
+        branch: box.querySelector('#ghBranchInp').value.trim() || 'main',
+        path: box.querySelector('#ghPathInp').value.trim() || 'data-hi-cache.json',
+        token: box.querySelector('#ghTokInp').value.trim(),
+        autoCommit: box.querySelector('#ghAutoCommitChk').checked,
+      });
+      box.querySelector('#ghShowTokBtn').onclick = () => {
+        const ti = box.querySelector('#ghTokInp');
+        ti.type = ti.type === 'password' ? 'text' : 'password';
+      };
+      box.querySelector('#ghAutoHiChk').onchange = e => setAutoHiTranslate(e.target.checked);
+      ['ghRepoInp', 'ghBranchInp', 'ghPathInp', 'ghTokInp', 'ghAutoCommitChk'].forEach(id => {
+        box.querySelector('#' + id).onchange = () => saveGhHiCfg(readInputs());
+      });
+      box.querySelector('#ghDlJsonBtn').onclick = () => {
+        saveGhHiCfg(readInputs());
+        downloadHiCacheJson();
+        statusCls = 'ok';
+        statusTxt = 'Downloaded data-hi-cache.json (you can upload/commit it directly to GitHub).';
+        paint();
+      };
+      box.querySelector('#ghReloadBtn').onclick = async () => {
+        saveGhHiCfg(readInputs());
+        busy = true; statusCls = ''; statusTxt = 'Reloading shared translations…'; paint();
+        await ensureHiCacheLoaded(true);
+        busy = false; statusCls = 'ok'; statusTxt = `Loaded ${Object.keys(hiRepoCache.items || {}).length} shared translations.`; paint();
+      };
+      box.querySelector('#ghPushNowBtn').onclick = async () => {
+        saveGhHiCfg(readInputs());
+        busy = true; statusCls = ''; statusTxt = 'Merging & committing to GitHub…'; paint();
+        try {
+          const res = await syncHiToGitHub({ force: true });
+          statusCls = 'ok';
+          statusTxt = `Committed cleanly ✓ (${res.added} new · ${res.total} total shared in data-hi-cache.json)`;
+        } catch (e) {
+          statusCls = 'err';
+          statusTxt = e?.message || 'GitHub sync failed';
+        } finally {
+          busy = false;
+          if (ov.isConnected) paint();
+        }
+      };
+      box.querySelector('#ghCloseBtn').onclick = () => { saveGhHiCfg(readInputs()); close(); };
+    }
+    paint();
   }
 
   const UPD_SEEN_KEY = 'mmh_seen_update_ver';
@@ -4465,6 +5375,7 @@
     setUiIface('ediquity');
     document.body.classList.remove('pal-collapsed');
     const b = boardCfg();
+    const unsyncedCnt = getUnsyncedHiEntries().length;
     root.innerHTML = `<div class="wrap">
       <header class="browse-hdr">
         <div class="logo">MMH</div>
@@ -4478,6 +5389,7 @@
             <button type="button" data-l="hi" class="${lang==='hi'?'active':''}">HI</button>
             <button type="button" data-l="both" class="${lang==='both'?'active':''}">EN+HI</button>
           </div>
+          <button class="icon-btn" id="hdrGhSyncBtn" style="display:${unsyncedCnt>0?'inline-flex':'none'}" title="Save local Hindi translations to GitHub">☁ Sync HI (${unsyncedCnt})</button>
           <button class="icon-btn" id="pwaInstallBtn" style="display:${deferredInstallPrompt?'inline-flex':'none'}" title="Install Android App">📲 App</button>
           <button class="icon-btn upd-bell-btn" id="updBellBtn" title="What's New &amp; Auto-Sync Updates">🔔${hasUnseenUpdate() ? '<span class="upd-bell-dot"></span>' : ''}</button>
           <button class="icon-btn" id="aiCfgBtn" title="${esc(aiProviderLabel())}">🤖 AI</button>
@@ -4486,6 +5398,9 @@
       </header>
       <div id="browseBody">${innerHtml}</div>
     </div>`;
+    if (document.getElementById('hdrGhSyncBtn')) {
+      document.getElementById('hdrGhSyncBtn').onclick = () => openGitHubHiSyncModal(() => { if (currentBrowseRender) currentBrowseRender(); });
+    }
     if (document.getElementById('updBellBtn')) {
       document.getElementById('updBellBtn').onclick = () => openUpdatesModal(false);
     }
@@ -5368,7 +6283,7 @@
   }
 
   function optionBodyHtml(q, i) {
-    const oe = (q.o && q.o[i]) || '', oh = (q.oh && q.oh[i]) || '';
+    const oe = (q.o && q.o[i]) || '', oh = effectiveOh(q, i);
     const txtHtml = lang === 'hi'
       ? sanitizeHtml(oh || oe)
       : (lang === 'both' && oh && oh !== oe
@@ -5379,72 +6294,135 @@
     return txtHtml + imgHtml;
   }
 
+  function renderPreviewCardInner(q, idx, extraBadgeFn, allowRemove) {
+    applyHiToQuestionObj(q);
+    const optLbl = ['A', 'B', 'C', 'D'];
+    const qImg = q.qi ? `<img src="${esc(q.qi)}" style="max-width:100%;max-height:180px;border-radius:6px;margin-top:6px" alt="" loading="lazy">` : '';
+    const qTbl = q.qt ? renderTableHtml(q.qt) : '';
+    const ansTxt = optionBodyHtml(q, q.a);
+    const solTxt = formatLang(q.s, q.sh);
+    const isSav = savedIds.has(q.qid);
+    const srcStr = (q._ctxs && q._ctxs.length ? q._ctxs.slice(0, 2).join(' · ') : (q.__ctx || ''));
+    const qHi = effectiveQh(q);
+    const natHi = hasNativeHindi(q);
+    const hasHi = !!(qHi && String(qHi).trim());
+    const hiKey = q.qid || hiTextHashKey(q);
+    const hiBusy = !!(hiKey && hiTranslateInflight.has(hiKey));
+    const hiErr = hiKey && hiTranslateErrors.get(hiKey);
+    const hiStatusHtml = natHi ? '' : (
+      hiBusy
+        ? `<span class="hi-status-pill busy">🇮🇳 Translating…</span>`
+        : (hasHi
+          ? `<span class="hi-status-pill ok">🇮🇳 ${q._hiSrc === 'github' ? 'HI (GitHub)' : 'HI Ready'}</span>`
+          : `<span class="hi-status-pill">EN only</span><button type="button" class="hi-trans-btn" data-phi="${idx}" title="${esc(hiErr || 'Translate question to Hindi using AI')}">${hiErr ? '↻ Retry HI' : '🇮🇳 Translate HI'}</button>`)
+    );
+    return `
+      <div class="rev-card-top">
+        <div class="rev-card-q"><b>Q${idx + 1}.</b> ${formatQuestionHtml(q.q, qHi, q.__tag)}${qImg}${qTbl}</div>
+      </div>
+      <div class="rev-card-meta">
+        ${q.tp ? `<span class="badge badge-gk">${esc(q.tp)}</span>` : ''}
+        ${hiStatusHtml}
+        ${extraBadgeFn ? extraBadgeFn(q) : ''}
+        ${srcStr ? `<span>${esc(srcStr)}</span>` : ''}
+        <div style="margin-left:auto;display:flex;gap:5px;flex-wrap:wrap">
+          <button type="button" class="ai-sm-btn" data-psol="${idx}">👁 Answer &amp; Sol</button>
+          <button type="button" class="ai-sm-btn" data-psave="${idx}">${isSav ? '★ Saved' : '🔖 Save'}</button>
+          <button type="button" class="ai-sm-btn" data-pai="${idx}">✨ AI</button>
+          ${allowRemove ? `<button type="button" class="ai-sm-btn" data-prem="${idx}" title="Remove">✕</button>` : ''}
+        </div>
+      </div>
+      <div class="rev-sol" id="psol-${idx}">
+        <div><b>Answer: ${optLbl[q.a] || ''})</b> ${ansTxt}</div>
+        ${solTxt ? `<div style="margin-top:5px">${solTxt}</div>` : ''}${solImgHtml(q)}
+      </div>`;
+  }
+
   function bindPreviewCards(containerEl, list, opts) {
-    containerEl.querySelectorAll('[data-psol]').forEach(b => b.onclick = () => {
-      const box = containerEl.querySelector(`#psol-${b.dataset.psol}`);
-      if (!box) return;
-      const on = box.classList.toggle('open');
-      b.textContent = on ? '👁 Hide Answer' : '👁 Answer & Sol';
-      if (on && window.MathJax && window.MathJax.typesetPromise) {
-        window.MathJax.typesetPromise([box]).catch(() => {});
-      }
-    });
-    containerEl.querySelectorAll('[data-psave]').forEach(b => b.onclick = () => {
-      const q = list[Number(b.dataset.psave)];
-      if (!q || !q.qid) return;
-      toggleSave(q.qid);
-      const saved = savedIds.has(q.qid);
-      b.textContent = saved ? '★ Saved' : '🔖 Save';
-      b.className = 'ai-sm-btn';
-      if (opts && opts.onSaveToggle) opts.onSaveToggle(q, saved);
-    });
-    containerEl.querySelectorAll('[data-pai]').forEach(b => b.onclick = () => {
-      const idx = Number(b.dataset.pai);
+    const extraBadgeFn = opts && opts.extraBadgeFn;
+    const allowRemove = !!(opts && opts.allowRemove);
+    const wireCard = (cardEl, idx) => {
       const q = list[idx];
-      if (!q) return;
-      openAiQuestionModal({ q, qNum: idx + 1, showCheck: true, mode: 'solution', cacheId: q.qid || `pv_${idx}` });
-    });
-    if (opts && opts.onRemove) {
-      containerEl.querySelectorAll('[data-prem]').forEach(b => b.onclick = () => {
-        const q = list[Number(b.dataset.prem)];
-        if (q) opts.onRemove(q);
-      });
+      if (!cardEl || !q) return;
+      const solBtn = cardEl.querySelector('[data-psol]');
+      if (solBtn) solBtn.onclick = () => {
+        const box = cardEl.querySelector(`#psol-${idx}`);
+        if (!box) return;
+        const on = box.classList.toggle('open');
+        solBtn.textContent = on ? '👁 Hide Answer' : '👁 Answer & Sol';
+        if (on && window.MathJax && window.MathJax.typesetPromise) {
+          window.MathJax.typesetPromise([box]).catch(() => {});
+        }
+      };
+      const savBtn = cardEl.querySelector('[data-psave]');
+      if (savBtn) savBtn.onclick = () => {
+        if (!q || !q.qid) return;
+        toggleSave(q.qid);
+        const saved = savedIds.has(q.qid);
+        savBtn.textContent = saved ? '★ Saved' : '🔖 Save';
+        savBtn.className = 'ai-sm-btn';
+        if (opts && opts.onSaveToggle) opts.onSaveToggle(q, saved);
+      };
+      const aiBtn = cardEl.querySelector('[data-pai]');
+      if (aiBtn) aiBtn.onclick = () => {
+        openAiQuestionModal({ q, qNum: idx + 1, showCheck: true, mode: 'solution', cacheId: q.qid || `pv_${idx}` });
+      };
+      const remBtn = cardEl.querySelector('[data-prem]');
+      if (remBtn && opts && opts.onRemove) remBtn.onclick = () => opts.onRemove(q);
+      const phiBtn = cardEl.querySelector('[data-phi]');
+      if (phiBtn) phiBtn.onclick = () => translateCardAt(idx, cardEl);
+    };
+
+    const translateCardAt = async (idx, cardEl) => {
+      const q = list[idx];
+      if (!q || !cardEl || !cardEl.isConnected) return;
+      const wasOpen = !!cardEl.querySelector(`#psol-${idx}.open`);
+      const phiBtn = cardEl.querySelector('[data-phi]');
+      if (phiBtn) { phiBtn.disabled = true; phiBtn.textContent = '🇮🇳 Translating…'; }
+      try {
+        await translateQuestionToHindi(q);
+      } catch (_) {}
+      if (!cardEl.isConnected) return;
+      cardEl.innerHTML = renderPreviewCardInner(q, idx, extraBadgeFn, allowRemove);
+      if (wasOpen) {
+        const box = cardEl.querySelector(`#psol-${idx}`);
+        const sb = cardEl.querySelector('[data-psol]');
+        if (box) box.classList.add('open');
+        if (sb) sb.textContent = '👁 Hide Answer';
+      }
+      wireCard(cardEl, idx);
+      if (window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise([cardEl]).catch(() => {});
+      }
+    };
+
+    const cards = Array.from(containerEl.querySelectorAll('.rev-card[data-cidx]'));
+    cards.forEach(c => wireCard(c, Number(c.dataset.cidx)));
+
+    if ((lang === 'hi' || lang === 'both') && autoHiTranslate) {
+      const toAuto = cards
+        .map(c => ({ c, idx: Number(c.dataset.cidx), q: list[Number(c.dataset.cidx)] }))
+        .filter(x => x.q && !hasAnyHindi(x.q) && !hiTranslateErrors.has(x.q.qid || hiTextHashKey(x.q)))
+        .slice(0, 3);
+      if (toAuto.length) {
+        (async () => {
+          for (const item of toAuto) {
+            if (!containerEl.isConnected || (lang !== 'hi' && lang !== 'both') || !autoHiTranslate) break;
+            if (!hasAnyHindi(item.q)) await translateCardAt(item.idx, item.c);
+          }
+        })();
+      }
     }
+
     if (window.MathJax && window.MathJax.typesetPromise) {
       window.MathJax.typesetPromise([containerEl]).catch(() => {});
     }
   }
 
   function previewCardsHtml(list, limit, extraBadgeFn, allowRemove) {
-    const optLbl = ['A', 'B', 'C', 'D'];
-    return list.slice(0, limit).map((q, idx) => {
-      const qImg = q.qi ? `<img src="${esc(q.qi)}" style="max-width:100%;max-height:180px;border-radius:6px;margin-top:6px" alt="" loading="lazy">` : '';
-      const qTbl = q.qt ? renderTableHtml(q.qt) : '';
-      const ansTxt = optionBodyHtml(q, q.a);
-      const solTxt = formatLang(q.s, q.sh);
-      const isSav = savedIds.has(q.qid);
-      const srcStr = (q._ctxs && q._ctxs.length ? q._ctxs.slice(0, 2).join(' · ') : (q.__ctx || ''));
-      return `<div class="rev-card">
-        <div class="rev-card-top">
-          <div class="rev-card-q"><b>Q${idx + 1}.</b> ${formatQuestionHtml(q.q, q.qh, q.__tag)}${qImg}${qTbl}</div>
-        </div>
-        <div class="rev-card-meta">
-          ${q.tp ? `<span class="badge badge-gk">${esc(q.tp)}</span>` : ''}
-          ${extraBadgeFn ? extraBadgeFn(q) : ''}
-          ${srcStr ? `<span>${esc(srcStr)}</span>` : ''}
-          <div style="margin-left:auto;display:flex;gap:5px;flex-wrap:wrap">
-            <button type="button" class="ai-sm-btn" data-psol="${idx}">👁 Answer &amp; Sol</button>
-            <button type="button" class="ai-sm-btn" data-psave="${idx}">${isSav ? '★ Saved' : '🔖 Save'}</button>
-            <button type="button" class="ai-sm-btn" data-pai="${idx}">✨ AI</button>
-            ${allowRemove ? `<button type="button" class="ai-sm-btn" data-prem="${idx}" title="Remove">✕</button>` : ''}
-          </div>
-        </div>
-        <div class="rev-sol" id="psol-${idx}">
-          <div><b>Answer: ${optLbl[q.a] || ''})</b> ${ansTxt}</div>
-          ${solTxt ? `<div style="margin-top:5px">${solTxt}</div>` : ''}${solImgHtml(q)}
-        </div>
-      </div>`;
-    }).join('');
+    return list.slice(0, limit).map((q, idx) =>
+      `<div class="rev-card" data-cidx="${idx}">${renderPreviewCardInner(q, idx, extraBadgeFn, allowRemove)}</div>`
+    ).join('');
   }
 
   async function openGlobalSearch(init) {
@@ -5650,12 +6628,20 @@
           </div>`;
         }).join('');
 
+        const qLedgerCnt = Object.keys(getQidLedger()).length;
+        const hiDeviceCnt = Object.keys(memStore.hiCache || {}).length;
+        const hiRepoCnt = Object.keys(hiRepoCache.items || {}).length;
+        const unsyncedHi = getUnsyncedHiEntries().length;
         revBody.innerHTML = `
           <div class="stat-grid-4">
             <div class="stat-mini" style="cursor:pointer" id="stBm"><small>Bookmarks</small><strong style="color:var(--accent-dark)">${savedIds.size}</strong></div>
             <div class="stat-mini" style="cursor:pointer" id="stMs"><small>Mistake Bank</small><strong style="color:var(--bad)">${mistCnt}</strong></div>
             <div class="stat-mini"><small>Paused Tests</small><strong style="color:#d97706">${paused.length}</strong></div>
             <div class="stat-mini" style="cursor:pointer" id="stHm"><small>Completed</small><strong style="color:var(--ok)">${completed.length}</strong></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center">
+            <span class="storage-pill">💾 ${idbReady ? 'IndexedDB Quota-Safe' : 'Browser Storage'} · ${qLedgerCnt.toLocaleString()} solved Qs</span>
+            <button type="button" class="ai-sm-btn" id="ovGhSyncBtn">☁ Hindi Cache: ${hiRepoCnt} GitHub${unsyncedHi ? ` · ${unsyncedHi} unsynced` : (hiDeviceCnt ? ` · ${hiDeviceCnt} device` : '')}</button>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
             ${(completed.length || mistCnt) ? `<button type="button" class="btn-blue" id="ovAiAuditBtn" style="background:linear-gradient(135deg,#4f46e5,#7c3aed)">🤖 AI Overall Prep Audit</button>` : ''}
@@ -5672,6 +6658,9 @@
         document.getElementById('stMs').onclick = () => { tab = 'mistakes'; drawRevTab(); };
         document.getElementById('stHm').onclick = () => { tab = 'heatmap'; drawRevTab(); };
         document.getElementById('ovHeatBtn').onclick = () => { tab = 'heatmap'; drawRevTab(); };
+        if (document.getElementById('ovGhSyncBtn')) {
+          document.getElementById('ovGhSyncBtn').onclick = () => openGitHubHiSyncModal(() => drawRevTab());
+        }
         if (document.getElementById('ovAiAuditBtn')) {
           document.getElementById('ovAiAuditBtn').onclick = () => launchCrossPrepAudit('overview');
         }
@@ -5736,8 +6725,7 @@
         };
         document.getElementById('bmClearBtn').onclick = () => {
           showConfirmDlg('Clear All Bookmarks?', `Remove all ${bmList.length} saved bookmarks?`, 'Clear All', () => {
-            savedIds.clear();
-            try { localStorage.setItem('mmh_rrb_saved', '[]'); } catch (_) {}
+            clearAllSaved();
             body.querySelector('[data-rt="bookmarks"]').textContent = '🔖 Bookmarks (0)';
             drawRevTab();
           });
@@ -5769,6 +6757,12 @@
         const shown = allItems.filter(x => !mistCat || parseTopicCat(x.q.tp || x.rec.tp) === mistCat);
         const shownQs = shown.map(x => x.q);
 
+        const mistBadgeFn = q => {
+          const rec = freshMap[q.qid];
+          if (!rec) return '';
+          return `<span class="badge" style="background:var(--bad-bg);color:var(--bad)">✗ Wrong ${rec.w}×</span>` +
+            (rec.s ? `<span class="badge" style="background:var(--ok-bg);color:var(--ok)">✓ ${rec.s}/2 to clear</span>` : '');
+        };
         revBody.innerHTML = `
           <p style="font-size:12.5px;color:var(--muted);margin:0 0 8px">Questions answered wrong are added automatically and clear once answered <b>right 2 times</b>.</p>
           <div class="chips" id="mCatChips">
@@ -5780,12 +6774,7 @@
             <button type="button" class="btn-blue" id="mStartBtn" style="margin-left:auto">🔥 Practice ${shown.length} Mistakes</button>
             <button type="button" class="btn-ghost" id="mClearBtn">Clear All</button>
           </div>
-          <div id="mCards">${previewCardsHtml(shownQs, 80, q => {
-            const rec = freshMap[q.qid];
-            if (!rec) return '';
-            return `<span class="badge" style="background:var(--bad-bg);color:var(--bad)">✗ Wrong ${rec.w}×</span>` +
-              (rec.s ? `<span class="badge" style="background:var(--ok-bg);color:var(--ok)">✓ ${rec.s}/2 to clear</span>` : '');
-          }, true)}</div>
+          <div id="mCards">${previewCardsHtml(shownQs, 80, mistBadgeFn, true)}</div>
         `;
         document.querySelectorAll('#mCatChips .chip').forEach(b => b.onclick = () => { mistCat = b.dataset.mc; drawRevTab(); });
         document.getElementById('mStartBtn').onclick = () => {
@@ -5801,6 +6790,8 @@
           });
         };
         bindPreviewCards(document.getElementById('mCards'), shownQs, {
+          extraBadgeFn: mistBadgeFn,
+          allowRemove: true,
           onRemove: q => {
             removeMistake(q.qid);
             body.querySelector('[data-rt="mistakes"]').textContent = `✗ Mistakes (${Object.keys(getMistakeMap()).length})`;
@@ -5990,7 +6981,7 @@
             : (targetBoard === 'ssc' ? bundles.filter(b => b.board === 'ssc' || b.board === 'sscai') : bundles.filter(b => b.board === targetBoard));
           try {
             const cache = await caches.open(PWA_CACHE_NAME);
-            for (const f of ['./', './index.html', './quiz.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './railway-summary.json', './ssc-summary.json']) {
+            for (const f of ['./', './index.html', './quiz.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './railway-summary.json', './ssc-summary.json', './data-hi-cache.json']) {
               try { const r = await fetch(f, { cache: 'reload' }); if (r.ok) await cache.put(f, r); } catch (_) {}
             }
             for (let i = 0; i < list.length; i++) {
@@ -6464,8 +7455,18 @@
     saveNav({ v: 'parts', board, sb: qz.sb, c: qz.c, qzId: qz.id, chSubj: activeChSubj, chYr: activeChYr, chFolder: activeChFolder });
     const allQids = qz.parts.flatMap(p => p.qids);
     const partBadge = (ak, qids) => progressBadgeHtml(ak, qids, '');
+    const allBuiltQs = buildQs(allQids);
+    const hiReadyCnt = allBuiltQs.filter(hasAnyHindi).length;
+    const needHiBatch = hiReadyCnt < allBuiltQs.length;
+    const batchBarHtml = needHiBatch ? `
+      <div class="rev-card" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        <span style="font-size:12.5px;font-weight:700" id="partsHiLbl">🇮🇳 Hindi Cache: ${hiReadyCnt}/${allBuiltQs.length} ready</span>
+        <button type="button" class="hi-trans-btn" id="partsTransBtn" style="margin-left:auto">🇮🇳 Translate Topic (${allBuiltQs.length - hiReadyCnt} left)</button>
+        <button type="button" class="ai-sm-btn" id="partsGhSyncBtn">☁ GitHub Sync</button>
+      </div>` : '';
     browseShell(`
       <div class="toprow"><button class="back" id="backBtn">← Back</button><div class="where">${esc(qz.st)} (${esc(qz.y)})</div></div>
+      ${batchBarHtml}
       <div class="list">
         <button class="row-card" id="allPartsBtn">
           <span class="emoji">🚀</span><span class="txt"><h3>All Parts Combined</h3><p>${qz.parts.length} parts · ${allQids.length} questions</p></span>
@@ -6481,6 +7482,29 @@
       </div>
     `);
     document.getElementById('backBtn').onclick = () => goBackOr(backFn);
+    if (document.getElementById('partsGhSyncBtn')) {
+      document.getElementById('partsGhSyncBtn').onclick = () => openGitHubHiSyncModal(() => openQuizParts(qz, qbank, backFn, board));
+    }
+    if (document.getElementById('partsTransBtn')) {
+      let batchRunning = false, batchStop = false;
+      const btn = document.getElementById('partsTransBtn');
+      const lbl = document.getElementById('partsHiLbl');
+      btn.onclick = async () => {
+        if (batchRunning) { batchStop = true; btn.textContent = 'Stopping…'; return; }
+        batchRunning = true; batchStop = false;
+        const todo = allBuiltQs.filter(q => !hasAnyHindi(q));
+        let done = allBuiltQs.length - todo.length;
+        for (const q of todo) {
+          if (batchStop || !btn.isConnected) break;
+          btn.textContent = `⏸ Stop (${done}/${allBuiltQs.length})`;
+          try { await translateQuestionToHindi(q); } catch (_) {}
+          done = allBuiltQs.filter(hasAnyHindi).length;
+          if (lbl && lbl.isConnected) lbl.textContent = `🇮🇳 Hindi Cache: ${done}/${allBuiltQs.length} ready`;
+        }
+        batchRunning = false;
+        if (btn.isConnected) openQuizParts(qz, qbank, backFn, board);
+      };
+    }
     document.getElementById('allPartsBtn').onclick = () => {
       const td = { kind: 'ch', board, sb: qz.sb, c: qz.c, qzId: qz.id, part: 'ALL', chYr: activeChYr, chFolder: activeChFolder };
       promptStartTest(`ch:${qz.id}:ALL`, qz.id, `${qz.st} (${qz.y}) · All Parts`, buildQs(allQids), () => openQuizParts(qz, qbank, backFn, board), td);
@@ -6890,7 +7914,8 @@
     let secIdx = 0, qIdx = 0;
     const answers = {}, marked = {}, visited = {}, checked = {}, solRevealed = {}, qTime = {};
     let mode = runMode; // 'cbt' | 'practice' | 'solution'
-    let solFilter = 'all', reattemptInSol = false, paused = false, qScale = 1;
+    let solFilter = 'all', reattemptInSol = false, paused = false, qScale = savedQScale;
+    setQScale(qScale);
     const testScheme = resolveExamScheme(testDesc, rawQuestions, resumeState && resumeState.scheme);
     const totalSecs = testScheme.mins * 60;
     let timeLeft = totalSecs, elapsed = 0;
@@ -6964,7 +7989,7 @@
 
     const freshNoSync = !!(resumeState && resumeState._freshNoSync);
 
-    function persistProgress(statusOverride) {
+    function persistProgress(statusOverride, writeCheckpoint) {
       if (mode === 'solution' && statusOverride !== 'completed') return;
       const status = statusOverride || 'in_progress';
       const totals = computeTotals();
@@ -7018,16 +8043,22 @@
         updatedAt: stateObj.updatedAt,
       };
       saveAttempt(attKey, stateObj, summaryObj);
+      if (writeCheckpoint) writePendingAttCheckpoint(attKey, stateObj, summaryObj);
     }
 
     const onPageHide = () => {
-      if (mode !== 'solution') persistProgress('in_progress');
-      else saveSolUiState();
+      if (mode !== 'solution') {
+        persistProgress('in_progress', true);
+        flushIdbWrites();
+      } else {
+        saveSolUiState();
+      }
     };
     const onVisChange = () => { if (document.visibilityState === 'hidden') onPageHide(); };
     window.addEventListener('pagehide', onPageHide);
     window.addEventListener('beforeunload', onPageHide);
     document.addEventListener('visibilitychange', onVisChange);
+    let prefetchTimer = null;
     const popCleanupFn = () => {
       onPageHide();
       stopTimer();
@@ -7035,6 +8066,7 @@
     };
     activeTestPopCleanup = popCleanupFn;
     function cleanupListeners() {
+      if (prefetchTimer) { clearTimeout(prefetchTimer); prefetchTimer = null; }
       window.removeEventListener('pagehide', onPageHide);
       window.removeEventListener('beforeunload', onPageHide);
       document.removeEventListener('visibilitychange', onVisChange);
@@ -7087,8 +8119,10 @@
             <button class="back" id="cbtExit" title="Back">←</button>
             <div class="cbt-brand"><div class="ws-logo-circle" style="width:26px;height:26px;font-size:9px">MMH</div><span>MOCK MATRIX HUB</span></div>
             <button class="icon-btn" id="zoomOutBtn" title="Zoom out">🔍-</button>
+            <button class="icon-btn zoom-pct-btn" id="zoomResetBtn" title="Reset text zoom to 100%">${Math.round(qScale*100)}%</button>
             <button class="icon-btn" id="zoomInBtn" title="Zoom in">🔍+</button>
             <button class="icon-btn" id="fsBtn" title="Fullscreen">⛶</button>
+            <button class="icon-btn" id="cbtGhSyncBtn" style="display:${getUnsyncedHiEntries().length>0?'inline-flex':'none'};font-size:11px;padding:0 7px" title="Save local Hindi translations to GitHub">☁ Sync HI (${getUnsyncedHiEntries().length})</button>
             <div class="cbt-center-title"><strong>${esc(testId || title)}</strong><span>${esc(title)}</span></div>
             <button class="icon-btn" id="cbtThemeBtn" title="Dark mode">☾</button>
             ${mode === 'cbt' ? `<button class="pause-pill" id="pauseBtn">⏸ Pause</button><div class="timer-pill"><small>Time Left</small><strong id="cbtTimer">${fmtTime(timeLeft)}</strong></div>` : ''}
@@ -7132,10 +8166,19 @@
 
       document.getElementById('cbtExit').onclick = () => {
         if (mode === 'cbt') confirmExitModal();
-        else { if (mode === 'practice') persistProgress('in_progress'); cleanupListeners(); stopTimer(); goBackOr(backFn); }
+        else { if (mode === 'practice') persistProgress('in_progress', true); flushIdbWrites(); cleanupListeners(); stopTimer(); goBackOr(backFn); }
       };
-      document.getElementById('zoomOutBtn').onclick = () => { qScale = Math.max(0.8, +(qScale - 0.1).toFixed(2)); document.documentElement.style.setProperty('--qscale', qScale); };
-      document.getElementById('zoomInBtn').onclick = () => { qScale = Math.min(1.4, +(qScale + 0.1).toFixed(2)); document.documentElement.style.setProperty('--qscale', qScale); };
+      const syncZoomUi = () => {
+        qScale = savedQScale;
+        const zr = document.getElementById('zoomResetBtn');
+        if (zr) zr.textContent = `${Math.round(qScale * 100)}%`;
+      };
+      document.getElementById('zoomOutBtn').onclick = () => { setQScale(qScale - 0.1); syncZoomUi(); };
+      document.getElementById('zoomResetBtn').onclick = () => { setQScale(1); syncZoomUi(); };
+      document.getElementById('zoomInBtn').onclick = () => { setQScale(qScale + 0.1); syncZoomUi(); };
+      if (document.getElementById('cbtGhSyncBtn')) {
+        document.getElementById('cbtGhSyncBtn').onclick = () => openGitHubHiSyncModal(() => paintAll());
+      }
       document.getElementById('fsBtn').onclick = toggleFullscreen;
       document.getElementById('cbtThemeBtn').onclick = toggleDark;
       if (document.getElementById('pauseBtn')) document.getElementById('pauseBtn').onclick = showPauseOverlay;
@@ -7173,8 +8216,42 @@
       paintAll();
     }
 
+    function scheduleNextPrefetch(tgtSec, tgtQ) {
+      if (prefetchTimer) { clearTimeout(prefetchTimer); prefetchTimer = null; }
+      if ((lang !== 'hi' && lang !== 'both') || !autoHiTranslate) return;
+      const nq = sections[tgtSec] && sections[tgtSec].qs[tgtQ + 1];
+      if (!nq || hasAnyHindi(nq)) return;
+      const nk = nq.qid || hiTextHashKey(nq);
+      if (!nk || hiTranslateErrors.has(nk) || hiTranslateInflight.has(nk)) return;
+      prefetchTimer = setTimeout(() => {
+        prefetchTimer = null;
+        if (secIdx === tgtSec && qIdx === tgtQ && (lang === 'hi' || lang === 'both') && autoHiTranslate && !hasAnyHindi(nq)) {
+          translateQuestionToHindi(nq).catch(() => {});
+        }
+      }, 350);
+    }
+    function runCardHiTranslate(tgtSec, tgtQ, tgtQuestion, forceRetry) {
+      const tkKey = tgtQuestion.qid || hiTextHashKey(tgtQuestion);
+      if (forceRetry && tkKey) hiTranslateErrors.delete(tkKey);
+      translateQuestionToHindi(tgtQuestion).then(() => {
+        if (secIdx === tgtSec && qIdx === tgtQ && document.getElementById('cbtMain')) {
+          const sy = window.scrollY;
+          paintAll();
+          window.scrollTo(0, sy);
+        }
+        scheduleNextPrefetch(tgtSec, tgtQ);
+      }).catch(() => {
+        if (secIdx === tgtSec && qIdx === tgtQ && document.getElementById('cbtMain')) {
+          const sy = window.scrollY;
+          paintAll();
+          window.scrollTo(0, sy);
+        }
+      });
+    }
+
     function paintAll() {
       const s = curSec(), q = curQ(), k = keyOf(secIdx, qIdx);
+      applyHiToQuestionObj(q);
       visited[k] = true;
       if (mode !== 'solution') persistProgress('in_progress');
       else saveSolUiState();
@@ -7214,6 +8291,22 @@
         return `<button class="${cls}" data-oi="${i}" ${showCheck && mode==='solution' && !reattemptInSol ? 'disabled' : ''}><span class="radio"></span><span style="flex:1">${body}</span></button>`;
       }).join('');
 
+      const qHi = effectiveQh(q);
+      const natHi = hasNativeHindi(q);
+      const hasHi = !!(qHi && String(qHi).trim());
+      const hiKey = q.qid || hiTextHashKey(q);
+      const hiBusy = !!(hiKey && hiTranslateInflight.has(hiKey));
+      const hiErr = hiKey && hiTranslateErrors.get(hiKey);
+      const needsAutoNow = (lang === 'hi' || lang === 'both') && autoHiTranslate && !hasHi && !hiBusy && !hiErr;
+      const hiCtrlHtml = natHi ? '' : `
+        ${(hiBusy || needsAutoNow)
+          ? `<span class="hi-status-pill busy">🇮🇳 Translating HI…</span>`
+          : (hasHi
+            ? `<span class="hi-status-pill ok">🇮🇳 ${q._hiSrc === 'github' ? 'HI (GitHub)' : 'HI Ready'}</span>`
+            : `<span class="hi-status-pill" title="${esc(hiErr || '')}">${hiErr ? 'HI failed' : 'EN only'}</span><button type="button" class="hi-trans-btn" id="cardHiBtn">${hiErr ? '↻ Retry HI' : '🇮🇳 Translate HI'}</button>`)}
+        <button type="button" class="hi-auto-chip ${autoHiTranslate?'on':''}" id="cardAutoHiBtn" title="Auto-translate English-only questions when HI or EN+HI is selected">⚡ Auto HI: ${autoHiTranslate?'ON':'OFF'}</button>
+      `;
+
       const qImgHtml = q.qi ? `<img src="${esc(q.qi)}" alt="Question image" loading="lazy">` : '';
       const qTblHtml = q.qt ? renderTableHtml(q.qt) : '';
       const solHtml = showCheck ? `<div class="sol-box"><div class="lbl">Solution · ${myAns === q.a ? 'Correct ✓' : (myAns != null ? 'Incorrect ✗' : 'Unattempted')}</div><div>${formatLang(q.s, q.sh) || (q.si ? '' : 'No solution provided.')}</div>${solImgHtml(q)}<div><button type="button" class="btn-sol-ai" id="solAiBtn">✨ Open AI Solution &amp; Facts Popup</button></div></div>` : '';
@@ -7228,6 +8321,7 @@
             <span class="qbox-qnum">Question: ${qIdx + 1}</span>
             <span class="qtimer-badge" id="qTimerVal">: ${fmtQTime(qTime[k] || 0)}</span>
             ${q.tp ? `<span class="badge badge-gk">${esc(q.tp)}</span>` : ''}
+            ${hiCtrlHtml}
             <div class="qbox-acts">
               ${mode === 'solution' ? `<label style="font-size:12px;display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" id="solReattempt" ${reattemptInSol?'checked':''}> Reattempt</label>` : ''}
               <span style="font-size:12px;color:var(--muted)">Select Language:</span>
@@ -7242,7 +8336,7 @@
             </div>
           </div>
           <div class="qbox-body">
-            <div class="qtext">${formatQuestionHtml(q.q, q.qh, q.__tag)}${qImgHtml}${qTblHtml}</div>
+            <div class="qtext">${formatQuestionHtml(q.q, qHi, q.__tag)}${qImgHtml}${qTblHtml}</div>
           </div>
           <div class="cbt-opts">${optsHtml}</div>
           ${mode !== 'solution' ? `<div class="ed-clear-wrap"><button class="btn-clear-red" id="edClearBtn">Clear Response</button></div>` : ''}
@@ -7260,9 +8354,33 @@
       });
       document.getElementById('cardAiBtn').onclick = launchAiPop;
       if (document.getElementById('solAiBtn')) document.getElementById('solAiBtn').onclick = launchAiPop;
+      if (document.getElementById('cardHiBtn')) {
+        const curSecSnap = secIdx, curQSnap = qIdx;
+        document.getElementById('cardHiBtn').onclick = () => {
+          const btn = document.getElementById('cardHiBtn');
+          if (btn) { btn.disabled = true; btn.textContent = '🇮🇳 Translating…'; }
+          runCardHiTranslate(curSecSnap, curQSnap, q, true);
+        };
+      }
+      if (document.getElementById('cardAutoHiBtn')) {
+        document.getElementById('cardAutoHiBtn').onclick = () => {
+          setAutoHiTranslate(!autoHiTranslate);
+          paintAll();
+        };
+      }
+      if (needsAutoNow) {
+        runCardHiTranslate(secIdx, qIdx, q, false);
+      } else if (hasHi) {
+        scheduleNextPrefetch(secIdx, qIdx);
+      }
 
       document.querySelectorAll('#cbtMain .sec-pill').forEach(b => b.onclick = () => { secIdx = Number(b.dataset.si); qIdx = 0; paintAll(); });
-      document.getElementById('cardLangSel').onchange = e => { lang = e.target.value; try { localStorage.setItem('mmh_rrb_lang', lang); } catch (er) {} paintAll(); };
+      document.getElementById('cardLangSel').onchange = e => {
+        lang = e.target.value;
+        try { localStorage.setItem('mmh_rrb_lang', lang); } catch (er) {}
+        if (hiKey) hiTranslateErrors.delete(hiKey);
+        paintAll();
+      };
       document.getElementById('cardSaveBtn').onclick = () => { toggleSave(q.qid); paintAll(); };
       document.getElementById('cardFlagBtn').onclick = () => { toggleFlag(q.qid); paintAll(); };
       if (document.getElementById('edClearBtn')) {
@@ -7401,7 +8519,7 @@
       ov.innerHTML = `<div class="dlg-box"><h3>Save &amp; Leave Test?</h3><p>Your progress (<b>${countAllAnswered()}/${rawQuestions.length}</b> answered · <b>${fmtTime(timeLeft)}</b> left) is saved. You can resume from Q${qIdx + 1} later.</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-ghost" id="ceCancel">Continue</button><button class="btn-ghost" id="ceLeave">Save &amp; Exit</button><button class="btn-blue" id="ceSubmit">Submit Test</button></div></div>`;
       document.body.appendChild(ov);
       document.getElementById('ceCancel').onclick = () => ov.remove();
-      document.getElementById('ceLeave').onclick = () => { ov.remove(); persistProgress('in_progress'); cleanupListeners(); stopTimer(); goBackOr(backFn); };
+      document.getElementById('ceLeave').onclick = () => { ov.remove(); persistProgress('in_progress', true); flushIdbWrites(); cleanupListeners(); stopTimer(); goBackOr(backFn); };
       document.getElementById('ceSubmit').onclick = () => { ov.remove(); submitTest(); };
     }
 
@@ -7445,6 +8563,7 @@
       }));
       recordMistakeBatch(batch);
       recordPerfSnapshot(attKey || ('sub_' + testId), title, attKey || '', sections, answers, qTime);
+      flushIdbWrites();
       mode = 'solution';
       selectedHistIdx = null;
       showResults(undefined, true);
@@ -8388,6 +9507,12 @@
   });
 
   async function bootApp() {
+    await initAppStorage();
+    ensureHiCacheLoaded().then(() => {
+      if (lang !== 'en' && document.querySelectorAll('.rev-card').length && currentBrowseRender) {
+        currentBrowseRender();
+      }
+    }).catch(() => {});
     const nav = readSavedNav();
     const isTestRoute = nav && (nav.v === 'test' || nav.v === 'welcome');
     ensureUpdatesLoaded().then(d => {
