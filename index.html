@@ -803,21 +803,22 @@
       aiTutor: 'SSC (CGL / CHSL / MTS / CPO / Steno / Selection Post / GD) GK & Computer exam tutor',
       aiExamShort: 'SSC',
       examsDesc: '7 SSC exams · 381 mocks · 9,895 Qs (GK + Computer)',
-      chDesc: 'GK (11,204 Qs) & Computer (645 Qs) · 2025 & 2026 Folders',
-      mgHeading: 'Merged Topics (2025+26)',
-      mgDesc: 'Deduplicated 2025 + CGL/Phase/Steno 2026 topics (11,849 Qs)',
-      searchHeading: '13,684 Unique SSC PYQs',
+      chDesc: 'GK (11,204 + 16,915 AI Bank Qs) & Computer (645 Qs) · 2025, 2026 & AI Bank',
+      mgHeading: 'Merged Topics (2025+26+AI)',
+      mgDesc: 'Deduplicated 2025 + 2026 + AI Bank topics (28,764 Qs)',
+      searchHeading: '30,599 Unique SSC PYQs & AI Bank',
       searchPh: 'Article 356, MS Excel, Ashoka, Ctrl+…',
       chSearchPh: 'Static GK, Polity, MS Excel, Modern History…',
       mgSearchPh: 'Census, Indus Valley, Networking, Folk Dances…',
       examHeading: 'Select SSC Exam',
       chYears: ['2026', '2025'],
       chFolders: [
-        { id: '', label: 'All Folders (Combined + 2026 Exams)' },
+        { id: '', label: 'All Folders (Combined + 2026 Exams + AI Bank)' },
         { id: 'ssc-sub', label: 'All SSC Combined (ssc-sub 2025+26)' },
         { id: 'cgl', label: 'SSC CGL 2026 Folder (136 sets)' },
         { id: 'selection-post', label: 'SSC Phase 2026 Folder (109 sets)' },
         { id: 'steno', label: 'SSC Steno 2026 Folder (117 sets)' },
+        { id: 'ssc-ai', label: '🤖 SSC AI Quiz Bank (16,915 Qs)' },
       ],
       secSb: 'Computer',
       secSbLabel: 'Computer',
@@ -834,15 +835,17 @@
       ],
       chBanks: [
         { sb: 'GK', label: 'General Awareness (GK)', short: 'GK', file: 'data-ssc-chapter-gk.js', globalKey: 'MMH_SSC_CHAPTER_GK' },
+        { sb: 'GK', label: 'General Awareness (GK)', short: 'GK', file: 'data-ssc-ai-quiz.js', globalKey: 'MMH_SSC_AI_QUIZ', hideChip: true },
         { sb: 'Computer', label: 'Computer Knowledge', short: 'Computer', file: 'data-ssc-chapter-comp.js', globalKey: 'MMH_SSC_CHAPTER_COMP' },
         { sb: 'Math', label: 'Mathematics', short: 'Math', file: 'data-ssc-chapter-math.js', globalKey: 'MMH_SSC_CHAPTER_MATH', lazy: true },
         { sb: 'Reasoning', label: 'Reasoning', short: 'Reasoning', file: 'data-ssc-chapter-reasoning.js', globalKey: 'MMH_SSC_CHAPTER_REASONING', lazy: true },
         { sb: 'English', label: 'English', short: 'English', file: 'data-ssc-chapter-english.js', globalKey: 'MMH_SSC_CHAPTER_ENGLISH', lazy: true },
       ],
-      offlineGroupLabel: 'SSC Pack (~73 MB · 13,684 Qs)',
+      offlineGroupLabel: 'SSC Pack (~77 MB · 30,599 Qs)',
       offlineBundles: [
         { file: 'data-ssc-examwise.js', label: 'SSC Exam-wise Question Bank (~33 MB)' },
         { file: 'data-ssc-chapter-gk.js', label: 'SSC Chapter-wise GK Bank (~38 MB)' },
+        { file: 'data-ssc-ai-quiz.js', label: 'SSC AI Quiz Extra GK/Sci Bank (~3.6 MB)' },
         { file: 'data-ssc-chapter-comp.js', label: 'SSC Chapter-wise Computer Bank (~2 MB)' },
       ],
       extraOfflineBundles: [
@@ -875,10 +878,10 @@
     aiTutor: 'SSC, Railway RRB, IB & DSSSB GK, Science & Computer exam tutor',
     aiExamShort: 'All Boards (SSC + RRB)',
     examsDesc: '14 active RRB + SSC exams · 699 mocks (+ IB / DSSSB / State auto-watched)',
-    chDesc: 'All RRB (9,853 Qs) + SSC (11,849 Qs) chapters combined',
+    chDesc: 'All RRB (9,853 Qs) + SSC (28,764 Qs) chapters combined',
     mgHeading: 'Merged Topics (All-in-One)',
-    mgDesc: '147 shared topics combined cleanly across all active boards',
-    searchHeading: '26,287+ All-Boards PYQs',
+    mgDesc: 'Shared topics combined cleanly across all active boards',
+    searchHeading: '43,202+ All-Boards PYQs & AI Bank',
     searchPh: 'Article 356, Ohm, MS Excel, मुगल…',
     chSearchPh: 'Physics, Polity, Biology, MS Excel, Static GK…',
     mgSearchPh: 'Indus Valley, Optics, Polity, Cell…',
@@ -908,6 +911,13 @@
     Reasoning: { emoji: '🧠', badgeCls: 'badge-rea',  label: 'Reasoning', short: 'Reasoning' },
     English:   { emoji: '📝', badgeCls: 'badge-eng',  label: 'English', short: 'English' },
     Hindi:     { emoji: '🇮🇳', badgeCls: 'badge-hin',  label: 'Hindi', short: 'Hindi' },
+  };
+  const SSC_AI_QUIZ_Q_COUNT = 16915;
+  const cmpYearDesc = (a, b) => {
+    const na = /^\d+$/.test(a) ? Number(a) : -1;
+    const nb = /^\d+$/.test(b) ? Number(b) : -1;
+    if (na !== nb) return nb - na;
+    return String(b || '').localeCompare(String(a || ''));
   };
   const boardCfg = (b = activeBoard) => BOARDS[b] || BOARDS.rrb;
   const getSingleBoardIds = () => Object.keys(BOARDS).filter(k => k !== 'both');
@@ -2343,7 +2353,8 @@
     const qEn = stripHtmlPlain(q.q), qHi = stripHtmlPlain(q.qh);
     const stem = lang === 'hi' ? (qHi || qEn) : (qEn || qHi);
     const optLabels = ['A', 'B', 'C', 'D'];
-    const opts = [0, 1, 2, 3].map(i => {
+    const optCount = Math.max((q.o || []).length, (q.oi || []).length) || 4;
+    const opts = [0, 1, 2, 3].slice(0, optCount).map(i => {
       const oe = stripHtmlPlain((q.o && q.o[i]) || ''), oh = stripHtmlPlain((q.oh && q.oh[i]) || '');
       const txt = lang === 'hi' ? (oh || oe) : (oe || oh);
       return `${optLabels[i]}) ${txt}`;
@@ -3538,15 +3549,16 @@
         const sTot = (t.sscExamQs || 0) + (t.sscExamMathQs || 0) + (t.sscExamReasoningQs || 0) + (t.sscExamEnglishQs || 0) + (t.sscExamHindiQs || 0);
         const sExtra = [t.sscExamMathQs ? `Math ${t.sscExamMathQs.toLocaleString()}` : '', t.sscExamReasoningQs ? `Reas ${t.sscExamReasoningQs.toLocaleString()}` : '', t.sscExamEnglishQs ? `Eng ${t.sscExamEnglishQs.toLocaleString()}` : ''].filter(Boolean).join(' + ');
         BOARDS.ssc.examsDesc = `${sscAct} SSC exams · ${(t.sscExamMocks || 0).toLocaleString()} mocks · ${sTot.toLocaleString()} Qs (GK + Comp${sExtra ? ' + ' + sExtra : ''})`;
-        BOARDS.ssc.searchHeading = `${sTot.toLocaleString()} Unique SSC PYQs`;
+        BOARDS.ssc.searchHeading = `${(sTot + SSC_AI_QUIZ_Q_COUNT).toLocaleString()} Unique SSC PYQs & AI Bank`;
       }
       if (t.sscChTotal || t.sscChMath || t.sscChReasoning || t.sscChEnglish) {
-        const sChAll = (t.sscChTotal || 0) + (t.sscChMath || 0) + (t.sscChReasoning || 0) + (t.sscChEnglish || 0);
-        const sParts = [`GK (${(t.sscChGK || 0).toLocaleString()})`, `Comp (${(t.sscChComp || 0).toLocaleString()})`];
+        const sscGkDisp = (t.sscChGK || 0) + SSC_AI_QUIZ_Q_COUNT;
+        const sChAll = (t.sscChTotal || 0) + SSC_AI_QUIZ_Q_COUNT + (t.sscChMath || 0) + (t.sscChReasoning || 0) + (t.sscChEnglish || 0);
+        const sParts = [`GK (${sscGkDisp.toLocaleString()})`, `Comp (${(t.sscChComp || 0).toLocaleString()})`];
         if (t.sscChMath) sParts.push(`Math (${t.sscChMath.toLocaleString()})`);
         if (t.sscChReasoning) sParts.push(`Reas (${t.sscChReasoning.toLocaleString()})`);
         if (t.sscChEnglish) sParts.push(`Eng (${t.sscChEnglish.toLocaleString()})`);
-        BOARDS.ssc.chDesc = `${sParts.join(' · ')} · ${(BOARDS.ssc.chYears || []).slice().reverse().join(' & ')}`;
+        BOARDS.ssc.chDesc = `${sParts.join(' · ')} · ${(BOARDS.ssc.chYears || []).slice().reverse().join(' & ')} + AI Bank`;
         BOARDS.ssc.mgDesc = `Deduplicated topics combined cleanly (${sChAll.toLocaleString()} Qs)`;
       }
       const totAct = sBoards.reduce((acc, id) => acc + (BOARDS[id].exams || []).filter(e => !e.locked).length, 0);
@@ -3556,11 +3568,11 @@
       if (totExQs) {
         BOARDS.both.sub = `EDIQUITY & TCS CBT Engines · ${totAct} Active Exams (${activeNames})`;
         BOARDS.both.examsDesc = `${totAct} active exams (${activeNames}) · ${totMocks.toLocaleString()} mocks · ${totExQs.toLocaleString()} Qs`;
-        BOARDS.both.searchHeading = `${(totExQs + (t.sscChComp || 0)).toLocaleString()} All-Boards PYQs`;
+        BOARDS.both.searchHeading = `${(totExQs + (t.sscChComp || 0) + SSC_AI_QUIZ_Q_COUNT).toLocaleString()} All-Boards PYQs & AI Bank`;
       }
       if (t.rrbChTotal || t.sscChTotal || t.rrbChMath || t.sscChMath || t.rrbChReasoning || t.sscChReasoning) {
         const rAll = (t.rrbChTotal || 0) + (t.rrbChMath || 0) + (t.rrbChReasoning || 0) + (t.rrbChComp || 0);
-        const sAll = (t.sscChTotal || 0) + (t.sscChMath || 0) + (t.sscChReasoning || 0) + (t.sscChEnglish || 0);
+        const sAll = (t.sscChTotal || 0) + SSC_AI_QUIZ_Q_COUNT + (t.sscChMath || 0) + (t.sscChReasoning || 0) + (t.sscChEnglish || 0);
         BOARDS.both.chDesc = `All RRB (${rAll.toLocaleString()} Qs) + SSC (${sAll.toLocaleString()} Qs) chapters combined`;
       }
     }
@@ -4433,6 +4445,7 @@
   function matchChapterFolder(qz, folderFilter) {
     if (!folderFilter) return true;
     if (folderFilter === 'ssc-sub') return qz.src === 'ssc-sub';
+    if (folderFilter === 'ssc-ai') return qz.src === 'ssc-ai';
     return qz.ef === folderFilter;
   }
 
@@ -4496,7 +4509,7 @@
          <button class="chip ${subjFilter==='Math'?'active':''}" data-s="Math">🧮 Mathematics</button>
          <button class="chip ${subjFilter==='Reasoning'?'active':''}" data-s="Reasoning">🧠 Reasoning</button>
          <button class="chip ${subjFilter==='English'?'active':''}" data-s="English">📝 English</button>`
-      : (bCfg.chBanks.map(bk => `<button class="chip ${subjFilter===bk.sb?'active':''}" data-s="${esc(bk.sb)}">${bk.lazy ? (sbEmoji(bk.sb) + ' ') : ''}${esc(bk.label)}</button>`).join('') +
+      : (bCfg.chBanks.filter(bk => !bk.hideChip).map(bk => `<button class="chip ${subjFilter===bk.sb?'active':''}" data-s="${esc(bk.sb)}">${bk.lazy ? (sbEmoji(bk.sb) + ' ') : ''}${esc(bk.label)}</button>`).join('') +
          `<button class="chip ${subjFilter===''?'active':''}" data-s="">All (GK + ${esc(bCfg.secSbLabel)})</button>`);
     const yrBtns = `<button class="chip ${yearFilter===''?'active':''}" data-y="">All Years (${esc(bCfg.chYears.slice().reverse().join(' + '))})</button>` +
       bCfg.chYears.map(y => `<button class="chip ${yearFilter===y?'active':''}" data-y="${esc(y)}">${esc(y)}</button>`).join('');
@@ -4530,12 +4543,20 @@
     });
     document.querySelectorAll('#chYrChips .chip').forEach(b => b.onclick = () => {
       yearFilter = b.dataset.y; activeChYr = yearFilter;
+      if (yearFilter && folderFilter === 'ssc-ai') {
+        folderFilter = ''; activeChFolder = '';
+        document.querySelectorAll('#chFolderChips .chip').forEach(x => x.classList.toggle('active', x.dataset.f === ''));
+      }
       document.querySelectorAll('#chYrChips .chip').forEach(x => x.classList.toggle('active', x.dataset.y === yearFilter));
       paintChapters();
     });
     if (document.getElementById('chFolderChips')) {
       document.querySelectorAll('#chFolderChips .chip').forEach(b => b.onclick = () => {
         folderFilter = b.dataset.f; activeChFolder = folderFilter;
+        if (folderFilter === 'ssc-ai' && yearFilter) {
+          yearFilter = ''; activeChYr = '';
+          document.querySelectorAll('#chYrChips .chip').forEach(x => x.classList.toggle('active', x.dataset.y === ''));
+        }
         document.querySelectorAll('#chFolderChips .chip').forEach(x => x.classList.toggle('active', x.dataset.f === folderFilter));
         paintChapters();
       });
@@ -4604,7 +4625,7 @@
     }
     const items = [];
     for (const rec of map.values()) {
-      rec.quizzes.sort((a, b) => b.qz.y.localeCompare(a.qz.y) || a.bId.localeCompare(b.bId));
+      rec.quizzes.sort((a, b) => cmpYearDesc(a.qz.y, b.qz.y) || a.bId.localeCompare(b.bId));
       const seenId = new Set();
       const seenTxt = new Set();
       const entries = [];
@@ -4628,7 +4649,7 @@
           }
         }
       }
-      const yrs = Object.keys(yrCounts).sort((a, b) => b.localeCompare(a));
+      const yrs = Object.keys(yrCounts).sort(cmpYearDesc);
       let dispSb = rec.sb;
       if (scope === 'both') {
         dispSb = '';
@@ -4846,7 +4867,7 @@
          <button class="chip ${subjFilter==='Math'?'active':''}" data-s="Math">🧮 Mathematics</button>
          <button class="chip ${subjFilter==='Reasoning'?'active':''}" data-s="Reasoning">🧠 Reasoning</button>
          <button class="chip ${subjFilter==='English'?'active':''}" data-s="English">📝 English</button>`
-      : (bCfg.chBanks.map(bk => `<button class="chip ${subjFilter===bk.sb?'active':''}" data-s="${esc(bk.sb)}">${bk.lazy ? (sbEmoji(bk.sb) + ' ') : ''}${esc(bk.label)}</button>`).join('') +
+      : (bCfg.chBanks.filter(bk => !bk.hideChip).map(bk => `<button class="chip ${subjFilter===bk.sb?'active':''}" data-s="${esc(bk.sb)}">${bk.lazy ? (sbEmoji(bk.sb) + ' ') : ''}${esc(bk.label)}</button>`).join('') +
          `<button class="chip ${subjFilter===''?'active':''}" data-s="">All (GK + ${esc(bCfg.secSbLabel)})</button>`);
     const searchPh = isBoth ? `Search shared topics (${activeShortNames} — Indus Valley, Optics, Percentage, Syllogism…)` : `Search ${bCfg.mgHeading} (${bCfg.mgSearchPh})`;
 
@@ -5015,7 +5036,7 @@
       </div>
       <div class="chips" id="gsBoard">
         <button class="chip ${boardScope==='rrb'?'active':''}" data-b="rrb">🚂 Railway (12,603 Qs)</button>
-        <button class="chip ${boardScope==='ssc'?'active':''}" data-b="ssc">🏛️ SSC (13,684 Qs)</button>
+        <button class="chip ${boardScope==='ssc'?'active':''}" data-b="ssc">🏛️ SSC (30,599 Qs)</button>
         <button class="chip ${boardScope==='both'?'active':''}" data-b="both">🌐 Both Boards</button>
       </div>
       <div class="chips" id="gsSubj">
@@ -5472,14 +5493,14 @@
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
               <div>
                 <div style="font-weight:800;font-size:15px">Android Offline App (PWA)</div>
-                <div style="font-size:12px;color:var(--muted)">Install to your home screen and practice Railway (12,603 Qs) &amp; SSC (13,684 Qs) offline without internet.</div>
+                <div style="font-size:12px;color:var(--muted)">Install to your home screen and practice Railway (12,603 Qs) &amp; SSC (30,599 Qs) offline without internet.</div>
               </div>
               <span class="off-pill ${online?'off-on':'off-off'}" style="margin-left:auto">${online ? '🟢 Online' : '🟡 Offline Mode'}</span>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
               <button type="button" class="btn-blue" id="offDlRrbBtn" ${!hasCaches?'disabled':''}>${rrbReady ? '✓ Railway Cached (~71 MB)' : '⬇ Railway Pack (~71 MB)'}</button>
-              <button type="button" class="btn-blue" id="offDlSscBtn" ${!hasCaches?'disabled':''}>${sscReady ? '✓ SSC Cached (~73 MB)' : '⬇ SSC Pack (~73 MB)'}</button>
-              <button type="button" class="btn-ghost" id="offDlAllBtn" ${!hasCaches?'disabled':''}>${allReady ? '✓ Both Ready (Re-sync)' : '⬇ Both Boards (~144 MB)'}</button>
+              <button type="button" class="btn-blue" id="offDlSscBtn" ${!hasCaches?'disabled':''}>${sscReady ? '✓ SSC Cached (~77 MB)' : '⬇ SSC Pack (~77 MB)'}</button>
+              <button type="button" class="btn-ghost" id="offDlAllBtn" ${!hasCaches?'disabled':''}>${allReady ? '✓ Both Ready (Re-sync)' : '⬇ Both Boards (~148 MB)'}</button>
               ${deferredInstallPrompt ? `<button type="button" class="btn-ghost" id="offInstBtn">📲 Install App</button>` : ''}
               ${hasCaches ? `<button type="button" class="btn-ghost" id="offClearBtn">🗑 Clear Cache</button>` : ''}
             </div>
@@ -5700,7 +5721,7 @@
           if (bank && Array.isArray(bank.quizzes)) for (const qz of bank.quizzes) if (qz.y) yrs.add(String(qz.y));
         }
       }
-      return Array.from(yrs).filter(Boolean).sort((a, b) => b.localeCompare(a));
+      return Array.from(yrs).filter(Boolean).sort(cmpYearDesc);
     };
 
     function resolveCfgScheme(totalQ) {
@@ -5909,14 +5930,22 @@
     paint();
   }
 
-  function getChapterQbank(board, sb) {
-    const bk = boardCfg(board).chBanks.find(x => x.sb === sb) || boardCfg(board).chBanks[0];
+  function getChapterQbank(board, sb, qzId) {
+    const list = boardCfg(board).chBanks || [];
+    if (qzId) {
+      for (const bk of list) {
+        const bObj = window[bk.globalKey];
+        if (bObj && Array.isArray(bObj.quizzes) && bObj.quizzes.some(q => q.id === qzId)) return bObj;
+      }
+    }
+    const bk = list.find(x => x.sb === sb) || list[0];
     return bk ? window[bk.globalKey] : null;
   }
   function qzFolderTag(qz) {
     if (qz.ef === 'cgl') return ' · SSC CGL 2026';
     if (qz.ef === 'selection-post') return ' · SSC Phase 2026';
     if (qz.ef === 'steno') return ' · SSC Steno 2026';
+    if (qz.src === 'ssc-ai') return ' · SSC AI Quiz';
     if (qz.src === 'ssc-sub') return ' · SSC Combined';
     return quizBoardOf(qz) === 'ssc' ? ' · SSC' : ' · RRB';
   }
@@ -5927,7 +5956,7 @@
     const saveChNav = () => saveNav({ v: 'chapter', board: navBoard, sb: chRec.sb, c: chRec.c, q: searchQ, chSubj: activeChSubj, chYr: activeChYr, chFolder: activeChFolder });
     currentBrowseRender = () => openChapter(chRec, { q: searchQ });
     saveChNav();
-    const sorted = chRec.quizzes.slice().sort((a, b) => (b.am - a.am) || b.y.localeCompare(a.y) || a.st.localeCompare(b.st));
+    const sorted = chRec.quizzes.slice().sort((a, b) => (b.am - a.am) || cmpYearDesc(a.y, b.y) || a.st.localeCompare(b.st));
     browseShell(`
       <div class="toprow"><button class="back" id="backBtn">← Back</button><div class="where">${esc(chRec.sb)} · ${esc(chRec.c)}</div></div>
       <input class="search" id="stSearch" placeholder="Search subtopics…" value="${esc(searchQ)}">
@@ -5959,7 +5988,7 @@
       listEl.querySelectorAll('.row-card').forEach(b => b.onclick = () => {
         const qz = shown[Number(b.dataset.qi)];
         const qb = quizBoardOf(qz);
-        const qbank = (getChapterQbank(qb, qz.sb) || {}).qbank || {};
+        const qbank = (getChapterQbank(qb, qz.sb, qz.id) || {}).qbank || {};
         openQuizParts(qz, qbank, () => openChapter(chRec, { q: searchQ }), qb);
       });
     }
@@ -6704,7 +6733,8 @@
       // Main card & section bar
       const myAns = answers[k];
       const showCheck = (mode === 'solution' && (!reattemptInSol || !!solRevealed[k])) || (mode === 'practice' && !!checked[k]);
-      const optsHtml = [0, 1, 2, 3].map(i => {
+      const optCount = Math.max((q.o || []).length, (q.oi || []).length) || 4;
+      const optsHtml = [0, 1, 2, 3].slice(0, optCount).map(i => {
         const body = optionBodyHtml(q, i);
         let cls = 'cbt-opt';
         if (showCheck) { if (i === q.a) cls += ' correct'; else if (myAns === i) cls += ' wrong'; }
@@ -7585,7 +7615,7 @@
     if (desc.kind === 'ch') {
       const board = boardForTestDesc(desc);
       await ensureChapters(board, wantSet.size ? wantSet : false);
-      let bank = getChapterQbank(board, desc.sb);
+      let bank = getChapterQbank(board, desc.sb, desc.qzId);
       let qz = bank && Array.isArray(bank.quizzes) ? bank.quizzes.find(x => x.id === desc.qzId) : null;
       if (!qz && anyExtra) {
         await ensureChapters(board, 'all');
@@ -7598,8 +7628,11 @@
       if (!qz) return null;
       const buildQs = qids => qids.map(id => bank.qbank[id] ? { ...bank.qbank[id], qid: id, _board: board, __ctx: `${qz.c} · ${qz.y}` } : null).filter(Boolean);
       const makeChBack = () => {
-        const allQz = bank.quizzes.filter(x => x.sb === qz.sb && x.c === qz.c && (!desc.chYr || x.y === desc.chYr));
-        const chRec = { board, sb: qz.sb, c: qz.c, quizzes: allQz.length ? allQz : bank.quizzes.filter(x => x.sb === qz.sb && x.c === qz.c) };
+        const allQzs = (boardCfg(board).chBanks || [])
+          .filter(bk => bk.sb === qz.sb)
+          .flatMap(bk => (window[bk.globalKey] && window[bk.globalKey].quizzes) || []);
+        const allQz = allQzs.filter(x => x.sb === qz.sb && x.c === qz.c && (!desc.chYr || x.y === desc.chYr));
+        const chRec = { board, sb: qz.sb, c: qz.c, quizzes: allQz.length ? allQz : allQzs.filter(x => x.sb === qz.sb && x.c === qz.c) };
         if (qz.parts.length > 1) return () => openQuizParts(qz, bank.qbank, () => openChapter(chRec), board);
         return () => openChapter(chRec);
       };
@@ -7811,7 +7844,7 @@
         const qzBoard = quizBoardOf({ id: nav.qzId || '', sb: nav.sb });
         const banks = viewBoard === 'both'
           ? BOARDS.both.chBanks.filter(bk => bk.sb === nav.sb).map(bk => window[bk.globalKey]).filter(Boolean)
-          : [getChapterQbank(qzBoard, nav.sb)].filter(Boolean);
+          : (boardCfg(qzBoard).chBanks || []).filter(bk => bk.sb === nav.sb).map(bk => window[bk.globalKey]).filter(Boolean);
         const allQzs = banks.flatMap(b => b.quizzes || []);
         const filtered = allQzs.filter(qz => qz.sb === nav.sb && qz.c === nav.c && (!activeChYr || qz.y === activeChYr) && (!activeChFolder || (activeChFolder === 'rrb' || activeChFolder === 'ssc' ? quizBoardOf(qz) === activeChFolder : matchChapterFolder(qz, activeChFolder))));
         const chRec = { board: viewBoard, sb: nav.sb, c: nav.c, quizzes: filtered.length ? filtered : allQzs.filter(qz => qz.sb === nav.sb && qz.c === nav.c) };
@@ -7820,7 +7853,7 @@
           const qz = chRec.quizzes.find(x => x.id === nav.qzId) || allQzs.find(x => x.id === nav.qzId);
           if (qz) {
             const qb = quizBoardOf(qz);
-            const qbank = (getChapterQbank(qb, qz.sb) || {}).qbank || {};
+            const qbank = (getChapterQbank(qb, qz.sb, qz.id) || {}).qbank || {};
             openQuizParts(qz, qbank, () => openChapter(chRec), qb);
             return;
           }
