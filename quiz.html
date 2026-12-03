@@ -114,10 +114,10 @@
   .board-bar{display:inline-flex;flex-wrap:wrap;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:3px;gap:3px;margin-bottom:12px;box-shadow:var(--shadow)}
   .board-bar button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:800;padding:7px 14px;border-radius:9px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background .15s,color .15s}
   .board-bar button.active{background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff;box-shadow:0 2px 8px rgba(37,99,235,.25)}
-  .badge-free{background:var(--ok-bg);color:var(--ok)}
+  .badge-free,.badge-ok{background:var(--ok-bg);color:var(--ok)}
   .badge-paid{background:var(--badge-soon);color:var(--badge-soon-txt)}
   .badge-resume{background:#dbeafe;color:#1d4ed8}
-  .badge-done{background:var(--ok-bg);color:var(--ok)}
+  .badge-done{background:var(--bad-bg);color:var(--bad)}
   body.dark .badge-resume{background:#1e3a8a;color:#93c5fd}
   .row-card .count{font-size:11px;color:var(--accent-dark);background:var(--accent-soft);border-radius:99px;padding:3px 9px;font-weight:700;flex:0 0 auto}
   .row-card .chev{color:var(--muted);font-size:17px}
@@ -1317,7 +1317,7 @@
           <div class="res-tp-top">
             <strong style="font-size:13.5px">${esc(t.name)}</strong>
             <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-              <span class="badge ${t.tier==='strong'?'badge-done':(t.tier==='moderate'?'badge-resume':'')}" style="${t.tier==='weak'?'background:var(--bad-bg);color:var(--bad)':''}">${t.scorePct}% (${t.r}/${t.n})</span>
+              <span class="badge ${t.tier==='strong'?'badge-ok':(t.tier==='moderate'?'badge-resume':'')}" style="${t.tier==='weak'?'background:var(--bad-bg);color:var(--bad)':''}">${t.scorePct}% (${t.r}/${t.n})</span>
               ${missed > 0 ? `<button class="ai-sm-btn" data-ptp="${idx}">🔁 Drill ${missed}</button>` : ''}
               <button class="ai-sm-btn" data-jtp="${idx}">📖 Review →</button>
             </div>
@@ -4800,7 +4800,7 @@
               ? ' · Done: ' + getSingleBoardIds().filter(id => (it.bCounts[id] || 0) > 0).map(id => `${boardCfg(id).short} ${doneByB[id] || 0}/${it.bCounts[id]}`).join(', ')
               : ` · Done: ${totDoneCnt}/${it.entries.length}`)
             : '';
-          const badgeCls = (isBoth && it.hasBoth) ? 'badge-done' : sbBadgeCls(it.sb);
+          const badgeCls = (isBoth && it.hasBoth) ? 'badge-ok' : sbBadgeCls(it.sb);
           const badge = progressBadgeHtml(ak, qidsList, `<span class="badge ${badgeCls}">${esc(yrLabel)}</span>`);
           const topicKeyNorm = `${String(it.c || '').trim().toLowerCase()}::${String(it.st || '').trim().toLowerCase()}`;
           const newTopicAdd = !it.am ? (latestUpdTopicMap.get(topicKeyNorm) || 0) : 0;
@@ -5490,7 +5490,7 @@
             ${bundles.map(b => `<div class="rev-card" style="display:flex;align-items:center;gap:10px;margin:0">
               <span>${b.board==='ssc'?'🏛️':'🚂'}</span>
               <div style="flex:1"><b>${esc(b.label)}</b><div style="font-size:11.5px;color:var(--muted)">${esc(b.file)}</div></div>
-              <span class="badge ${cachedMap[b.file]?'badge-done':'badge-paid'}">${cachedMap[b.file] ? '✓ Cached Offline' : 'Not Cached'}</span>
+              <span class="badge ${cachedMap[b.file]?'badge-ok':'badge-paid'}">${cachedMap[b.file] ? '✓ Cached Offline' : 'Not Cached'}</span>
             </div>`).join('')}
           </div>
         `;
