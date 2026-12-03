@@ -1837,22 +1837,58 @@
     return fallbackHtml || '';
   }
 
-  /* ── Route / Page Persistence Across Refresh ── */
+  /* ── Route / Page Persistence & Browser History Navigation ── */
   const NAV_KEY = 'mmh_rrb_nav_v1';
   const RETRY_STATE_KEY = 'mmh_rrb_retry_v1';
   const SOL_UI_KEY = 'mmh_rrb_sol_v1';
   let curNavObj = null;
-  function saveNav(obj) {
+  let curRouteKey = '';
+  let restoringHistory = false;
+  let navHistoryDepth = 0;
+  let activeTestPopCleanup = null;
+  let restoreSeq = 0;
+
+  function navRouteKey(o) {
+    if (!o || !o.v) return '';
+    if (o.v === 'home') return `home:${o.board || activeBoard}:${o.activeMode || 'examwise'}:${o.activeRevTab || 'overview'}`;
+    if (o.v === 'exam') return `exam:${o.board || activeBoard}:${o.eid || ''}`;
+    if (o.v === 'chapter') return `chapter:${o.board || activeBoard}:${o.sb || ''}:${o.c || ''}`;
+    if (o.v === 'parts') return `parts:${o.board || activeBoard}:${o.qzId || ''}`;
+    if (o.v === 'search') return 'search';
+    if (o.v === 'welcome') return `welcome:${o.testDesc?.kind || ''}:${o.testDesc?.qzId || o.testDesc?.mockId || o.testDesc?.key || ''}`;
+    if (o.v === 'test') return `test:${o.subView || 'test'}:${o.testDesc?.kind || ''}:${o.testDesc?.qzId || o.testDesc?.mockId || o.testDesc?.key || ''}`;
+    if (o.v === 'ephemeral') return `ephemeral:${o.subView || 'test'}:${o.testId || ''}`;
+    return o.v;
+  }
+  function saveNav(obj, opts) {
     if (!obj) return;
     curNavObj = { board: activeBoard, ...obj, ts: Date.now() };
+    const nextRouteKey = navRouteKey(curNavObj);
+    const shouldPush = !restoringHistory && !(opts && opts.replace) && curRouteKey !== '' && nextRouteKey !== curRouteKey;
+    curRouteKey = nextRouteKey;
     try {
       const json = JSON.stringify(curNavObj);
-      try { sessionStorage.setItem(NAV_KEY, json); } catch (_) {}
-      try { localStorage.setItem(NAV_KEY, json); } catch (_) {}
-      try { history.replaceState(null, '', '#s=' + encodeURIComponent(json)); } catch (_) {}
+      if (curNavObj.v !== 'ephemeral') {
+        try { sessionStorage.setItem(NAV_KEY, json); } catch (_) {}
+        try { localStorage.setItem(NAV_KEY, json); } catch (_) {}
+      }
+      const stateObj = { ...JSON.parse(json), _hi: shouldPush ? navHistoryDepth + 1 : navHistoryDepth };
+      const hashStr = curNavObj.v === 'ephemeral' ? location.hash : ('#s=' + encodeURIComponent(json));
+      if (shouldPush) {
+        try { history.pushState(stateObj, '', hashStr); navHistoryDepth++; } catch (_) {}
+      } else {
+        try { history.replaceState(stateObj, '', hashStr); } catch (_) {}
+      }
     } catch (e) {}
   }
-  function readSavedNav() {
+  function goBackOr(fallbackFn) {
+    if (navHistoryDepth > 0) {
+      try { history.back(); return; } catch (_) {}
+    }
+    if (typeof fallbackFn === 'function') fallbackFn();
+    else renderHome();
+  }
+  function readSavedNav(hashOnly) {
     const parse = raw => {
       try { const o = JSON.parse(raw); return (o && typeof o === 'object' && o.v) ? o : null; } catch (_) { return null; }
     };
@@ -1862,13 +1898,14 @@
         if (h) return h;
       }
     } catch (_) {}
+    if (hashOnly) return null;
     try { const s = parse(sessionStorage.getItem(NAV_KEY) || ''); if (s) return s; } catch (_) {}
     try { const l = parse(localStorage.getItem(NAV_KEY) || ''); if (l) return l; } catch (_) {}
     return null;
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v13';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v14';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -4710,7 +4747,7 @@
         <input class="search" id="exSearch" placeholder="${topicMode ? 'Search topics (Polity, Percentage, Syllogism, Synonyms…)' : 'Search shift / mock title…'}" value="${esc(searchQ)}">
         <div class="list" id="exList"></div>
       `;
-      document.getElementById('backBtn').onclick = () => { activeMode = 'examwise'; renderHome(); };
+      document.getElementById('backBtn').onclick = () => goBackOr(() => { activeMode = 'examwise'; renderHome(); });
       document.querySelectorAll('#subjChips .chip[data-s]').forEach(b => b.onclick = async () => {
         subj = b.dataset.s;
         updateChips();
@@ -5465,7 +5502,7 @@
       <div id="gsList"></div>
     `;
 
-    document.getElementById('backBtn').onclick = () => renderHome();
+    document.getElementById('backBtn').onclick = () => goBackOr(() => renderHome());
     const gsInp = document.getElementById('gsInp');
 
     function paintSearch() {
@@ -6381,7 +6418,7 @@
       <input class="search" id="stSearch" placeholder="Search subtopics…" value="${esc(searchQ)}">
       <div class="list" id="stList"></div>
     `);
-    document.getElementById('backBtn').onclick = () => { activeMode = 'chapterwise'; renderHome(); };
+    document.getElementById('backBtn').onclick = () => goBackOr(() => { activeMode = 'chapterwise'; renderHome(); });
     function paint() {
       backfillQidLedger();
       searchQ = document.getElementById('stSearch').value || '';
@@ -6443,7 +6480,7 @@
           </button>`).join('')}
       </div>
     `);
-    document.getElementById('backBtn').onclick = backFn;
+    document.getElementById('backBtn').onclick = () => goBackOr(backFn);
     document.getElementById('allPartsBtn').onclick = () => {
       const td = { kind: 'ch', board, sb: qz.sb, c: qz.c, qzId: qz.id, part: 'ALL', chYr: activeChYr, chFolder: activeChFolder };
       promptStartTest(`ch:${qz.id}:ALL`, qz.id, `${qz.st} (${qz.y}) · All Parts`, buildQs(allQids), () => openQuizParts(qz, qbank, backFn, board), td);
@@ -6760,8 +6797,8 @@
           </div>
         </div>
       </div>`;
-      document.getElementById('wsBack').onclick = backFn;
-      document.getElementById('wsGoTests').onclick = backFn;
+      document.getElementById('wsBack').onclick = () => goBackOr(backFn);
+      document.getElementById('wsGoTests').onclick = () => goBackOr(backFn);
       document.getElementById('wsTheme').onclick = toggleDark;
       document.getElementById('wsLang').onchange = e => { lang = e.target.value; try { localStorage.setItem('mmh_rrb_lang', lang); } catch (er) {} };
       document.getElementById('wsNext').onclick = () => { page = 2; drawPage2(); };
@@ -6769,7 +6806,7 @@
 
     function drawPage2() {
       page = 2;
-      if (testDesc && testDesc.kind) saveNav({ v: 'welcome', testDesc, iface, page: 2 });
+      if (testDesc && testDesc.kind) saveNav({ v: 'welcome', testDesc, iface, page: 2 }, { replace: true });
       const edSymTable = `
         <div class="sym-card">
           <div class="sym-head-ed"><span>Symbol</span><span>Description</span></div>
@@ -6873,13 +6910,19 @@
       if (typeof resumeState._reattemptInSol === 'boolean') reattemptInSol = resumeState._reattemptInSol;
     }
 
+    let enteredSolutionFromResults = false;
     function saveSolUiState() {
       try {
         sessionStorage.setItem(SOL_UI_KEY, JSON.stringify({ secIdx, qIdx, solFilter, reattemptInSol, answers, solRevealed }));
       } catch (_) {}
     }
-    function saveTestNav(subView) {
-      if (!testDesc || !testDesc.kind) return;
+    function saveTestNav(subView, opts) {
+      const autoReplace = subView === 'test' && curRouteKey.startsWith('welcome:');
+      const useOpts = (opts && opts.replace) || autoReplace ? { replace: true } : undefined;
+      if (!testDesc || !testDesc.kind) {
+        saveNav({ v: 'ephemeral', testId: testId || title || 'quiz', subView }, useOpts);
+        return;
+      }
       saveNav({
         v: 'test',
         testDesc,
@@ -6890,7 +6933,7 @@
         qIdx,
         solFilter,
         reattemptInSol,
-      });
+      }, useOpts);
     }
 
     const keyOf = (sI, i) => `${sI}:${i}`;
@@ -6985,10 +7028,17 @@
     window.addEventListener('pagehide', onPageHide);
     window.addEventListener('beforeunload', onPageHide);
     document.addEventListener('visibilitychange', onVisChange);
+    const popCleanupFn = () => {
+      onPageHide();
+      stopTimer();
+      cleanupListeners();
+    };
+    activeTestPopCleanup = popCleanupFn;
     function cleanupListeners() {
       window.removeEventListener('pagehide', onPageHide);
       window.removeEventListener('beforeunload', onPageHide);
       document.removeEventListener('visibilitychange', onVisChange);
+      if (activeTestPopCleanup === popCleanupFn) activeTestPopCleanup = null;
     }
 
     function startTicker() {
@@ -7082,14 +7132,17 @@
 
       document.getElementById('cbtExit').onclick = () => {
         if (mode === 'cbt') confirmExitModal();
-        else { if (mode === 'practice') persistProgress('in_progress'); cleanupListeners(); stopTimer(); backFn(); }
+        else { if (mode === 'practice') persistProgress('in_progress'); cleanupListeners(); stopTimer(); goBackOr(backFn); }
       };
       document.getElementById('zoomOutBtn').onclick = () => { qScale = Math.max(0.8, +(qScale - 0.1).toFixed(2)); document.documentElement.style.setProperty('--qscale', qScale); };
       document.getElementById('zoomInBtn').onclick = () => { qScale = Math.min(1.4, +(qScale + 0.1).toFixed(2)); document.documentElement.style.setProperty('--qscale', qScale); };
       document.getElementById('fsBtn').onclick = toggleFullscreen;
       document.getElementById('cbtThemeBtn').onclick = toggleDark;
       if (document.getElementById('pauseBtn')) document.getElementById('pauseBtn').onclick = showPauseOverlay;
-      if (document.getElementById('toAnalysisBtn')) document.getElementById('toAnalysisBtn').onclick = showResults;
+      if (document.getElementById('toAnalysisBtn')) document.getElementById('toAnalysisBtn').onclick = () => {
+        if (enteredSolutionFromResults && navHistoryDepth > 0) goBackOr(() => showResults());
+        else showResults();
+      };
       if (document.getElementById('mobSubBtn')) document.getElementById('mobSubBtn').onclick = confirmSubmitModal;
       if (document.getElementById('solFilterSel')) {
         const sf = document.getElementById('solFilterSel'); sf.value = solFilter;
@@ -7321,7 +7374,10 @@
       const foot = document.getElementById('palFoot');
       if (mode === 'solution') {
         foot.innerHTML = `<button class="btn-blue" id="palFinishBtn">Go to Analysis</button>`;
-        document.getElementById('palFinishBtn').onclick = showResults;
+        document.getElementById('palFinishBtn').onclick = () => {
+          if (enteredSolutionFromResults && navHistoryDepth > 0) goBackOr(() => showResults());
+          else showResults();
+        };
       } else {
         foot.innerHTML = `<button class="btn-blue" id="palSubmitBtn">${mode==='practice'?'Finish &amp; Summary':'Submit Test'}</button>`;
         document.getElementById('palSubmitBtn').onclick = confirmSubmitModal;
@@ -7345,7 +7401,7 @@
       ov.innerHTML = `<div class="dlg-box"><h3>Save &amp; Leave Test?</h3><p>Your progress (<b>${countAllAnswered()}/${rawQuestions.length}</b> answered · <b>${fmtTime(timeLeft)}</b> left) is saved. You can resume from Q${qIdx + 1} later.</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-ghost" id="ceCancel">Continue</button><button class="btn-ghost" id="ceLeave">Save &amp; Exit</button><button class="btn-blue" id="ceSubmit">Submit Test</button></div></div>`;
       document.body.appendChild(ov);
       document.getElementById('ceCancel').onclick = () => ov.remove();
-      document.getElementById('ceLeave').onclick = () => { ov.remove(); persistProgress('in_progress'); cleanupListeners(); stopTimer(); backFn(); };
+      document.getElementById('ceLeave').onclick = () => { ov.remove(); persistProgress('in_progress'); cleanupListeners(); stopTimer(); goBackOr(backFn); };
       document.getElementById('ceSubmit').onclick = () => { ov.remove(); submitTest(); };
     }
 
@@ -7391,7 +7447,7 @@
       recordPerfSnapshot(attKey || ('sub_' + testId), title, attKey || '', sections, answers, qTime);
       mode = 'solution';
       selectedHistIdx = null;
-      showResults();
+      showResults(undefined, true);
     }
 
     let selectedHistIdx = null;
@@ -7403,9 +7459,9 @@
       Object.assign(qTime, snap.qTime || {});
     }
 
-    function showResults(histIdxOverride) {
+    function showResults(histIdxOverride, replaceNav) {
       setUiIface(iface);
-      saveTestNav('results');
+      saveTestNav('results', replaceNav ? { replace: true } : undefined);
       if (attKey) ensureHistorySeeded(attKey);
       const histList = attKey ? getAttemptHistory(attKey) : [];
       if (typeof histIdxOverride === 'number' && histList[histIdxOverride]) selectedHistIdx = histIdxOverride;
@@ -7793,6 +7849,7 @@
       const jumpToSolutionAt = (sI, qI) => {
         stopResAi();
         applySnapToAnswers(activeSnap);
+        enteredSolutionFromResults = true;
         mode = 'solution';
         secIdx = sI || 0;
         qIdx = qI || 0;
@@ -7806,7 +7863,7 @@
         promptStartTest(null, `${testId}-weak`, drillTitle, qList, () => { mode = 'solution'; showResults(); }, null);
       };
 
-      document.getElementById('resBack').onclick = () => { stopResAi(); cleanupListeners(); backFn(); };
+      document.getElementById('resBack').onclick = () => { stopResAi(); cleanupListeners(); goBackOr(backFn); };
       document.getElementById('viewSolBtn').onclick = () => jumpToSolutionAt(0, 0);
       if (document.getElementById('resAttSel')) {
         document.getElementById('resAttSel').onchange = e => { stopResAi(); showResults(Number(e.target.value)); };
@@ -8206,18 +8263,8 @@
     return null;
   }
 
-  async function bootApp() {
-    const nav = readSavedNav();
-    const isTestRoute = nav && (nav.v === 'test' || nav.v === 'welcome');
-    ensureUpdatesLoaded().then(d => {
-      if (!d || isTestRoute) return;
-      const onBrowse = !document.getElementById('cbtMain') && !document.querySelector('.res-wrap,.ws-wrap');
-      if (onBrowse) {
-        if (currentBrowseRender) currentBrowseRender();
-        maybeAutoShowUpdatesPopup();
-      }
-    });
-    if (!nav || !nav.v) { renderHome(); return; }
+  async function restoreNavState(nav) {
+    if (!nav || !nav.v || nav.v === 'ephemeral') { renderHome(); return; }
     if (nav.board && BOARDS[nav.board]) {
       activeBoard = nav.board;
       try { localStorage.setItem(BOARD_KEY, activeBoard); } catch (_) {}
@@ -8265,7 +8312,7 @@
           ? BOARDS.both.chBanks.filter(bk => bk.sb === nav.sb).map(bk => window[bk.globalKey]).filter(Boolean)
           : (boardCfg(qzBoard).chBanks || []).filter(bk => bk.sb === nav.sb).map(bk => window[bk.globalKey]).filter(Boolean);
         const allQzs = banks.flatMap(b => b.quizzes || []);
-        const filtered = allQzs.filter(qz => qz.sb === nav.sb && qz.c === nav.c && (!activeChYr || qz.y === activeChYr) && (!activeChFolder || (activeChFolder === 'rrb' || activeChFolder === 'ssc' ? quizBoardOf(qz) === activeChFolder : matchChapterFolder(qz, activeChFolder))));
+        const filtered = allQzs.filter(qz => qz.sb === nav.sb && qz.c === nav.c && (!activeChYr || qz.y === activeChYr) && (!activeChFolder || (BOARDS[activeChFolder] ? quizBoardOf(qz) === activeChFolder : matchChapterFolder(qz, activeChFolder))));
         const chRec = { board: viewBoard, sb: nav.sb, c: nav.c, quizzes: filtered.length ? filtered : allQzs.filter(qz => qz.sb === nav.sb && qz.c === nav.c) };
         if (!chRec.quizzes.length) { renderHome(); return; }
         if (nav.v === 'parts' && nav.qzId) {
@@ -8315,6 +8362,51 @@
       }
     } catch (e) {}
     renderHome();
+  }
+
+  async function applyHistoryNav(targetNav) {
+    const seq = ++restoreSeq;
+    restoringHistory = true;
+    try {
+      await restoreNavState(targetNav);
+    } finally {
+      if (seq === restoreSeq) restoringHistory = false;
+    }
+  }
+
+  window.addEventListener('popstate', e => {
+    if (e.state && typeof e.state._hi === 'number') navHistoryDepth = e.state._hi;
+    else if (navHistoryDepth > 0) navHistoryDepth--;
+    document.querySelectorAll('.mip-ov,.dlg-ov,.ai-ov,.res-modal-ov,.upd-ov').forEach(el => el.remove());
+    if (activeTestPopCleanup) {
+      try { activeTestPopCleanup(); } catch (_) {}
+      activeTestPopCleanup = null;
+    }
+    stopTimer();
+    const targetNav = (e.state && e.state.v) ? e.state : (readSavedNav(true) || { v: 'home', board: activeBoard });
+    applyHistoryNav(targetNav);
+  });
+
+  async function bootApp() {
+    const nav = readSavedNav();
+    const isTestRoute = nav && (nav.v === 'test' || nav.v === 'welcome');
+    ensureUpdatesLoaded().then(d => {
+      if (!d || isTestRoute) return;
+      const onBrowse = !document.getElementById('cbtMain') && !document.querySelector('.res-wrap,.ws-wrap');
+      if (onBrowse) {
+        if (currentBrowseRender) currentBrowseRender();
+        maybeAutoShowUpdatesPopup();
+      }
+    });
+    if (!nav || !nav.v || nav.v === 'ephemeral') { renderHome(); return; }
+    if (nav.v !== 'home') {
+      const bId = (nav.board && BOARDS[nav.board]) ? nav.board : (nav.testDesc ? boardForTestDesc(nav.testDesc) : activeBoard);
+      const baseMode = nav.v === 'exam' ? 'examwise' : ((nav.v === 'chapter' || nav.v === 'parts') ? 'chapterwise' : 'examwise');
+      const baseHome = { v: 'home', board: BOARDS[bId] ? bId : activeBoard, activeMode: baseMode, activeRevTab: 'overview' };
+      try { history.replaceState(baseHome, '', '#s=' + encodeURIComponent(JSON.stringify(baseHome))); } catch (_) {}
+      curRouteKey = navRouteKey(baseHome);
+    }
+    await restoreNavState(nav);
   }
 
   bootApp();
