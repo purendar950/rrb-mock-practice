@@ -803,22 +803,21 @@
       aiTutor: 'SSC (CGL / CHSL / MTS / CPO / Steno / Selection Post / GD) GK & Computer exam tutor',
       aiExamShort: 'SSC',
       examsDesc: '7 SSC exams · 381 mocks · 9,895 Qs (GK + Computer)',
-      chDesc: 'GK (11,204 + 16,915 AI Bank Qs) & Computer (645 Qs) · 2025, 2026 & AI Bank',
-      mgHeading: 'Merged Topics (2025+26+AI)',
-      mgDesc: 'Deduplicated 2025 + 2026 + AI Bank topics (28,764 Qs)',
-      searchHeading: '30,599 Unique SSC PYQs & AI Bank',
+      chDesc: 'GK (11,204 Qs) & Computer (645 Qs) · 2025 & 2026 Folders',
+      mgHeading: 'Merged Topics (2025+26)',
+      mgDesc: 'Deduplicated 2025 + CGL/Phase/Steno 2026 topics (11,849 Qs)',
+      searchHeading: '13,684 Unique SSC PYQs',
       searchPh: 'Article 356, MS Excel, Ashoka, Ctrl+…',
       chSearchPh: 'Static GK, Polity, MS Excel, Modern History…',
       mgSearchPh: 'Census, Indus Valley, Networking, Folk Dances…',
       examHeading: 'Select SSC Exam',
       chYears: ['2026', '2025'],
       chFolders: [
-        { id: '', label: 'All Folders (Combined + 2026 Exams + AI Bank)' },
+        { id: '', label: 'All Folders (Combined + 2026 Exams)' },
         { id: 'ssc-sub', label: 'All SSC Combined (ssc-sub 2025+26)' },
         { id: 'cgl', label: 'SSC CGL 2026 Folder (136 sets)' },
         { id: 'selection-post', label: 'SSC Phase 2026 Folder (109 sets)' },
         { id: 'steno', label: 'SSC Steno 2026 Folder (117 sets)' },
-        { id: 'ssc-ai', label: '🤖 SSC AI Quiz Bank (16,915 Qs)' },
       ],
       secSb: 'Computer',
       secSbLabel: 'Computer',
@@ -835,17 +834,15 @@
       ],
       chBanks: [
         { sb: 'GK', label: 'General Awareness (GK)', short: 'GK', file: 'data-ssc-chapter-gk.js', globalKey: 'MMH_SSC_CHAPTER_GK' },
-        { sb: 'GK', label: 'General Awareness (GK)', short: 'GK', file: 'data-ssc-ai-quiz.js', globalKey: 'MMH_SSC_AI_QUIZ', hideChip: true },
         { sb: 'Computer', label: 'Computer Knowledge', short: 'Computer', file: 'data-ssc-chapter-comp.js', globalKey: 'MMH_SSC_CHAPTER_COMP' },
         { sb: 'Math', label: 'Mathematics', short: 'Math', file: 'data-ssc-chapter-math.js', globalKey: 'MMH_SSC_CHAPTER_MATH', lazy: true },
         { sb: 'Reasoning', label: 'Reasoning', short: 'Reasoning', file: 'data-ssc-chapter-reasoning.js', globalKey: 'MMH_SSC_CHAPTER_REASONING', lazy: true },
         { sb: 'English', label: 'English', short: 'English', file: 'data-ssc-chapter-english.js', globalKey: 'MMH_SSC_CHAPTER_ENGLISH', lazy: true },
       ],
-      offlineGroupLabel: 'SSC Pack (~77 MB · 30,599 Qs)',
+      offlineGroupLabel: 'SSC Pack (~73 MB · 13,684 Qs)',
       offlineBundles: [
         { file: 'data-ssc-examwise.js', label: 'SSC Exam-wise Question Bank (~33 MB)' },
         { file: 'data-ssc-chapter-gk.js', label: 'SSC Chapter-wise GK Bank (~38 MB)' },
-        { file: 'data-ssc-ai-quiz.js', label: 'SSC AI Quiz Extra GK/Sci Bank (~3.6 MB)' },
         { file: 'data-ssc-chapter-comp.js', label: 'SSC Chapter-wise Computer Bank (~2 MB)' },
       ],
       extraOfflineBundles: [
@@ -867,6 +864,40 @@
         { eid: 'cpo', name: 'SSC CPO', sub: 'Tier 1 GA (400 Qs · Tier 2 is English only)', icon: '🚓', badge: '16 mocks' },
       ],
     },
+    sscai: {
+      id: 'sscai',
+      label: 'SSC AI Quiz',
+      short: 'AI Quiz',
+      emoji: '🤖',
+      title: 'SSC AI Quiz · Dual Engine',
+      sub: 'EDIQUITY & TCS CBT Engines · 16,915 Unique GK & Science Qs (96 Topics)',
+      aiTutor: 'SSC GK, Science, History, Polity, Geography & Economics exam tutor',
+      aiExamShort: 'SSC AI Quiz',
+      examsDesc: 'Topic-only bank (use Chapter-wise or All Topics)',
+      chDesc: '16,915 Qs · History, Polity, Geo, Eco, Static GK, Bio & Chem',
+      mgHeading: 'All Topics (96 Sets)',
+      mgDesc: 'All 96 AI Quiz topics grouped cleanly (16,915 Qs)',
+      searchHeading: '16,915 Unique SSC AI Quiz Qs',
+      searchPh: 'Indus Valley, Article 356, Periodic Table, Cell…',
+      chSearchPh: 'Ancient History, Biology, Chemistry, Polity, Static GK…',
+      mgSearchPh: 'Gandhi, Rivers, Vitamins, Mughal, Dance…',
+      examHeading: 'SSC AI Quiz Bank',
+      chYears: [],
+      chFolders: [],
+      secSb: '',
+      secSbLabel: 'Science (Bio/Chem)',
+      secSbBadge: 'GK',
+      secSbBadgeCls: 'badge-gk',
+      secSbEmoji: '🤖',
+      chBanks: [
+        { sb: 'GK', label: 'All Chapters (GK & Science)', short: 'GK', file: 'data-ssc-ai-quiz.js', globalKey: 'MMH_SSC_AI_QUIZ' },
+      ],
+      offlineGroupLabel: 'SSC AI Quiz (~3.6 MB · 16,915 Qs)',
+      offlineBundles: [
+        { file: 'data-ssc-ai-quiz.js', label: 'SSC AI Quiz Bank (~3.6 MB · 16,915 Qs)' },
+      ],
+      exams: [],
+    },
   };
   BOARDS.both = {
     id: 'both',
@@ -874,14 +905,14 @@
     short: 'ALL MERGED',
     emoji: '🌐',
     title: 'All Boards PYQ · Dual Engine',
-    sub: 'EDIQUITY & TCS CBT Engines · 14 Active Exams (+ IB / DSSSB / State Auto-Watch)',
+    sub: 'EDIQUITY & TCS CBT Engines · 14 Active Exams + SSC AI Quiz (16,915 Qs)',
     aiTutor: 'SSC, Railway RRB, IB & DSSSB GK, Science & Computer exam tutor',
-    aiExamShort: 'All Boards (SSC + RRB)',
+    aiExamShort: 'All Boards (SSC + RRB + AI)',
     examsDesc: '14 active RRB + SSC exams · 699 mocks (+ IB / DSSSB / State auto-watched)',
-    chDesc: 'All RRB (9,853 Qs) + SSC (28,764 Qs) chapters combined',
+    chDesc: 'All RRB (9,853 Qs) + SSC (11,849 Qs) + AI Quiz (16,915 Qs) chapters combined',
     mgHeading: 'Merged Topics (All-in-One)',
     mgDesc: 'Shared topics combined cleanly across all active boards',
-    searchHeading: '43,202+ All-Boards PYQs & AI Bank',
+    searchHeading: '43,202+ All-Boards PYQs & AI Quiz',
     searchPh: 'Article 356, Ohm, MS Excel, मुगल…',
     chSearchPh: 'Physics, Polity, Biology, MS Excel, Static GK…',
     mgSearchPh: 'Indus Valley, Optics, Polity, Cell…',
@@ -894,7 +925,7 @@
     secSbBadgeCls: 'badge-sci',
     secSbEmoji: '🔬',
     exams: [...BOARDS.rrb.exams, ...BOARDS.ssc.exams],
-    chBanks: [...BOARDS.rrb.chBanks, ...BOARDS.ssc.chBanks],
+    chBanks: [...BOARDS.rrb.chBanks, ...BOARDS.ssc.chBanks, ...BOARDS.sscai.chBanks],
   };
   const UPCOMING_BOARDS_DEFAULT = [
     { id: 'ib', label: 'IB Exams', short: 'IB', emoji: '🕵️', comingSoon: true, upcomingExams: ['IB ACIO', 'IB Security Assistant', 'IB MTS'], subtitle: 'ACIO, Security Assistant, MTS' },
@@ -921,7 +952,7 @@
   };
   const boardCfg = (b = activeBoard) => BOARDS[b] || BOARDS.rrb;
   const getSingleBoardIds = () => Object.keys(BOARDS).filter(k => k !== 'both');
-  const quizBoardOf = qz => (/^SSC-/i.test(qz?.id || '') || qz?.src === 'ssc-sub' || qz?.src === 'exam-ssc-sub' || qz?.sb === 'English') ? 'ssc' : ((/^RRB-/i.test(qz?.id || '') || qz?.sb === 'Science') ? 'rrb' : (qz?.sb === 'Computer' ? 'ssc' : 'rrb'));
+  const quizBoardOf = qz => (/^SSC-AI-/i.test(qz?.id || '') || qz?.src === 'ssc-ai') ? 'sscai' : ((/^SSC-/i.test(qz?.id || '') || qz?.src === 'ssc-sub' || qz?.src === 'exam-ssc-sub' || qz?.sb === 'English') ? 'ssc' : ((/^RRB-/i.test(qz?.id || '') || qz?.sb === 'Science') ? 'rrb' : (qz?.sb === 'Computer' ? 'ssc' : 'rrb')));
   const SSC_EXAM_ID_SET = new Set(BOARDS.ssc.exams.map(e => e.eid));
   const RRB_EXAM_ID_SET = new Set(BOARDS.rrb.exams.map(e => e.eid));
   const EXTRA_EXAM_BOARD_MAP = new Map();
@@ -948,7 +979,7 @@
       if (pfx && pfx !== 'both' && BOARDS[pfx]) return pfx;
       return 'rrb';
     }
-    if (td.qzId) return /^SSC-/i.test(td.qzId) ? 'ssc' : 'rrb';
+    if (td.qzId) return /^SSC-AI-/i.test(td.qzId) ? 'sscai' : (/^SSC-/i.test(td.qzId) ? 'ssc' : 'rrb');
     if (td.kind === 'merged' && /^(GK|Science)::/i.test(td.key || '')) return 'rrb';
     if (td.sb === 'Computer') return 'ssc';
     if (td.sb === 'Science') return 'rrb';
@@ -975,7 +1006,7 @@
         if (pfx && pfx !== 'both' && BOARDS[pfx]) return pfx;
         return 'rrb';
       }
-      if (ak.startsWith('ch:')) return /^ch:SSC-/i.test(ak) ? 'ssc' : 'rrb';
+      if (ak.startsWith('ch:')) return /^ch:SSC-AI-/i.test(ak) ? 'sscai' : (/^ch:SSC-/i.test(ak) ? 'ssc' : 'rrb');
       if (ak.startsWith('topic:')) {
         const eid = ak.slice(6).split(':')[0];
         return boardOfExamId(eid);
@@ -3549,16 +3580,15 @@
         const sTot = (t.sscExamQs || 0) + (t.sscExamMathQs || 0) + (t.sscExamReasoningQs || 0) + (t.sscExamEnglishQs || 0) + (t.sscExamHindiQs || 0);
         const sExtra = [t.sscExamMathQs ? `Math ${t.sscExamMathQs.toLocaleString()}` : '', t.sscExamReasoningQs ? `Reas ${t.sscExamReasoningQs.toLocaleString()}` : '', t.sscExamEnglishQs ? `Eng ${t.sscExamEnglishQs.toLocaleString()}` : ''].filter(Boolean).join(' + ');
         BOARDS.ssc.examsDesc = `${sscAct} SSC exams · ${(t.sscExamMocks || 0).toLocaleString()} mocks · ${sTot.toLocaleString()} Qs (GK + Comp${sExtra ? ' + ' + sExtra : ''})`;
-        BOARDS.ssc.searchHeading = `${(sTot + SSC_AI_QUIZ_Q_COUNT).toLocaleString()} Unique SSC PYQs & AI Bank`;
+        BOARDS.ssc.searchHeading = `${sTot.toLocaleString()} Unique SSC PYQs`;
       }
       if (t.sscChTotal || t.sscChMath || t.sscChReasoning || t.sscChEnglish) {
-        const sscGkDisp = (t.sscChGK || 0) + SSC_AI_QUIZ_Q_COUNT;
-        const sChAll = (t.sscChTotal || 0) + SSC_AI_QUIZ_Q_COUNT + (t.sscChMath || 0) + (t.sscChReasoning || 0) + (t.sscChEnglish || 0);
-        const sParts = [`GK (${sscGkDisp.toLocaleString()})`, `Comp (${(t.sscChComp || 0).toLocaleString()})`];
+        const sChAll = (t.sscChTotal || 0) + (t.sscChMath || 0) + (t.sscChReasoning || 0) + (t.sscChEnglish || 0);
+        const sParts = [`GK (${(t.sscChGK || 0).toLocaleString()})`, `Comp (${(t.sscChComp || 0).toLocaleString()})`];
         if (t.sscChMath) sParts.push(`Math (${t.sscChMath.toLocaleString()})`);
         if (t.sscChReasoning) sParts.push(`Reas (${t.sscChReasoning.toLocaleString()})`);
         if (t.sscChEnglish) sParts.push(`Eng (${t.sscChEnglish.toLocaleString()})`);
-        BOARDS.ssc.chDesc = `${sParts.join(' · ')} · ${(BOARDS.ssc.chYears || []).slice().reverse().join(' & ')} + AI Bank`;
+        BOARDS.ssc.chDesc = `${sParts.join(' · ')} · ${(BOARDS.ssc.chYears || []).slice().reverse().join(' & ')}`;
         BOARDS.ssc.mgDesc = `Deduplicated topics combined cleanly (${sChAll.toLocaleString()} Qs)`;
       }
       const totAct = sBoards.reduce((acc, id) => acc + (BOARDS[id].exams || []).filter(e => !e.locked).length, 0);
@@ -3568,12 +3598,12 @@
       if (totExQs) {
         BOARDS.both.sub = `EDIQUITY & TCS CBT Engines · ${totAct} Active Exams (${activeNames})`;
         BOARDS.both.examsDesc = `${totAct} active exams (${activeNames}) · ${totMocks.toLocaleString()} mocks · ${totExQs.toLocaleString()} Qs`;
-        BOARDS.both.searchHeading = `${(totExQs + (t.sscChComp || 0) + SSC_AI_QUIZ_Q_COUNT).toLocaleString()} All-Boards PYQs & AI Bank`;
+        BOARDS.both.searchHeading = `${(totExQs + (t.sscChComp || 0) + SSC_AI_QUIZ_Q_COUNT).toLocaleString()} All-Boards PYQs & AI Quiz`;
       }
       if (t.rrbChTotal || t.sscChTotal || t.rrbChMath || t.sscChMath || t.rrbChReasoning || t.sscChReasoning) {
         const rAll = (t.rrbChTotal || 0) + (t.rrbChMath || 0) + (t.rrbChReasoning || 0) + (t.rrbChComp || 0);
-        const sAll = (t.sscChTotal || 0) + SSC_AI_QUIZ_Q_COUNT + (t.sscChMath || 0) + (t.sscChReasoning || 0) + (t.sscChEnglish || 0);
-        BOARDS.both.chDesc = `All RRB (${rAll.toLocaleString()} Qs) + SSC (${sAll.toLocaleString()} Qs) chapters combined`;
+        const sAll = (t.sscChTotal || 0) + (t.sscChMath || 0) + (t.sscChReasoning || 0) + (t.sscChEnglish || 0);
+        BOARDS.both.chDesc = `All RRB (${rAll.toLocaleString()} Qs) + SSC (${sAll.toLocaleString()} Qs) + AI Quiz (${SSC_AI_QUIZ_Q_COUNT.toLocaleString()} Qs) combined`;
       }
     }
     const l = d.latest || {};
@@ -3728,14 +3758,14 @@
   }
 
   const loadedScripts = {};
-  const globalCorpusCache = { rrb: null, ssc: null, both: null };
+  const globalCorpusCache = {};
   function loadScript(file, checkFn) {
     if (checkFn()) return Promise.resolve();
     if (loadedScripts[file]) return loadedScripts[file];
     loadedScripts[file] = ensureUpdatesLoaded().then(() => new Promise((res, rej) => {
       const v = appUpdates && appUpdates.version ? `?v=${appUpdates.version}` : '';
       const s = document.createElement('script'); s.src = file + v;
-      s.onload = () => { globalCorpusCache.rrb = globalCorpusCache.ssc = globalCorpusCache.both = null; res(); };
+      s.onload = () => { for (const k of Object.keys(globalCorpusCache)) delete globalCorpusCache[k]; res(); };
       s.onerror = () => { delete loadedScripts[file]; rej(new Error('Could not load ' + file)); };
       document.body.appendChild(s);
     }));
@@ -4015,6 +4045,9 @@
     if (!BOARDS[nextBoard] || nextBoard === activeBoard) return;
     activeBoard = nextBoard;
     try { localStorage.setItem(BOARD_KEY, activeBoard); } catch (_) {}
+    if (activeMode === 'examwise' && !(BOARDS[nextBoard].exams && BOARDS[nextBoard].exams.length)) {
+      activeMode = 'chapterwise';
+    }
     activeChSubj = nextBoard === 'both' ? '' : 'GK';
     activeChYr = '';
     activeChFolder = '';
@@ -4212,13 +4245,25 @@
       </div>` : '';
 
     if (activeBoard === 'both') {
-      const sectionsHtml = getSingleBoardIds().map(id => {
+      const sectionsHtml = getSingleBoardIds().filter(id => (boardCfg(id).exams || []).length).map(id => {
         const cfg = boardCfg(id);
         return `<div class="section-title">${esc(cfg.label)}</div><div class="exams">${examCards(cfg.exams || [])}</div>`;
       }).join('');
       body.innerHTML = sectionsHtml + upcomingHtml;
     } else {
       const b = boardCfg();
+      if (!(b.exams && b.exams.length)) {
+        body.innerHTML = `<div class="panel" style="text-align:center;padding:24px 16px">
+          <b>${esc(b.label)}</b> is a Chapter-wise &amp; Topic-wise question bank (no separate exam shifts).
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px">
+            <button type="button" class="btn-blue" id="exGoChBtn">📚 Open Chapter-wise</button>
+            <button type="button" class="btn-ghost" id="exGoMgBtn">🔗 Open All Topics</button>
+          </div>
+        </div>`;
+        document.getElementById('exGoChBtn').onclick = () => { activeMode = 'chapterwise'; renderHome(); };
+        document.getElementById('exGoMgBtn').onclick = () => { activeMode = 'merged'; renderHome(); };
+        return;
+      }
       body.innerHTML = `<div class="section-title">${esc(b.examHeading)}</div><div class="exams">${examCards(b.exams)}</div>` + upcomingHtml;
     }
     body.querySelectorAll('.exam:not(.locked):not(.soon-watch)').forEach(el => el.onclick = () => openExam(el.dataset.eid, { board: boardOfExamId(el.dataset.eid) }));
@@ -4475,7 +4520,7 @@
         if (subjFilter ? subjFilter !== bk.sb : bk.lazy) return [];
         const bank = window[bk.globalKey];
         return (bank && Array.isArray(bank.quizzes)) ? bank.quizzes : [];
-      }).filter(qz => (!yearFilter || qz.y === yearFilter) && (!isBoth || matchChapterFolder(qz, folderFilter) || folderFilter === 'rrb' && quizBoardOf(qz) === 'rrb' || folderFilter === 'ssc' && quizBoardOf(qz) === 'ssc') && (isBoth || matchChapterFolder(qz, folderFilter)));
+      }).filter(qz => (!yearFilter || qz.y === yearFilter) && (isBoth ? (!folderFilter || (BOARDS[folderFilter] ? quizBoardOf(qz) === folderFilter : matchChapterFolder(qz, folderFilter))) : matchChapterFolder(qz, folderFilter)));
 
       const chMap = new Map();
       for (const qz of allQuizzes) {
@@ -4501,6 +4546,7 @@
       listEl.querySelectorAll('.row-card').forEach(b => b.onclick = () => openChapter(chapters[Number(b.dataset.ci)]));
     }
 
+    const visibleChBanks = bCfg.chBanks.filter(bk => !bk.hideChip);
     const subjBtns = isBoth
       ? `<button class="chip ${subjFilter===''?'active':''}" data-s="">All (GK/Sci/Comp)</button>
          <button class="chip ${subjFilter==='GK'?'active':''}" data-s="GK">General Knowledge (GK)</button>
@@ -4509,15 +4555,17 @@
          <button class="chip ${subjFilter==='Math'?'active':''}" data-s="Math">🧮 Mathematics</button>
          <button class="chip ${subjFilter==='Reasoning'?'active':''}" data-s="Reasoning">🧠 Reasoning</button>
          <button class="chip ${subjFilter==='English'?'active':''}" data-s="English">📝 English</button>`
-      : (bCfg.chBanks.filter(bk => !bk.hideChip).map(bk => `<button class="chip ${subjFilter===bk.sb?'active':''}" data-s="${esc(bk.sb)}">${bk.lazy ? (sbEmoji(bk.sb) + ' ') : ''}${esc(bk.label)}</button>`).join('') +
-         `<button class="chip ${subjFilter===''?'active':''}" data-s="">All (GK + ${esc(bCfg.secSbLabel)})</button>`);
-    const yrBtns = `<button class="chip ${yearFilter===''?'active':''}" data-y="">All Years (${esc(bCfg.chYears.slice().reverse().join(' + '))})</button>` +
-      bCfg.chYears.map(y => `<button class="chip ${yearFilter===y?'active':''}" data-y="${esc(y)}">${esc(y)}</button>`).join('');
+      : (visibleChBanks.map(bk => `<button class="chip ${subjFilter===bk.sb?'active':''}" data-s="${esc(bk.sb)}">${bk.lazy ? (sbEmoji(bk.sb) + ' ') : ''}${esc(bk.label)}</button>`).join('') +
+         (visibleChBanks.length > 1 ? `<button class="chip ${subjFilter===''?'active':''}" data-s="">All (GK + ${esc(bCfg.secSbLabel)})</button>` : ''));
+    const yrBtns = bCfg.chYears.length
+      ? `<div class="chips" id="chYrChips"><button class="chip ${yearFilter===''?'active':''}" data-y="">All Years (${esc(bCfg.chYears.slice().reverse().join(' + '))})</button>` +
+        bCfg.chYears.map(y => `<button class="chip ${yearFilter===y?'active':''}" data-y="${esc(y)}">${esc(y)}</button>`).join('') + `</div>`
+      : '';
+    const chBoards = getSingleBoardIds().filter(id => (boardCfg(id).chBanks || []).length);
     const folderBar = isBoth
       ? `<div class="chips" id="chFolderChips">
-           <button class="chip ${folderFilter===''?'active':''}" data-f="">All Boards (RRB + SSC)</button>
-           <button class="chip ${folderFilter==='rrb'?'active':''}" data-f="rrb">Railway Only</button>
-           <button class="chip ${folderFilter==='ssc'?'active':''}" data-f="ssc">SSC Only</button>
+           <button class="chip ${folderFilter===''?'active':''}" data-f="">All Boards (${esc(chBoards.map(id => boardCfg(id).short).join(' + '))})</button>
+           ${chBoards.map(id => `<button class="chip ${folderFilter===id?'active':''}" data-f="${esc(id)}">${boardCfg(id).emoji} ${esc(boardCfg(id).label)} Only</button>`).join('')}
          </div>`
       : (bCfg.chFolders.length
         ? `<div class="chips" id="chFolderChips">${bCfg.chFolders.map(f => `<button class="chip ${folderFilter===f.id?'active':''}" data-f="${esc(f.id)}">${esc(f.label)}</button>`).join('')}</div>`
@@ -4525,7 +4573,7 @@
 
     body.innerHTML = `
       <div class="chips" id="chSubjChips">${subjBtns}</div>
-      <div class="chips" id="chYrChips">${yrBtns}</div>
+      ${yrBtns}
       ${folderBar}
       <input class="search" id="chSearch" placeholder="Search chapters (${esc(bCfg.chSearchPh)})" value="${esc(activeChQ)}">
       <div class="list" id="chList"></div>
@@ -4543,7 +4591,7 @@
     });
     document.querySelectorAll('#chYrChips .chip').forEach(b => b.onclick = () => {
       yearFilter = b.dataset.y; activeChYr = yearFilter;
-      if (yearFilter && folderFilter === 'ssc-ai') {
+      if (yearFilter && folderFilter === 'sscai') {
         folderFilter = ''; activeChFolder = '';
         document.querySelectorAll('#chFolderChips .chip').forEach(x => x.classList.toggle('active', x.dataset.f === ''));
       }
@@ -4553,7 +4601,7 @@
     if (document.getElementById('chFolderChips')) {
       document.querySelectorAll('#chFolderChips .chip').forEach(b => b.onclick = () => {
         folderFilter = b.dataset.f; activeChFolder = folderFilter;
-        if (folderFilter === 'ssc-ai' && yearFilter) {
+        if (folderFilter === 'sscai' && yearFilter) {
           yearFilter = ''; activeChYr = '';
           document.querySelectorAll('#chYrChips .chip').forEach(x => x.classList.toggle('active', x.dataset.y === ''));
         }
@@ -4565,7 +4613,7 @@
     paintChapters();
   }
 
-  const mergedTopicsCache = { rrb: null, ssc: null, both: null };
+  const mergedTopicsCache = {};
   const SCI_CHAPS_SET = new Set(['physics', 'chemistry', 'biology', 'environment']);
   function getMergedTopicIndex(scope = activeBoard) {
     if (mergedTopicsCache[scope]) return mergedTopicsCache[scope];
@@ -4859,6 +4907,7 @@
           <button class="chip ${!overlapOnly?'active':''}" data-ov="0">📚 All Topics (${allMerged.length})</button>
         </div>`
       : '';
+    const visibleMgBanks = bCfg.chBanks.filter(bk => !bk.hideChip);
     const mgSubjBtns = (isBoth || !(bCfg.chBanks || []).length)
       ? `<button class="chip ${subjFilter===''?'active':''}" data-s="">All (GK/Sci/Comp)</button>
          <button class="chip ${subjFilter==='GK'?'active':''}" data-s="GK">General Studies / GK</button>
@@ -4867,8 +4916,8 @@
          <button class="chip ${subjFilter==='Math'?'active':''}" data-s="Math">🧮 Mathematics</button>
          <button class="chip ${subjFilter==='Reasoning'?'active':''}" data-s="Reasoning">🧠 Reasoning</button>
          <button class="chip ${subjFilter==='English'?'active':''}" data-s="English">📝 English</button>`
-      : (bCfg.chBanks.filter(bk => !bk.hideChip).map(bk => `<button class="chip ${subjFilter===bk.sb?'active':''}" data-s="${esc(bk.sb)}">${bk.lazy ? (sbEmoji(bk.sb) + ' ') : ''}${esc(bk.label)}</button>`).join('') +
-         `<button class="chip ${subjFilter===''?'active':''}" data-s="">All (GK + ${esc(bCfg.secSbLabel)})</button>`);
+      : (visibleMgBanks.map(bk => `<button class="chip ${subjFilter===bk.sb?'active':''}" data-s="${esc(bk.sb)}">${bk.lazy ? (sbEmoji(bk.sb) + ' ') : ''}${esc(bk.label)}</button>`).join('') +
+         (visibleMgBanks.length > 1 ? `<button class="chip ${subjFilter===''?'active':''}" data-s="">All (GK + ${esc(bCfg.secSbLabel)})</button>` : ''));
     const searchPh = isBoth ? `Search shared topics (${activeShortNames} — Indus Valley, Optics, Percentage, Syllogism…)` : `Search ${bCfg.mgHeading} (${bCfg.mgSearchPh})`;
 
     body.innerHTML = `
@@ -5006,26 +5055,29 @@
     const saveSrNav = () => saveNav({ v: 'search', board: boardScope, q: qStr, subj: subjFilter, src: srcFilter });
     currentBrowseRender = () => openGlobalSearch({ board: boardScope, q: qStr, subj: subjFilter, src: srcFilter });
     saveSrNav();
-    const scopeTitle = boardScope === 'both' ? 'All Railway + SSC PYQs' : boardCfg(boardScope).searchHeading;
+    const scopeTitle = boardScope === 'both' ? 'All Railway + SSC + AI Quiz PYQs' : boardCfg(boardScope).searchHeading;
     const needSearchSubj = sb => LAZY_SUBJ_SET.has(sb) || (sb === 'Computer' && boardScope !== 'ssc');
     browseShell(`<div class="panel loading">Loading ${esc(scopeTitle)} for search…</div>`);
     try { await ensureAllBanks(boardScope, needSearchSubj(subjFilter) ? subjFilter : false); } catch (e) {
       document.getElementById('browseBody').innerHTML = `<div class="panel">Failed to load banks: ${esc(e.message)}</div>`;
       return;
     }
-    const extraSearchChips = [
-      `<button class="chip ${subjFilter==='Math'?'active':''}" data-s="Math">🧮 Math</button>`,
-      `<button class="chip ${subjFilter==='Reasoning'?'active':''}" data-s="Reasoning">🧠 Reasoning</button>`,
-      `<button class="chip ${subjFilter==='English'?'active':''}" data-s="English">📝 English</button>`,
-      ...(boardScope !== 'rrb' ? [`<button class="chip ${subjFilter==='Hindi'?'active':''}" data-s="Hindi">🇮🇳 Hindi</button>`] : []),
-    ].join('');
+    const extraSearchChips = boardScope === 'sscai'
+      ? ''
+      : [
+          `<button class="chip ${subjFilter==='Math'?'active':''}" data-s="Math">🧮 Math</button>`,
+          `<button class="chip ${subjFilter==='Reasoning'?'active':''}" data-s="Reasoning">🧠 Reasoning</button>`,
+          `<button class="chip ${subjFilter==='English'?'active':''}" data-s="English">📝 English</button>`,
+          ...(boardScope === 'ssc' || boardScope === 'both' ? [`<button class="chip ${subjFilter==='Hindi'?'active':''}" data-s="Hindi">🇮🇳 Hindi</button>`] : []),
+        ].join('');
+    const gsSecSb = boardCfg(boardScope).secSb;
     const subjChips = boardScope === 'both'
       ? `<button class="chip ${subjFilter==='GK'?'active':''}" data-s="GK">GK</button>
          <button class="chip ${subjFilter==='Science'?'active':''}" data-s="Science">Science</button>
          <button class="chip ${subjFilter==='Computer'?'active':''}" data-s="Computer">Computer</button>
          ${extraSearchChips}`
       : `<button class="chip ${subjFilter==='GK'?'active':''}" data-s="GK">GK</button>
-         <button class="chip ${subjFilter===boardCfg(boardScope).secSb?'active':''}" data-s="${esc(boardCfg(boardScope).secSb)}">${esc(boardCfg(boardScope).secSbLabel)}</button>
+         ${gsSecSb ? `<button class="chip ${subjFilter===gsSecSb?'active':''}" data-s="${esc(gsSecSb)}">${esc(boardCfg(boardScope).secSbLabel)}</button>` : ''}
          ${boardScope === 'rrb' ? `<button class="chip ${subjFilter==='Computer'?'active':''}" data-s="Computer">💻 Computer</button>` : ''}
          ${extraSearchChips}`;
 
@@ -5036,8 +5088,9 @@
       </div>
       <div class="chips" id="gsBoard">
         <button class="chip ${boardScope==='rrb'?'active':''}" data-b="rrb">🚂 Railway (12,603 Qs)</button>
-        <button class="chip ${boardScope==='ssc'?'active':''}" data-b="ssc">🏛️ SSC (30,599 Qs)</button>
-        <button class="chip ${boardScope==='both'?'active':''}" data-b="both">🌐 Both Boards</button>
+        <button class="chip ${boardScope==='ssc'?'active':''}" data-b="ssc">🏛️ SSC (13,684 Qs)</button>
+        <button class="chip ${boardScope==='sscai'?'active':''}" data-b="sscai">🤖 SSC AI Quiz (16,915 Qs)</button>
+        <button class="chip ${boardScope==='both'?'active':''}" data-b="both">🌐 All Boards</button>
       </div>
       <div class="chips" id="gsSubj">
         <button class="chip ${subjFilter===''?'active':''}" data-s="">All Subjects</button>
@@ -5472,6 +5525,7 @@
         const bundles = [
           ...BOARDS.rrb.offlineBundles.map(x => ({ ...x, board: 'rrb' })),
           ...BOARDS.ssc.offlineBundles.map(x => ({ ...x, board: 'ssc' })),
+          ...BOARDS.sscai.offlineBundles.map(x => ({ ...x, board: 'sscai' })),
           ...(BOARDS.rrb.extraOfflineBundles || []).filter(filterExtraPack).map(x => ({ ...x, board: 'rrb' })),
           ...(BOARDS.ssc.extraOfflineBundles || []).filter(filterExtraPack).map(x => ({ ...x, board: 'ssc' })),
         ];
@@ -5485,7 +5539,7 @@
           } catch (_) {}
         }
         const rrbReady = bundles.filter(b => b.board === 'rrb').every(b => cachedMap[b.file]);
-        const sscReady = bundles.filter(b => b.board === 'ssc').every(b => cachedMap[b.file]);
+        const sscReady = bundles.filter(b => b.board === 'ssc' || b.board === 'sscai').every(b => cachedMap[b.file]);
         const allReady = rrbReady && sscReady;
         const online = navigator.onLine !== false;
         revBody.innerHTML = `
@@ -5493,14 +5547,14 @@
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
               <div>
                 <div style="font-weight:800;font-size:15px">Android Offline App (PWA)</div>
-                <div style="font-size:12px;color:var(--muted)">Install to your home screen and practice Railway (12,603 Qs) &amp; SSC (30,599 Qs) offline without internet.</div>
+                <div style="font-size:12px;color:var(--muted)">Install to your home screen and practice Railway (12,603 Qs), SSC (13,684 Qs) &amp; AI Quiz (16,915 Qs) offline without internet.</div>
               </div>
               <span class="off-pill ${online?'off-on':'off-off'}" style="margin-left:auto">${online ? '🟢 Online' : '🟡 Offline Mode'}</span>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
               <button type="button" class="btn-blue" id="offDlRrbBtn" ${!hasCaches?'disabled':''}>${rrbReady ? '✓ Railway Cached (~71 MB)' : '⬇ Railway Pack (~71 MB)'}</button>
-              <button type="button" class="btn-blue" id="offDlSscBtn" ${!hasCaches?'disabled':''}>${sscReady ? '✓ SSC Cached (~77 MB)' : '⬇ SSC Pack (~77 MB)'}</button>
-              <button type="button" class="btn-ghost" id="offDlAllBtn" ${!hasCaches?'disabled':''}>${allReady ? '✓ Both Ready (Re-sync)' : '⬇ Both Boards (~148 MB)'}</button>
+              <button type="button" class="btn-blue" id="offDlSscBtn" ${!hasCaches?'disabled':''}>${sscReady ? '✓ SSC + AI Cached (~77 MB)' : '⬇ SSC + AI Pack (~77 MB)'}</button>
+              <button type="button" class="btn-ghost" id="offDlAllBtn" ${!hasCaches?'disabled':''}>${allReady ? '✓ All Ready (Re-sync)' : '⬇ All Boards (~148 MB)'}</button>
               ${deferredInstallPrompt ? `<button type="button" class="btn-ghost" id="offInstBtn">📲 Install App</button>` : ''}
               ${hasCaches ? `<button type="button" class="btn-ghost" id="offClearBtn">🗑 Clear Cache</button>` : ''}
             </div>
@@ -5509,7 +5563,7 @@
           </div>
           <div class="list">
             ${bundles.map(b => `<div class="rev-card" style="display:flex;align-items:center;gap:10px;margin:0">
-              <span>${b.board==='ssc'?'🏛️':'🚂'}</span>
+              <span>${b.board==='sscai'?'🤖':(b.board==='ssc'?'🏛️':'🚂')}</span>
               <div style="flex:1"><b>${esc(b.label)}</b><div style="font-size:11.5px;color:var(--muted)">${esc(b.file)}</div></div>
               <span class="badge ${cachedMap[b.file]?'badge-ok':'badge-paid'}">${cachedMap[b.file] ? '✓ Cached Offline' : 'Not Cached'}</span>
             </div>`).join('')}
@@ -5532,7 +5586,9 @@
           const pEl = document.getElementById('offProgTxt');
           const btns = ['offDlRrbBtn', 'offDlSscBtn', 'offDlAllBtn'].map(id => document.getElementById(id)).filter(Boolean);
           btns.forEach(b => b.disabled = true);
-          const list = targetBoard === 'both' ? bundles : bundles.filter(b => b.board === targetBoard);
+          const list = targetBoard === 'both'
+            ? bundles
+            : (targetBoard === 'ssc' ? bundles.filter(b => b.board === 'ssc' || b.board === 'sscai') : bundles.filter(b => b.board === targetBoard));
           try {
             const cache = await caches.open(PWA_CACHE_NAME);
             for (const f of ['./', './index.html', './quiz.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './railway-summary.json', './ssc-summary.json']) {
@@ -5725,7 +5781,7 @@
     };
 
     function resolveCfgScheme(totalQ) {
-      const pid = cfg.presetId === 'auto' ? (cfg.board === 'ssc' ? 'ssc_t1' : 'rrb') : (EXAM_SCHEME_PRESETS[cfg.presetId] ? cfg.presetId : 'rrb');
+      const pid = cfg.presetId === 'auto' ? ((cfg.board === 'ssc' || cfg.board === 'sscai') ? 'ssc_t1' : 'rrb') : (EXAM_SCHEME_PRESETS[cfg.presetId] ? cfg.presetId : 'rrb');
       const preset = EXAM_SCHEME_PRESETS[pid] || EXAM_SCHEME_PRESETS.rrb;
       const autoMins = Math.max(5, Math.round(totalQ * preset.minPerQ));
       return { ...preset, mins: cfg.mins > 0 ? cfg.mins : autoMins, customMins: cfg.mins > 0 };
@@ -5754,9 +5810,10 @@
         <div class="cmx-card">
           <h4>1. Source Scope &amp; Filters</h4>
           <div class="chips" id="cmxBoardChips">
-            <button type="button" class="chip ${cfg.board==='both'?'active':''}" data-cb="both">🌐 Both (RRB + SSC)</button>
+            <button type="button" class="chip ${cfg.board==='both'?'active':''}" data-cb="both">🌐 All Boards</button>
             <button type="button" class="chip ${cfg.board==='rrb'?'active':''}" data-cb="rrb">🚂 Railway (RRB)</button>
             <button type="button" class="chip ${cfg.board==='ssc'?'active':''}" data-cb="ssc">🏛️ SSC Only</button>
+            <button type="button" class="chip ${cfg.board==='sscai'?'active':''}" data-cb="sscai">🤖 SSC AI Quiz</button>
           </div>
           <div class="cmx-opt-grid" style="margin-top:8px">
             <div class="cmx-opt-box">
