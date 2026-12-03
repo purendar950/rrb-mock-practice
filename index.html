@@ -1868,7 +1868,7 @@
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v12';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v13';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -4079,31 +4079,14 @@
     const qCnt = Object.keys(bank.qbank).length;
     const tCnt = (bank.quizzes || []).length;
     const cCnt = new Set((bank.quizzes || []).map(q => q.c)).size;
-    BOARDS.sscai.sub = `Live from purendar950.github.io/SSC-ai-quiz/ · ${qCnt.toLocaleString()} Qs (${tCnt} Topics)`;
-    BOARDS.sscai.chDesc = `${qCnt.toLocaleString()} Qs · ${cCnt} Chapters (${tCnt} Topics) · Live till 2024`;
+    BOARDS.sscai.sub = `EDIQUITY & TCS CBT Engines · ${qCnt.toLocaleString()} Unique GK & Science Qs (${tCnt} Topics)`;
+    BOARDS.sscai.chDesc = `${qCnt.toLocaleString()} Qs · ${cCnt} Chapters (${tCnt} Topics)`;
     BOARDS.sscai.mgHeading = `All Topics (${tCnt} Sets)`;
     BOARDS.sscai.mgDesc = `All ${tCnt} topics till 2024 grouped cleanly (${qCnt.toLocaleString()} Qs)`;
     BOARDS.sscai.searchHeading = `${qCnt.toLocaleString()} Unique PYQs till 2024`;
     mergedTopicsCache.sscai = null;
     mergedTopicsCache.both = null;
     for (const k of Object.keys(globalCorpusCache)) delete globalCorpusCache[k];
-  }
-  function sscAiLiveBannerHtml(btnId) {
-    const lbl = sscAiLiveStatus === 'live' ? '🌐 <b>Live synced</b> from' : (sscAiLiveStatus === 'cached' ? '⚡ <b>Cached</b> from' : '📦 <b>Offline backup</b> of');
-    return `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;padding:8px 12px;border-radius:10px;background:var(--accent-soft);font-size:12px">
-      <span>${lbl} <a href="https://purendar950.github.io/SSC-ai-quiz/" target="_blank" rel="noopener" style="color:var(--accent-dark);font-weight:700">purendar950.github.io/SSC-ai-quiz/</a></span>
-      <button type="button" class="ai-sm-btn" id="${btnId}" style="margin-left:auto">↻ Sync Live</button>
-    </div>`;
-  }
-  function bindSscAiSyncBtn(btnId, rerenderFn) {
-    const btn = document.getElementById(btnId);
-    if (!btn) return;
-    btn.onclick = async () => {
-      btn.disabled = true;
-      btn.textContent = '⏳ Syncing…';
-      await ensureSscAiLive(true);
-      rerenderFn();
-    };
   }
   function openSscAiIdb() {
     if (typeof indexedDB === 'undefined') return Promise.resolve(null);
@@ -4950,17 +4933,13 @@
         ? `<div class="chips" id="chFolderChips">${bCfg.chFolders.map(f => `<button class="chip ${folderFilter===f.id?'active':''}" data-f="${esc(f.id)}">${esc(f.label)}</button>`).join('')}</div>`
         : '');
 
-    const liveBannerHtml = board === 'sscai' ? sscAiLiveBannerHtml('sscAiSyncBtn') : '';
-
     body.innerHTML = `
-      ${liveBannerHtml}
       <div class="chips" id="chSubjChips">${subjBtns}</div>
       ${yrBtns}
       ${folderBar}
       <input class="search" id="chSearch" placeholder="Search chapters (${esc(bCfg.chSearchPh)})" value="${esc(activeChQ)}">
       <div class="list" id="chList"></div>
     `;
-    bindSscAiSyncBtn('sscAiSyncBtn', renderChapterwiseHome);
     document.querySelectorAll('#chSubjChips .chip').forEach(b => b.onclick = async () => {
       subjFilter = b.dataset.s; activeChSubj = subjFilter;
       document.querySelectorAll('#chSubjChips .chip').forEach(x => x.classList.toggle('active', x.dataset.s === subjFilter));
@@ -5303,17 +5282,13 @@
          (visibleMgBanks.length > 1 ? `<button class="chip ${subjFilter===''?'active':''}" data-s="">All (GK + ${esc(bCfg.secSbLabel)})</button>` : ''));
     const searchPh = isBoth ? `Search shared topics (${activeShortNames} — Indus Valley, Optics, Percentage, Syllogism…)` : `Search ${bCfg.mgHeading} (${bCfg.mgSearchPh})`;
 
-    const liveMgBannerHtml = mgScope === 'sscai' ? sscAiLiveBannerHtml('sscAiMgSyncBtn') : '';
-
     body.innerHTML = `
-      ${liveMgBannerHtml}
       ${overlapBarHtml}
       <div class="chips" id="mgSubjChips">${mgSubjBtns}</div>
       <div class="chips" id="mgChapChips"></div>
       <input class="search" id="mgSearch" placeholder="${esc(searchPh)}" value="${esc(activeMergedQ)}">
       <div class="list" id="mgList"></div>
     `;
-    bindSscAiSyncBtn('sscAiMgSyncBtn', renderMergedHome);
     if (document.getElementById('mgOverlapChips')) {
       document.querySelectorAll('#mgOverlapChips .chip').forEach(b => b.onclick = () => {
         overlapOnly = b.dataset.ov === '1';
