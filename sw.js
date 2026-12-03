@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mmh-rrb-cache-v10';
+const CACHE_NAME = 'mmh-rrb-cache-v11';
 const RUNTIME_ASSET_CACHE = 'mmh-runtime-assets-v1';
 const CORE_SHELL = [
   './',
@@ -69,7 +69,7 @@ self.addEventListener('fetch', event => {
     event.respondWith(
       caches.open(CACHE_NAME).then(async cache => {
         try {
-          const resp = await fetch(req);
+          const resp = await fetch(req, { cache: 'no-cache' });
           if (resp && resp.ok && resp.status === 200) {
             cache.put(url.origin + url.pathname, resp.clone()).catch(() => {});
           }
@@ -116,7 +116,7 @@ self.addEventListener('fetch', event => {
     event.respondWith(
       caches.open(CACHE_NAME).then(async cache => {
         try {
-          const resp = await fetch(req);
+          const resp = await fetch(req, { cache: 'no-cache' });
           if (resp && resp.ok && resp.status === 200) {
             cache.put(req, resp.clone()).catch(() => {});
           }

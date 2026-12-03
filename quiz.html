@@ -1868,7 +1868,7 @@
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v7';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v11';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -3825,8 +3825,387 @@
     return Promise.all(jobs);
   };
   const ensureExamMath = (b = activeBoard, optional = false) => ensureExamExtra(b, 'Math', optional);
+  const SSC_AI_QUIZ_LIVE_URL = 'https://purendar950.github.io/SSC-ai-quiz/index.html';
+  const SSC_AI_TOPIC_MAP = {
+    'CHEMISTRY::Matter': ['Chemistry', 'Matter'],
+    'CHEMISTRY::Atom': ['Chemistry', 'Atom and Its Structure'],
+    'CHEMISTRY::Metal': ['Chemistry', 'Metals and Non-Metals'],
+    'CHEMISTRY::AcidANDbase': ['Chemistry', 'Acid, Base and Salt'],
+    'CHEMISTRY::Electrochemistry': ['Chemistry', 'Chemical Reactions'],
+    'CHEMISTRY::Equilibrium': ['Chemistry', 'Chemical Reactions'],
+    'CHEMISTRY::Metallurgy': ['Chemistry', 'Metals and Non-Metals'],
+    'CHEMISTRY::CoordinationCompounds': ['Chemistry', 'Miscellaneous'],
+    'CHEMISTRY::Carbon': ['Chemistry', 'Carbon and Its Compounds'],
+    'CHEMISTRY::OrganicChemistry': ['Chemistry', 'Carbon and Its Compounds'],
+    'CHEMISTRY::PeriodicTable': ['Chemistry', 'Periodic Table'],
+    'CHEMISTRY::GasLAW': ['Chemistry', 'States of Matter'],
+    'CHEMISTRY::ChemicalBonding': ['Chemistry', 'Atom and Its Structure'],
+    'CHEMISTRY::ChemicalReactions': ['Chemistry', 'Chemical Reactions'],
+    'CHEMISTRY::ChemicalProperties': ['Chemistry', 'Miscellaneous'],
+    'CHEMISTRY::Solution': ['Chemistry', 'Mixtures, Solutions and Colloids'],
+    'CHEMISTRY::Everydaylife': ['Chemistry', 'Chemistry in Everyday Life'],
+    'CHEMISTRY::BiomoleculesPolymers': ['Chemistry', 'Carbon and Its Compounds'],
+    'CHEMISTRY::Discovery': ['Chemistry', 'Discoveries and Laws'],
+    'CHEMISTRY::CommanName': ['Chemistry', 'Chemical Formulas & Common Names'],
+    'CHEMISTRY::Miscellaneous': ['Chemistry', 'Miscellaneous'],
+    'BIOLOGY::ScientificName': ['Biology', 'Scientific Names'],
+    'BIOLOGY::NutritionInAnimals': ['Biology', 'Nutrients'],
+    'BIOLOGY::Nutritioninplants': ['Biology', 'Nutrients'],
+    'BIOLOGY::PlantPhysiology': ['Biology', 'Plant Physiology'],
+    'BIOLOGY::DISEASE': ['Biology', 'Diseases'],
+    'BIOLOGY::ReproductioninAnimals': ['Biology', 'Reproduction'],
+    'BIOLOGY::ReproductioninPlants': ['Biology', 'Reproduction'],
+    'BIOLOGY::CELL': ['Biology', 'Cell'],
+    'BIOLOGY::SensoryOrgans': ['Biology', 'Nervous System'],
+    'BIOLOGY::CirculatorySystem': ['Biology', 'Circulatory System and Excretory System'],
+    'BIOLOGY::ExcretorySystem': ['Biology', 'Circulatory System and Excretory System'],
+    'BIOLOGY::EndocrineExocrine': ['Biology', 'Hormones and Plant Movement'],
+    'BIOLOGY::EnzymesHormones': ['Biology', 'Hormones and Plant Movement'],
+    'BIOLOGY::Respiratory': ['Biology', 'Digestion and Respiration'],
+    'BIOLOGY::Digestivesystem': ['Biology', 'Digestion and Respiration'],
+    'BIOLOGY::Nervoussystem': ['Biology', 'Nervous System'],
+    'BIOLOGY::SKELETION': ['Biology', 'Skeletal and Muscular System'],
+    'BIOLOGY::PLANTKINGDOM': ['Biology', 'Plant and Animal Kingdom'],
+    'BIOLOGY::AnimalKingdom': ['Biology', 'Plant and Animal Kingdom'],
+    'BIOLOGY::MicroOrganism': ['Biology', 'Microorganisms'],
+    'BIOLOGY::Genetics': ['Biology', 'Heredity and Evolution'],
+    'BIOLOGY::DISCOVERY': ['Biology', 'Discoveries in Biology'],
+    'BIOLOGY::STUDY': ['Biology', 'Branches & Studies in Biology'],
+    'BIOLOGY::Miscellaneous': ['Biology', 'Miscellaneous'],
+    'GEOGRAPHY::Solarsystem': ['Geography', 'Solar System'],
+    'GEOGRAPHY::Longitudes': ['Geography', "Earth's Interior and Plate Tectonics & Latitude and Longitude"],
+    'GEOGRAPHY::Continent': ['Geography', 'Rocks, Continents, and Oceans'],
+    'GEOGRAPHY::Neighbour': ['Geography', 'India and Its Location'],
+    'GEOGRAPHY::Indianriver': ['Geography', 'Indian Rivers & Dams'],
+    'GEOGRAPHY::Worldriver': ['Geography', 'World Map'],
+    'GEOGRAPHY::Mineral': ['Geography', 'Minerals'],
+    'GEOGRAPHY::Agriculture': ['Geography', 'Agriculture'],
+    'GEOGRAPHY::Soil': ['Geography', 'Soil'],
+    'GEOGRAPHY::Vegetation': ['Geography', 'Forest and Grassland'],
+    'GEOGRAPHY::Atmosphere': ['Geography', 'Atmosphere'],
+    'GEOGRAPHY::ROCK': ['Geography', 'Rocks, Continents, and Oceans'],
+    'GEOGRAPHY::Mountain': ['Geography', 'Himalayas'],
+    'GEOGRAPHY::Volcano': ['Geography', 'Landforms'],
+    'GEOGRAPHY::WorldGEO': ['Geography', 'World Map'],
+    'GEOGRAPHY::MISC': ['Geography', 'Miscellaneous'],
+    'GEOGRAPHY::Census': ['Static GK', 'Census'],
+    'POLITY::Constitution': ['Polity', 'Making of Constitution'],
+    'POLITY::source': ['Polity', 'Sources of the Indian Constitution'],
+    'POLITY::Article_Schedule': ['Polity', 'Articles and Schedules'],
+    'POLITY::Amendments': ['Polity', 'Emergency & Constitutional Amendment'],
+    'POLITY::Rights_Duties': ['Polity', 'Fundamental Rights'],
+    'POLITY::Committee_Reports': ['Polity', 'Committees and Reports'],
+    'POLITY::Parliament': ['Polity', 'Parliament'],
+    'POLITY::President_VC_PM': ['Polity', 'President and Vice President of India'],
+    'POLITY::Governor_State_Legislature': ['Polity', 'State Legislature'],
+    'POLITY::court': ['Polity', 'Supreme Court and High Court'],
+    'POLITY::Panchayat': ['Polity', 'Local Government'],
+    'POLITY::Miscellaneous': ['Polity', 'Miscellaneous'],
+    'Statics::Dance': ['Static GK', 'Classical Dance'],
+    'Statics::FESTIVAL': ['Static GK', 'Folk Dances and Festivals'],
+    'Statics::MUSICAL_INSTRUMENT': ['Static GK', 'Music and Musical Instruments'],
+    'Statics::SONG': ['Static GK', 'Music and Musical Instruments'],
+    'Statics::ART_PERSONALITY': ['Static GK', 'Music and Musical Instruments'],
+    'Statics::Art_Awards': ['Static GK', 'Awards and Honours'],
+    'Statics::Painting_Dress_Tribes': ['Static GK', 'Art, Culture & Tribes'],
+    'Statics::SCHEME': ['Static GK', 'Government Schemes'],
+    'Statics::Religious_Places': ['Static GK', 'Religious Places and Temples'],
+    'Statics::Organisation': ['Static GK', 'International Organisations'],
+    'HISTORY::INDUS_VALLEY': ['Ancient History', 'Indus Valley Civilization'],
+    'HISTORY::VEDIC_AGE': ['Ancient History', 'Vedic Age'],
+    'HISTORY::JANISM': ['Ancient History', 'Jainism and Buddhism'],
+    'HISTORY::BUDDISM': ['Ancient History', 'Jainism and Buddhism'],
+    'HISTORY::Mahajanapadas': ['Ancient History', 'Mahajanapadas'],
+    'HISTORY::Mauryan_Dynasty': ['Ancient History', 'Maurya Dynasty'],
+    'HISTORY::Gupta_Dynasty': ['Ancient History', 'Gupta Dynasty'],
+    'HISTORY::Vardhana_Dynasty': ['Ancient History', 'Post-Gupta Dynasties'],
+    'HISTORY::Chola': ['Ancient History', 'Tripartite Struggle and Cholas'],
+    'HISTORY::Foreign_Invasions': ['Medieval History', 'Delhi Sultanate'],
+    'HISTORY::Delhi_Sultanate': ['Medieval History', 'Delhi Sultanate'],
+    'HISTORY::Slave_Dynasty': ['Medieval History', 'Delhi Sultanate'],
+    'HISTORY::Khilji_Dynasty': ['Medieval History', 'Delhi Sultanate'],
+    'HISTORY::Tughlaq_Dynasty': ['Medieval History', 'Delhi Sultanate'],
+    'HISTORY::Sayyid_Dynasty': ['Medieval History', 'Delhi Sultanate'],
+    'Mughal::Mughal_Period': ['Medieval History', 'The Mughal Empire'],
+    'Mughal::Babur': ['Medieval History', 'The Mughal Empire'],
+    'Mughal::Humayun_and_Sher_Shah_Suri': ['Medieval History', 'The Mughal Empire'],
+    'Mughal::Akbar': ['Medieval History', 'The Mughal Empire'],
+    'Modern_history::1857': ['Modern History', 'Revolt of 1857'],
+    'Modern_history::Governors': ['Modern History', 'Governor-General and Viceroy'],
+    'Modern_history::British_acts_Policies': ['Modern History', 'British Rule and Its Impact'],
+    'Modern_history::Partition_Bengal': ['Modern History', 'Bengal Partition'],
+    'Modern_history::Gandhi': ['Modern History', 'Gandhian Era'],
+    'Modern_history::Expansion': ['Modern History', 'British Rule and Its Impact'],
+    'Modern_history::The_Revolutionaries': ['Modern History', 'The Revolutionaries'],
+    'Modern_history::Struggle_for_Independence': ['Modern History', 'Struggle for Independence'],
+    'Modern_history::Socio_Religious_Reforms': ['Modern History', 'Socio Religious Reforms'],
+    'Modern_history::Congress_Sessions': ['Modern History', 'Indian National Congress'],
+    'Modern_history::Muslim_league': ['Modern History', 'Muslim League'],
+    'Modern_history::Miscellaneous': ['Modern History', 'Miscellaneous'],
+    'Economics::Basic_Economy': ['Economics', 'Basics of Economy'],
+    'Economics::Demand_and_Supply': ['Economics', 'Microeconomics'],
+    'Economics::cost_production': ['Economics', 'Microeconomics'],
+    'Economics::GDP': ['Economics', 'National Income'],
+    'Economics::banking': ['Economics', 'Banking'],
+    'Economics::Scheme': ['Economics', 'Government Schemes'],
+    'Economics::Five_year': ['Economics', 'Five Year Plan and Industrial Policy Resolution'],
+    'Economics::Central_planning': ['Economics', '1991 Reforms And Industrial policy'],
+    'Economics::Foreign_trade': ['Economics', 'Poverty and Balance of Payment'],
+    'Economics::fisical_policy': ['Economics', 'Budget and Taxation'],
+    'Economics::Miscellaneous': ['Economics', 'Miscellaneous'],
+  };
+  const SSC_AI_SEC_FALLBACK = {
+    CHEMISTRY: 'Chemistry', BIOLOGY: 'Biology', GEOGRAPHY: 'Geography', POLITY: 'Polity',
+    STATICS: 'Static GK', HISTORY: 'Ancient History', MUGHAL: 'Medieval History',
+    MODERN_HISTORY: 'Modern History', ECONOMICS: 'Economics', PHYSICS: 'Physics', ENVIRONMENT: 'Environment',
+  };
+  const SSC_AI_KEY_FIX = { 'b原子': 'b', three: 'a', 'c =': 'c' };
+  let sscAiLiveStatus = 'idle';
+  let sscAiLiveFetchedAt = 0;
+  let sscAiLivePromise = null;
+
+  function fnv64Hex(s) {
+    const bytes = new TextEncoder().encode(String(s || ''));
+    let h1 = 0x811c9dc5 >>> 0;
+    let h2 = (0x811c9dc5 ^ 0x9e3779b9) >>> 0;
+    for (let i = 0; i < bytes.length; i++) {
+      const b = bytes[i];
+      h1 = Math.imul((h1 ^ b) >>> 0, 0x01000193) >>> 0;
+      h2 = Math.imul((h2 + b) >>> 0, 0x85ebca6b) >>> 0;
+    }
+    return (h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0')).slice(0, 12);
+  }
+  function normSscAiStem(s) {
+    return String(s || '').replace(/\[[^\]]+\]/g, '').replace(/<[^>]+>/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  }
+  function titleCaseClean(s) {
+    return String(s || '').replace(/_/g, ' ').trim().replace(/\b\w/g, ch => ch.toUpperCase());
+  }
+  function mapSscAiTopic(sec, sub) {
+    const hit = SSC_AI_TOPIC_MAP[`${sec}::${sub}`];
+    if (hit) return hit;
+    return [SSC_AI_SEC_FALLBACK[String(sec || '').toUpperCase()] || titleCaseClean(sec), titleCaseClean(sub)];
+  }
+  function extractQuizDataFromHtml(html) {
+    const m = html.match(/\bconst\s+quizData\s*=\s*\{/);
+    if (!m) throw new Error('quizData block not found');
+    const start = m.index + m[0].length - 1;
+    let depth = 0, inStr = false, qCh = '', isEsc = false, end = -1;
+    for (let i = start; i < html.length; i++) {
+      const ch = html[i];
+      if (inStr) {
+        if (isEsc) { isEsc = false; continue; }
+        if (ch === '\\') { isEsc = true; continue; }
+        if (ch === qCh) inStr = false;
+        continue;
+      }
+      if (ch === '"' || ch === "'" || ch === '`') { inStr = true; qCh = ch; continue; }
+      if (ch === '/' && html[i + 1] === '/') { const nl = html.indexOf('\n', i); i = nl < 0 ? html.length : nl; continue; }
+      if (ch === '/' && html[i + 1] === '*') { const ce = html.indexOf('*/', i + 2); i = ce < 0 ? html.length : ce + 1; continue; }
+      if (ch === '{') depth++;
+      else if (ch === '}') { depth--; if (depth === 0) { end = i + 1; break; } }
+    }
+    if (end < 0) throw new Error('Unclosed quizData block');
+    return (new Function('return (' + html.slice(start, end) + ')'))();
+  }
+  function collectLoadedBaseStems() {
+    const out = new Set();
+    for (const gk of ['MMH_SSC_CHAPTER_GK', 'MMH_CHAPTER_GK', 'MMH_CHAPTER_SCI']) {
+      const b = window[gk];
+      if (b && b.qbank) for (const q of Object.values(b.qbank)) out.add(normSscAiStem(q.q));
+    }
+    for (const ek of ['MMH_EXAMWISE', 'MMH_SSC_EXAMWISE']) {
+      const arr = window[ek];
+      if (Array.isArray(arr)) for (const m of arr) for (const q of (m.qs || [])) out.add(normSscAiStem(q.q));
+    }
+    return out;
+  }
+  function parseSscAiQuizData(qd) {
+    const seen = collectLoadedBaseStems();
+    const grouped = new Map();
+    for (const [sec, subs] of Object.entries(qd || {})) {
+      if (sec === 'pre' || sec === 'prge' || !subs || typeof subs !== 'object') continue;
+      for (const [sub, arr] of Object.entries(subs)) {
+        if ((sec === 'Statics' && sub === 'GENERAL_KNOWLEDGE') || !Array.isArray(arr)) continue;
+        const [chap, subtopic] = mapSscAiTopic(sec, sub);
+        const gk = `${chap}::${subtopic}`;
+        if (!grouped.has(gk)) grouped.set(gk, { chap, subtopic, items: [] });
+        const bucket = grouped.get(gk).items;
+        for (const q of arr) {
+          if (!q || typeof q !== 'object') continue;
+          const qTxt = String(q.question || '').trim();
+          if (!qTxt) continue;
+          const cleanOpts = {};
+          for (const [k, v] of Object.entries(q.options || {})) {
+            const ck = (SSC_AI_KEY_FIX[k] || k).trim().toLowerCase();
+            const cv = String(v || '').trim();
+            if ((ck === 'a' || ck === 'b' || ck === 'c' || ck === 'd') && cv) cleanOpts[ck] = cv;
+          }
+          const ordered = ['a', 'b', 'c', 'd'].filter(k => cleanOpts[k]);
+          if (ordered.length < 2) continue;
+          const corrKey = String(q.correct || q['correct overal'] || '').trim().toLowerCase();
+          const ansIdx = ordered.indexOf(corrKey);
+          if (ansIdx < 0) continue;
+          const nst = normSscAiStem(qTxt);
+          if (!nst || seen.has(nst)) continue;
+          seen.add(nst);
+          bucket.push({ nst, q: { q: qTxt, o: ordered.map(k => cleanOpts[k]), a: ansIdx, tp: `${chap}: ${subtopic}`, sb: 'GK' } });
+        }
+      }
+    }
+    const quizzes = [];
+    const qbank = {};
+    const keys = Array.from(grouped.keys()).sort();
+    for (const gk of keys) {
+      const { chap, subtopic, items } = grouped.get(gk);
+      if (!items.length) continue;
+      const qzId = 'SSC-AI-' + fnv64Hex(`${chap}::${subtopic}`).slice(0, 10);
+      const qids = [];
+      for (const { nst, q } of items) {
+        const qid = 'SSCAI_' + fnv64Hex(nst);
+        qbank[qid] = q;
+        qids.push(qid);
+      }
+      const parts = [];
+      for (let i = 0; i < qids.length; i += 25) {
+        parts.push({ p: `PART-${Math.floor(i / 25) + 1}`, qids: qids.slice(i, i + 25) });
+      }
+      quizzes.push({ sb: 'GK', y: 'AI Bank', c: chap, st: subtopic, am: 0, id: qzId, t: `SSC AI Quiz · ${subtopic}`, ty: 'free', src: 'ssc-ai', parts });
+    }
+    return { quizzes, qbank };
+  }
+  function updateSscAiBoardMeta(bank) {
+    if (!bank || !bank.qbank) return;
+    const qCnt = Object.keys(bank.qbank).length;
+    const tCnt = (bank.quizzes || []).length;
+    const cCnt = new Set((bank.quizzes || []).map(q => q.c)).size;
+    BOARDS.sscai.sub = `Live from purendar950.github.io/SSC-ai-quiz/ · ${qCnt.toLocaleString()} Qs (${tCnt} Topics)`;
+    BOARDS.sscai.chDesc = `${qCnt.toLocaleString()} Qs · ${cCnt} Chapters (${tCnt} Topics) · Live from SSC-ai-quiz`;
+    BOARDS.sscai.mgHeading = `All Topics (${tCnt} Sets)`;
+    BOARDS.sscai.mgDesc = `All ${tCnt} AI Quiz topics grouped cleanly (${qCnt.toLocaleString()} Qs)`;
+    BOARDS.sscai.searchHeading = `${qCnt.toLocaleString()} Unique SSC AI Quiz Qs`;
+    mergedTopicsCache.sscai = null;
+    mergedTopicsCache.both = null;
+    for (const k of Object.keys(globalCorpusCache)) delete globalCorpusCache[k];
+  }
+  function sscAiLiveBannerHtml(btnId) {
+    const lbl = sscAiLiveStatus === 'live' ? '🌐 <b>Live synced</b> from' : (sscAiLiveStatus === 'cached' ? '⚡ <b>Cached</b> from' : '📦 <b>Offline backup</b> of');
+    return `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;padding:8px 12px;border-radius:10px;background:var(--accent-soft);font-size:12px">
+      <span>${lbl} <a href="https://purendar950.github.io/SSC-ai-quiz/" target="_blank" rel="noopener" style="color:var(--accent-dark);font-weight:700">purendar950.github.io/SSC-ai-quiz/</a></span>
+      <button type="button" class="ai-sm-btn" id="${btnId}" style="margin-left:auto">↻ Sync Live</button>
+    </div>`;
+  }
+  function bindSscAiSyncBtn(btnId, rerenderFn) {
+    const btn = document.getElementById(btnId);
+    if (!btn) return;
+    btn.onclick = async () => {
+      btn.disabled = true;
+      btn.textContent = '⏳ Syncing…';
+      await ensureSscAiLive(true);
+      rerenderFn();
+    };
+  }
+  function openSscAiIdb() {
+    if (typeof indexedDB === 'undefined') return Promise.resolve(null);
+    return new Promise(res => {
+      try {
+        const req = indexedDB.open('mmh_sscai_db_v1', 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains('cache')) db.createObjectStore('cache');
+        };
+        req.onsuccess = () => res(req.result);
+        req.onerror = () => res(null);
+      } catch (_) { res(null); }
+    });
+  }
+  async function readSscAiIdb() {
+    const db = await openSscAiIdb();
+    if (!db) return null;
+    return new Promise(res => {
+      try {
+        const tx = db.transaction('cache', 'readonly');
+        const req = tx.objectStore('cache').get('live');
+        req.onsuccess = () => res(req.result || null);
+        req.onerror = () => res(null);
+      } catch (_) { res(null); }
+    });
+  }
+  async function writeSscAiIdb(val) {
+    const db = await openSscAiIdb();
+    if (!db) return;
+    return new Promise(res => {
+      try {
+        const tx = db.transaction('cache', 'readwrite');
+        tx.objectStore('cache').put(val, 'live');
+        tx.oncomplete = () => res();
+        tx.onerror = () => res();
+      } catch (_) { res(); }
+    });
+  }
+  async function ensureSscAiLive(forceRefresh = false) {
+    if (window.MMH_SSC_AI_QUIZ && !forceRefresh && (sscAiLiveStatus === 'live' || sscAiLiveStatus === 'cached')) return;
+    if (sscAiLivePromise && !forceRefresh) return sscAiLivePromise;
+    sscAiLivePromise = (async () => {
+      const cached = await readSscAiIdb();
+      const freshIdb = cached && cached.bank && (Date.now() - (cached.fetchedAt || 0) < 10 * 60 * 1000);
+      if (!forceRefresh && freshIdb) {
+        window.MMH_SSC_AI_QUIZ = cached.bank;
+        sscAiLiveStatus = 'live';
+        sscAiLiveFetchedAt = cached.fetchedAt || Date.now();
+        updateSscAiBoardMeta(cached.bank);
+        return;
+      }
+      if (typeof fetch === 'function' && /^https?:$/i.test(location.protocol)) {
+        try {
+          const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+          const tid = ctrl ? setTimeout(() => ctrl.abort(), 9000) : null;
+          const url = forceRefresh ? `${SSC_AI_QUIZ_LIVE_URL}?t=${Date.now()}` : SSC_AI_QUIZ_LIVE_URL;
+          const res = await fetch(url, { cache: forceRefresh ? 'no-store' : 'no-cache', signal: ctrl ? ctrl.signal : undefined });
+          if (tid) clearTimeout(tid);
+          if (res && res.ok) {
+            const etag = res.headers.get('etag') || res.headers.get('last-modified') || '';
+            if (!forceRefresh && cached && cached.bank && etag && cached.etag === etag) {
+              const now = Date.now();
+              window.MMH_SSC_AI_QUIZ = cached.bank;
+              sscAiLiveStatus = 'live';
+              sscAiLiveFetchedAt = now;
+              updateSscAiBoardMeta(cached.bank);
+              writeSscAiIdb({ ...cached, fetchedAt: now }).catch(() => {});
+              return;
+            }
+            const html = await res.text();
+            const qd = extractQuizDataFromHtml(html);
+            const bank = parseSscAiQuizData(qd);
+            if (bank && bank.quizzes && bank.quizzes.length) {
+              const now = Date.now();
+              window.MMH_SSC_AI_QUIZ = bank;
+              sscAiLiveStatus = 'live';
+              sscAiLiveFetchedAt = now;
+              updateSscAiBoardMeta(bank);
+              writeSscAiIdb({ etag, fetchedAt: now, bank }).catch(() => {});
+              return;
+            }
+          }
+        } catch (_) {}
+      }
+      if (cached && cached.bank) {
+        window.MMH_SSC_AI_QUIZ = cached.bank;
+        sscAiLiveStatus = 'cached';
+        sscAiLiveFetchedAt = cached.fetchedAt || 0;
+        updateSscAiBoardMeta(cached.bank);
+        return;
+      }
+      await loadScript('data-ssc-ai-quiz.js', () => !!window.MMH_SSC_AI_QUIZ);
+      sscAiLiveStatus = 'fallback';
+      if (window.MMH_SSC_AI_QUIZ) updateSscAiBoardMeta(window.MMH_SSC_AI_QUIZ);
+    })().finally(() => { sscAiLivePromise = null; });
+    return sscAiLivePromise;
+  }
+
   const ensureChapters = (b = activeBoard, subjsArg = false) => {
     if (b === 'both') return Promise.all(getSingleBoardIds().map(id => ensureChapters(id, subjsArg)));
+    if (b === 'sscai') return ensureSscAiLive(false);
     const c = boardCfg(b);
     if (!c.chBanks || !c.chBanks.length) return Promise.resolve();
     const want = normalizeWantSubjs(subjsArg);
@@ -4571,13 +4950,17 @@
         ? `<div class="chips" id="chFolderChips">${bCfg.chFolders.map(f => `<button class="chip ${folderFilter===f.id?'active':''}" data-f="${esc(f.id)}">${esc(f.label)}</button>`).join('')}</div>`
         : '');
 
+    const liveBannerHtml = board === 'sscai' ? sscAiLiveBannerHtml('sscAiSyncBtn') : '';
+
     body.innerHTML = `
+      ${liveBannerHtml}
       <div class="chips" id="chSubjChips">${subjBtns}</div>
       ${yrBtns}
       ${folderBar}
       <input class="search" id="chSearch" placeholder="Search chapters (${esc(bCfg.chSearchPh)})" value="${esc(activeChQ)}">
       <div class="list" id="chList"></div>
     `;
+    bindSscAiSyncBtn('sscAiSyncBtn', renderChapterwiseHome);
     document.querySelectorAll('#chSubjChips .chip').forEach(b => b.onclick = async () => {
       subjFilter = b.dataset.s; activeChSubj = subjFilter;
       document.querySelectorAll('#chSubjChips .chip').forEach(x => x.classList.toggle('active', x.dataset.s === subjFilter));
@@ -4920,13 +5303,17 @@
          (visibleMgBanks.length > 1 ? `<button class="chip ${subjFilter===''?'active':''}" data-s="">All (GK + ${esc(bCfg.secSbLabel)})</button>` : ''));
     const searchPh = isBoth ? `Search shared topics (${activeShortNames} — Indus Valley, Optics, Percentage, Syllogism…)` : `Search ${bCfg.mgHeading} (${bCfg.mgSearchPh})`;
 
+    const liveMgBannerHtml = mgScope === 'sscai' ? sscAiLiveBannerHtml('sscAiMgSyncBtn') : '';
+
     body.innerHTML = `
+      ${liveMgBannerHtml}
       ${overlapBarHtml}
       <div class="chips" id="mgSubjChips">${mgSubjBtns}</div>
       <div class="chips" id="mgChapChips"></div>
       <input class="search" id="mgSearch" placeholder="${esc(searchPh)}" value="${esc(activeMergedQ)}">
       <div class="list" id="mgList"></div>
     `;
+    bindSscAiSyncBtn('sscAiMgSyncBtn', renderMergedHome);
     if (document.getElementById('mgOverlapChips')) {
       document.querySelectorAll('#mgOverlapChips .chip').forEach(b => b.onclick = () => {
         overlapOnly = b.dataset.ov === '1';
@@ -5089,7 +5476,7 @@
       <div class="chips" id="gsBoard">
         <button class="chip ${boardScope==='rrb'?'active':''}" data-b="rrb">🚂 Railway (12,603 Qs)</button>
         <button class="chip ${boardScope==='ssc'?'active':''}" data-b="ssc">🏛️ SSC (13,684 Qs)</button>
-        <button class="chip ${boardScope==='sscai'?'active':''}" data-b="sscai">🤖 SSC AI Quiz (16,915 Qs)</button>
+        <button class="chip ${boardScope==='sscai'?'active':''}" data-b="sscai">🤖 SSC AI Quiz (${(window.MMH_SSC_AI_QUIZ && window.MMH_SSC_AI_QUIZ.qbank ? Object.keys(window.MMH_SSC_AI_QUIZ.qbank).length : SSC_AI_QUIZ_Q_COUNT).toLocaleString()} Qs)</button>
         <button class="chip ${boardScope==='both'?'active':''}" data-b="both">🌐 All Boards</button>
       </div>
       <div class="chips" id="gsSubj">

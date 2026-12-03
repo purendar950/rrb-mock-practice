@@ -1403,6 +1403,12 @@ def run_sync(repo_dir: str, email: str, password: str, seed_snapshot: bool = Fal
         print(f"Updating {fname}...", flush=True)
         write_js_bundle(bundle_paths[fname], gname, obj)
 
+    try:
+        from sync_ssc_ai_quiz import sync_ssc_ai_quiz
+        sync_ssc_ai_quiz(repo_dir)
+    except Exception as exc:
+        print(f"WARN SSC-ai-quiz sync failed: {exc}", flush=True)
+
     # Refresh flags after writing bundles
     live_snap["mathEnabled"] = True
     live_snap["allSubjectsEnabled"] = True
