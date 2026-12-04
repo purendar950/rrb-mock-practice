@@ -9,4 +9,4 @@ Topic-wise maths quizzes generated from Mock Matrix Hub chapter-wise PYQs.
 Open `index.html` to start. These are standalone files; no build step required.
 
 ## Engine integration
-`index.html` and `quiz.html` now include a **Maths Priority Sets** mode. It loads `data-maths-priority.js` and launches each set through the existing EDIQUITY / TCS test engines via `promptStartTest()`.
+`index.html` and `quiz.html` now include three home cards: **Railway Maths**, **SSC Maths** and **Combined Maths**. Each loads `data-maths-priority.js` and launches its All / Unique / Collapsed sets through the existing EDIQUITY / TCS engines via `promptStartTest()`.
