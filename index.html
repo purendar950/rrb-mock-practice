@@ -5559,6 +5559,54 @@ body.sp-ui .rev-card{background:#fff!important;border:1px solid #e6e9f0!importan
     });
   }
 
+  /* ── Reasoning Priority Sets: same 3 modes, same EDIQUITY / TCS engines ── */
+  function openReasoningPriority(scope) {
+    loadScript('data-reasoning-priority.js', () => !!window.MMH_REASONING_PRIORITY).then(() => {
+      const D = window.MMH_REASONING_PRIORITY, QB = D.qbank || {};
+      scope = scope || (activeBoard === 'ssc' ? 'ssc' : 'railway');
+      const board = scope === 'combined' ? 'all' : scope;
+      let rows;
+      if (scope === 'combined') {
+        const toObjs = list => (list || []).map(t => ({ name: t.name, all: (t.all || []).map(id => QB[id]).filter(Boolean) }));
+        const A = toObjs(D.railway && D.railway.topics), B = toObjs(D.ssc && D.ssc.topics);
+        rows = mpMergeTopics(A, B).map(t => ({
+          name: t.name, n: t.n, u: t.u, x: t.x, ra: t.ra, sc: t.sc, mode: 'all',
+          all: t.all.map(q => q.qid), unique: t.unique.map(q => q.qid), collapsed: t.collapsed.map(q => q.qid)
+        }));
+        rows.push(Object.assign({}, D.combined, { mode: 'all' }));
+      } else {
+        rows = ((D[board] && D[board].topics) || []).map(t => Object.assign({}, t, { mode: board }));
+      }
+      currentBrowseRender = () => openReasoningPriority(scope);
+      browseShell(`
+        <div class="toprow"><button class="back" id="backBtn">← Back</button><div class="where">🧠 Reasoning Priority · ${esc(scope === 'combined' ? 'Combined (RRB + SSC)' : scope === 'ssc' ? 'SSC' : 'Railway / NTPC')}</div></div>
+        <div class="rev-card" style="margin-bottom:12px"><b>One question per concept + solution type</b><br>
+          <span class="mut">All = every instance · Unique = one per type · Collapsed = only repeated variants. Tap a set to open it in the EDIQUITY / TCS test engine.</span></div>
+        <div class="list" id="rpList"></div>
+      `);
+      document.getElementById('backBtn').onclick = () => goBackOr(() => { activeMode = 'home'; renderHome(); });
+      const list = document.getElementById('rpList');
+      list.innerHTML = rows.map((t, i) => {
+        const modes = [['all','📚 All ('+t.n+')'],['unique','✨ Unique ('+t.u+')'],['collapsed','🔁 Collapsed ('+t.x+')']];
+        return `<div class="row-card" style="display:block"><h3>${esc(t.name)}</h3>
+          ${(t.ra !== undefined || t.sc !== undefined) ? `<div class="mut" style="margin-top:4px">🏛️ SSC ${t.sc || 0} + 🚂 Railway ${t.ra || 0} = ${t.n} questions</div>` : ''}
+          <div class="row" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${modes.map(m =>
+            `<button class="btn-blue" data-i="${i}" data-m="${m[0]}" style="font-size:12px">${m[1]}</button>`).join('')}</div></div>`;
+      }).join('');
+      list.querySelectorAll('button[data-i]').forEach(btn => btn.onclick = () => {
+        const t = rows[Number(btn.dataset.i)], mode = btn.dataset.m;
+        const qs = (t[mode] || []).map(id => QB[id]).filter(Boolean);
+        if (!qs.length) return;
+        const title = t.name + ' · ' + mode;
+        const attKey = 'reasoningpriority:' + t.mode + ':' + t.name.replace(/\s+/g, '_') + ':' + mode;
+        promptStartTest(attKey, 'RP_' + mode, title, qs, () => openReasoningPriority(scope),
+          { kind: 'reasoningpriority', board: t.mode, topic: t.name, setMode: mode });
+      });
+    }).catch(e => {
+      browseShell('<div class="empty">Reasoning priority data could not load: '+esc(e.message||e)+'</div>');
+    });
+  }
+
   function renderHome(init) {
     if (init && typeof init === 'object') {
       if (init.board && BOARDS[init.board]) {
@@ -5692,6 +5740,9 @@ body.sp-ui .rev-card{background:#fff!important;border:1px solid #e6e9f0!importan
     document.getElementById('tabMerged').onclick = () => { activeMode = 'merged'; renderHome(); };
     document.getElementById('tabRevision').onclick = () => { activeMode = 'revision'; renderHome(); };
     document.getElementById('tabCustom').onclick = () => { activeMode = 'custom'; renderHome(); };
+    document.getElementById('tabReasoningRailway').onclick = () => { activeMode = 'reasoningpriority'; openReasoningPriority('railway'); };
+    document.getElementById('tabReasoningSsc').onclick = () => { activeMode = 'reasoningpriority'; openReasoningPriority('ssc'); };
+    document.getElementById('tabReasoningCombined').onclick = () => { activeMode = 'reasoningpriority'; openReasoningPriority('combined'); };
     document.getElementById('tabMathsRailway').onclick = () => { activeMode = 'mathspriority'; openMathsPriority('railway'); };
     document.getElementById('tabMathsSsc').onclick = () => { activeMode = 'mathspriority'; openMathsPriority('ssc'); };
     document.getElementById('tabMathsCombined').onclick = () => { activeMode = 'mathspriority'; openMathsPriority('combined'); };
