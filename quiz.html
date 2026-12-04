@@ -776,10 +776,18 @@ body.sp-ui .exam p{font-size:10.5px!important;color:#6b7280!important}
 body.sp-ui .row-card{background:#fff!important;border:1px solid #e6e9f0!important;border-radius:13px!important;box-shadow:0 3px 12px rgba(15,23,42,.03)!important}
 body.sp-ui .row-card:hover{border-color:#c7d2fe!important}
 body.sp-ui .rev-card{background:#fff!important;border:1px solid #e6e9f0!important;border-radius:14px!important}
-@media(max-width:1100px){body.sp-ui:before,.sp-side{display:none}body.sp-ui .wrap{margin-left:0}.sp-hero{grid-template-columns:1fr}body.sp-ui .mode-tabs{grid-template-columns:repeat(2,1fr)!important}body.sp-ui .sp-kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:1100px){body.sp-ui:before{display:none}body.sp-ui .wrap{margin-left:0}.sp-hero{grid-template-columns:1fr}body.sp-ui .mode-tabs{grid-template-columns:repeat(2,1fr)!important}body.sp-ui .sp-kpis{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:640px){body.sp-ui .wrap{padding:14px}body.sp-ui .mode-tabs{grid-template-columns:1fr!important}body.sp-ui .sp-kpis{grid-template-columns:1fr 1fr}}
 body.sp-ui.sp-focused-view .sp-hero,body.sp-ui.sp-focused-view .sp-kpis,body.sp-ui.sp-focused-view .board-bar,body.sp-ui.sp-focused-view .gsearch-bar,body.sp-ui.sp-focused-view .mode-tabs{display:none!important}
 body.sp-ui.sp-focused-view #modeBody{margin-top:18px}
+body.sp-ui .where,body.sp-ui .row-card h3,body.sp-ui .rev-card,body.sp-ui .toprow .back{color:#111827!important}
+body.sp-ui .row-card .mut,body.sp-ui .rev-card .mut{color:#5b6474!important}
+body.sp-ui .row-card h3,body.sp-ui .where,body.sp-ui .rev-card b{color:#111827!important;opacity:1!important}
+body.sp-ui .row-card .mut,body.sp-ui .rev-card .mut{color:#4b5563!important;opacity:1!important}
+body.sp-ui .toprow .back{background:#fff!important;border:1px solid #d7dce5!important}
+body.sp-ui .browse-hdr h1 span:first-child{color:#111827!important}
+body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
+@media(max-width:1100px){body.sp-ui:before{display:none!important}.sp-side{display:flex!important;position:relative!important;top:auto!important;left:auto!important;bottom:auto!important;width:100%!important;height:auto!important;min-height:52px;margin:0 0 14px;background:#0d1526;border-radius:14px;flex-direction:row;align-items:center;overflow-x:auto;white-space:nowrap;padding:8px;gap:4px;z-index:5}.sp-side .brand,.sp-side .lab,.sp-side .foot{display:none!important}.sp-side button{display:flex!important;width:auto!important;flex:0 0 auto;padding:9px 11px;color:#e2e8f0!important}.sp-side button.on{background:rgba(99,102,241,.35)!important;box-shadow:inset 0 -2px 0 #818cf8}}
 </style>
 </head>
 <body>
@@ -5406,7 +5414,7 @@ body.sp-ui.sp-focused-view #modeBody{margin-top:18px}
       counts: { GK: 10, Science: 10, Computer: 0, Math: 15, Reasoning: 15, English: 0, Hindi: 0 },
     };
   }
-  let activeMode = 'examwise', spCompactView = false, activeChSubj = 'GK', activeChYr = '', activeChFolder = '', activeChQ = '', activeMergedOverlap = true, activeMergedSubj = 'GK', activeMergedChap = '', activeMergedQ = '', activeRevTab = 'overview', activeCustomMix = cloneDefaultCustomMix(), currentBrowseRender = null;
+  let activeMode = 'examwise', spCompactView = false, spNavKey = 'tabExamwise', activeChSubj = 'GK', activeChYr = '', activeChFolder = '', activeChQ = '', activeMergedOverlap = true, activeMergedSubj = 'GK', activeMergedChap = '', activeMergedQ = '', activeRevTab = 'overview', activeCustomMix = cloneDefaultCustomMix(), currentBrowseRender = null;
   function saveHomeNav() {
     saveNav({ v: 'home', board: activeBoard, activeMode, activeChSubj, activeChYr, activeChFolder, activeChQ, activeMergedOverlap, activeMergedSubj, activeMergedChap, activeMergedQ, activeRevTab, activeCustomMix });
   }
@@ -5437,6 +5445,26 @@ body.sp-ui.sp-focused-view #modeBody{margin-top:18px}
     const b = boardCfg();
     const unsyncedCnt = getUnsyncedHiEntries().length;
     root.innerHTML = `<div class="wrap">
+      <aside class="sp-side">
+        <div class="brand"><div class="mark">SP</div><div><b><span>STUDY</span><span>PLANNER</span></b><small>Practice to Perfection</small></div></div>
+        <div class="lab">Workspace</div>
+        <button class="${spNavKey==='tabExamwise'?'on':''}" data-sp="tabExamwise" data-sp-home="1">📝 Home</button>
+        <button class="${spNavKey==='examwise'?'on':''}" data-sp="tabExamwise">▤ Exam-wise Mocks</button>
+        <button class="${spNavKey==='tabChapterwise'?'on':''}" data-sp="tabChapterwise">▦ Chapter-wise PYQ</button>
+        <button class="${spNavKey==='tabMerged'?'on':''}" data-sp="tabMerged">⤳ Merged Topics</button>
+        <div class="lab">Maths practice</div>
+        <button class="${spNavKey==='tabMathsRailway'?'on':''}" data-sp="tabMathsRailway">🚂 Railway Maths</button>
+        <button class="${spNavKey==='tabMathsSsc'?'on':''}" data-sp="tabMathsSsc">🏛 SSC Maths</button>
+        <button class="${spNavKey==='tabMathsCombined'?'on':''}" data-sp="tabMathsCombined">◎ Combined Maths</button>
+        <div class="lab">Reasoning practice</div>
+        <button class="${spNavKey==='tabReasoningRailway'?'on':''}" data-sp="tabReasoningRailway">🧠 Railway Reasoning</button>
+        <button class="${spNavKey==='tabReasoningSsc'?'on':''}" data-sp="tabReasoningSsc">💡 SSC Reasoning</button>
+        <button class="${spNavKey==='tabReasoningCombined'?'on':''}" data-sp="tabReasoningCombined">🌐 Combined Reasoning</button>
+        <div class="lab">Personal</div>
+        <button class="${spNavKey==='tabRevision'?'on':''}" data-sp="tabRevision">◎ Revision &amp; Insights</button>
+        <button class="${spNavKey==='tabCustom'?'on':''}" data-sp="tabCustom">✦ Custom Mix</button>
+        <div class="foot">EDIQUITY · TCS · Bilingual<br>Offline-ready PWA</div>
+      </aside>
       <header class="browse-hdr">
         <div class="logo">MMH</div>
         <div>
@@ -5459,6 +5487,29 @@ body.sp-ui.sp-focused-view #modeBody{margin-top:18px}
       <div id="browseBody">${innerHtml}</div>
     </div>`;
     document.body.classList.toggle('sp-focused-view', spCompactView);
+    document.body.classList.add('sp-ui');
+    const spLogo = document.querySelector('.browse-hdr .logo');
+    if (spLogo) spLogo.textContent = 'SP';
+    const spTitle = document.querySelector('.browse-hdr h1');
+    if (spTitle) spTitle.innerHTML = '<span>STUDY</span><span>PLANNER</span>';
+    const spSub = document.querySelector('.browse-hdr .sub');
+    if (spSub) spSub.textContent = 'EDIQUITY & TCS CBT Engines · Practice to Perfection';
+    if (!window.spSideBound) {
+      window.spSideBound = true;
+      document.addEventListener('click', function(e){
+        const el = e.target && e.target.closest ? e.target.closest('.sp-side [data-sp]') : null;
+        if (!el) return;
+        e.preventDefault();
+        const key = el.dataset.sp;
+        if (el.dataset.spHome) { spNavKey = 'tabExamwise'; spCompactView = false; activeMode = 'examwise'; renderHome(); window.scrollTo(0, 0); return; }
+        spCompactView = true;
+        spNavKey = key === 'tabExamwise' ? 'examwise' : key;
+        if (key.startsWith('tabMaths')) { activeMode = 'mathspriority'; openMathsPriority(key === 'tabMathsRailway' ? 'railway' : key === 'tabMathsSsc' ? 'ssc' : 'combined'); return; }
+        if (key.startsWith('tabReasoning')) { activeMode = 'reasoningpriority'; openReasoningPriority(key === 'tabReasoningRailway' ? 'railway' : key === 'tabReasoningSsc' ? 'ssc' : 'combined'); return; }
+        activeMode = key === 'tabChapterwise' ? 'chapterwise' : key === 'tabMerged' ? 'merged' : key === 'tabRevision' ? 'revision' : key === 'tabCustom' ? 'custom' : 'examwise';
+        renderHome(); window.scrollTo(0, 0);
+      });
+    }
     if (document.getElementById('hdrGhSyncBtn')) {
       document.getElementById('hdrGhSyncBtn').onclick = () => openGitHubHiSyncModal(() => { if (currentBrowseRender) currentBrowseRender(); });
     }
@@ -5642,26 +5693,6 @@ body.sp-ui.sp-focused-view #modeBody{margin-top:18px}
       return `<button type="button" data-board="${esc(id)}" class="${activeBoard===id?'active':''}">${cfg.emoji} ${esc(cfg.label)}</button>`;
     }).join('');
     browseShell(`
-      <aside class="sp-side">
-        <div class="brand"><div class="mark">SP</div><div><b><span>STUDY</span><span>PLANNER</span></b><small>Practice to Perfection</small></div></div>
-        <div class="lab">Workspace</div>
-        <button data-sp="tabExamwise">📝 Home</button>
-        <button data-sp="tabExamwise">▤ Exam-wise Mocks</button>
-        <button data-sp="tabChapterwise">▦ Chapter-wise PYQ</button>
-        <button data-sp="tabMerged">⤳ Merged Topics</button>
-        <div class="lab">Maths practice</div>
-        <button data-sp="tabMathsRailway">🚂 Railway Maths</button>
-        <button data-sp="tabMathsSsc">🏛 SSC Maths</button>
-        <button data-sp="tabMathsCombined">◎ Combined Maths</button>
-        <div class="lab">Reasoning practice</div>
-        <button data-sp="tabReasoningRailway">🧠 Railway Reasoning</button>
-        <button data-sp="tabReasoningSsc">💡 SSC Reasoning</button>
-        <button data-sp="tabReasoningCombined">🌐 Combined Reasoning</button>
-        <div class="lab">Personal</div>
-        <button data-sp="tabRevision">◎ Revision &amp; Insights</button>
-        <button data-sp="tabCustom">✦ Custom Mix</button>
-        <div class="foot">EDIQUITY · TCS · Bilingual<br>Offline-ready PWA</div>
-      </aside>
       <div class="board-bar" id="boardBar" role="tablist" aria-label="Select Exam Board">
         ${singleBtnsHtml}
         <button type="button" data-board="both" class="${activeBoard==='both'?'active':''}">🌐 All Boards Merged</button>
@@ -5775,17 +5806,17 @@ body.sp-ui.sp-focused-view #modeBody{margin-top:18px}
       const qVal = (document.getElementById('homeSearchInp').value || '').trim();
       openGlobalSearch({ q: qVal, board: activeBoard });
     };
-    document.getElementById('tabExamwise').onclick = () => { spCompactView = true; activeMode = 'examwise'; renderHome(); window.scrollTo(0, 0); };
-    document.getElementById('tabChapterwise').onclick = () => { spCompactView = true; activeMode = 'chapterwise'; renderHome(); window.scrollTo(0, 0); };
-    document.getElementById('tabMerged').onclick = () => { spCompactView = true; activeMode = 'merged'; renderHome(); window.scrollTo(0, 0); };
-    document.getElementById('tabRevision').onclick = () => { spCompactView = true; activeMode = 'revision'; renderHome(); window.scrollTo(0, 0); };
-    document.getElementById('tabCustom').onclick = () => { spCompactView = true; activeMode = 'custom'; renderHome(); window.scrollTo(0, 0); };
-    document.getElementById('tabReasoningRailway').onclick = () => { spCompactView = true; activeMode = 'reasoningpriority'; openReasoningPriority('railway'); };
-    document.getElementById('tabReasoningSsc').onclick = () => { spCompactView = true; activeMode = 'reasoningpriority'; openReasoningPriority('ssc'); };
-    document.getElementById('tabReasoningCombined').onclick = () => { spCompactView = true; activeMode = 'reasoningpriority'; openReasoningPriority('combined'); };
-    document.getElementById('tabMathsRailway').onclick = () => { spCompactView = true; activeMode = 'mathspriority'; openMathsPriority('railway'); };
-    document.getElementById('tabMathsSsc').onclick = () => { spCompactView = true; activeMode = 'mathspriority'; openMathsPriority('ssc'); };
-    document.getElementById('tabMathsCombined').onclick = () => { spCompactView = true; activeMode = 'mathspriority'; openMathsPriority('combined'); };
+    document.getElementById('tabExamwise').onclick = () => { spNavKey = 'examwise'; spCompactView = true; activeMode = 'examwise'; renderHome(); window.scrollTo(0, 0); };
+    document.getElementById('tabChapterwise').onclick = () => { spNavKey = 'tabChapterwise'; spCompactView = true; activeMode = 'chapterwise'; renderHome(); window.scrollTo(0, 0); };
+    document.getElementById('tabMerged').onclick = () => { spNavKey = 'tabMerged'; spCompactView = true; activeMode = 'merged'; renderHome(); window.scrollTo(0, 0); };
+    document.getElementById('tabRevision').onclick = () => { spNavKey = 'tabRevision'; spCompactView = true; activeMode = 'revision'; renderHome(); window.scrollTo(0, 0); };
+    document.getElementById('tabCustom').onclick = () => { spNavKey = 'tabCustom'; spCompactView = true; activeMode = 'custom'; renderHome(); window.scrollTo(0, 0); };
+    document.getElementById('tabReasoningRailway').onclick = () => { spNavKey = 'tabReasoningRailway'; spCompactView = true; activeMode = 'reasoningpriority'; openReasoningPriority('railway'); };
+    document.getElementById('tabReasoningSsc').onclick = () => { spNavKey = 'tabReasoningSsc'; spCompactView = true; activeMode = 'reasoningpriority'; openReasoningPriority('ssc'); };
+    document.getElementById('tabReasoningCombined').onclick = () => { spNavKey = 'tabReasoningCombined'; spCompactView = true; activeMode = 'reasoningpriority'; openReasoningPriority('combined'); };
+    document.getElementById('tabMathsRailway').onclick = () => { spNavKey = 'tabMathsRailway'; spCompactView = true; activeMode = 'mathspriority'; openMathsPriority('railway'); };
+    document.getElementById('tabMathsSsc').onclick = () => { spNavKey = 'tabMathsSsc'; spCompactView = true; activeMode = 'mathspriority'; openMathsPriority('ssc'); };
+    document.getElementById('tabMathsCombined').onclick = () => { spNavKey = 'tabMathsCombined'; spCompactView = true; activeMode = 'mathspriority'; openMathsPriority('combined'); };
     if (activeMode === 'examwise') renderExamwiseHome();
     else if (activeMode === 'chapterwise') renderChapterwiseHome();
     else if (activeMode === 'merged') renderMergedHome();
