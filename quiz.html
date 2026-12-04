@@ -778,6 +778,8 @@ body.sp-ui .row-card:hover{border-color:#c7d2fe!important}
 body.sp-ui .rev-card{background:#fff!important;border:1px solid #e6e9f0!important;border-radius:14px!important}
 @media(max-width:1100px){body.sp-ui:before,.sp-side{display:none}body.sp-ui .wrap{margin-left:0}.sp-hero{grid-template-columns:1fr}body.sp-ui .mode-tabs{grid-template-columns:repeat(2,1fr)!important}body.sp-ui .sp-kpis{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:640px){body.sp-ui .wrap{padding:14px}body.sp-ui .mode-tabs{grid-template-columns:1fr!important}body.sp-ui .sp-kpis{grid-template-columns:1fr 1fr}}
+body.sp-ui.sp-focused-view .sp-hero,body.sp-ui.sp-focused-view .sp-kpis,body.sp-ui.sp-focused-view .board-bar,body.sp-ui.sp-focused-view .gsearch-bar,body.sp-ui.sp-focused-view .mode-tabs{display:none!important}
+body.sp-ui.sp-focused-view #modeBody{margin-top:18px}
 </style>
 </head>
 <body>
@@ -5404,7 +5406,7 @@ body.sp-ui .rev-card{background:#fff!important;border:1px solid #e6e9f0!importan
       counts: { GK: 10, Science: 10, Computer: 0, Math: 15, Reasoning: 15, English: 0, Hindi: 0 },
     };
   }
-  let activeMode = 'examwise', activeChSubj = 'GK', activeChYr = '', activeChFolder = '', activeChQ = '', activeMergedOverlap = true, activeMergedSubj = 'GK', activeMergedChap = '', activeMergedQ = '', activeRevTab = 'overview', activeCustomMix = cloneDefaultCustomMix(), currentBrowseRender = null;
+  let activeMode = 'examwise', spCompactView = false, activeChSubj = 'GK', activeChYr = '', activeChFolder = '', activeChQ = '', activeMergedOverlap = true, activeMergedSubj = 'GK', activeMergedChap = '', activeMergedQ = '', activeRevTab = 'overview', activeCustomMix = cloneDefaultCustomMix(), currentBrowseRender = null;
   function saveHomeNav() {
     saveNav({ v: 'home', board: activeBoard, activeMode, activeChSubj, activeChYr, activeChFolder, activeChQ, activeMergedOverlap, activeMergedSubj, activeMergedChap, activeMergedQ, activeRevTab, activeCustomMix });
   }
@@ -5456,6 +5458,7 @@ body.sp-ui .rev-card{background:#fff!important;border:1px solid #e6e9f0!importan
       </header>
       <div id="browseBody">${innerHtml}</div>
     </div>`;
+    document.body.classList.toggle('sp-focused-view', spCompactView);
     if (document.getElementById('hdrGhSyncBtn')) {
       document.getElementById('hdrGhSyncBtn').onclick = () => openGitHubHiSyncModal(() => { if (currentBrowseRender) currentBrowseRender(); });
     }
@@ -5711,6 +5714,18 @@ body.sp-ui .rev-card{background:#fff!important;border:1px solid #e6e9f0!importan
           <div class="ic">🌐</div>
           <div><h2>Combined Maths</h2><p>RRB + SSC · one set · 3 modes</p></div>
         </button>
+        <button class="mode-card" id="tabReasoningRailway">
+          <div class="ic">🧠</div>
+          <div><h2>Railway Reasoning</h2><p>23 topics · All / Unique / Collapsed</p></div>
+        </button>
+        <button class="mode-card" id="tabReasoningSsc">
+          <div class="ic">💡</div>
+          <div><h2>SSC Reasoning</h2><p>55 topics · All / Unique / Collapsed</p></div>
+        </button>
+        <button class="mode-card" id="tabReasoningCombined">
+          <div class="ic">🌐</div>
+          <div><h2>Combined Reasoning</h2><p>RRB + SSC · merged topic by topic</p></div>
+        </button>
         <button class="mode-card ${activeMode==='custom'?'active':''}" id="tabCustom">
           <div class="ic">🎲</div>
           <div><h2>Custom Mix Builder</h2><p>Weak-Topic Booster &amp; Multi-Subject Mocks</p></div>
@@ -5720,7 +5735,28 @@ body.sp-ui .rev-card{background:#fff!important;border:1px solid #e6e9f0!importan
     `);
     try {
       document.body.classList.add('sp-ui');
-      if (!window.spSideBound) { window.spSideBound = true; document.addEventListener('click', function(e){ var el = e && e.target && e.target.closest ? e.target.closest('.sp-side [data-sp]') : null; if (el){ var t = document.getElementById(el.dataset.sp); if (t) t.click(); } }); }
+      document.body.classList.toggle('sp-focused-view', spCompactView);
+      if (!window.spSideBound) {
+        window.spSideBound = true;
+        document.addEventListener('click', function(e){
+          var el = e && e.target && e.target.closest ? e.target.closest('.sp-side [data-sp]') : null;
+          if (!el) return;
+          e.preventDefault();
+          var key = el.dataset.sp;
+          if (key === 'tabExamwise' && el.textContent.indexOf('Home') >= 0) {
+            spCompactView = false; activeMode = 'examwise'; renderHome(); window.scrollTo(0, 0); return;
+          }
+          spCompactView = true;
+          if (key === 'tabMathsRailway' || key === 'tabMathsSsc' || key === 'tabMathsCombined') {
+            activeMode = 'mathspriority'; openMathsPriority(key === 'tabMathsRailway' ? 'railway' : key === 'tabMathsSsc' ? 'ssc' : 'combined'); return;
+          }
+          if (key === 'tabReasoningRailway' || key === 'tabReasoningSsc' || key === 'tabReasoningCombined') {
+            activeMode = 'reasoningpriority'; openReasoningPriority(key === 'tabReasoningRailway' ? 'railway' : key === 'tabReasoningSsc' ? 'ssc' : 'combined'); return;
+          }
+          activeMode = key === 'tabChapterwise' ? 'chapterwise' : key === 'tabMerged' ? 'merged' : key === 'tabRevision' ? 'revision' : key === 'tabCustom' ? 'custom' : 'examwise';
+          renderHome(); window.scrollTo(0, 0);
+        });
+      }
       const spLogo = document.querySelector('.browse-hdr .logo');
       if (spLogo) spLogo.innerHTML = 'SP';
       const spTitle = document.querySelector('.browse-hdr h1');
@@ -5739,17 +5775,17 @@ body.sp-ui .rev-card{background:#fff!important;border:1px solid #e6e9f0!importan
       const qVal = (document.getElementById('homeSearchInp').value || '').trim();
       openGlobalSearch({ q: qVal, board: activeBoard });
     };
-    document.getElementById('tabExamwise').onclick = () => { activeMode = 'examwise'; renderHome(); };
-    document.getElementById('tabChapterwise').onclick = () => { activeMode = 'chapterwise'; renderHome(); };
-    document.getElementById('tabMerged').onclick = () => { activeMode = 'merged'; renderHome(); };
-    document.getElementById('tabRevision').onclick = () => { activeMode = 'revision'; renderHome(); };
-    document.getElementById('tabCustom').onclick = () => { activeMode = 'custom'; renderHome(); };
-    document.getElementById('tabReasoningRailway').onclick = () => { activeMode = 'reasoningpriority'; openReasoningPriority('railway'); };
-    document.getElementById('tabReasoningSsc').onclick = () => { activeMode = 'reasoningpriority'; openReasoningPriority('ssc'); };
-    document.getElementById('tabReasoningCombined').onclick = () => { activeMode = 'reasoningpriority'; openReasoningPriority('combined'); };
-    document.getElementById('tabMathsRailway').onclick = () => { activeMode = 'mathspriority'; openMathsPriority('railway'); };
-    document.getElementById('tabMathsSsc').onclick = () => { activeMode = 'mathspriority'; openMathsPriority('ssc'); };
-    document.getElementById('tabMathsCombined').onclick = () => { activeMode = 'mathspriority'; openMathsPriority('combined'); };
+    document.getElementById('tabExamwise').onclick = () => { spCompactView = true; activeMode = 'examwise'; renderHome(); window.scrollTo(0, 0); };
+    document.getElementById('tabChapterwise').onclick = () => { spCompactView = true; activeMode = 'chapterwise'; renderHome(); window.scrollTo(0, 0); };
+    document.getElementById('tabMerged').onclick = () => { spCompactView = true; activeMode = 'merged'; renderHome(); window.scrollTo(0, 0); };
+    document.getElementById('tabRevision').onclick = () => { spCompactView = true; activeMode = 'revision'; renderHome(); window.scrollTo(0, 0); };
+    document.getElementById('tabCustom').onclick = () => { spCompactView = true; activeMode = 'custom'; renderHome(); window.scrollTo(0, 0); };
+    document.getElementById('tabReasoningRailway').onclick = () => { spCompactView = true; activeMode = 'reasoningpriority'; openReasoningPriority('railway'); };
+    document.getElementById('tabReasoningSsc').onclick = () => { spCompactView = true; activeMode = 'reasoningpriority'; openReasoningPriority('ssc'); };
+    document.getElementById('tabReasoningCombined').onclick = () => { spCompactView = true; activeMode = 'reasoningpriority'; openReasoningPriority('combined'); };
+    document.getElementById('tabMathsRailway').onclick = () => { spCompactView = true; activeMode = 'mathspriority'; openMathsPriority('railway'); };
+    document.getElementById('tabMathsSsc').onclick = () => { spCompactView = true; activeMode = 'mathspriority'; openMathsPriority('ssc'); };
+    document.getElementById('tabMathsCombined').onclick = () => { spCompactView = true; activeMode = 'mathspriority'; openMathsPriority('combined'); };
     if (activeMode === 'examwise') renderExamwiseHome();
     else if (activeMode === 'chapterwise') renderChapterwiseHome();
     else if (activeMode === 'merged') renderMergedHome();
