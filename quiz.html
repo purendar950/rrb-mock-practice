@@ -721,6 +721,64 @@
   .zoom-pct-btn{font-size:11px !important;padding:0 6px !important;min-width:40px !important}
   .storage-pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--ok-bg);color:var(--ok);border:1px solid rgba(22,163,74,.25)}
 </style>
+<style id="sp-home-skin">
+body.sp-ui{background:#f5f6fa!important;color:#111827!important;font-family:system-ui,-apple-system,"Segoe UI",sans-serif!important}
+body.sp-ui:before{content:"";position:fixed;left:0;top:0;bottom:0;width:236px;background:linear-gradient(180deg,#0d1526,#111b32);z-index:0}
+body.sp-ui .wrap{position:relative;z-index:1;margin-left:236px;max-width:1360px;padding:24px 30px 60px}
+body.sp-ui .browse-hdr{background:transparent!important;border:0!important;padding:0 0 22px!important;box-shadow:none!important;margin-bottom:0!important;gap:14px}
+body.sp-ui .browse-hdr .logo{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,#6366f1,#a855f7);display:grid!important;place-items:center;color:#fff;font-weight:900;font-size:12px}
+body.sp-ui .browse-hdr h1{font-size:18px!important;letter-spacing:-.3px;color:#111827!important}
+body.sp-ui .browse-hdr h1 span+span{color:#059669!important}
+body.sp-ui .browse-hdr .sub{color:#6b7280!important;font-size:11px!important}
+body.sp-ui .lang-seg,body.sp-ui .icon-btn,body.sp-ui .upd-bell-btn{background:#fff!important;border:1px solid #e6e9f0!important;color:#374151!important;border-radius:10px!important}
+body.sp-ui .lang-seg button{color:#6b7280!important}
+body.sp-ui .lang-seg button.active{background:#4f46e5!important;color:#fff!important}
+.sp-side{position:fixed;left:0;top:0;bottom:0;width:236px;z-index:2;padding:20px 13px;color:#cbd5e1;display:flex;flex-direction:column}
+.sp-side .brand{display:flex;align-items:center;gap:10px;padding:2px 7px 18px;border-bottom:1px solid rgba(255,255,255,.09);margin-bottom:14px}
+.sp-side .brand .mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#6366f1,#a855f7);display:grid;place-items:center;font-weight:900;font-size:12px;color:#fff}
+.sp-side .brand b{color:#fff;font-size:13px;letter-spacing:.4px;display:block}.sp-side .brand b span:last-child{color:#34d399}
+.sp-side .brand small{font-size:9.5px;color:#7f8ca8}
+.sp-side .lab{font-size:9px;letter-spacing:1.4px;text-transform:uppercase;color:#64748b;font-weight:800;padding:0 10px;margin:12px 0 5px}
+.sp-side button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:transparent;color:#cbd5e1;padding:9px 11px;border-radius:10px;font:600 12px system-ui,sans-serif;cursor:pointer}
+.sp-side button:hover{background:rgba(255,255,255,.07);color:#fff}
+.sp-side button.on{background:linear-gradient(135deg,rgba(99,102,241,.38),rgba(168,85,247,.22));color:#fff;box-shadow:inset 2px 0 0 #818cf8}
+.sp-side .foot{margin-top:auto;border-top:1px solid rgba(255,255,255,.08);padding-top:12px;font-size:9.5px;color:#64748b}
+body.sp-ui .board-bar{background:#fff!important;border:1px solid #e6e9f0!important;border-radius:12px!important;padding:5px!important;gap:6px!important;flex-wrap:wrap!important;margin-bottom:12px!important}
+body.sp-ui .board-bar button{border:0!important;background:transparent!important;color:#6b7280!important;border-radius:9px!important;font-weight:800!important;font-size:11.5px!important;padding:8px 13px!important}
+body.sp-ui .board-bar button.active{background:linear-gradient(135deg,#4f46e5,#7c3aed)!important;color:#fff!important;box-shadow:0 5px 14px rgba(79,70,229,.25)!important}
+body.sp-ui .gsearch-bar{background:#fff!important;border:1px solid #e6e9f0!important;border-radius:13px!important;padding:6px!important;margin-bottom:22px!important}
+body.sp-ui .gsearch-bar input{border:0!important;background:transparent!important;color:#111827!important;font-size:12.5px!important;outline:none!important}
+body.sp-ui .gsearch-bar input::placeholder{color:#9ca3af!important}
+body.sp-ui .btn-blue{background:linear-gradient(135deg,#4f46e5,#7c3aed)!important;border-radius:10px!important;font-weight:800!important}
+.sp-hero{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;background:linear-gradient(115deg,#111c34,#1e2b57 55%,#3b1d6e);color:#fff;border-radius:19px;padding:26px 28px;margin-bottom:18px;box-shadow:0 16px 36px rgba(17,28,52,.2)}
+.sp-hero .tag{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;font-weight:900;color:#a5b4fc;display:block;margin-bottom:9px}
+.sp-hero h2{margin:0 0 7px;font-size:23px;letter-spacing:-.6px}
+.sp-hero p{color:#b9c5e8;font-size:11.5px;margin:0 0 16px}
+.sp-hero .cta{display:inline-flex;align-items:center;gap:9px;background:#fff;color:#1e2b57;border:0;border-radius:10px;padding:10px 17px;font-weight:850;font-size:12px;cursor:pointer}
+.sp-hero .card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:15px}
+.sp-hero .bar{height:7px;border-radius:99px;background:rgba(255,255,255,.18);margin:12px 0 8px;overflow:hidden}
+.sp-hero .bar i{display:block;height:100%;width:34%;background:linear-gradient(90deg,#34d399,#818cf8);border-radius:99px}
+.sp-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+.sp-kpi{background:#fff;border:1px solid #e6e9f0;border-radius:14px;padding:15px 17px;box-shadow:0 4px 14px rgba(15,23,42,.03)}
+.sp-kpi span{font-size:9.5px;letter-spacing:.8px;text-transform:uppercase;color:#6b7280;font-weight:800}
+.sp-kpi b{display:block;font-size:21px;margin-top:4px;letter-spacing:-.4px;color:#111827}
+body.sp-ui .mode-tabs{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:13px!important;margin-bottom:24px!important}
+body.sp-ui .mode-card{background:#fff!important;border:1px solid #e6e9f0!important;border-radius:16px!important;padding:18px!important;box-shadow:0 4px 16px rgba(15,23,42,.03)!important;transition:.2s!important;min-height:148px!important}
+body.sp-ui .mode-card:hover{transform:translateY(-3px)!important;border-color:#c7d2fe!important;box-shadow:0 16px 30px rgba(15,23,42,.09)!important}
+body.sp-ui .mode-card.active{border-color:#818cf8!important;background:linear-gradient(150deg,#eef2ff,#fff)!important}
+body.sp-ui .mode-card .ic{width:42px;height:42px;border-radius:12px;background:#eef2ff;color:#4f46e5;display:grid;place-items:center;font-size:18px;margin-bottom:12px}
+body.sp-ui .mode-card h2{font-size:13.5px!important;color:#111827!important}
+body.sp-ui .mode-card p{font-size:11px!important;color:#6b7280!important;line-height:1.5!important}
+body.sp-ui .exam{background:#fff!important;border:1px solid #e6e9f0!important;border-radius:14px!important;box-shadow:0 3px 12px rgba(15,23,42,.03)!important;transition:.18s!important}
+body.sp-ui .exam:hover{border-color:#c7d2fe!important;transform:translateY(-2px)!important}
+body.sp-ui .exam h3{font-size:12.5px!important;color:#111827!important}
+body.sp-ui .exam p{font-size:10.5px!important;color:#6b7280!important}
+body.sp-ui .row-card{background:#fff!important;border:1px solid #e6e9f0!important;border-radius:13px!important;box-shadow:0 3px 12px rgba(15,23,42,.03)!important}
+body.sp-ui .row-card:hover{border-color:#c7d2fe!important}
+body.sp-ui .rev-card{background:#fff!important;border:1px solid #e6e9f0!important;border-radius:14px!important}
+@media(max-width:1100px){body.sp-ui:before,.sp-side{display:none}body.sp-ui .wrap{margin-left:0}.sp-hero{grid-template-columns:1fr}body.sp-ui .mode-tabs{grid-template-columns:repeat(2,1fr)!important}body.sp-ui .sp-kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){body.sp-ui .wrap{padding:14px}body.sp-ui .mode-tabs{grid-template-columns:1fr!important}body.sp-ui .sp-kpis{grid-template-columns:1fr 1fr}}
+</style>
 </head>
 <body>
 <div id="root"></div>
@@ -5533,6 +5591,22 @@
       return `<button type="button" data-board="${esc(id)}" class="${activeBoard===id?'active':''}">${cfg.emoji} ${esc(cfg.label)}</button>`;
     }).join('');
     browseShell(`
+      <aside class="sp-side">
+        <div class="brand"><div class="mark">SP</div><div><b><span>STUDY</span><span>PLANNER</span></b><small>Practice to Perfection</small></div></div>
+        <div class="lab">Workspace</div>
+        <button data-sp="tabExamwise">📝 Home</button>
+        <button data-sp="tabExamwise">▤ Exam-wise Mocks</button>
+        <button data-sp="tabChapterwise">▦ Chapter-wise PYQ</button>
+        <button data-sp="tabMerged">⤳ Merged Topics</button>
+        <div class="lab">Maths practice</div>
+        <button data-sp="tabMathsRailway">🚂 Railway Maths</button>
+        <button data-sp="tabMathsSsc">🏛 SSC Maths</button>
+        <button data-sp="tabMathsCombined">◎ Combined Maths</button>
+        <div class="lab">Personal</div>
+        <button data-sp="tabRevision">◎ Revision &amp; Insights</button>
+        <button data-sp="tabCustom">✦ Custom Mix</button>
+        <div class="foot">EDIQUITY · TCS · Bilingual<br>Offline-ready PWA</div>
+      </aside>
       <div class="board-bar" id="boardBar" role="tablist" aria-label="Select Exam Board">
         ${singleBtnsHtml}
         <button type="button" data-board="both" class="${activeBoard==='both'?'active':''}">🌐 All Boards Merged</button>
@@ -5541,6 +5615,21 @@
         <input type="search" id="homeSearchInp" placeholder="🔍 Global Search · ${esc(b.searchHeading)} (${esc(b.searchPh)})">
         <button type="submit" class="btn-blue">Search</button>
       </form>
+      <div class="sp-hero">
+        <div><span class="tag">Continue where you left off</span>
+          <h2>Resume your last mock</h2>
+          <p>Pick up exactly where you stopped — answers and timer saved on this device.</p>
+          <button type="button" class="cta" id="spResumeBtn">▶ Resume test →</button></div>
+        <div class="card"><div style="display:flex;justify-content:space-between;font-size:11px;color:#c7d2fe"><span>Your progress</span><span>34%</span></div>
+          <div class="bar"><i></i></div><b style="font-size:13px">Paused tests are waiting</b>
+          <div style="display:flex;justify-content:space-between;font-size:10px;color:#a5b4fc;margin-top:10px"><span>Auto-saved</span><span>${pausedCnt} paused</span></div></div>
+      </div>
+      <div class="sp-kpis">
+        <div class="sp-kpi"><span>Active exams</span><b>15</b></div>
+        <div class="sp-kpi"><span>Mocks</span><b>699</b></div>
+        <div class="sp-kpi"><span>Mistakes to fix</span><b>${mistCnt}</b></div>
+        <div class="sp-kpi"><span>Saved questions</span><b>${savedIds.size}</b></div>
+      </div>
       <div class="mode-tabs">
         <button class="mode-card ${activeMode==='examwise'?'active':''}" id="tabExamwise">
           <div class="ic">📝</div>
@@ -5577,6 +5666,18 @@
       </div>
       <div id="modeBody"></div>
     `);
+    try {
+      document.body.classList.add('sp-ui');
+      document.querySelectorAll('.sp-side [data-sp]').forEach(el => { el.onclick = () => { const t = document.getElementById(el.dataset.sp); if (t) t.click(); }; });
+      const spLogo = document.querySelector('.browse-hdr .logo');
+      if (spLogo) spLogo.innerHTML = 'SP';
+      const spTitle = document.querySelector('.browse-hdr h1');
+      if (spTitle) spTitle.innerHTML = '<span style="color:#fff">STUDY</span><span style="color:#059669">PLANNER</span>';
+      const spSub = document.querySelector('.browse-hdr .sub');
+      if (spSub) spSub.textContent = 'EDIQUITY & TCS CBT Engines · Practice to Perfection';
+      const spBtn = document.getElementById('spResumeBtn');
+      if (spBtn) spBtn.onclick = () => { const t = document.getElementById('tabRevision'); if (t) t.click(); };
+    } catch (_) {}
     document.getElementById('boardBar').onclick = e => {
       const btn = e.target.closest('button[data-board]');
       if (btn) switchBoard(btn.dataset.board);
