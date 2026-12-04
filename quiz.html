@@ -5432,7 +5432,7 @@
   function openMathsPriority() {
     loadScript('data-maths-priority.js', () => !!window.MMH_MATHS_PRIORITY).then(() => {
       const D = window.MMH_MATHS_PRIORITY;
-      const board = activeBoard === 'ssc' ? 'ssc' : 'rrb';
+      const board = activeBoard === 'ssc' ? 'ssc' : 'railway';
       const topics = (D[board] && D[board].topics) || [];
       const allT = topics.map(t => Object.assign({}, t, { mode: board }));
       currentBrowseRender = () => openMathsPriority();
