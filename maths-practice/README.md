@@ -10,3 +10,5 @@ Open `index.html` to start. These are standalone files; no build step required.
 
 ## Engine integration
 `index.html` and `quiz.html` now include three home cards: **Railway Maths**, **SSC Maths** and **Combined Maths**. Each loads `data-maths-priority.js` and launches its All / Unique / Collapsed sets through the existing EDIQUITY / TCS engines via `promptStartTest()`.
+
+Combined Maths now lists one merged topic per name (RRB+SSC questions combined), with All / Unique / Collapsed, plus a final mega set.

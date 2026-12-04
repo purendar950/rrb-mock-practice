@@ -5429,13 +5429,31 @@
   }
 
   /* ── Maths Priority Sets: reuse the EDIQUITY / TCS engines ─────────────── */
+  function mpSig(s) {
+    return String(s || '').toLowerCase().replace(/\[[^\]]*\]/g, ' ').replace(/\d+(?:\.\d+)?/g, '#')
+      .replace(/(?:#[\s,]+)+#/g, '#').replace(/[^a-z#]+/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function mpMergeTopics(A, B) {
+    const names = Array.from(new Set((A || []).map(t => t.name).concat((B || []).map(t => t.name)))).sort((a, b) => a.localeCompare(b));
+    return names.map(name => {
+      const a = (A || []).find(t => t.name === name) || { all: [] };
+      const b = (B || []).find(t => t.name === name) || { all: [] };
+      const all = (a.all || []).concat(b.all || []);
+      const seen = new Set(), unique = [], collapsed = [];
+      all.forEach(q => { const k = (q.c || '') + '|' + mpSig(q.q); if (seen.has(k)) collapsed.push(q); else { seen.add(k); unique.push(q); } });
+      return { name: name, n: all.length, u: unique.length, x: collapsed.length, all: all, unique: unique, collapsed: collapsed, mode: 'all' };
+    });
+  }
+
   function openMathsPriority(scope) {
     loadScript('data-maths-priority.js', () => !!window.MMH_MATHS_PRIORITY).then(() => {
       const D = window.MMH_MATHS_PRIORITY;
       scope = scope || (activeBoard === 'ssc' ? 'ssc' : 'railway');
       const board = scope === 'combined' ? 'all' : scope;
-      const topics = scope === 'combined' ? [] : ((D[board] && D[board].topics) || []);
-      const allT = topics.map(t => Object.assign({}, t, { mode: board }));
+      const topics = scope === 'combined'
+        ? mpMergeTopics(D.railway && D.railway.topics, D.ssc && D.ssc.topics)
+        : ((D[board] && D[board].topics) || []);
+      const allT = topics.map(t => Object.assign({}, t, { mode: scope === 'combined' ? 'all' : board }));
       currentBrowseRender = () => openMathsPriority(scope);
       browseShell(`
         <div class="toprow"><button class="back" id="backBtn">← Back</button><div class="where">🎯 Maths Priority · ${esc(scope === 'combined' ? 'Combined (RRB + SSC)' : scope === 'ssc' ? 'SSC' : 'Railway / NTPC')}</div></div>
@@ -5445,7 +5463,7 @@
       `);
       document.getElementById('backBtn').onclick = () => goBackOr(() => { activeMode = 'home'; renderHome(); });
       const list = document.getElementById('mpList');
-      const rows = scope === 'combined' ? [Object.assign({}, D.combined, { mode: 'all' })] : allT;
+      const rows = scope === 'combined' ? allT.concat([Object.assign({}, D.combined, { mode: 'all' })]) : allT;
       list.innerHTML = rows.map((t, i) => {
         const modes = [['all','📚 All ('+t.n+')'],['unique','✨ Unique ('+t.u+')'],['collapsed','🔁 Collapsed ('+t.x+')']];
         return `<div class="row-card" style="display:block"><h3>${esc(t.name)}</h3>
