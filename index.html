@@ -2372,7 +2372,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v15';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v17';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -5460,6 +5460,10 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         <button class="${spNavKey==='tabReasoningRailway'?'on':''}" data-sp="tabReasoningRailway">🧠 Railway Reasoning</button>
         <button class="${spNavKey==='tabReasoningSsc'?'on':''}" data-sp="tabReasoningSsc">💡 SSC Reasoning</button>
         <button class="${spNavKey==='tabReasoningCombined'?'on':''}" data-sp="tabReasoningCombined">🌐 Combined Reasoning</button>
+        <div class="lab">English practice</div>
+        <button class="${spNavKey==='tabEnglishRailway'?'on':''}" data-sp="tabEnglishRailway">🚂 Railway English</button>
+        <button class="${spNavKey==='tabEnglishSsc'?'on':''}" data-sp="tabEnglishSsc">🏛 SSC English</button>
+        <button class="${spNavKey==='tabEnglishCombined'?'on':''}" data-sp="tabEnglishCombined">🌐 Combined English</button>
         <div class="lab">Personal</div>
         <button class="${spNavKey==='tabRevision'?'on':''}" data-sp="tabRevision">◎ Revision &amp; Insights</button>
         <button class="${spNavKey==='tabCustom'?'on':''}" data-sp="tabCustom">✦ Custom Mix</button>
@@ -5506,6 +5510,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         spNavKey = key === 'tabExamwise' ? 'examwise' : key;
         if (key.startsWith('tabMaths')) { activeMode = 'mathspriority'; openMathsPriority(key === 'tabMathsRailway' ? 'railway' : key === 'tabMathsSsc' ? 'ssc' : 'combined'); return; }
         if (key.startsWith('tabReasoning')) { activeMode = 'reasoningpriority'; openReasoningPriority(key === 'tabReasoningRailway' ? 'railway' : key === 'tabReasoningSsc' ? 'ssc' : 'combined'); return; }
+        if (key.startsWith('tabEnglish')) { activeMode = 'englishpriority'; openEnglishPriority(key === 'tabEnglishRailway' ? 'railway' : key === 'tabEnglishSsc' ? 'ssc' : 'combined'); return; }
         activeMode = key === 'tabChapterwise' ? 'chapterwise' : key === 'tabMerged' ? 'merged' : key === 'tabRevision' ? 'revision' : key === 'tabCustom' ? 'custom' : 'examwise';
         renderHome(); window.scrollTo(0, 0);
       });
@@ -5576,7 +5581,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   function openMathsPriority(scope) {
     loadScript('data-maths-priority.js', () => !!window.MMH_MATHS_PRIORITY).then(() => {
       const D = window.MMH_MATHS_PRIORITY;
-      scope = scope || (activeBoard === 'ssc' ? 'ssc' : 'railway');
+      scope = scope || (spNavKey === 'tabEnglishSsc' ? 'ssc' : spNavKey === 'tabEnglishCombined' ? 'combined' : (activeBoard === 'ssc' ? 'ssc' : 'railway'));
       const board = scope === 'combined' ? 'all' : scope;
       const topics = scope === 'combined'
         ? mpMergeTopics(D.railway && D.railway.topics, D.ssc && D.ssc.topics)
@@ -5659,6 +5664,52 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     }).catch(e => {
       browseShell('<div class="empty">Reasoning priority data could not load: '+esc(e.message||e)+'</div>');
     });
+  }
+
+  /* ── English PYQs from the original Railway + SSC question banks ── */
+  function openEnglishPriority(scope) {
+    loadScript('data-english-priority.js', () => !!window.MMH_ENGLISH_PRIORITY).then(() => {
+      const D = window.MMH_ENGLISH_PRIORITY;
+      scope = scope || (activeBoard === 'ssc' ? 'ssc' : 'railway');
+      let bank, topics;
+      if (scope === 'combined') {
+        bank = D.combinedQbank || {};
+        topics = D.combinedTopics || [];
+      } else {
+        const source = D[scope] || {};
+        bank = source.qbank || {};
+        topics = source.topics || [];
+      }
+      const rows = topics.map(t => Object.assign({}, t));
+      const total = { name: scope === 'combined' ? 'All English · Railway + SSC' : scope === 'ssc' ? 'All SSC English' : 'All Railway English',
+        all: rows.flatMap(t => t.all || []), unique: rows.flatMap(t => t.unique || []), collapsed: rows.flatMap(t => t.collapsed || []) };
+      total.n = total.all.length; total.u = total.unique.length; total.x = total.collapsed.length;
+      rows.unshift(total);
+      currentBrowseRender = () => openEnglishPriority(scope);
+      browseShell(`
+        <div class="toprow"><button class="back" id="engBackBtn">← Back</button><div class="where">📘 ${esc(scope === 'combined' ? 'Combined English · Railway + SSC' : scope === 'ssc' ? 'SSC English' : 'Railway English')}</div></div>
+        <div class="rev-card" style="margin-bottom:12px"><b>English PYQs from the original website banks</b><br><span class="mut">Questions keep their original wording and answers. All = every question · Unique = exact duplicate removed · Collapsed = repeated question patterns.</span></div>
+        <div class="list" id="engPriorityList"></div>
+      `);
+      document.getElementById('engBackBtn').onclick = () => goBackOr(() => { spCompactView = true; activeMode = 'examwise'; renderHome(); });
+      const list = document.getElementById('engPriorityList');
+      list.innerHTML = rows.map((t, i) => `<div class="row-card" style="display:block"><h3>${esc(t.name)}</h3>
+        ${(scope === 'combined' && i > 0) ? `<div class="mut" style="margin-top:4px">🏛 SSC ${t.sc || 0} + 🚂 Railway ${t.ra || 0} questions</div>` : ''}
+        <div class="row" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+          <button class="btn-blue" data-i="${i}" data-m="all">📚 All (${t.n})</button>
+          <button class="btn-blue" data-i="${i}" data-m="unique">✨ Unique (${t.u})</button>
+          <button class="btn-blue" data-i="${i}" data-m="collapsed">🔁 Collapsed (${t.x})</button>
+        </div></div>`).join('');
+      list.querySelectorAll('button[data-i]').forEach(btn => btn.onclick = () => {
+        const t = rows[Number(btn.dataset.i)], mode = btn.dataset.m;
+        const qs = (t[mode] || []).map(id => bank[id]).filter(Boolean);
+        if (!qs.length) return;
+        const title = t.name + ' · ' + mode;
+        const attKey = 'englishpriority:' + scope + ':' + t.name.replace(/\s+/g, '_') + ':' + mode;
+        promptStartTest(attKey, 'EN_' + mode, title, qs, () => openEnglishPriority(scope),
+          { kind: 'englishpriority', board: scope, topic: t.name, setMode: mode });
+      });
+    }).catch(e => browseShell('<div class="empty">English question bank could not load: '+esc(e.message||e)+'</div>'));
   }
 
   function renderHome(init) {
@@ -5757,6 +5808,18 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           <div class="ic">🌐</div>
           <div><h2>Combined Reasoning</h2><p>RRB + SSC · merged topic by topic</p></div>
         </button>
+        <button class="mode-card" id="tabEnglishRailway">
+          <div class="ic">🚂</div>
+          <div><h2>Railway English</h2><p>Section Controller · 120 questions · Topic-wise practice</p></div>
+        </button>
+        <button class="mode-card" id="tabEnglishSsc">
+          <div class="ic">🏛</div>
+          <div><h2>SSC English</h2><p>Original exam-wise + chapter-wise PYQs · 31 topics</p></div>
+        </button>
+        <button class="mode-card" id="tabEnglishCombined">
+          <div class="ic">🌐</div>
+          <div><h2>Combined English</h2><p>Railway + SSC · Merged by topic</p></div>
+        </button>
         <button class="mode-card ${activeMode==='custom'?'active':''}" id="tabCustom">
           <div class="ic">🎲</div>
           <div><h2>Custom Mix Builder</h2><p>Weak-Topic Booster &amp; Multi-Subject Mocks</p></div>
@@ -5767,27 +5830,6 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     try {
       document.body.classList.add('sp-ui');
       document.body.classList.toggle('sp-focused-view', spCompactView);
-      if (!window.spSideBound) {
-        window.spSideBound = true;
-        document.addEventListener('click', function(e){
-          var el = e && e.target && e.target.closest ? e.target.closest('.sp-side [data-sp]') : null;
-          if (!el) return;
-          e.preventDefault();
-          var key = el.dataset.sp;
-          if (key === 'tabExamwise' && el.textContent.indexOf('Home') >= 0) {
-            spCompactView = false; activeMode = 'examwise'; renderHome(); window.scrollTo(0, 0); return;
-          }
-          spCompactView = true;
-          if (key === 'tabMathsRailway' || key === 'tabMathsSsc' || key === 'tabMathsCombined') {
-            activeMode = 'mathspriority'; openMathsPriority(key === 'tabMathsRailway' ? 'railway' : key === 'tabMathsSsc' ? 'ssc' : 'combined'); return;
-          }
-          if (key === 'tabReasoningRailway' || key === 'tabReasoningSsc' || key === 'tabReasoningCombined') {
-            activeMode = 'reasoningpriority'; openReasoningPriority(key === 'tabReasoningRailway' ? 'railway' : key === 'tabReasoningSsc' ? 'ssc' : 'combined'); return;
-          }
-          activeMode = key === 'tabChapterwise' ? 'chapterwise' : key === 'tabMerged' ? 'merged' : key === 'tabRevision' ? 'revision' : key === 'tabCustom' ? 'custom' : 'examwise';
-          renderHome(); window.scrollTo(0, 0);
-        });
-      }
       const spLogo = document.querySelector('.browse-hdr .logo');
       if (spLogo) spLogo.innerHTML = 'SP';
       const spTitle = document.querySelector('.browse-hdr h1');
@@ -5814,6 +5856,9 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     document.getElementById('tabReasoningRailway').onclick = () => { spNavKey = 'tabReasoningRailway'; spCompactView = true; activeMode = 'reasoningpriority'; openReasoningPriority('railway'); };
     document.getElementById('tabReasoningSsc').onclick = () => { spNavKey = 'tabReasoningSsc'; spCompactView = true; activeMode = 'reasoningpriority'; openReasoningPriority('ssc'); };
     document.getElementById('tabReasoningCombined').onclick = () => { spNavKey = 'tabReasoningCombined'; spCompactView = true; activeMode = 'reasoningpriority'; openReasoningPriority('combined'); };
+    document.getElementById('tabEnglishRailway').onclick = () => { spNavKey = 'tabEnglishRailway'; spCompactView = true; activeMode = 'englishpriority'; openEnglishPriority('railway'); };
+    document.getElementById('tabEnglishSsc').onclick = () => { spNavKey = 'tabEnglishSsc'; spCompactView = true; activeMode = 'englishpriority'; openEnglishPriority('ssc'); };
+    document.getElementById('tabEnglishCombined').onclick = () => { spNavKey = 'tabEnglishCombined'; spCompactView = true; activeMode = 'englishpriority'; openEnglishPriority('combined'); };
     document.getElementById('tabMathsRailway').onclick = () => { spNavKey = 'tabMathsRailway'; spCompactView = true; activeMode = 'mathspriority'; openMathsPriority('railway'); };
     document.getElementById('tabMathsSsc').onclick = () => { spNavKey = 'tabMathsSsc'; spCompactView = true; activeMode = 'mathspriority'; openMathsPriority('ssc'); };
     document.getElementById('tabMathsCombined').onclick = () => { spNavKey = 'tabMathsCombined'; spCompactView = true; activeMode = 'mathspriority'; openMathsPriority('combined'); };
@@ -5823,6 +5868,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     else if (activeMode === 'custom') renderCustomMixHome();
     else if (activeMode === 'mathspriority') openMathsPriority();
     else if (activeMode === 'reasoningpriority') openReasoningPriority();
+    else if (activeMode === 'englishpriority') openEnglishPriority();
     else renderRevisionHome();
   }
 
