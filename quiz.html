@@ -5428,6 +5428,43 @@
     };
   }
 
+  /* ── Maths Priority Sets: reuse the EDIQUITY / TCS engines ─────────────── */
+  function openMathsPriority() {
+    loadScript('data-maths-priority.js', () => !!window.MMH_MATHS_PRIORITY).then(() => {
+      const D = window.MMH_MATHS_PRIORITY;
+      const board = activeBoard === 'ssc' ? 'ssc' : 'rrb';
+      const topics = (D[board] && D[board].topics) || [];
+      const allT = topics.map(t => Object.assign({}, t, { mode: board }));
+      currentBrowseRender = () => openMathsPriority();
+      browseShell(`
+        <div class="toprow"><button class="back" id="backBtn">← Back</button><div class="where">🎯 Maths Priority · ${esc(board === 'ssc' ? 'SSC' : 'Railway / NTPC')}</div></div>
+        <div class="rev-card" style="margin-bottom:12px"><b>One question per concept + solution type</b><br>
+          <span class="mut">All = every instance · Unique = one per type · Collapsed = only repeated variants. Tap a set to open it in the EDIQUITY / TCS test engine.</span></div>
+        <div class="list" id="mpList"></div>
+      `);
+      document.getElementById('backBtn').onclick = () => goBackOr(() => { activeMode = 'home'; renderHome(); });
+      const list = document.getElementById('mpList');
+      const rows = allT.concat([Object.assign({}, D.combined, { mode: 'all' })]);
+      list.innerHTML = rows.map((t, i) => {
+        const modes = [['all','📚 All ('+t.n+')'],['unique','✨ Unique ('+t.u+')'],['collapsed','🔁 Collapsed ('+t.x+')']];
+        return `<div class="row-card" style="display:block"><h3>${esc(t.name)}</h3>
+          <div class="row" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${modes.map(m =>
+            `<button class="btn-blue" data-i="${i}" data-m="${m[0]}" style="font-size:12px">${m[1]}</button>`).join('')}</div></div>`;
+      }).join('');
+      list.querySelectorAll('button[data-i]').forEach(btn => btn.onclick = () => {
+        const t = rows[Number(btn.dataset.i)], mode = btn.dataset.m;
+        const qs = t[mode] || [];
+        if (!qs.length) return;
+        const title = t.name + ' · ' + mode;
+        const attKey = 'mathspriority:' + t.mode + ':' + t.name.replace(/\s+/g, '_') + ':' + mode;
+        promptStartTest(attKey, 'MP_' + mode, title, qs, () => openMathsPriority(),
+          { kind: 'mathspriority', board: t.mode, topic: t.name, setMode: mode });
+      });
+    }).catch(e => {
+      browseShell('<div class="empty">Maths priority data could not load: '+esc(e.message||e)+'</div>');
+    });
+  }
+
   function renderHome(init) {
     if (init && typeof init === 'object') {
       if (init.board && BOARDS[init.board]) {
@@ -5485,6 +5522,10 @@
           <div class="ic">🎯</div>
           <div><h2>Revision &amp; Insights</h2><p>${esc(revSub)} · Heatmap &amp; Offline</p></div>
         </button>
+        <button class="mode-card ${activeMode==='mathspriority'?'active':''}" id="tabMathsPriority">
+          <div class="ic">🎯</div>
+          <div><h2>Maths Priority Sets</h2><p>All / Unique / Collapsed · right concept, fewer questions</p></div>
+        </button>
         <button class="mode-card ${activeMode==='custom'?'active':''}" id="tabCustom">
           <div class="ic">🎲</div>
           <div><h2>Custom Mix Builder</h2><p>Weak-Topic Booster &amp; Multi-Subject Mocks</p></div>
@@ -5506,10 +5547,12 @@
     document.getElementById('tabMerged').onclick = () => { activeMode = 'merged'; renderHome(); };
     document.getElementById('tabRevision').onclick = () => { activeMode = 'revision'; renderHome(); };
     document.getElementById('tabCustom').onclick = () => { activeMode = 'custom'; renderHome(); };
+    document.getElementById('tabMathsPriority').onclick = () => { activeMode = 'mathspriority'; openMathsPriority(); };
     if (activeMode === 'examwise') renderExamwiseHome();
     else if (activeMode === 'chapterwise') renderChapterwiseHome();
     else if (activeMode === 'merged') renderMergedHome();
     else if (activeMode === 'custom') renderCustomMixHome();
+    else if (activeMode === 'mathspriority') openMathsPriority();
     else renderRevisionHome();
   }
 
