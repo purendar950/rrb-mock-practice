@@ -5433,15 +5433,31 @@
     return String(s || '').toLowerCase().replace(/\[[^\]]*\]/g, ' ').replace(/\d+(?:\.\d+)?/g, '#')
       .replace(/(?:#[\s,]+)+#/g, '#').replace(/[^a-z#]+/g, ' ').replace(/\s+/g, ' ').trim();
   }
+  function mpCanon(n) {
+    let s = String(n || '').toLowerCase().replace(/\btop\b\s*\d*/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+    const map = {
+      'compound interest ci': 'compound interest', 'simple interest si': 'simple interest',
+      'lcm and hcf': 'lcm hcf', 'data interpretation di': 'data interpretation',
+      'time and work pipe and cistern': 'time and work',
+      'time speed and distance': 'time speed distance',
+      'time speed and distance and train': 'time speed distance',
+      'problems on trains': 'time speed distance'
+    };
+    s = map[s] || s;
+    return s.replace(/\b\w/g, c => c.toUpperCase());
+  }
   function mpMergeTopics(A, B) {
-    const names = Array.from(new Set((A || []).map(t => t.name).concat((B || []).map(t => t.name)))).sort((a, b) => a.localeCompare(b));
+    const names = Array.from(new Set((A || []).map(t => mpCanon(t.name)).concat((B || []).map(t => mpCanon(t.name))))).sort((a, b) => a.localeCompare(b));
     return names.map(name => {
-      const a = (A || []).find(t => t.name === name) || { all: [] };
-      const b = (B || []).find(t => t.name === name) || { all: [] };
-      const all = (a.all || []).concat(b.all || []);
+      const aT = (A || []).filter(t => mpCanon(t.name) === name);
+      const bT = (B || []).filter(t => mpCanon(t.name) === name);
+      const all = aT.concat(bT).reduce((acc, t) => acc.concat(t.all || []), []);
+      const ra = aT.reduce((s, t) => s + ((t.all || []).length), 0);
+      const sc = bT.reduce((s, t) => s + ((t.all || []).length), 0);
       const seen = new Set(), unique = [], collapsed = [];
       all.forEach(q => { const k = (q.c || '') + '|' + mpSig(q.q); if (seen.has(k)) collapsed.push(q); else { seen.add(k); unique.push(q); } });
-      return { name: name, n: all.length, u: unique.length, x: collapsed.length, all: all, unique: unique, collapsed: collapsed, mode: 'all' };
+      return { name: name, n: all.length, u: unique.length, x: collapsed.length, ra: ra, sc: sc,
+               all: all, unique: unique, collapsed: collapsed, mode: 'all' };
     });
   }
 
@@ -5467,6 +5483,7 @@
       list.innerHTML = rows.map((t, i) => {
         const modes = [['all','📚 All ('+t.n+')'],['unique','✨ Unique ('+t.u+')'],['collapsed','🔁 Collapsed ('+t.x+')']];
         return `<div class="row-card" style="display:block"><h3>${esc(t.name)}</h3>
+          ${(t.ra !== undefined || t.sc !== undefined) ? `<div class="mut" style="margin-top:4px">🏛️ SSC ${t.sc || 0} + 🚂 Railway ${t.ra || 0} = ${t.n} questions</div>` : ''}
           <div class="row" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${modes.map(m =>
             `<button class="btn-blue" data-i="${i}" data-m="${m[0]}" style="font-size:12px">${m[1]}</button>`).join('')}</div></div>`;
       }).join('');
