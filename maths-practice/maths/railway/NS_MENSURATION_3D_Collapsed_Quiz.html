@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mensuration 3D Same-type collapsed only</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--ac:#4f46e5;--ac2:#7c3aed;--ok:#15803d;--okbg:#dcfce7;--bad:#dc2626;--badbg:#fee2e2;--warn:#d97706}
+html[data-theme=dark]{--bg:#0f141e;--card:#161b26;--ink:#f1f5f9;--mut:#94a3b8;--line:#283345;--ac:#818cf8;--ok:#4ade80;--okbg:rgba(34,197,94,.16);--bad:#f87171;--badbg:rgba(248,113,113,.16);--warn:#fbbf24}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:14px 14px 40px}
+.hdr{background:linear-gradient(135deg,#0f766e,#4f46e5 60%,#7c3aed);color:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 8px 24px rgba(79,70,229,.2)}
+.hdr h1{margin:0;font-size:19px}.hdr p{margin:4px 0 0;font-size:12.5px;opacity:.92}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px;box-shadow:0 3px 14px rgba(15,23,42,.05)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spread{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 13px;font-weight:700}
+button:hover{border-color:var(--ac)}button:disabled{opacity:.45;cursor:not-allowed}
+.pri{border:0;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;padding:11px 18px;font-size:15px}
+.sm{padding:5px 10px;font-size:12px}
+.mut{color:var(--mut);font-size:12.5px}
+.stat{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.stat div{flex:1;min-width:105px;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:10px}
+.stat b{display:block;font-size:20px}.stat span{font-size:11px;color:var(--mut)}
+.bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;background:var(--ac);width:0;transition:width .2s}
+.qtext{font-size:15.5px;line-height:1.6;font-weight:600;white-space:pre-wrap}
+.concept{display:inline-block;background:var(--ac);color:#fff;border-radius:99px;padding:3px 10px;font-size:11px;font-weight:800;margin-bottom:8px}
+.opts{display:grid;gap:8px;margin-top:12px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:11px 13px;border:1.5px solid var(--line);border-radius:11px;background:var(--bg);font-weight:500}
+.opt.sel{border-color:var(--ac);background:rgba(79,70,229,.1)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt b{flex:0 0 22px;color:var(--ac)}
+.pal{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;max-height:170px;overflow:auto}
+.pal button{min-width:32px;padding:4px 0;text-align:center;font-size:11px;font-weight:800;border-radius:6px}
+.pal .done{background:rgba(79,70,229,.14);border-color:var(--ac)}
+.pal .cur{border-color:var(--warn);box-shadow:0 0 0 1px var(--warn)}
+.hide{display:none!important}.big{font-size:30px;font-weight:900}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer}
+.chip:hover{border-color:var(--ac);background:rgba(79,70,229,.1)}
+.chip.on{border-color:var(--ac);background:var(--ac);color:#fff}
+.rev{border-top:1px dashed var(--line);padding:11px 0}
+@media(max-width:600px){.wrap{padding:10px 10px 30px}.hdr h1{font-size:16px}}
+
+.pri-box{background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:10px;margin-top:12px}
+.hot{display:flex;gap:8px;align-items:center;width:100%;text-align:left;margin:4px 0;padding:7px 9px;border-radius:8px;background:var(--card);border:1px solid var(--line);font-size:12px;flex-wrap:wrap}
+.hot:hover{border-color:var(--ac)}
+.hb{background:#dc2626;color:#fff;border-radius:99px;padding:2px 8px;font-weight:900;font-size:11px;white-space:nowrap}
+.pri-hi{background:rgba(220,38,38,.14);color:#dc2626;border-color:#dc2626}
+.pri-md{background:rgba(217,119,6,.14);color:#d97706;border-color:#d97706}
+.pri-lo{background:rgba(79,70,229,.12);color:var(--ac)}
+</style></head><body><div class="wrap">
+<div class="hdr"><h1>📘 Mensuration 3D — Same-type collapsed only</h1><p id="sub">54 questions · Same-type collapsed only</p></div>
+
+<div class="card" id="start">
+ <div class="stat"><div><b>54</b><span>Questions</span></div><div><b id="nconcept">—</b><span>Concept groups</span></div><div><b>54</b><span>Same-type in topic</span></div></div>
+ <p class="mut" style="margin:14px 0 4px">One question per concept + solution type. Badge shows how many same-type questions were collapsed.</p>
+ <div class="chips" id="concepts"></div><div id="hotTypes"></div>
+ <div class="row" style="margin-top:14px"><a class="sm" href="index.html" style="text-decoration:none">← Topic list</a><button class="pri" id="begin">Start All (54)</button><button id="theme">🌙 Dark</button><button id="wipe">Reset progress</button></div>
+</div>
+
+<div class="card hide" id="quiz">
+ <div class="spread"><b id="pos">Question 1</b><span class="mut"><span id="clock">00:00</span> · <span id="answeredCount">0 answered</span></span></div>
+ <div class="bar"><i id="prog"></i></div>
+ <span class="concept" id="qconcept">Concept</span>
+ <div class="qtext" id="qtext"></div>
+ <div class="opts" id="opts"></div>
+ <div class="row" style="margin-top:12px"><button class="sm" id="clear">Clear response</button><button class="sm" id="prev">← Previous</button><button class="pri" id="next">Save & Next →</button><button class="sm" id="submit">Submit</button><a class="sm" href="index.html" style="text-decoration:none">← Topic list</a><button class="sm" id="home">Home</button></div>
+ <details style="margin-top:12px"><summary class="mut">Question palette</summary><div class="pal" id="pal"></div></details>
+</div>
+
+<div class="card hide" id="result">
+ <div class="spread"><div><div class="big" id="score">0</div><div class="mut" id="scoreSub"></div></div><button class="pri" id="restart">Restart</button></div>
+ <div class="stat" id="rstats"></div>
+ <div class="row" style="margin-top:12px"><button id="showReview">Review answers</button><a class="sm" href="index.html" style="text-decoration:none">← Topic list</a><button id="backHome">Home</button></div>
+ <div id="review" class="hide" style="margin-top:12px"></div>
+</div>
+</div>
+<script id="qdata" type="application/json">[{"n":1,"q":"The total surface area of a solid hemisphere is \\(155\\) cm\\(^2\\). Its radius (in cm) is ____. (Take \\(\\pi=\\frac{22}{7}\\)) [RRB NTPC G CBT 2 13/10/25 Shift 2]","o":["\\(\\sqrt{\\frac{1094}{66}}\\)","\\(\\sqrt{\\frac{1077}{132}}\\)","\\(\\sqrt{\\frac{1085}{66}}\\)","\\(\\sqrt{\\frac{1090}{66}}\\)"],"a":3,"s":"2024 P4","c":"Powers & Indices","sameType":2},{"n":2,"q":"Water flows out through a circular pipe, whose internal diameter is 2 cm, at the rate of 5 metres per second into a cylindrical tank, the radius of whose base is 100 cm. By how much will the level of water rise in 13 minutes? [RRB NTPC G 17/03/26 Shift 2]","o":["30 cm","31 cm","40 cm","39 cm"],"a":4,"s":"2025 P2","c":"Other / Mixed","sameType":2},{"n":3,"q":"The total surface area of a cube having side 64 cm is: [RRB NTPC UG 19/06/26 Shift 3]","o":["24,576 cm 2","24,528 cm 2","24,548 cm 2","24,589 cm 2"],"a":1,"s":"2025 P2","c":"Squares, Cubes & Roots","sameType":6},{"n":4,"q":"The total surface area of a cube having side 94 cm is: [RRB NTPC UG 15/06/26 Shift 1]","o":["53,016 cm 2","52,989 cm 2","53,006 cm 2","53,026 cm 2"],"a":1,"s":"2025 P3","c":"Squares, Cubes & Roots","sameType":6},{"n":5,"q":"The total surface area of a cube having side 86 cm is: [RRB NTPC UG 07/05/26 Shift 3]","o":["44,294 cm 2","44,325 cm 2","44,376 cm 2","44,462 cm 2"],"a":3,"s":"2025 P4","c":"Squares, Cubes & Roots","sameType":6},{"n":6,"q":"The total surface area of a cube having side 40 cm is: [RRB NTPC UG 20/08/25 Shift 3]","o":["9632 cm 2","9628 cm 2","9600 cm 2","9564 cm 2"],"a":3,"s":"2024 P5","c":"Squares, Cubes & Roots","sameType":6},{"n":7,"q":"The total surface area of a cube having side 74 cm is: [RRB NTPC UG 13/08/25 Shift 2]","o":["32856 cm 2","32896 cm 2","32857 cm 2","32846 cm 2"],"a":1,"s":"2024 P6","c":"Squares, Cubes & Roots","sameType":6},{"n":8,"q":"The total surface area (in m 2 ) of a cube, each of whose edges measures 238 m, is: [RRB SEC CONT CBT 1 12/02/26 Shift 2]","o":["339864","339852","339882","339834"],"a":1,"s":"2025 P6","c":"Squares, Cubes & Roots","sameType":2},{"n":9,"q":"A right circular cone and a right circular cylinder have equal base and equal height. If the radius of the base and the height are in the ratio 5 : 12, then the ratio of the total surface area of the cylinder to that of the cone is: [RRB SEC CONT CBT 1 11/02/26 Shift 2]","o":["17 : 9","16 : 5","12 : 4","0."],"a":1,"s":"2025 P6","c":"Other / Mixed","sameType":2},{"n":10,"q":"The total surface area of a solid hemisphere is 191 cm 2 . Its radius (in cm) is: (Take π = \\(\\frac{22}{7}\\)) [RRB JE 18/12/24 Shift 2]","o":["\\(\\sqrt{\\frac{1347}{66}}\\)","\\(\\sqrt{\\frac{1347}{132}}\\)","\\(\\sqrt{\\frac{1337}{66}}\\)","\\(\\sqrt{\\frac{1345}{66}}\\)"],"a":3,"s":"2024 P8","c":"Other / Mixed","sameType":2},{"n":11,"q":"The circumference of the base of a cylindrical vessel is 300 cm and its height is 88 cm. How many litres of water can it hold? [RRB SEC CONT CBT 1 12/02/26 Shift 1]","o":["679","582","630","645"],"a":3,"s":"2025 P6","c":"Other / Mixed","sameType":4},{"n":12,"q":"The circumference of the base of a cylindrical vessel is 440 cm and its height is 25 cm. How many litres of water can it hold? [RRB SEC CONT CBT 1 11/02/26 Shift 2]","o":["385","424","349","399"],"a":1,"s":"2025 P6","c":"Other / Mixed","sameType":4},{"n":13,"q":"The circumference of the base of a cylindrical vessel is 220 cm and its height is 60 cm. How many litres of water can it hold? [RRB SEC CONT CBT 1 11/02/26 Shift 1]","o":["202","233","216","231"],"a":4,"s":"2025 P7","c":"Other / Mixed","sameType":4},{"n":14,"q":"The ratio of the heights of a right circular cone and a right circular cylinder is 2 : 9 and the ratio of the radii of their bases is 7 : 2. If the volume of the cylinder is 972 cm 3 , then the volume (in cm 3 ) of the cone is: [RRB SEC CONT CBT 1 11/02/26 Shift 1]","o":["882","891","885","889"],"a":1,"s":"2025 P7","c":"Other / Mixed","sameType":2},{"n":15,"q":"A cylindrical pillar is 140 cm in diameter and 50 m in height. Find the cost of painting the curved surface of the pillar at the rate of ₹17 per m 2 . (Take π = \\(\\frac{22}{7}\\)) [RRB ALP CBT 1 03/11/26 Shift 2]","o":["₹3,761","₹3,786","₹3,697","₹3,740"],"a":4,"s":"2025 P7","c":"Other / Mixed","sameType":2},{"n":16,"q":"The volume of a cylinder having diameter 16 cm and height 21 cm is: (π = \\(\\frac{22}{7}\\)) [RRB ALP CBT 1 03/11/26 Shift 3]","o":["4182 cm 3","4311 cm 3","4224 cm 3","4189 cm 3"],"a":3,"s":"2025 P7","c":"Other / Mixed","sameType":2},{"n":17,"q":"A cylindrical pillar is 80 cm in diameter and 35 m in height. Find the cost of painting the curved surface of the pillar at the rate of ₹45 per m 2 . \\(\\left(\\text{Use } \\pi = \\frac{22}{7}\\right)\\) [RRB TECH Gr III 07/10/26 Shift 3]","o":["₹3,960","₹3,983","₹3,921","₹3,988"],"a":1,"s":"2025 P8","c":"Other / Mixed","sameType":2},{"n":18,"q":"A hollow spherical shell is made of a metal of density 28 g/cm 3 . Its internal and external radii are 2 cm and 5 cm, respectively. What is the approximate weight (in kg) of the shell? (Take \\(\\pi = \\frac{22}{7}\\), Density = \\(\\frac{\\text{Mass}}{\\text{Volume}}\\)) [RRB NTPC G 21/06/25 Shift 2]","o":["15.12","13.728","15.49","10.728"],"a":2,"s":"2024 P1","c":"Other / Mixed","sameType":2},{"n":19,"q":"If the length of a cuboid is 33 cm, breadth is 4 cm and volume is 7524 cm 3 , then find the height (in cm) of the cuboid. [RRB NTPC G 21/06/25 Shift 2]","o":["60","67","57","54"],"a":3,"s":"2024 P1","c":"Other / Mixed","sameType":2},{"n":20,"q":"Five solid cubes, each of volume 1,09,41,048 cm 3 , are joined end to end to form a cuboid. What is the lateral surface area (in cm 2 ) of the cuboid? [RRB NTPC G 20/06/25 Shift 2]","o":["5,91,310","5,91,312","5,91,663","5,91,408"],"a":4,"s":"2024 P1","c":"Squares, Cubes & Roots","sameType":7},{"n":21,"q":"Five solid cubes, each of volume 39304 cm 3 , are joined end to end to form a cuboid. What is the lateral surface area (in cm 2 ) of the cuboid? [RRB NTPC UG 29/08/25 Shift 1]","o":["13872","13905","13838","13877"],"a":1,"s":"2024 P5","c":"Squares, Cubes & Roots","sameType":7},{"n":22,"q":"Five solid cubes, each of volume 512000 cm 3 , are joined end to end to form a cuboid. What is the lateral surface area (in cm 2 ) of the cuboid? [RRB NTPC UG 28/08/25 Shift 2]","o":["76800","76903","76820","76949"],"a":1,"s":"2024 P5","c":"Squares, Cubes & Roots","sameType":7},{"n":23,"q":"Five solid cubes, each of volume 216000 cm 3 , are joined end to end to form a cuboid. What is the lateral surface area (in cm 2 ) of the cuboid? [RRB NTPC UG 28/08/25 Shift 1]","o":["43464","43200","43245","43045"],"a":2,"s":"2024 P5","c":"Squares, Cubes & Roots","sameType":7},{"n":24,"q":"Five solid cubes, each of volume 3375 cm 3 , are joined end to end to form a cuboid. What is the lateral surface area (in cm 2 ) of the cuboid? [RRB NTPC UG 22/08/25 Shift 1]","o":["2700","2801","2694","2409"],"a":1,"s":"2024 P5","c":"Squares, Cubes & Roots","sameType":7},{"n":25,"q":"Five solid cubes, each of volume 15625 cm 3 , are joined end to end to form a cuboid. What is the lateral surface area (in cm 2 ) of the cuboid? [RRB NTPC UG 18/08/25 Shift 1]","o":["7593","7500","7591","7280"],"a":2,"s":"2024 P6","c":"Squares, Cubes & Roots","sameType":7},{"n":26,"q":"If the volume of a right circular cone of height 30 cm is 160π cm 3 , find the diameter of its base. [RRB NTPC G 09/06/25 Shift 1]","o":["7 cm","16 cm","13 cm","8 cm"],"a":4,"s":"2024 P3","c":"Other / Mixed","sameType":2},{"n":27,"q":"The curved surface area of a cylinder is half of its total surface area. If its height is 102 cm, then find its radius (in cm). [RRB NTPC G 11/06/25 Shift 1]","o":["108","103","100","102"],"a":4,"s":"2024 P3","c":"Other / Mixed","sameType":2},{"n":28,"q":"The curved surface area of a right circular cone is 4335π cm 2 , and the diameter of its base is 102 cm. Find the height (in cm) of the cone. [RRB NTPC G 18/06/25 Shift 3]","o":["63","68","69","64"],"a":2,"s":"2024 P2","c":"Other / Mixed","sameType":5},{"n":29,"q":"The curved surface area of a right circular cone is 5904π cm 2 , and the diameter of its base is 72 cm. Find the height (in cm) of the cone. [RRB NTPC G 13/06/25 Shift 3]","o":["158","160","159","162"],"a":2,"s":"2024 P2","c":"Other / Mixed","sameType":5},{"n":30,"q":"The curved surface area of a right circular cone is 6500π cm 2 , and the diameter of its base is 100 cm. Find the height (in cm) of the cone. [RRB NTPC G 05/06/25 Shift 2]","o":["120","125","119","115"],"a":1,"s":"2024 P3","c":"Other / Mixed","sameType":5},{"n":31,"q":"The curved surface area of a right circular cone is 5400π cm 2 , and the diameter of its base is 144 cm. Find the height (in cm) of the cone. [RRB NTPC G 05/06/25 Shift 2]","o":["16","21","22","20"],"a":2,"s":"2024 P4","c":"Other / Mixed","sameType":5},{"n":32,"q":"Find the volume (in cm 3 ) of a sphere having a diameter of 22 cm, giving your answer correct to two places of decimal. Take \\(\\pi = \\frac{22}{7}\\). [RRB NTPC UG 07/08/25 Shift 2]","o":["5567.52","5587.52","5577.52","5597.52"],"a":3,"s":"2024 P7","c":"Other / Mixed","sameType":2},{"n":33,"q":"The curved surface area of a cylinder is half of its total surface area. If its height is 195 cm, then find its diameter (in cm). [RRB NTPC G 16/06/25 Shift 1]","o":["383","381","393","390"],"a":4,"s":"2024 P2","c":"Other / Mixed","sameType":2},{"n":34,"q":"The volume (in m 3 ) of a cube, each of whose edges is 25 m, is: [RRB NTPC G 11/06/25 Shift 3]","o":["15,664","15,625","15,583","15,529"],"a":2,"s":"2024 P3","c":"Squares, Cubes & Roots","sameType":2},{"n":35,"q":"A conical vessel has base radius 31 cm and height 45 cm. Water is poured into the vessel until it is \\(\\frac{2}{3}\\) full. Find the volume( in cm 3 ) of water in the vessel. [RRB NTPC G 05/06/25 Shift 3]","o":["9610π","9611π","9614π","9606π"],"a":1,"s":"2024 P3","c":"Other / Mixed","sameType":2},{"n":36,"q":"A hollow spherical shell is made of a metal of density 21 g/cm 3 . Its internal and external radii are 8 cm and 9 cm, respectively. What is the weight (in kg) of the shell? \\(\\left( \\text{Use} \\, \\pi = \\frac{22}{7}, \\, \\text{Density} = \\frac{\\text{Mass}}{\\text{Volume}} \\right) \\) [RRB NTPC G 11/06/25 Shift 2]","o":["20.34","16.096","19.096","21.03"],"a":3,"s":"2024 P3","c":"Other / Mixed","sameType":2},{"n":37,"q":"Find the surface area of a sphere whose diameter is equal to 98 cm. [RRB NTPC G 05/06/25 Shift 1]","o":["29,256 cm 2","33,284 cm 2","39,204 cm 2","30,184 cm 2"],"a":4,"s":"2024 P4","c":"Other / Mixed","sameType":6},{"n":38,"q":"Find the surface area of a sphere whose diameter is equal to 64 cm. [RRB NTPC UG 01/09/25 Shift 2]","o":["4096π cm 2","4044π cm 2","3994π cm 2","4171π cm 2"],"a":1,"s":"2024 P5","c":"Other / Mixed","sameType":6},{"n":39,"q":"Find the surface area of a sphere whose diameter is equal to 54 cm. [RRB NTPC UG 22/08/25 Shift 3]","o":["3651π cm 2","2386π cm 2","2916π cm 2","3865π cm 2"],"a":3,"s":"2024 P5","c":"Other / Mixed","sameType":6},{"n":40,"q":"Find the surface area of a sphere whose diameter is equal to 22 cm. [RRB NTPC UG 19/08/25 Shift 3]","o":["484π cm 2","502π cm 2","153π cm 2","1019π cm 2"],"a":1,"s":"2024 P6","c":"Other / Mixed","sameType":6},{"n":41,"q":"Find the surface area of a sphere whose diameter is equal to 14 cm. [RRB NTPC UG 08/08/25 Shift 1]","o":["34π cm 2","1104π cm 2","1102π cm 2","196π cm 2"],"a":4,"s":"2024 P7","c":"Other / Mixed","sameType":6},{"n":42,"q":"A solid metallic sphere of radius 12 cm is melted and recast into 27 identical spheres. What is the ratio of the surface area of the original sphere to the total surface area of 8 smaller spheres so formed? [RRB TECH Gr III 24/12/24 Shift 3]","o":["3:1","9:4","3:2","9:8"],"a":4,"s":"2024 P9","c":"Other / Mixed","sameType":3},{"n":43,"q":"A solid metallic sphere of radius 4 cm is melted and recast into 64 identical spheres. What is the ratio of the surface area of the original sphere to the total surface area of 5 smaller spheres so formed? [RRB TECH Gr I Signal 20/12/24 Shift 1]","o":["14 : 5","32 : 3","16 : 5","16 : 15"],"a":3,"s":"2024 P9","c":"Other / Mixed","sameType":3},{"n":44,"q":"If the radius of the base of a right circular cylinder is decreased by 23% and its height is increased by 151%, then what is the percentage increase (closest integer) in its volume? [RRB NTPC UG 08/09/25 Shift 3]","o":["66%","49%","20%","69%"],"a":2,"s":"2024 P4","c":"Number Properties","sameType":7},{"n":45,"q":"If the radius of the base of a right circular cylinder is decreased by 28% and its height is increased by 141%, then what is the percentage increase (closest integer) in its volume? [RRB NTPC UG 08/09/25 Shift 1]","o":["29%","15%","17%","25%"],"a":4,"s":"2024 P4","c":"Number Properties","sameType":7},{"n":46,"q":"If the radius of the base of a right circular cylinder is decreased by 19% and its height is increased by 122%, then what is the percentage increase (closest integer) in its volume? [RRB NTPC UG 04/09/25 Shift 3]","o":["46%","50%","40%","33%"],"a":1,"s":"2024 P4","c":"Number Properties","sameType":7},{"n":47,"q":"If the radius of the base of a right circular cylinder is decreased by 46% and its height is increased by 261%, then what is the percentage increase (closest integer) in its volume? [RRB NTPC UG 29/08/25 Shift 2]","o":["19%","5%","17%","35%"],"a":2,"s":"2024 P5","c":"Number Properties","sameType":7},{"n":48,"q":"If the radius of the base of a right circular cylinder is decreased by 27% and its height is increased by 165%, then what is the percentage increase (closest integer) in its volume? [RRB NTPC UG 14/08/25 Shift 3]","o":["20%","48%","41%","36%"],"a":3,"s":"2024 P6","c":"Number Properties","sameType":7},{"n":49,"q":"If the radius of the base of a right circular cylinder is decreased by 18% and its height is increased by 141%, then what is the percentage increase (closest integer) in its volume? [RRB NTPC UG 14/08/25 Shift 1]","o":["74%","92%","43%","62%"],"a":4,"s":"2024 P6","c":"Number Properties","sameType":7},{"n":50,"q":"A cylindrical rod has an outer curved surface area of 4500 cm 2 . If the length of the rod is 39 cm, then the outer radius (in cm) of the rod, correct to two places of decimal, is: (Take π = \\(\\frac{22}{7}\\)) [RRB JE 16/12/24 Shift 3]","o":["20.48","20.93","18.36","18.25"],"a":3,"s":"2024 P8","c":"Other / Mixed","sameType":2},{"n":51,"q":"A cylindrical rod has an outer curved surface area of 3300 cm 2 . If the length of the rod is 72 cm, then the outer radius (in cm) of the rod, correct to two places of decimal, is: Take \\(\\pi = \\frac{22}{7}\\). [RRB NTPC UG 08/08/25 Shift 2]","o":["7.36","8.31","6.37","7.29"],"a":4,"s":"2024 P7","c":"Other / Mixed","sameType":2},{"n":52,"q":"If the volume of a cube is 512 cm 3 , then the measure of the main diagonal of the cube will be: [RRB TECH Gr III 28/12/24 Shift 3]","o":["7√3 cm","8√3 cm","17√3 cm","14√3 cm"],"a":2,"s":"2024 P8","c":"Squares, Cubes & Roots","sameType":2},{"n":53,"q":"By what per cent does the curved surface area of a cylinder decrease, if the radius is increased by 20% and the height is decreased by 30%? [RRB TECH Gr III 28/12/24 Shift 1]","o":["14%","16%","20%","23%"],"a":2,"s":"2024 P9","c":"Other / Mixed","sameType":2},{"n":54,"q":"The areas of three adjacent faces of a solid cuboid are 260 cm 2 , 104 cm 2 and 10 cm 2 . What is the volume (in cm 3 ) of the cuboid? [RRB TECH Gr I Signal 19/12/24 Shift 3]","o":["627","782","520","524"],"a":3,"s":"2024 P9","c":"Other / Mixed","sameType":2}]</script>
+<script>
+(function(){
+'use strict';
+var Q=JSON.parse(document.getElementById('qdata').textContent), N=Q.length;
+var KEY='mmh_ns_concept_quiz_v1';
+var ans={}, pool=Q.map(function(q,i){return i;}), cur=0, started=0, timer=null, mode='All';
+var $=function(id){return document.getElementById(id);};
+function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.ans)ans=o.ans;if(o&&o.mode)mode=o.mode;if(o&&typeof o.cur==='number')cur=o.cur;}catch(e){}
+ if(mode!=='All')pool=Q.map(function(q,i){return i;}).filter(function(i){return Q[i].c===mode;});
+ if(!pool.length){pool=Q.map(function(q,i){return i;});mode='All';}
+ cur=Math.min(Math.max(0,cur),pool.length-1);}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({ans:ans,cur:cur,mode:mode,started:started}));}catch(e){}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function pad(n){return String(n).padStart(2,'0');}
+function tick(){if(!started)return;var s=Math.floor((Date.now()-started)/1000);$('clock').textContent=pad(Math.floor(s/60))+':'+pad(s%60);}
+function show(id){['start','quiz','result'].forEach(function(x){$(x).classList.toggle('hide',x!==id);});}
+function buildChips(){
+ var counts={};Q.forEach(function(q){counts[q.c]=(counts[q.c]||0)+1;});
+ var box=$('concepts');box.innerHTML='';
+ var names=Object.keys(counts).sort(function(a,b){return counts[b]-counts[a]||a.localeCompare(b);});
+ $('nconcept').textContent=names.length;
+ names.forEach(function(n){var b=document.createElement('button');b.className='chip'+(mode===n?' on':'');b.textContent=n+' ('+counts[n]+')';
+  b.onclick=function(){mode=n;pool=Q.map(function(q,i){return i;}).filter(function(i){return Q[i].c===n;});cur=0;save();buildChips();$('begin').textContent='Start '+n+' ('+pool.length+')';};box.appendChild(b);});
+ if(mode!=='All'){var a=document.createElement('button');a.className='chip';a.textContent='↩ All questions';a.onclick=function(){mode='All';pool=Q.map(function(q,i){return i;});cur=0;save();buildChips();$('begin').textContent='Start All ('+N+')';};box.appendChild(a);}
+}
+function render(){
+ var qi=pool[cur],q=Q[qi];
+ $('pos').textContent='Question '+(cur+1)+' / '+pool.length+' · '+mode;
+ $('qconcept').textContent=q.c + (q.sameType>1 ? ' · ×'+q.sameType+' same type · '+priority(q.sameType)[0] : '');
+ $('qconcept').className='concept '+(q.sameType>=5?'pri-hi':q.sameType>=2?'pri-md':'pri-lo');
+ $('qtext').textContent=(cur+1)+'. '+q.q;
+ var box=$('opts');box.innerHTML='';var letters=['A','B','C','D','E'];
+ q.o.forEach(function(t,i){var b=document.createElement('button');b.className='opt'+(ans[qi]===i+1?' sel':'');b.innerHTML='<b>'+letters[i]+'</b><span></span>';b.querySelector('span').textContent=t;
+  b.onclick=function(){ans[qi]=i+1;save();render();};box.appendChild(b);});
+ var done=pool.filter(function(i){return ans[i]!=null;}).length;
+ $('answeredCount').textContent=done+' answered';
+ $('prog').style.width=(done/pool.length*100)+'%';
+ $('prev').disabled=cur===0;$('next').textContent=cur===pool.length-1?'Finish →':'Save & Next →';
+ var pal=$('pal');pal.innerHTML='';
+ (function(){for(var i=0;i<pool.length;i++){(function(i){var b=document.createElement('button');b.textContent=i+1;
+  if(ans[pool[i]]!=null)b.className='done';if(i===cur)b.className+=' cur';
+  b.onclick=function(){cur=i;save();render();};pal.appendChild(b);});}})();
+}
+function result(){
+ var r=0,w=0,s=0,score=0;
+ pool.forEach(function(i){if(ans[i]==null){s++;}else if(ans[i]===Q[i].a){r++;score+=1;}else{w++;score-=0.33;}});
+ score=Math.round(score*100)/100;var acc=Math.round(r/pool.length*100);
+ show('result');$('score').textContent=score+' / '+pool.length;
+ $('scoreSub').textContent='Concept: '+mode+' · Accuracy '+acc+'%';
+ $('rstats').innerHTML='<div><b style="color:var(--ok)">'+r+'</b><span>Correct</span></div><div><b style="color:var(--bad)">'+w+'</b><span>Wrong</span></div><div><b>'+s+'</b><span>Skipped</span></div><div><b>'+acc+'%</b><span>Accuracy</span></div>';
+ var rev=$('review');rev.innerHTML='';
+ var letters=['A','B','C','D','E'];
+ pool.forEach(function(i){var q=Q[i],my=ans[i],ok=my===q.a,d=document.createElement('div');d.className='rev';
+  d.innerHTML='<div class="spread"><b>Q'+(i+1)+(my==null?' — skipped':(ok?' ✓':' ✗'))+' <span class="mut">'+esc(q.c)+(q.sameType>1?' ×'+q.sameType+' same type':'')+'</span></b><span class="mut">'+esc(q.s)+'</span></div>'+
+   '<div style="margin-top:5px">'+esc(q.q)+'</div><div class="mut">Correct: '+letters[q.a-1]+') '+esc(q.o[q.a-1]||'')+(my!=null?' · Yours: '+letters[my-1]+') '+esc(q.o[my-1]||''):'')+'</div>';
+  rev.appendChild(d);});
+}
+$('begin').onclick=function(){if(!started)started=Date.now();save();show('quiz');render();if(!timer)timer=setInterval(tick,1000);tick();};
+$('theme').onclick=function(){var d=document.documentElement.getAttribute('data-theme')==='dark';document.documentElement.setAttribute('data-theme',d?'light':'dark');$('theme').textContent=d?'🌙 Dark':'☀️ Light';};
+$('wipe').onclick=function(){if(!confirm('Delete saved answers?'))return;ans={};cur=0;started=0;localStorage.removeItem(KEY);render();};
+$('clear').onclick=function(){delete ans[pool[cur]];save();render();};
+$('prev').onclick=function(){if(cur>0){cur--;save();render();}};
+$('next').onclick=function(){if(cur<pool.length-1){cur++;save();render();}else result();};
+$('submit').onclick=function(){if(!confirm('Submit and see results?'))return;result();};
+$('home').onclick=function(){show('start');};
+$('restart').onclick=function(){ans={};cur=0;started=Date.now();save();show('quiz');render();};
+$('showReview').onclick=function(){$('review').classList.toggle('hide');};
+$('backHome').onclick=function(){show('start');};
+
+function sigText(s){return String(s||'').toLowerCase().replace(/\[[^\]]*\]/g,' ').replace(/\d+(?:\.\d+)?/g,'#').replace(/(?:#[\s,]+)+#/g,'#').replace(/[^a-z#]+/g,' ').replace(/\s+/g,' ').trim();}
+function priority(n){return n>=10?['🔥 Very high','pri-hi']:n>=5?['⚡ High','pri-md']:n>=2?['📌 Medium','pri-lo']:['—','']; }
+function buildHot(){
+ var m={};
+ Q.forEach(function(q){var k=q.c+'|'+sigText(q.q);if(!m[k])m[k]={n:0,c:q.c,s:q.q};m[k].n++;});
+ var arr=Object.keys(m).map(function(k){return m[k];}).sort(function(a,b){return b.n-a.n||a.c.localeCompare(b.c);}).slice(0,10);
+ var box=$('hotTypes'); if(!box)return;
+ box.innerHTML='<div class="pri-box"><div class="mut" style="font-weight:800;margin-bottom:6px">🔥 MOST REPEATED TYPES — revise these first</div>'+
+  arr.map(function(x){var p=priority(x.n);return '<button type="button" class="hot" data-hot="'+esc(x.c+'|'+sigText(x.s))+'"><span class="hb">×'+x.n+'</span><b>'+esc(x.c)+'</b><span class="mut">'+esc(x.s.slice(0,95))+'</span><span class="mut" style="margin-left:auto">'+p[0]+'</span></button>';}).join('')+'</div>';
+ box.querySelectorAll('[data-hot]').forEach(function(b){b.onclick=function(){var parts=b.dataset.hot.split('|'),c=parts[0],sg=parts.slice(1).join('|');
+  var idx=-1;for(var i=0;i<Q.length;i++){if(Q[i].c===c&&sigText(Q[i].q)===sg){idx=i;break;}}
+  if(idx<0)return;mode='All';pool=Q.map(function(q,i){return i;});cur=pool.indexOf(idx);save();buildChips();show('quiz');render();if(!timer)timer=setInterval(tick,1000);};});
+}
+
+load();buildChips();buildHot();
+$('begin').textContent=(mode==='All'?'Start All ('+N+')':'Start '+mode+' ('+pool.length+')');
+tick();
+})();
+</script></body></html>

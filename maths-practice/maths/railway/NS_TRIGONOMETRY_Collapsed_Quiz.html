@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Trigonometry Same-type collapsed only</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--ac:#4f46e5;--ac2:#7c3aed;--ok:#15803d;--okbg:#dcfce7;--bad:#dc2626;--badbg:#fee2e2;--warn:#d97706}
+html[data-theme=dark]{--bg:#0f141e;--card:#161b26;--ink:#f1f5f9;--mut:#94a3b8;--line:#283345;--ac:#818cf8;--ok:#4ade80;--okbg:rgba(34,197,94,.16);--bad:#f87171;--badbg:rgba(248,113,113,.16);--warn:#fbbf24}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:14px 14px 40px}
+.hdr{background:linear-gradient(135deg,#0f766e,#4f46e5 60%,#7c3aed);color:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 8px 24px rgba(79,70,229,.2)}
+.hdr h1{margin:0;font-size:19px}.hdr p{margin:4px 0 0;font-size:12.5px;opacity:.92}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px;box-shadow:0 3px 14px rgba(15,23,42,.05)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spread{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 13px;font-weight:700}
+button:hover{border-color:var(--ac)}button:disabled{opacity:.45;cursor:not-allowed}
+.pri{border:0;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;padding:11px 18px;font-size:15px}
+.sm{padding:5px 10px;font-size:12px}
+.mut{color:var(--mut);font-size:12.5px}
+.stat{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.stat div{flex:1;min-width:105px;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:10px}
+.stat b{display:block;font-size:20px}.stat span{font-size:11px;color:var(--mut)}
+.bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;background:var(--ac);width:0;transition:width .2s}
+.qtext{font-size:15.5px;line-height:1.6;font-weight:600;white-space:pre-wrap}
+.concept{display:inline-block;background:var(--ac);color:#fff;border-radius:99px;padding:3px 10px;font-size:11px;font-weight:800;margin-bottom:8px}
+.opts{display:grid;gap:8px;margin-top:12px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:11px 13px;border:1.5px solid var(--line);border-radius:11px;background:var(--bg);font-weight:500}
+.opt.sel{border-color:var(--ac);background:rgba(79,70,229,.1)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt b{flex:0 0 22px;color:var(--ac)}
+.pal{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;max-height:170px;overflow:auto}
+.pal button{min-width:32px;padding:4px 0;text-align:center;font-size:11px;font-weight:800;border-radius:6px}
+.pal .done{background:rgba(79,70,229,.14);border-color:var(--ac)}
+.pal .cur{border-color:var(--warn);box-shadow:0 0 0 1px var(--warn)}
+.hide{display:none!important}.big{font-size:30px;font-weight:900}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer}
+.chip:hover{border-color:var(--ac);background:rgba(79,70,229,.1)}
+.chip.on{border-color:var(--ac);background:var(--ac);color:#fff}
+.rev{border-top:1px dashed var(--line);padding:11px 0}
+@media(max-width:600px){.wrap{padding:10px 10px 30px}.hdr h1{font-size:16px}}
+
+.pri-box{background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:10px;margin-top:12px}
+.hot{display:flex;gap:8px;align-items:center;width:100%;text-align:left;margin:4px 0;padding:7px 9px;border-radius:8px;background:var(--card);border:1px solid var(--line);font-size:12px;flex-wrap:wrap}
+.hot:hover{border-color:var(--ac)}
+.hb{background:#dc2626;color:#fff;border-radius:99px;padding:2px 8px;font-weight:900;font-size:11px;white-space:nowrap}
+.pri-hi{background:rgba(220,38,38,.14);color:#dc2626;border-color:#dc2626}
+.pri-md{background:rgba(217,119,6,.14);color:#d97706;border-color:#d97706}
+.pri-lo{background:rgba(79,70,229,.12);color:var(--ac)}
+</style></head><body><div class="wrap">
+<div class="hdr"><h1>📘 Trigonometry — Same-type collapsed only</h1><p id="sub">14 questions · Same-type collapsed only</p></div>
+
+<div class="card" id="start">
+ <div class="stat"><div><b>14</b><span>Questions</span></div><div><b id="nconcept">—</b><span>Concept groups</span></div><div><b>14</b><span>Same-type in topic</span></div></div>
+ <p class="mut" style="margin:14px 0 4px">One question per concept + solution type. Badge shows how many same-type questions were collapsed.</p>
+ <div class="chips" id="concepts"></div><div id="hotTypes"></div>
+ <div class="row" style="margin-top:14px"><a class="sm" href="index.html" style="text-decoration:none">← Topic list</a><button class="pri" id="begin">Start All (14)</button><button id="theme">🌙 Dark</button><button id="wipe">Reset progress</button></div>
+</div>
+
+<div class="card hide" id="quiz">
+ <div class="spread"><b id="pos">Question 1</b><span class="mut"><span id="clock">00:00</span> · <span id="answeredCount">0 answered</span></span></div>
+ <div class="bar"><i id="prog"></i></div>
+ <span class="concept" id="qconcept">Concept</span>
+ <div class="qtext" id="qtext"></div>
+ <div class="opts" id="opts"></div>
+ <div class="row" style="margin-top:12px"><button class="sm" id="clear">Clear response</button><button class="sm" id="prev">← Previous</button><button class="pri" id="next">Save & Next →</button><button class="sm" id="submit">Submit</button><a class="sm" href="index.html" style="text-decoration:none">← Topic list</a><button class="sm" id="home">Home</button></div>
+ <details style="margin-top:12px"><summary class="mut">Question palette</summary><div class="pal" id="pal"></div></details>
+</div>
+
+<div class="card hide" id="result">
+ <div class="spread"><div><div class="big" id="score">0</div><div class="mut" id="scoreSub"></div></div><button class="pri" id="restart">Restart</button></div>
+ <div class="stat" id="rstats"></div>
+ <div class="row" style="margin-top:12px"><button id="showReview">Review answers</button><a class="sm" href="index.html" style="text-decoration:none">← Topic list</a><button id="backHome">Home</button></div>
+ <div id="review" class="hide" style="margin-top:12px"></div>
+</div>
+</div>
+<script id="qdata" type="application/json">[{"n":1,"q":"If \\(15\\sin A + \\cos A = \\sqrt{8}\\sin A\\), find the value of \\(\\tan A\\). [RRB JE CBT 1 27/10/26 Shift 3]","o":["\\(\\frac{-15 - \\sqrt{8}}{217}\\)","\\(\\frac{-15 - \\sqrt{8}}{212}\\)","\\(\\frac{-15 - \\sqrt{8}}{227}\\)","\\(\\frac{-16 - \\sqrt{8}}{217}\\)"],"a":1,"s":"2025 P4","c":"Other / Mixed","sameType":3},{"n":2,"q":"If \\(12\\sin A + \\cos A = \\sqrt{4}\\sin A\\), find the value of \\(\\tan A\\). [RRB JE CBT 1 27/10/26 Shift 1]","o":["\\(-\\frac{1}{7}\\)","\\(-\\frac{1}{16}\\)","\\(-\\frac{1}{10}\\)","\\(-\\frac{1}{20}\\)"],"a":3,"s":"2025 P4","c":"Other / Mixed","sameType":3},{"n":3,"q":"If 12 sin y + cos y = \\(\\sqrt{11}\\) sin y, find the value of tan y. [RRB ALP CBT 1 04/11/26 Shift 3]","o":["\\(\\frac{-12-\\sqrt{11}}{138}\\)","\\(\\frac{-12-\\sqrt{11}}{133}\\)","\\(\\frac{-12-\\sqrt{11}}{143}\\)","\\(\\frac{-13-\\sqrt{11}}{133}\\)"],"a":2,"s":"2025 P3","c":"Other / Mixed","sameType":5},{"n":4,"q":"If 12 sin y + cos y = \\(\\sqrt{8}\\) sin y, find the value of tan y. [RRB ALP CBT 1 04/11/26 Shift 2]","o":["\\(\\frac{-12-\\sqrt{8}}{146}\\)","\\(\\frac{-12-\\sqrt{8}}{136}\\)","\\(\\frac{-12-\\sqrt{8}}{141}\\)","\\(\\frac{-13-\\sqrt{8}}{136}\\)"],"a":2,"s":"2025 P3","c":"Other / Mixed","sameType":5},{"n":5,"q":"If 7 sin y + cos y = \\(\\sqrt{4}\\) sin y, find the value of tan y. [RRB ALP CBT 1 03/11/26 Shift 3]","o":["\\(-\\frac{1}{5}\\)","\\(-\\frac{1}{4}\\)","\\(-\\frac{1}{1}\\)","\\(-\\frac{1}{13}\\)"],"a":1,"s":"2025 P3","c":"Other / Mixed","sameType":5},{"n":6,"q":"If 15 sin y + cos y = \\(\\sqrt{15}\\) sin y, find the value of tan y. [RRB ALP CBT 1 03/11/26 Shift 1]","o":["\\(\\frac{-16-\\sqrt{15}}{210}\\)","\\(\\frac{-15-\\sqrt{15}}{220}\\)","\\(\\frac{-15-\\sqrt{15}}{210}\\)","\\(\\frac{-15-\\sqrt{15}}{215}\\)"],"a":3,"s":"2025 P3","c":"Other / Mixed","sameType":5},{"n":7,"q":"If 5 sin Y + cos Y = \\(\\sqrt{2}\\) sin Y, then find the value of tan Y. [RRB JE 20/02/26 Shift 3]","o":["\\(\\frac{-5 - \\sqrt{2}}{28}\\)","\\(\\frac{-5 - \\sqrt{2}}{23}\\)","\\(\\frac{-5 - \\sqrt{2}}{33}\\)","\\(\\frac{-6 - \\sqrt{2}}{23}\\)"],"a":2,"s":"2025 P2","c":"Other / Mixed","sameType":3},{"n":8,"q":"If 6 sin Y + cos Y = \\(\\sqrt{5}\\) sin Y, then find the value of tan Y. [RRB JE 19/02/26 Shift 3]","o":["\\(\\frac{-6 - \\sqrt{5}}{31}\\)","\\(\\frac{-7 - \\sqrt{5}}{31}\\)","\\(\\frac{-6 - \\sqrt{5}}{36}\\)","\\(\\frac{-6 - \\sqrt{5}}{41}\\)"],"a":1,"s":"2025 P2","c":"Other / Mixed","sameType":3},{"n":9,"q":"If \\(\\cot\\theta=\\frac1{\\sqrt3},\\quad 0^\\circ\\lt\\theta\\lt90^\\circ\\), then the value of \\(\\frac{2-\\sin^2\\theta}{1+\\cos^2\\theta}+(\\cosec^2\\theta+\\sec^2\\theta)\\) is: [RRB TECH Gr III 10/03/26 Shift 1]","o":["\\(\\frac{11}3\\)","\\(\\frac{17}3\\)","\\(\\frac{19}3\\)","\\(\\frac{29}3\\)"],"a":3,"s":"2025 P2","c":"Powers & Indices","sameType":2},{"n":10,"q":"Simplify the following expression: \\(\\frac{\\cos\\theta}{1-\\sin\\theta} + \\frac{1-\\sin\\theta}{\\cos\\theta}\\) [RRB TECH Gr III 28/12/24 Shift 3]","o":["2secθ","2sinθ","1 + 2sinθ","2cosθ"],"a":1,"s":"2024 P5","c":"Simplification & BODMAS","sameType":2},{"n":11,"q":"sec 2 A + (cosec 2 A − 1) − (1 + tan 2 A) + cot 2 A = ______. [RRB TECH Gr III 24/12/24 Shift 1]","o":["sec 2 A","1","0","2cot 2 A"],"a":4,"s":"2024 P5","c":"Other / Mixed","sameType":3},{"n":12,"q":"sec 2 A + (cosec 2 A − 1) + (1 + tan 2 A) − cot 2 A = ________. [RRB TECH Gr III 20/12/24 Shift 1]","o":["2sec 2 A","1","0","cot 2 A"],"a":1,"s":"2024 P5","c":"Other / Mixed","sameType":3},{"n":13,"q":"If tanθ + cotθ = 21, then find the value of 6tan 2 θ + 6cot 2 θ. [RRB TECH Gr III 26/12/24 Shift 2]","o":["2634","439","2636","441"],"a":1,"s":"2024 P5","c":"Other / Mixed","sameType":2},{"n":14,"q":"Simplify the following expression: \\(\\frac{\\sin\\theta}{1-\\cos\\theta}+\\frac{1-\\cos\\theta}{\\sin\\theta}\\) [RRB TECH Gr III 24/12/24 Shift 2]","o":["2 sinθ","2 cosecθ","2 cosθ","2 secθ"],"a":2,"s":"2024 P5","c":"Simplification & BODMAS","sameType":2}]</script>
+<script>
+(function(){
+'use strict';
+var Q=JSON.parse(document.getElementById('qdata').textContent), N=Q.length;
+var KEY='mmh_ns_concept_quiz_v1';
+var ans={}, pool=Q.map(function(q,i){return i;}), cur=0, started=0, timer=null, mode='All';
+var $=function(id){return document.getElementById(id);};
+function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.ans)ans=o.ans;if(o&&o.mode)mode=o.mode;if(o&&typeof o.cur==='number')cur=o.cur;}catch(e){}
+ if(mode!=='All')pool=Q.map(function(q,i){return i;}).filter(function(i){return Q[i].c===mode;});
+ if(!pool.length){pool=Q.map(function(q,i){return i;});mode='All';}
+ cur=Math.min(Math.max(0,cur),pool.length-1);}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({ans:ans,cur:cur,mode:mode,started:started}));}catch(e){}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function pad(n){return String(n).padStart(2,'0');}
+function tick(){if(!started)return;var s=Math.floor((Date.now()-started)/1000);$('clock').textContent=pad(Math.floor(s/60))+':'+pad(s%60);}
+function show(id){['start','quiz','result'].forEach(function(x){$(x).classList.toggle('hide',x!==id);});}
+function buildChips(){
+ var counts={};Q.forEach(function(q){counts[q.c]=(counts[q.c]||0)+1;});
+ var box=$('concepts');box.innerHTML='';
+ var names=Object.keys(counts).sort(function(a,b){return counts[b]-counts[a]||a.localeCompare(b);});
+ $('nconcept').textContent=names.length;
+ names.forEach(function(n){var b=document.createElement('button');b.className='chip'+(mode===n?' on':'');b.textContent=n+' ('+counts[n]+')';
+  b.onclick=function(){mode=n;pool=Q.map(function(q,i){return i;}).filter(function(i){return Q[i].c===n;});cur=0;save();buildChips();$('begin').textContent='Start '+n+' ('+pool.length+')';};box.appendChild(b);});
+ if(mode!=='All'){var a=document.createElement('button');a.className='chip';a.textContent='↩ All questions';a.onclick=function(){mode='All';pool=Q.map(function(q,i){return i;});cur=0;save();buildChips();$('begin').textContent='Start All ('+N+')';};box.appendChild(a);}
+}
+function render(){
+ var qi=pool[cur],q=Q[qi];
+ $('pos').textContent='Question '+(cur+1)+' / '+pool.length+' · '+mode;
+ $('qconcept').textContent=q.c + (q.sameType>1 ? ' · ×'+q.sameType+' same type · '+priority(q.sameType)[0] : '');
+ $('qconcept').className='concept '+(q.sameType>=5?'pri-hi':q.sameType>=2?'pri-md':'pri-lo');
+ $('qtext').textContent=(cur+1)+'. '+q.q;
+ var box=$('opts');box.innerHTML='';var letters=['A','B','C','D','E'];
+ q.o.forEach(function(t,i){var b=document.createElement('button');b.className='opt'+(ans[qi]===i+1?' sel':'');b.innerHTML='<b>'+letters[i]+'</b><span></span>';b.querySelector('span').textContent=t;
+  b.onclick=function(){ans[qi]=i+1;save();render();};box.appendChild(b);});
+ var done=pool.filter(function(i){return ans[i]!=null;}).length;
+ $('answeredCount').textContent=done+' answered';
+ $('prog').style.width=(done/pool.length*100)+'%';
+ $('prev').disabled=cur===0;$('next').textContent=cur===pool.length-1?'Finish →':'Save & Next →';
+ var pal=$('pal');pal.innerHTML='';
+ (function(){for(var i=0;i<pool.length;i++){(function(i){var b=document.createElement('button');b.textContent=i+1;
+  if(ans[pool[i]]!=null)b.className='done';if(i===cur)b.className+=' cur';
+  b.onclick=function(){cur=i;save();render();};pal.appendChild(b);});}})();
+}
+function result(){
+ var r=0,w=0,s=0,score=0;
+ pool.forEach(function(i){if(ans[i]==null){s++;}else if(ans[i]===Q[i].a){r++;score+=1;}else{w++;score-=0.33;}});
+ score=Math.round(score*100)/100;var acc=Math.round(r/pool.length*100);
+ show('result');$('score').textContent=score+' / '+pool.length;
+ $('scoreSub').textContent='Concept: '+mode+' · Accuracy '+acc+'%';
+ $('rstats').innerHTML='<div><b style="color:var(--ok)">'+r+'</b><span>Correct</span></div><div><b style="color:var(--bad)">'+w+'</b><span>Wrong</span></div><div><b>'+s+'</b><span>Skipped</span></div><div><b>'+acc+'%</b><span>Accuracy</span></div>';
+ var rev=$('review');rev.innerHTML='';
+ var letters=['A','B','C','D','E'];
+ pool.forEach(function(i){var q=Q[i],my=ans[i],ok=my===q.a,d=document.createElement('div');d.className='rev';
+  d.innerHTML='<div class="spread"><b>Q'+(i+1)+(my==null?' — skipped':(ok?' ✓':' ✗'))+' <span class="mut">'+esc(q.c)+(q.sameType>1?' ×'+q.sameType+' same type':'')+'</span></b><span class="mut">'+esc(q.s)+'</span></div>'+
+   '<div style="margin-top:5px">'+esc(q.q)+'</div><div class="mut">Correct: '+letters[q.a-1]+') '+esc(q.o[q.a-1]||'')+(my!=null?' · Yours: '+letters[my-1]+') '+esc(q.o[my-1]||''):'')+'</div>';
+  rev.appendChild(d);});
+}
+$('begin').onclick=function(){if(!started)started=Date.now();save();show('quiz');render();if(!timer)timer=setInterval(tick,1000);tick();};
+$('theme').onclick=function(){var d=document.documentElement.getAttribute('data-theme')==='dark';document.documentElement.setAttribute('data-theme',d?'light':'dark');$('theme').textContent=d?'🌙 Dark':'☀️ Light';};
+$('wipe').onclick=function(){if(!confirm('Delete saved answers?'))return;ans={};cur=0;started=0;localStorage.removeItem(KEY);render();};
+$('clear').onclick=function(){delete ans[pool[cur]];save();render();};
+$('prev').onclick=function(){if(cur>0){cur--;save();render();}};
+$('next').onclick=function(){if(cur<pool.length-1){cur++;save();render();}else result();};
+$('submit').onclick=function(){if(!confirm('Submit and see results?'))return;result();};
+$('home').onclick=function(){show('start');};
+$('restart').onclick=function(){ans={};cur=0;started=Date.now();save();show('quiz');render();};
+$('showReview').onclick=function(){$('review').classList.toggle('hide');};
+$('backHome').onclick=function(){show('start');};
+
+function sigText(s){return String(s||'').toLowerCase().replace(/\[[^\]]*\]/g,' ').replace(/\d+(?:\.\d+)?/g,'#').replace(/(?:#[\s,]+)+#/g,'#').replace(/[^a-z#]+/g,' ').replace(/\s+/g,' ').trim();}
+function priority(n){return n>=10?['🔥 Very high','pri-hi']:n>=5?['⚡ High','pri-md']:n>=2?['📌 Medium','pri-lo']:['—','']; }
+function buildHot(){
+ var m={};
+ Q.forEach(function(q){var k=q.c+'|'+sigText(q.q);if(!m[k])m[k]={n:0,c:q.c,s:q.q};m[k].n++;});
+ var arr=Object.keys(m).map(function(k){return m[k];}).sort(function(a,b){return b.n-a.n||a.c.localeCompare(b.c);}).slice(0,10);
+ var box=$('hotTypes'); if(!box)return;
+ box.innerHTML='<div class="pri-box"><div class="mut" style="font-weight:800;margin-bottom:6px">🔥 MOST REPEATED TYPES — revise these first</div>'+
+  arr.map(function(x){var p=priority(x.n);return '<button type="button" class="hot" data-hot="'+esc(x.c+'|'+sigText(x.s))+'"><span class="hb">×'+x.n+'</span><b>'+esc(x.c)+'</b><span class="mut">'+esc(x.s.slice(0,95))+'</span><span class="mut" style="margin-left:auto">'+p[0]+'</span></button>';}).join('')+'</div>';
+ box.querySelectorAll('[data-hot]').forEach(function(b){b.onclick=function(){var parts=b.dataset.hot.split('|'),c=parts[0],sg=parts.slice(1).join('|');
+  var idx=-1;for(var i=0;i<Q.length;i++){if(Q[i].c===c&&sigText(Q[i].q)===sg){idx=i;break;}}
+  if(idx<0)return;mode='All';pool=Q.map(function(q,i){return i;});cur=pool.indexOf(idx);save();buildChips();show('quiz');render();if(!timer)timer=setInterval(tick,1000);};});
+}
+
+load();buildChips();buildHot();
+$('begin').textContent=(mode==='All'?'Start All ('+N+')':'Start '+mode+' ('+pool.length+')');
+tick();
+})();
+</script></body></html>

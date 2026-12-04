@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Height And Distance — Same-type collapsed only</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--ac:#4f46e5;--ac2:#7c3aed;--ok:#15803d;--okbg:#dcfce7;--bad:#dc2626;--badbg:#fee2e2;--warn:#d97706}
+html[data-theme=dark]{--bg:#0f141e;--card:#161b26;--ink:#f1f5f9;--mut:#94a3b8;--line:#283345;--ac:#818cf8;--ok:#4ade80;--okbg:rgba(34,197,94,.16);--bad:#f87171;--badbg:rgba(248,113,113,.16);--warn:#fbbf24}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:14px 14px 40px}
+.hdr{background:linear-gradient(135deg,#0f766e,#4f46e5 60%,#7c3aed);color:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 8px 24px rgba(79,70,229,.2)}
+.hdr h1{margin:0;font-size:19px}.hdr p{margin:4px 0 0;font-size:12.5px;opacity:.92}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px;box-shadow:0 3px 14px rgba(15,23,42,.05)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spread{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 13px;font-weight:700}
+button:hover{border-color:var(--ac)}button:disabled{opacity:.45;cursor:not-allowed}
+.pri{border:0;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;padding:11px 18px;font-size:15px}
+.sm{padding:5px 10px;font-size:12px}
+.mut{color:var(--mut);font-size:12.5px}
+.stat{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.stat div{flex:1;min-width:105px;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:10px}
+.stat b{display:block;font-size:20px}.stat span{font-size:11px;color:var(--mut)}
+.bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;background:var(--ac);width:0;transition:width .2s}
+.qtext{font-size:15.5px;line-height:1.6;font-weight:600;white-space:pre-wrap}
+.concept{display:inline-block;background:var(--ac);color:#fff;border-radius:99px;padding:3px 10px;font-size:11px;font-weight:800;margin-bottom:8px}
+.opts{display:grid;gap:8px;margin-top:12px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:11px 13px;border:1.5px solid var(--line);border-radius:11px;background:var(--bg);font-weight:500}
+.opt.sel{border-color:var(--ac);background:rgba(79,70,229,.1)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt b{flex:0 0 22px;color:var(--ac)}
+.pal{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;max-height:170px;overflow:auto}
+.pal button{min-width:32px;padding:4px 0;text-align:center;font-size:11px;font-weight:800;border-radius:6px}
+.pal .done{background:rgba(79,70,229,.14);border-color:var(--ac)}
+.pal .cur{border-color:var(--warn);box-shadow:0 0 0 1px var(--warn)}
+.hide{display:none!important}.big{font-size:30px;font-weight:900}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer}
+.chip:hover{border-color:var(--ac);background:rgba(79,70,229,.1)}
+.chip.on{border-color:var(--ac);background:var(--ac);color:#fff}
+.rev{border-top:1px dashed var(--line);padding:11px 0}
+@media(max-width:600px){.wrap{padding:10px 10px 30px}.hdr h1{font-size:16px}}
+
+.pri-box{background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:10px;margin-top:12px}
+.hot{display:flex;gap:8px;align-items:center;width:100%;text-align:left;margin:4px 0;padding:7px 9px;border-radius:8px;background:var(--card);border:1px solid var(--line);font-size:12px;flex-wrap:wrap}
+.hot:hover{border-color:var(--ac)}
+.hb{background:#dc2626;color:#fff;border-radius:99px;padding:2px 8px;font-weight:900;font-size:11px;white-space:nowrap}
+.pri-hi{background:rgba(220,38,38,.14);color:#dc2626;border-color:#dc2626}
+.pri-md{background:rgba(217,119,6,.14);color:#d97706;border-color:#d97706}
+.pri-lo{background:rgba(79,70,229,.12);color:var(--ac)}
+</style></head><body><div class="wrap">
+<div class="hdr"><h1>📘 Height And Distance — Same-type collapsed only</h1><p id="sub">23 questions · Same-type collapsed only · SSC</p></div>
+
+<div class="card" id="start">
+ <div class="stat"><div><b>23</b><span>Questions</span></div><div><b id="nconcept">—</b><span>Concept groups</span></div><div><b>23</b><span>Same-type in topic</span></div></div>
+ <p class="mut" style="margin:14px 0 4px">One question per concept + solution type. Badge shows how many same-type questions were collapsed.</p>
+ <div class="chips" id="concepts"></div><div id="hotTypes"></div>
+ <div class="row" style="margin-top:14px"><a class="sm" href="index.html" style="text-decoration:none">← Topic list</a><button class="pri" id="begin">Start All (23)</button><button id="theme">🌙 Dark</button><button id="wipe">Reset progress</button></div>
+</div>
+
+<div class="card hide" id="quiz">
+ <div class="spread"><b id="pos">Question 1</b><span class="mut"><span id="clock">00:00</span> · <span id="answeredCount">0 answered</span></span></div>
+ <div class="bar"><i id="prog"></i></div>
+ <span class="concept" id="qconcept">Concept</span>
+ <div class="qtext" id="qtext"></div>
+ <div class="opts" id="opts"></div>
+ <div class="row" style="margin-top:12px"><button class="sm" id="clear">Clear response</button><button class="sm" id="prev">← Previous</button><button class="pri" id="next">Save & Next →</button><button class="sm" id="submit">Submit</button><a class="sm" href="index.html" style="text-decoration:none">← Topic list</a><button class="sm" id="home">Home</button></div>
+ <details style="margin-top:12px"><summary class="mut">Question palette</summary><div class="pal" id="pal"></div></details>
+</div>
+
+<div class="card hide" id="result">
+ <div class="spread"><div><div class="big" id="score">0</div><div class="mut" id="scoreSub"></div></div><button class="pri" id="restart">Restart</button></div>
+ <div class="stat" id="rstats"></div>
+ <div class="row" style="margin-top:12px"><button id="showReview">Review answers</button><a class="sm" href="index.html" style="text-decoration:none">← Topic list</a><button id="backHome">Home</button></div>
+ <div id="review" class="hide" style="margin-top:12px"></div>
+</div>
+</div>
+<script id="qdata" type="application/json">[{"n":1,"q":"From the top of a 100 m high cliff, an observer notices a car moving away from the base of the cliff. The angle of depression of the car changes from 45° to 30° in 8 seconds. What is the approximate speed of the car? [SSC Selection Post (Graduate) 30/07/25 Shift 3]","o":["8.5 m/s","9.2 m/s","10.0 m/s","11.5 m/s"],"a":2,"s":"2025 P2","c":"Other / Mixed","sameType":4},{"n":2,"q":"A statue that is 1.6 meters in height is positioned on top of a pedestal. From a location on the ground, the angle of elevation to the top of the statue measures 60 degrees, while the angle of elevation to the top of the pedestal from the same point is 45 degrees. Determine the height of the pedestal. [SSC CGL 18/09/25 Shift 3]","o":["0.8(&radic;3 &ndash; 1) m","1.6(&radic;3 &ndash; 1) m","0.8(&radic;3 + 1) m","1.6(&radic;3 + 1) m"],"a":3,"s":"2025 P1","c":"Other / Mixed","sameType":2},{"n":3,"q":"From a point A on the ground, the angle of elevation to the top of a building is 30&deg;. From a point B, which is directly between A and the foot of the building, the angle of elevation is 60&deg;. What is the ratio of the distance of point A from the building&#39;s foot to the distance of point B from the building&#39;s foot? [SSC CGL 19/09/25 Shift 2]","o":["1 : 3","&radic;3 : 1","2 : 1","3 : 1"],"a":4,"s":"2025 P1","c":"Other / Mixed","sameType":2},{"n":4,"q":"A vertical pole TF has its base F on the ground. From a point A, 25 meters from F, the angle of elevation of T is x&deg;. From another point B, 75 meters from F (and in the same line as A), the angle of elevation of T is y&deg;. If the height of the pole is 25&radic;3 meters, what is the value of x&deg; + y&deg;? [SSC CGL 18/09/25 Shift 1]","o":["60&deg;","75&deg;","90&deg;","120&deg;"],"a":3,"s":"2025 P1","c":"Other / Mixed","sameType":2},{"n":5,"q":"A tower stands 50 meters tall. From its peak, the angles of depression to the top and bottom of a nearby building are measured at 30&deg; and 45&deg;, respectively. Determine the approximate height of the building as well as the horizontal distance separating the tower from the building. [SSC CGL 16/09/25 Shift 2]","o":["height= 21 m , distance =50 m","height = 25 m , distance = 25 m","height = 28 m , distance = 15 m","height = 18 m , distance = 15 m"],"a":1,"s":"2025 P1","c":"Other / Mixed","sameType":2},{"n":6,"q":"<div>A man observes the top of a pole with an angle of elevation of 45&deg;.He walks 15 m towards the pole, and the angle of elevation becomes 60&deg;. What is the height of the pole? [SSC CGL 24/09/25 Shift 1]","o":["15(&radic;3-1)m","15(3-&radic;3)m","<span class=\"math-tex\">\\(\\frac{15\\sqrt{3}(\\sqrt{3}-1)}{2}\\)<\/span> m","<span class=\"math-tex\">\\(\\frac{15(3+\\sqrt{3})}{2}\\)<\/span> m"],"a":4,"s":"2025 P1","c":"Other / Mixed","sameType":2},{"n":7,"q":"A ladder reaches a window 8 meters high on a vertical wall. If the ladder is positioned at a 45&deg; angle to the ground, what is its length? (nearest to a whole number) [SSC CGL 19/09/25 Shift 3]","o":["10m","11m","12m","13m"],"a":2,"s":"2025 P1","c":"Other / Mixed","sameType":2},{"n":8,"q":"A vertical pole of height H stands on the ground. From a point P on the ground, the angle of elevation of the top of the pole is 60&deg;. From a different point Q, located 10 meters away from point P (directly along the line extending from the base of the pole), the angle of elevation to the top of the pole is 30&deg;.What is the height of the pole? [SSC CGL 15/09/25 Shift 2]","o":["5&radic;3m","10&radic;3m","10 m","20 m"],"a":1,"s":"2025 P1","c":"Other / Mixed","sameType":2},{"n":9,"q":"<div>A taut wire supports a vertical pole. The wire is fixed to the ground 10 meters away from the base of the pole and makes an angle of 60&deg; with the ground. What is the length of the wire? [SSC CGL 17/09/25 Shift 3]","o":["10 m","10&radic;3 m","20 m","20/&radic;3 m"],"a":3,"s":"2025 P1","c":"Other / Mixed","sameType":2},{"n":10,"q":"Two vertical poles stand on the ground 50 metres apart. The height of the smaller pole is 10 metres. From the top of the smaller pole, the angle of elevation of the top of the taller pole is 30°. Find the height of the taller pole. [SSC CHSL 15/11/25 Shift 2]","o":["42.25 m","35.20 m","40.12 m","38.87 m"],"a":4,"s":"2025 P1","c":"Other / Mixed","sameType":2},{"n":11,"q":"From the top of a hill 240 metres high, the angles of depression of the top and bottom of a pole are 30° and 60°, respectively. The difference (in metres) between the height of the pole and its distance from the hill is: [SSC CHSL 20/11/25 Shift 3]","o":["120(2 - √3)","120(√3 - 1)","80(√3 - 1)","80(2 - √3)"],"a":4,"s":"2025 P1","c":"Other / Mixed","sameType":2},{"n":12,"q":"An airplane is in level flight at an altitude of 1.5 km from the ground is observed at an angle of elevation of 60°. After 10 seconds, its angle of elevation is observed to be 30°. The speed of the airplane in km/hr is: [SSC Selection Post (12th) 29/08/25 Shift 2]","o":["360√3","180√3","\\(\\frac{360}{\\sqrt3}\\)","\\(\\frac{540}{\\sqrt3}\\)"],"a":1,"s":"2025 P1","c":"Other / Mixed","sameType":2},{"n":13,"q":"A kite reaches a vertical height of 75 m from the ground. The string attached to the kite is inclined at 60° to the horizontal. The length of the string is: [SSC Selection Post (12th) 30/07/25 Shift 2]","o":["\\( 50\\sqrt{3} \\) m","\\( 150\\sqrt{3} \\) m","\\( \\frac{75}{\\sqrt{3}} \\) m","\\( 75\\sqrt{3} \\) m"],"a":1,"s":"2025 P1","c":"Other / Mixed","sameType":2},{"n":14,"q":"Consider two points on the ground, at distances a and b from the base of a tower (a > b) from the foot of the tower and in the same straight line with it are 30° and 60° respectively. The height of the tower is: [SSC Selection Post (12th) 29/07/25 Shift 2]","o":["\\(\\sqrt{ab}\\)","\\(\\frac{\\sqrt{a}}{b}\\)","\\(\\frac{\\sqrt{b}}{a}\\)","\\(\\frac{a}{b}\\)"],"a":1,"s":"2025 P1","c":"Other / Mixed","sameType":2},{"n":15,"q":"A vertical tower casts its gaze upwards from the ground. If you stand 30 meters from its base and look up at a 30-degree angle to its peak, how tall is the tower? [SSC Selection Post (12th) 31/07/25 Shift 2]","o":["9.2 m","4.6√3 m","2√3 m","10√3 m"],"a":4,"s":"2025 P1","c":"Other / Mixed","sameType":2},{"n":16,"q":"Two observers stand 100 meters apart and observe the top of a tower. The angles of elevation are 30° and 45°. Find the height of the tower (assuming both observers are on the same side of the tower). [SSC Selection Post (12th) 24/07/25 Shift 2]","o":["\\( 100\\sqrt{3} \\) m","\\( 100(\\sqrt{3} - 1) \\) m","\\( 50(\\sqrt{3} + 1) \\) m","\\( 100\\sqrt{2} \\) m"],"a":3,"s":"2025 P1","c":"Other / Mixed","sameType":2},{"n":17,"q":"The angle of elevation of the top of a tower is 30° from a point on the ground. On moving 100 m closer to the base, the angle becomes 60°. Find the height of the tower. [SSC Selection Post (12th) 26/07/25 Shift 2]","o":["50 m","100 m","50√3 m","100√3 m"],"a":3,"s":"2025 P1","c":"Other / Mixed","sameType":2},{"n":18,"q":"A hot-air balloon directly above point A is rising vertically at 2 m/s. An observer at point B, 500 m due east of A, watches the balloon. At the moment when the angle of elevation is 30°, how long until it reaches an angle of elevation of 60°? (Assume no horizontal drift.) [SSC Selection Post (Graduate) 25/07/25 Shift 3]","o":["288.675 s","250.862 s","255.725 s","285.565 s"],"a":1,"s":"2025 P1","c":"Other / Mixed","sameType":2},{"n":19,"q":"A tower stands vertically on the ground. From point P, which is located 40 meters from the ground at the base of the tower, the angle of elevation to the tower's top is α, where tan(α) equals 1.5. From another point Q, situated 60 meters away from the foot of the tower (in line with point P and the tower's base), the angle of elevation to the top of the tower is β. What is the value of tan(β)? [SSC Selection Post (Graduate) 28/07/25 Shift 3]","o":["0.5","0.75","1","1.25"],"a":3,"s":"2025 P1","c":"Other / Mixed","sameType":2},{"n":20,"q":"From the summit of a 100 m high cliff, the angles of depression to two boats situated on the same side of the cliff are measured at 30° and 45° respectively. The boats are moving towards the cliff in a straight line. After 5 minutes, the angle of depression to the first boat becomes 60°, while the angle to the second boat becomes 75°. If both boats move at constant but different speeds, determine the initial distance between the two boats. [SSC Selection Post (Graduate) 25/07/25 Shift 3]","o":["73.2 m","86.4 m","70.2 m","84.6 m"],"a":1,"s":"2025 P1","c":"Other / Mixed","sameType":2},{"n":21,"q":"An aircraft is flying at a steady altitude of 1000 meters. From a point on the ground, the angle of elevation of the airplane changes from 60° to 45° in 20 seconds as it flies directly away from the observer. What is the approximate speed of the airplane? [SSC Selection Post (Graduate) 24/07/25 Shift 3]","o":["20.5 m/s","21.1 m/s","22.8 m/s","23.5 m/s"],"a":2,"s":"2025 P1","c":"Other / Mixed","sameType":2},{"n":22,"q":"From the top of a 100 m high cliff, an observer notices a car moving away from the base of the cliff. The angle of depression of the car changes from 45° to 30° in 8 seconds. What is the approximate speed of the car? [SSC Selection Post (Graduate) 30/07/25 Shift 3]","o":["8.5 m/s","9.2 m/s","10.0 m/s","11.5 m/s"],"a":2,"s":"2025 P1","c":"Other / Mixed","sameType":4},{"n":23,"q":"From the top of a 150 m high cliff, an observer notices a car moving away from the base of the cliff. The angle of depression of the car changes from 45° to 30° in 15 seconds. What is the approximate speed of the car? [SSC Selection Post (Graduate) 29/07/25 Shift 3]","o":["6.8 m/s","7.3 m/s","8.1 m/s","9.0 m/s"],"a":2,"s":"2025 P1","c":"Other / Mixed","sameType":4}]</script>
+<script>
+(function(){
+'use strict';
+var Q=JSON.parse(document.getElementById('qdata').textContent), N=Q.length;
+var KEY='mmh_ns_concept_quiz_v1';
+var ans={}, pool=Q.map(function(q,i){return i;}), cur=0, started=0, timer=null, mode='All';
+var $=function(id){return document.getElementById(id);};
+function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.ans)ans=o.ans;if(o&&o.mode)mode=o.mode;if(o&&typeof o.cur==='number')cur=o.cur;}catch(e){}
+ if(mode!=='All')pool=Q.map(function(q,i){return i;}).filter(function(i){return Q[i].c===mode;});
+ if(!pool.length){pool=Q.map(function(q,i){return i;});mode='All';}
+ cur=Math.min(Math.max(0,cur),pool.length-1);}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({ans:ans,cur:cur,mode:mode,started:started}));}catch(e){}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function pad(n){return String(n).padStart(2,'0');}
+function tick(){if(!started)return;var s=Math.floor((Date.now()-started)/1000);$('clock').textContent=pad(Math.floor(s/60))+':'+pad(s%60);}
+function show(id){['start','quiz','result'].forEach(function(x){$(x).classList.toggle('hide',x!==id);});}
+function buildChips(){
+ var counts={};Q.forEach(function(q){counts[q.c]=(counts[q.c]||0)+1;});
+ var box=$('concepts');box.innerHTML='';
+ var names=Object.keys(counts).sort(function(a,b){return counts[b]-counts[a]||a.localeCompare(b);});
+ $('nconcept').textContent=names.length;
+ names.forEach(function(n){var b=document.createElement('button');b.className='chip'+(mode===n?' on':'');b.textContent=n+' ('+counts[n]+')';
+  b.onclick=function(){mode=n;pool=Q.map(function(q,i){return i;}).filter(function(i){return Q[i].c===n;});cur=0;save();buildChips();$('begin').textContent='Start '+n+' ('+pool.length+')';};box.appendChild(b);});
+ if(mode!=='All'){var a=document.createElement('button');a.className='chip';a.textContent='↩ All questions';a.onclick=function(){mode='All';pool=Q.map(function(q,i){return i;});cur=0;save();buildChips();$('begin').textContent='Start All ('+N+')';};box.appendChild(a);}
+}
+function render(){
+ var qi=pool[cur],q=Q[qi];
+ $('pos').textContent='Question '+(cur+1)+' / '+pool.length+' · '+mode;
+ $('qconcept').textContent=q.c + (q.sameType>1 ? ' · ×'+q.sameType+' same type · '+priority(q.sameType)[0] : '');
+ $('qconcept').className='concept '+(q.sameType>=5?'pri-hi':q.sameType>=2?'pri-md':'pri-lo');
+ $('qtext').textContent=(cur+1)+'. '+q.q;
+ var box=$('opts');box.innerHTML='';var letters=['A','B','C','D','E'];
+ q.o.forEach(function(t,i){var b=document.createElement('button');b.className='opt'+(ans[qi]===i+1?' sel':'');b.innerHTML='<b>'+letters[i]+'</b><span></span>';b.querySelector('span').textContent=t;
+  b.onclick=function(){ans[qi]=i+1;save();render();};box.appendChild(b);});
+ var done=pool.filter(function(i){return ans[i]!=null;}).length;
+ $('answeredCount').textContent=done+' answered';
+ $('prog').style.width=(done/pool.length*100)+'%';
+ $('prev').disabled=cur===0;$('next').textContent=cur===pool.length-1?'Finish →':'Save & Next →';
+ var pal=$('pal');pal.innerHTML='';
+ (function(){for(var i=0;i<pool.length;i++){(function(i){var b=document.createElement('button');b.textContent=i+1;
+  if(ans[pool[i]]!=null)b.className='done';if(i===cur)b.className+=' cur';
+  b.onclick=function(){cur=i;save();render();};pal.appendChild(b);});}})();
+}
+function result(){
+ var r=0,w=0,s=0,score=0;
+ pool.forEach(function(i){if(ans[i]==null){s++;}else if(ans[i]===Q[i].a){r++;score+=1;}else{w++;score-=0.33;}});
+ score=Math.round(score*100)/100;var acc=Math.round(r/pool.length*100);
+ show('result');$('score').textContent=score+' / '+pool.length;
+ $('scoreSub').textContent='Concept: '+mode+' · Accuracy '+acc+'%';
+ $('rstats').innerHTML='<div><b style="color:var(--ok)">'+r+'</b><span>Correct</span></div><div><b style="color:var(--bad)">'+w+'</b><span>Wrong</span></div><div><b>'+s+'</b><span>Skipped</span></div><div><b>'+acc+'%</b><span>Accuracy</span></div>';
+ var rev=$('review');rev.innerHTML='';
+ var letters=['A','B','C','D','E'];
+ pool.forEach(function(i){var q=Q[i],my=ans[i],ok=my===q.a,d=document.createElement('div');d.className='rev';
+  d.innerHTML='<div class="spread"><b>Q'+(i+1)+(my==null?' — skipped':(ok?' ✓':' ✗'))+' <span class="mut">'+esc(q.c)+(q.sameType>1?' ×'+q.sameType+' same type':'')+'</span></b><span class="mut">'+esc(q.s)+'</span></div>'+
+   '<div style="margin-top:5px">'+esc(q.q)+'</div><div class="mut">Correct: '+letters[q.a-1]+') '+esc(q.o[q.a-1]||'')+(my!=null?' · Yours: '+letters[my-1]+') '+esc(q.o[my-1]||''):'')+'</div>';
+  rev.appendChild(d);});
+}
+$('begin').onclick=function(){if(!started)started=Date.now();save();show('quiz');render();if(!timer)timer=setInterval(tick,1000);tick();};
+$('theme').onclick=function(){var d=document.documentElement.getAttribute('data-theme')==='dark';document.documentElement.setAttribute('data-theme',d?'light':'dark');$('theme').textContent=d?'🌙 Dark':'☀️ Light';};
+$('wipe').onclick=function(){if(!confirm('Delete saved answers?'))return;ans={};cur=0;started=0;localStorage.removeItem(KEY);render();};
+$('clear').onclick=function(){delete ans[pool[cur]];save();render();};
+$('prev').onclick=function(){if(cur>0){cur--;save();render();}};
+$('next').onclick=function(){if(cur<pool.length-1){cur++;save();render();}else result();};
+$('submit').onclick=function(){if(!confirm('Submit and see results?'))return;result();};
+$('home').onclick=function(){show('start');};
+$('restart').onclick=function(){ans={};cur=0;started=Date.now();save();show('quiz');render();};
+$('showReview').onclick=function(){$('review').classList.toggle('hide');};
+$('backHome').onclick=function(){show('start');};
+
+function sigText(s){return String(s||'').toLowerCase().replace(/\[[^\]]*\]/g,' ').replace(/\d+(?:\.\d+)?/g,'#').replace(/(?:#[\s,]+)+#/g,'#').replace(/[^a-z#]+/g,' ').replace(/\s+/g,' ').trim();}
+function priority(n){return n>=10?['🔥 Very high','pri-hi']:n>=5?['⚡ High','pri-md']:n>=2?['📌 Medium','pri-lo']:['—','']; }
+function buildHot(){
+ var m={};
+ Q.forEach(function(q){var k=q.c+'|'+sigText(q.q);if(!m[k])m[k]={n:0,c:q.c,s:q.q};m[k].n++;});
+ var arr=Object.keys(m).map(function(k){return m[k];}).sort(function(a,b){return b.n-a.n||a.c.localeCompare(b.c);}).slice(0,10);
+ var box=$('hotTypes'); if(!box)return;
+ box.innerHTML='<div class="pri-box"><div class="mut" style="font-weight:800;margin-bottom:6px">🔥 MOST REPEATED TYPES — revise these first</div>'+
+  arr.map(function(x){var p=priority(x.n);return '<button type="button" class="hot" data-hot="'+esc(x.c+'|'+sigText(x.s))+'"><span class="hb">×'+x.n+'</span><b>'+esc(x.c)+'</b><span class="mut">'+esc(x.s.slice(0,95))+'</span><span class="mut" style="margin-left:auto">'+p[0]+'</span></button>';}).join('')+'</div>';
+ box.querySelectorAll('[data-hot]').forEach(function(b){b.onclick=function(){var parts=b.dataset.hot.split('|'),c=parts[0],sg=parts.slice(1).join('|');
+  var idx=-1;for(var i=0;i<Q.length;i++){if(Q[i].c===c&&sigText(Q[i].q)===sg){idx=i;break;}}
+  if(idx<0)return;mode='All';pool=Q.map(function(q,i){return i;});cur=pool.indexOf(idx);save();buildChips();show('quiz');render();if(!timer)timer=setInterval(tick,1000);};});
+}
+
+load();buildChips();buildHot();
+$('begin').textContent=(mode==='All'?'Start All ('+N+')':'Start '+mode+' ('+pool.length+')');
+tick();
+})();
+</script></body></html>

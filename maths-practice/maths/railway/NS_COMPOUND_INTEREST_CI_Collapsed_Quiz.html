@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Compound Interest Ci Same-type collapsed only</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--ac:#4f46e5;--ac2:#7c3aed;--ok:#15803d;--okbg:#dcfce7;--bad:#dc2626;--badbg:#fee2e2;--warn:#d97706}
+html[data-theme=dark]{--bg:#0f141e;--card:#161b26;--ink:#f1f5f9;--mut:#94a3b8;--line:#283345;--ac:#818cf8;--ok:#4ade80;--okbg:rgba(34,197,94,.16);--bad:#f87171;--badbg:rgba(248,113,113,.16);--warn:#fbbf24}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:14px 14px 40px}
+.hdr{background:linear-gradient(135deg,#0f766e,#4f46e5 60%,#7c3aed);color:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 8px 24px rgba(79,70,229,.2)}
+.hdr h1{margin:0;font-size:19px}.hdr p{margin:4px 0 0;font-size:12.5px;opacity:.92}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px;box-shadow:0 3px 14px rgba(15,23,42,.05)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spread{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 13px;font-weight:700}
+button:hover{border-color:var(--ac)}button:disabled{opacity:.45;cursor:not-allowed}
+.pri{border:0;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;padding:11px 18px;font-size:15px}
+.sm{padding:5px 10px;font-size:12px}
+.mut{color:var(--mut);font-size:12.5px}
+.stat{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.stat div{flex:1;min-width:105px;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:10px}
+.stat b{display:block;font-size:20px}.stat span{font-size:11px;color:var(--mut)}
+.bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;background:var(--ac);width:0;transition:width .2s}
+.qtext{font-size:15.5px;line-height:1.6;font-weight:600;white-space:pre-wrap}
+.concept{display:inline-block;background:var(--ac);color:#fff;border-radius:99px;padding:3px 10px;font-size:11px;font-weight:800;margin-bottom:8px}
+.opts{display:grid;gap:8px;margin-top:12px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:11px 13px;border:1.5px solid var(--line);border-radius:11px;background:var(--bg);font-weight:500}
+.opt.sel{border-color:var(--ac);background:rgba(79,70,229,.1)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt b{flex:0 0 22px;color:var(--ac)}
+.pal{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;max-height:170px;overflow:auto}
+.pal button{min-width:32px;padding:4px 0;text-align:center;font-size:11px;font-weight:800;border-radius:6px}
+.pal .done{background:rgba(79,70,229,.14);border-color:var(--ac)}
+.pal .cur{border-color:var(--warn);box-shadow:0 0 0 1px var(--warn)}
+.hide{display:none!important}.big{font-size:30px;font-weight:900}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer}
+.chip:hover{border-color:var(--ac);background:rgba(79,70,229,.1)}
+.chip.on{border-color:var(--ac);background:var(--ac);color:#fff}
+.rev{border-top:1px dashed var(--line);padding:11px 0}
+@media(max-width:600px){.wrap{padding:10px 10px 30px}.hdr h1{font-size:16px}}
+
+.pri-box{background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:10px;margin-top:12px}
+.hot{display:flex;gap:8px;align-items:center;width:100%;text-align:left;margin:4px 0;padding:7px 9px;border-radius:8px;background:var(--card);border:1px solid var(--line);font-size:12px;flex-wrap:wrap}
+.hot:hover{border-color:var(--ac)}
+.hb{background:#dc2626;color:#fff;border-radius:99px;padding:2px 8px;font-weight:900;font-size:11px;white-space:nowrap}
+.pri-hi{background:rgba(220,38,38,.14);color:#dc2626;border-color:#dc2626}
+.pri-md{background:rgba(217,119,6,.14);color:#d97706;border-color:#d97706}
+.pri-lo{background:rgba(79,70,229,.12);color:var(--ac)}
+</style></head><body><div class="wrap">
+<div class="hdr"><h1>📘 Compound Interest Ci — Same-type collapsed only</h1><p id="sub">49 questions · Same-type collapsed only</p></div>
+
+<div class="card" id="start">
+ <div class="stat"><div><b>49</b><span>Questions</span></div><div><b id="nconcept">—</b><span>Concept groups</span></div><div><b>49</b><span>Same-type in topic</span></div></div>
+ <p class="mut" style="margin:14px 0 4px">One question per concept + solution type. Badge shows how many same-type questions were collapsed.</p>
+ <div class="chips" id="concepts"></div><div id="hotTypes"></div>
+ <div class="row" style="margin-top:14px"><a class="sm" href="index.html" style="text-decoration:none">← Topic list</a><button class="pri" id="begin">Start All (49)</button><button id="theme">🌙 Dark</button><button id="wipe">Reset progress</button></div>
+</div>
+
+<div class="card hide" id="quiz">
+ <div class="spread"><b id="pos">Question 1</b><span class="mut"><span id="clock">00:00</span> · <span id="answeredCount">0 answered</span></span></div>
+ <div class="bar"><i id="prog"></i></div>
+ <span class="concept" id="qconcept">Concept</span>
+ <div class="qtext" id="qtext"></div>
+ <div class="opts" id="opts"></div>
+ <div class="row" style="margin-top:12px"><button class="sm" id="clear">Clear response</button><button class="sm" id="prev">← Previous</button><button class="pri" id="next">Save & Next →</button><button class="sm" id="submit">Submit</button><a class="sm" href="index.html" style="text-decoration:none">← Topic list</a><button class="sm" id="home">Home</button></div>
+ <details style="margin-top:12px"><summary class="mut">Question palette</summary><div class="pal" id="pal"></div></details>
+</div>
+
+<div class="card hide" id="result">
+ <div class="spread"><div><div class="big" id="score">0</div><div class="mut" id="scoreSub"></div></div><button class="pri" id="restart">Restart</button></div>
+ <div class="stat" id="rstats"></div>
+ <div class="row" style="margin-top:12px"><button id="showReview">Review answers</button><a class="sm" href="index.html" style="text-decoration:none">← Topic list</a><button id="backHome">Home</button></div>
+ <div id="review" class="hide" style="margin-top:12px"></div>
+</div>
+</div>
+<script id="qdata" type="application/json">[{"n":1,"q":"If the interest on a sum of ₹y at 2% per annum compounded annually for 2 years is ₹404, then the total amount payable at the end of the two-year period will be _________. [RRB NTPC UG 16/06/26 Shift 2]","o":["₹10,504","₹10,604","₹10,404","₹10,704"],"a":3,"s":"2025 P2","c":"Sums & Averages","sameType":4},{"n":2,"q":"If the interest on a sum of ₹y at 4% per annum compounded annually for 2 years is ₹765, then the total amount payable at the end of the two-year period will be _________. [RRB NTPC UG 08/05/26 Shift 3]","o":["₹10,210","₹10,115","₹10,140","₹10,351"],"a":3,"s":"2025 P2","c":"Sums & Averages","sameType":4},{"n":3,"q":"If the interest on a sum of ₹y at 10% per annum compounded annually for 2 years is ₹462, then the total amount payable at the end of the two-year period will be _________. [RRB NTPC UG 07/05/26 Shift 1]","o":["₹2,962","₹2,762","₹2,862","₹2,662"],"a":4,"s":"2025 P2","c":"Sums & Averages","sameType":4},{"n":4,"q":"A sum of ₹8,000 is invested at a compound interest rate of 12.5% per annum for 2 years, compounded annually. What is the compound interest earned? [RRB NTPC UG 09/05/26 Shift 1]","o":["₹2,125","₹2,000","₹2,500","₹2,250"],"a":1,"s":"2025 P2","c":"Sums & Averages","sameType":2},{"n":5,"q":"A sum of money triples itself at a certain rate of compound interest in 12 years. In how many years will it amount to 27 times of itself? [RRB NTPC UG 09/09/25 Shift 2]","o":["46 years","36 years","41 years","33 years"],"a":2,"s":"2024 P2","c":"Sums & Averages","sameType":10},{"n":6,"q":"A sum of money triples itself at a certain rate of compound interest in 3 years. In how many years will it amount to 27 times of itself? [RRB NTPC UG 04/09/25 Shift 3]","o":["9 years","3 years","17 years","11 years"],"a":1,"s":"2024 P2","c":"Sums & Averages","sameType":10},{"n":7,"q":"A sum of money triples itself at a certain rate of compound interest in 15 years. In how many years will it amount to 81 times of itself? [RRB NTPC UG 02/09/25 Shift 3]","o":["61 years","51 years","60 years","56 years"],"a":3,"s":"2024 P2","c":"Sums & Averages","sameType":10},{"n":8,"q":"A sum of money triples itself at a certain rate of compound interest in 17 years. In how many years will it amount to 81 times of itself? [RRB NTPC UG 01/09/25 Shift 3]","o":["58 years","59 years","68 years","64 years"],"a":3,"s":"2024 P2","c":"Sums & Averages","sameType":10},{"n":9,"q":"A sum of money triples itself at a certain rate of compound interest in 15 years. In how many years will it amount to 27 times of itself? [RRB NTPC UG 29/08/25 Shift 2]","o":["39 years","55 years","36 years","45 years"],"a":4,"s":"2024 P2","c":"Sums & Averages","sameType":10},{"n":10,"q":"A sum of money triples itself at a certain rate of compound interest in 16 years. In how many years will it amount to 9 times of itself? [RRB NTPC UG 28/08/25 Shift 1]","o":["26 years","32 years","27 years","29 years"],"a":2,"s":"2024 P2","c":"Sums & Averages","sameType":10},{"n":11,"q":"A sum of money triples itself at a certain rate of compound interest in 8 years. In how many years will it amount to 9 times of itself? [RRB NTPC UG 19/08/25 Shift 3]","o":["10 years","17 years","9 years","16 years"],"a":4,"s":"2024 P3","c":"Sums & Averages","sameType":10},{"n":12,"q":"A sum of money triples itself at a certain rate of compound interest in 5 years. In how many years will it amount to 9 times of itself? [RRB NTPC UG 13/08/25 Shift 2]","o":["11 years","7 years","10 years","19 years"],"a":3,"s":"2024 P3","c":"Sums & Averages","sameType":10},{"n":13,"q":"A sum of money triples itself at a certain rate of compound interest in 11 years. In how many years will it amount to 27 times of itself? [RRB NTPC UG 12/08/25 Shift 2]","o":["31 years","33 years","37 years","26 years"],"a":2,"s":"2024 P3","c":"Sums & Averages","sameType":10},{"n":14,"q":"On a certain sum, if at the same rate of interest, in 2 years, the simple interest is ₹64 and the compound interest is ₹72, then what is the sum (in ₹)? [RRB ALP CBT 1 17/02/26 Shift 3]","o":["121","132","128","123"],"a":3,"s":"2025 P2","c":"Other / Mixed","sameType":2},{"n":15,"q":"If the interest earned during the 2nd year on a certain sum is ₹3072, and the rate of interest is 20% per annum compounded annually, then the sum is: [RRB ALP CBT 1 13/02/26 Shift 1]","o":["₹12965","₹12800","₹13545","₹12055"],"a":2,"s":"2025 P3","c":"Other / Mixed","sameType":5},{"n":16,"q":"If the interest earned during the 2nd year on a certain sum is ₹4719, and the rate of interest is 10% per annum compounded annually, then the sum is: [RRB JE 18/12/24 Shift 3]","o":["₹42045","₹42445","₹42900","₹41905"],"a":3,"s":"2024 P3","c":"Other / Mixed","sameType":5},{"n":17,"q":"If the interest earned during the 2nd year on a certain sum is ₹3726, and the rate of interest is 15% per annum compounded annually, then the sum is: [RRB JE 17/12/24 Shift 2]","o":["₹21185","₹20835","₹20885","₹21600"],"a":4,"s":"2024 P3","c":"Other / Mixed","sameType":5},{"n":18,"q":"If the interest earned during the 2nd year on a certain sum is ₹9911, and the rate of interest is 10% per annum compounded annually, then the sum is: [RRB JE 16/12/24 Shift 2]","o":["₹90100","₹90055","₹90115","₹90080"],"a":1,"s":"2024 P4","c":"Other / Mixed","sameType":5},{"n":19,"q":"Akshat invested ₹39600 at 10% per annum for 1 year at compound interest, compounded half-yearly. The amount received by him is: [RRB JE CBT 1 28/10/26 Shift 1]","o":["₹44618","₹43488","₹43063","₹43659"],"a":4,"s":"2025 P4","c":"Other / Mixed","sameType":3},{"n":20,"q":"Akshat invested ₹85100 at 20% per annum for 1 year at compound interest, compounded half-yearly. The amount received by him is: [RRB JE CBT 1 27/10/26 Shift 3]","o":["₹102904","₹102649","₹103140","₹102971"],"a":4,"s":"2025 P4","c":"Other / Mixed","sameType":3},{"n":21,"q":"The amount on a sum of ₹6300 at 20% per annum compound interest, compounded annually, in 2 years will be: [RRB TECH Gr III 06/10/26 Shift 1]","o":["₹8675","₹8564","₹9072","₹8769"],"a":3,"s":"2025 P5","c":"Sums & Averages","sameType":2},{"n":22,"q":"If a sum of ₹8,20,000 is invested for a year at 6% per annum compounded half yearly, then find the compound interest. [RRB NTPC G 21/06/25 Shift 2]","o":["₹49,685","₹49,938","₹48,444","₹50,028"],"a":2,"s":"2024 P1","c":"Sums & Averages","sameType":4},{"n":23,"q":"If a sum of ₹9,10,000 is invested for a year at 2% per annum compounded half yearly, then find the compound interest. [RRB NTPC G 20/06/25 Shift 3]","o":["₹18,291","₹17,125","₹18,828","₹20,081"],"a":1,"s":"2024 P1","c":"Sums & Averages","sameType":4},{"n":24,"q":"If a sum of ₹6,70,000 is invested for a year at 2% per annum compounded half yearly, then find the compound interest. [RRB NTPC G 20/06/25 Shift 2]","o":["₹11,545","₹12,805","₹13,630","₹13,467"],"a":4,"s":"2024 P1","c":"Sums & Averages","sameType":4},{"n":25,"q":"A bank offers 7.8% compound interest per annum calculated on a half-yearly basis. A customer deposits ₹9,920 each on 1 January and 1 July of a year. At the end of the year, the amount he would have gained by way of interest is ______ (give your answer correct to 2 decimal places). [RRB NTPC G 11/06/25 Shift 1]","o":["₹1,174.16","₹1,175.73","₹1,183.37","₹1,185.69"],"a":2,"s":"2024 P1","c":"Other / Mixed","sameType":2},{"n":26,"q":"At what rate of interest per annum will a sum of ₹15,625 amount to ₹19,683 in 1 year and 6 months, if the interest is compounded half-yearly? [RRB NTPC G 16/06/25 Shift 1]","o":["8%","16%","19%","20%"],"a":2,"s":"2024 P1","c":"Sums & Averages","sameType":3},{"n":27,"q":"At what rate of interest per annum will a sum of ₹8,000 amount to ₹15,625 in 1 year and 6 months, if the interest is compounded half-yearly? [RRB NTPC G 14/06/25 Shift 2]","o":["67%","70%","50%","65%"],"a":3,"s":"2024 P1","c":"Sums & Averages","sameType":3},{"n":28,"q":"The compound interest earned in 1 year on ₹2,40,000 at the rate of 40% per annum, compounded quarterly, is: [RRB NTPC G 13/06/25 Shift 1]","o":["₹1,11,384","₹1,12,269","₹1,12,281","₹1,10,519"],"a":1,"s":"2024 P1","c":"Other / Mixed","sameType":2},{"n":29,"q":"How much will a sum of ₹60,000 become after one year if the interest is compounded half-yearly at 18% per annum compound interest? [RRB NTPC G 12/06/25 Shift 1]","o":["₹72,166","₹71,391","₹71,286","₹70,471"],"a":3,"s":"2024 P1","c":"Sums & Averages","sameType":2},{"n":30,"q":"If the interest earned during the 2 nd year on a certain sum is ₹2,508, and the rate of interest is 20% per annum compounded annually, then the sum is: [RRB NTPC UG 03/09/25 Shift 2]","o":["₹10,315","₹10,450","₹9,695","₹10,005"],"a":2,"s":"2024 P2","c":"Other / Mixed","sameType":11},{"n":31,"q":"If the interest earned during the 2 nd year on a certain sum is ₹6,534, and the rate of interest is 20% per annum compounded annually, then the sum is: [RRB NTPC UG 28/08/25 Shift 3]","o":["₹27,630","₹28,030","₹28,205","₹27,225"],"a":4,"s":"2024 P2","c":"Other / Mixed","sameType":11},{"n":32,"q":"If the interest earned during the 2 nd year on a certain sum is ₹1,760, and the rate of interest is 10% per annum compounded annually, then the sum is: [RRB NTPC UG 28/08/25 Shift 2]","o":["₹16,405","₹16,000","₹15,495","₹15,990"],"a":2,"s":"2024 P2","c":"Other / Mixed","sameType":11},{"n":33,"q":"If the interest earned during the 2 nd year on a certain sum is ₹5,214, and the rate of interest is 10% per annum compounded annually, then the sum is: [RRB NTPC UG 22/08/25 Shift 1]","o":["₹46,650","₹47,320","₹47,400","₹47,755"],"a":3,"s":"2024 P2","c":"Other / Mixed","sameType":11},{"n":34,"q":"If the interest earned during the 2 nd year on a certain sum is ₹6,258, and the rate of interest is 20% per annum compounded annually, then the sum is: [RRB NTPC UG 21/08/25 Shift 2]","o":["₹26,630","₹26,075","₹25,120","₹25,235"],"a":2,"s":"2024 P2","c":"Other / Mixed","sameType":11},{"n":35,"q":"If the interest earned during the 2 nd year on a certain sum is ₹3,342, and the rate of interest is 20% per annum compounded annually, then the sum is: [RRB NTPC UG 19/08/25 Shift 2]","o":["₹13,285","₹13,925","₹14,900","₹14,075"],"a":2,"s":"2024 P3","c":"Other / Mixed","sameType":11},{"n":36,"q":"If the interest earned during the 2 nd year on a certain sum is ₹9,828, and the rate of interest is 12% per annum compounded annually, then the sum is: [RRB NTPC UG 19/08/25 Shift 1]","o":["₹73,520","₹73,475","₹73,125","₹72,185"],"a":3,"s":"2024 P3","c":"Other / Mixed","sameType":11},{"n":37,"q":"If the interest earned during the 2 nd year on a certain sum is ₹5,520, and the rate of interest is 20% per annum compounded annually, then the sum is: [RRB NTPC UG 14/08/25 Shift 3]","o":["₹22,875","₹23,000","₹23,405","₹22,695"],"a":2,"s":"2024 P3","c":"Other / Mixed","sameType":11},{"n":38,"q":"If the interest earned during the 2 nd year on a certain sum is ₹2,352, and the rate of interest is 5% per annum compounded annually, then the sum is: [RRB NTPC UG 08/08/25 Shift 3]","o":["₹44,855","₹44,035","₹45,115","₹44,800"],"a":4,"s":"2024 P3","c":"Other / Mixed","sameType":11},{"n":39,"q":"If the interest earned during the 2 nd year on a certain sum is ₹6,786, and the rate of interest is 20% per annum compounded annually, then the sum is: [RRB NTPC UG 07/08/25 Shift 3]","o":["₹28,275","₹28,905","₹27,795","₹28,035"],"a":1,"s":"2024 P3","c":"Other / Mixed","sameType":11},{"n":40,"q":"A sum of ₹2,500 is invested in a bank at 2% interest per annum compounded annually. On maturity, the amount payable becomes ₹2,601. Find the time period of the investment. [RRB NTPC UG 20/08/25 Shift 1]","o":["2 years","1 year","2.5 years","1.5 years"],"a":1,"s":"2024 P2","c":"Sums & Averages","sameType":3},{"n":41,"q":"A sum of ₹625 is invested in a bank at 16% interest per annum compounded annually. On maturity, the amount payable becomes ₹841. Find the time period of the investment. [RRB NTPC UG 18/08/25 Shift 1]","o":["1.5 years","2.5 years","2 years","1 year"],"a":3,"s":"2024 P3","c":"Sums & Averages","sameType":3},{"n":42,"q":"A sum of ₹400 amounts to ₹529 in 2 years at a certain rate of interest per annum, compounded annually. The rate of interest per annum is: [RRB NTPC UG 02/09/25 Shift 1]","o":["16%","18%","15%","11%"],"a":3,"s":"2024 P2","c":"Sums & Averages","sameType":6},{"n":43,"q":"A sum of ₹15,625 amounts to ₹24,389 in 3 years at a certain rate of interest per annum, compounded annually. The rate of interest per annum is: [RRB NTPC UG 21/08/25 Shift 3]","o":["14%","16%","19%","15%"],"a":2,"s":"2024 P2","c":"Sums & Averages","sameType":6},{"n":44,"q":"A sum of ₹10,00,000 amounts to ₹10,92,727 in 3 years at a certain rate of interest per annum, compounded annually. The rate of interest per annum is: [RRB NTPC UG 14/08/25 Shift 2]","o":["6%","4%","2%","3%"],"a":4,"s":"2024 P3","c":"Sums & Averages","sameType":6},{"n":45,"q":"A sum of ₹625 amounts to ₹841 in 2 years at a certain rate of interest per annum, compounded annually. The rate of interest per annum is: [RRB NTPC UG 13/08/25 Shift 3]","o":["18%","19%","16%","17%"],"a":3,"s":"2024 P3","c":"Sums & Averages","sameType":6},{"n":46,"q":"A sum of ₹10,000 amounts to ₹12,321 in 2 years at a certain rate of interest per annum, compounded annually. The rate of interest per annum is: [RRB NTPC UG 12/08/25 Shift 3]","o":["10%","15%","14%","11%"],"a":4,"s":"2024 P3","c":"Sums & Averages","sameType":6},{"n":47,"q":"Find the compound interest on ₹13,000 in 2 years at 4% p.a., interest compounded yearly. [RRB TECH Gr III 27/12/24 Shift 3]","o":["₹1,086.60","₹1,060.80","₹997.60","₹996.50"],"a":2,"s":"2024 P4","c":"Other / Mixed","sameType":2},{"n":48,"q":"If at same rate of interest, in 2 years, the simple interest is ₹56 and compound interest is ₹64, then what is the principal (in ₹)? [RRB JE 17/12/24 Shift 1]","o":["93","91","98","102"],"a":3,"s":"2024 P4","c":"Other / Mixed","sameType":3},{"n":49,"q":"If at same rate of interest, in 2 years, the simple interest is ₹56 and compound interest is ₹72, then what is the principal (in ₹)? [RRB JE 16/12/24 Shift 3]","o":["42","49","53","44"],"a":2,"s":"2024 P4","c":"Other / Mixed","sameType":3}]</script>
+<script>
+(function(){
+'use strict';
+var Q=JSON.parse(document.getElementById('qdata').textContent), N=Q.length;
+var KEY='mmh_ns_concept_quiz_v1';
+var ans={}, pool=Q.map(function(q,i){return i;}), cur=0, started=0, timer=null, mode='All';
+var $=function(id){return document.getElementById(id);};
+function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.ans)ans=o.ans;if(o&&o.mode)mode=o.mode;if(o&&typeof o.cur==='number')cur=o.cur;}catch(e){}
+ if(mode!=='All')pool=Q.map(function(q,i){return i;}).filter(function(i){return Q[i].c===mode;});
+ if(!pool.length){pool=Q.map(function(q,i){return i;});mode='All';}
+ cur=Math.min(Math.max(0,cur),pool.length-1);}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({ans:ans,cur:cur,mode:mode,started:started}));}catch(e){}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function pad(n){return String(n).padStart(2,'0');}
+function tick(){if(!started)return;var s=Math.floor((Date.now()-started)/1000);$('clock').textContent=pad(Math.floor(s/60))+':'+pad(s%60);}
+function show(id){['start','quiz','result'].forEach(function(x){$(x).classList.toggle('hide',x!==id);});}
+function buildChips(){
+ var counts={};Q.forEach(function(q){counts[q.c]=(counts[q.c]||0)+1;});
+ var box=$('concepts');box.innerHTML='';
+ var names=Object.keys(counts).sort(function(a,b){return counts[b]-counts[a]||a.localeCompare(b);});
+ $('nconcept').textContent=names.length;
+ names.forEach(function(n){var b=document.createElement('button');b.className='chip'+(mode===n?' on':'');b.textContent=n+' ('+counts[n]+')';
+  b.onclick=function(){mode=n;pool=Q.map(function(q,i){return i;}).filter(function(i){return Q[i].c===n;});cur=0;save();buildChips();$('begin').textContent='Start '+n+' ('+pool.length+')';};box.appendChild(b);});
+ if(mode!=='All'){var a=document.createElement('button');a.className='chip';a.textContent='↩ All questions';a.onclick=function(){mode='All';pool=Q.map(function(q,i){return i;});cur=0;save();buildChips();$('begin').textContent='Start All ('+N+')';};box.appendChild(a);}
+}
+function render(){
+ var qi=pool[cur],q=Q[qi];
+ $('pos').textContent='Question '+(cur+1)+' / '+pool.length+' · '+mode;
+ $('qconcept').textContent=q.c + (q.sameType>1 ? ' · ×'+q.sameType+' same type · '+priority(q.sameType)[0] : '');
+ $('qconcept').className='concept '+(q.sameType>=5?'pri-hi':q.sameType>=2?'pri-md':'pri-lo');
+ $('qtext').textContent=(cur+1)+'. '+q.q;
+ var box=$('opts');box.innerHTML='';var letters=['A','B','C','D','E'];
+ q.o.forEach(function(t,i){var b=document.createElement('button');b.className='opt'+(ans[qi]===i+1?' sel':'');b.innerHTML='<b>'+letters[i]+'</b><span></span>';b.querySelector('span').textContent=t;
+  b.onclick=function(){ans[qi]=i+1;save();render();};box.appendChild(b);});
+ var done=pool.filter(function(i){return ans[i]!=null;}).length;
+ $('answeredCount').textContent=done+' answered';
+ $('prog').style.width=(done/pool.length*100)+'%';
+ $('prev').disabled=cur===0;$('next').textContent=cur===pool.length-1?'Finish →':'Save & Next →';
+ var pal=$('pal');pal.innerHTML='';
+ (function(){for(var i=0;i<pool.length;i++){(function(i){var b=document.createElement('button');b.textContent=i+1;
+  if(ans[pool[i]]!=null)b.className='done';if(i===cur)b.className+=' cur';
+  b.onclick=function(){cur=i;save();render();};pal.appendChild(b);});}})();
+}
+function result(){
+ var r=0,w=0,s=0,score=0;
+ pool.forEach(function(i){if(ans[i]==null){s++;}else if(ans[i]===Q[i].a){r++;score+=1;}else{w++;score-=0.33;}});
+ score=Math.round(score*100)/100;var acc=Math.round(r/pool.length*100);
+ show('result');$('score').textContent=score+' / '+pool.length;
+ $('scoreSub').textContent='Concept: '+mode+' · Accuracy '+acc+'%';
+ $('rstats').innerHTML='<div><b style="color:var(--ok)">'+r+'</b><span>Correct</span></div><div><b style="color:var(--bad)">'+w+'</b><span>Wrong</span></div><div><b>'+s+'</b><span>Skipped</span></div><div><b>'+acc+'%</b><span>Accuracy</span></div>';
+ var rev=$('review');rev.innerHTML='';
+ var letters=['A','B','C','D','E'];
+ pool.forEach(function(i){var q=Q[i],my=ans[i],ok=my===q.a,d=document.createElement('div');d.className='rev';
+  d.innerHTML='<div class="spread"><b>Q'+(i+1)+(my==null?' — skipped':(ok?' ✓':' ✗'))+' <span class="mut">'+esc(q.c)+(q.sameType>1?' ×'+q.sameType+' same type':'')+'</span></b><span class="mut">'+esc(q.s)+'</span></div>'+
+   '<div style="margin-top:5px">'+esc(q.q)+'</div><div class="mut">Correct: '+letters[q.a-1]+') '+esc(q.o[q.a-1]||'')+(my!=null?' · Yours: '+letters[my-1]+') '+esc(q.o[my-1]||''):'')+'</div>';
+  rev.appendChild(d);});
+}
+$('begin').onclick=function(){if(!started)started=Date.now();save();show('quiz');render();if(!timer)timer=setInterval(tick,1000);tick();};
+$('theme').onclick=function(){var d=document.documentElement.getAttribute('data-theme')==='dark';document.documentElement.setAttribute('data-theme',d?'light':'dark');$('theme').textContent=d?'🌙 Dark':'☀️ Light';};
+$('wipe').onclick=function(){if(!confirm('Delete saved answers?'))return;ans={};cur=0;started=0;localStorage.removeItem(KEY);render();};
+$('clear').onclick=function(){delete ans[pool[cur]];save();render();};
+$('prev').onclick=function(){if(cur>0){cur--;save();render();}};
+$('next').onclick=function(){if(cur<pool.length-1){cur++;save();render();}else result();};
+$('submit').onclick=function(){if(!confirm('Submit and see results?'))return;result();};
+$('home').onclick=function(){show('start');};
+$('restart').onclick=function(){ans={};cur=0;started=Date.now();save();show('quiz');render();};
+$('showReview').onclick=function(){$('review').classList.toggle('hide');};
+$('backHome').onclick=function(){show('start');};
+
+function sigText(s){return String(s||'').toLowerCase().replace(/\[[^\]]*\]/g,' ').replace(/\d+(?:\.\d+)?/g,'#').replace(/(?:#[\s,]+)+#/g,'#').replace(/[^a-z#]+/g,' ').replace(/\s+/g,' ').trim();}
+function priority(n){return n>=10?['🔥 Very high','pri-hi']:n>=5?['⚡ High','pri-md']:n>=2?['📌 Medium','pri-lo']:['—','']; }
+function buildHot(){
+ var m={};
+ Q.forEach(function(q){var k=q.c+'|'+sigText(q.q);if(!m[k])m[k]={n:0,c:q.c,s:q.q};m[k].n++;});
+ var arr=Object.keys(m).map(function(k){return m[k];}).sort(function(a,b){return b.n-a.n||a.c.localeCompare(b.c);}).slice(0,10);
+ var box=$('hotTypes'); if(!box)return;
+ box.innerHTML='<div class="pri-box"><div class="mut" style="font-weight:800;margin-bottom:6px">🔥 MOST REPEATED TYPES — revise these first</div>'+
+  arr.map(function(x){var p=priority(x.n);return '<button type="button" class="hot" data-hot="'+esc(x.c+'|'+sigText(x.s))+'"><span class="hb">×'+x.n+'</span><b>'+esc(x.c)+'</b><span class="mut">'+esc(x.s.slice(0,95))+'</span><span class="mut" style="margin-left:auto">'+p[0]+'</span></button>';}).join('')+'</div>';
+ box.querySelectorAll('[data-hot]').forEach(function(b){b.onclick=function(){var parts=b.dataset.hot.split('|'),c=parts[0],sg=parts.slice(1).join('|');
+  var idx=-1;for(var i=0;i<Q.length;i++){if(Q[i].c===c&&sigText(Q[i].q)===sg){idx=i;break;}}
+  if(idx<0)return;mode='All';pool=Q.map(function(q,i){return i;});cur=pool.indexOf(idx);save();buildChips();show('quiz');render();if(!timer)timer=setInterval(tick,1000);};});
+}
+
+load();buildChips();buildHot();
+$('begin').textContent=(mode==='All'?'Start All ('+N+')':'Start '+mode+' ('+pool.length+')');
+tick();
+})();
+</script></body></html>

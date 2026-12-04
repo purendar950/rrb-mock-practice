@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Coordinate Geometry All instances</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--ac:#4f46e5;--ac2:#7c3aed;--ok:#15803d;--okbg:#dcfce7;--bad:#dc2626;--badbg:#fee2e2;--warn:#d97706}
+html[data-theme=dark]{--bg:#0f141e;--card:#161b26;--ink:#f1f5f9;--mut:#94a3b8;--line:#283345;--ac:#818cf8;--ok:#4ade80;--okbg:rgba(34,197,94,.16);--bad:#f87171;--badbg:rgba(248,113,113,.16);--warn:#fbbf24}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:14px 14px 40px}
+.hdr{background:linear-gradient(135deg,#0f766e,#4f46e5 60%,#7c3aed);color:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 8px 24px rgba(79,70,229,.2)}
+.hdr h1{margin:0;font-size:19px}.hdr p{margin:4px 0 0;font-size:12.5px;opacity:.92}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px;box-shadow:0 3px 14px rgba(15,23,42,.05)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spread{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 13px;font-weight:700}
+button:hover{border-color:var(--ac)}button:disabled{opacity:.45;cursor:not-allowed}
+.pri{border:0;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;padding:11px 18px;font-size:15px}
+.sm{padding:5px 10px;font-size:12px}
+.mut{color:var(--mut);font-size:12.5px}
+.stat{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.stat div{flex:1;min-width:105px;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:10px}
+.stat b{display:block;font-size:20px}.stat span{font-size:11px;color:var(--mut)}
+.bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;background:var(--ac);width:0;transition:width .2s}
+.qtext{font-size:15.5px;line-height:1.6;font-weight:600;white-space:pre-wrap}
+.concept{display:inline-block;background:var(--ac);color:#fff;border-radius:99px;padding:3px 10px;font-size:11px;font-weight:800;margin-bottom:8px}
+.opts{display:grid;gap:8px;margin-top:12px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:11px 13px;border:1.5px solid var(--line);border-radius:11px;background:var(--bg);font-weight:500}
+.opt.sel{border-color:var(--ac);background:rgba(79,70,229,.1)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt b{flex:0 0 22px;color:var(--ac)}
+.pal{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;max-height:170px;overflow:auto}
+.pal button{min-width:32px;padding:4px 0;text-align:center;font-size:11px;font-weight:800;border-radius:6px}
+.pal .done{background:rgba(79,70,229,.14);border-color:var(--ac)}
+.pal .cur{border-color:var(--warn);box-shadow:0 0 0 1px var(--warn)}
+.hide{display:none!important}.big{font-size:30px;font-weight:900}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer}
+.chip:hover{border-color:var(--ac);background:rgba(79,70,229,.1)}
+.chip.on{border-color:var(--ac);background:var(--ac);color:#fff}
+.rev{border-top:1px dashed var(--line);padding:11px 0}
+@media(max-width:600px){.wrap{padding:10px 10px 30px}.hdr h1{font-size:16px}}
+
+.pri-box{background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:10px;margin-top:12px}
+.hot{display:flex;gap:8px;align-items:center;width:100%;text-align:left;margin:4px 0;padding:7px 9px;border-radius:8px;background:var(--card);border:1px solid var(--line);font-size:12px;flex-wrap:wrap}
+.hot:hover{border-color:var(--ac)}
+.hb{background:#dc2626;color:#fff;border-radius:99px;padding:2px 8px;font-weight:900;font-size:11px;white-space:nowrap}
+.pri-hi{background:rgba(220,38,38,.14);color:#dc2626;border-color:#dc2626}
+.pri-md{background:rgba(217,119,6,.14);color:#d97706;border-color:#d97706}
+.pri-lo{background:rgba(79,70,229,.12);color:var(--ac)}
+</style></head><body><div class="wrap">
+<div class="hdr"><h1>📘 Coordinate Geometry — All instances</h1><p id="sub">22 questions · All instances</p></div>
+
+<div class="card" id="start">
+ <div class="stat"><div><b>22</b><span>Questions</span></div><div><b id="nconcept">—</b><span>Concept groups</span></div><div><b>1</b><span>Same-type in topic</span></div></div>
+ <p class="mut" style="margin:14px 0 4px">One question per concept + solution type. Badge shows how many same-type questions were collapsed.</p>
+ <div class="chips" id="concepts"></div><div id="hotTypes"></div>
+ <div class="row" style="margin-top:14px"><a class="sm" href="index.html" style="text-decoration:none">← Topic list</a><button class="pri" id="begin">Start All (22)</button><button id="theme">🌙 Dark</button><button id="wipe">Reset progress</button></div>
+</div>
+
+<div class="card hide" id="quiz">
+ <div class="spread"><b id="pos">Question 1</b><span class="mut"><span id="clock">00:00</span> · <span id="answeredCount">0 answered</span></span></div>
+ <div class="bar"><i id="prog"></i></div>
+ <span class="concept" id="qconcept">Concept</span>
+ <div class="qtext" id="qtext"></div>
+ <div class="opts" id="opts"></div>
+ <div class="row" style="margin-top:12px"><button class="sm" id="clear">Clear response</button><button class="sm" id="prev">← Previous</button><button class="pri" id="next">Save & Next →</button><button class="sm" id="submit">Submit</button><a class="sm" href="index.html" style="text-decoration:none">← Topic list</a><button class="sm" id="home">Home</button></div>
+ <details style="margin-top:12px"><summary class="mut">Question palette</summary><div class="pal" id="pal"></div></details>
+</div>
+
+<div class="card hide" id="result">
+ <div class="spread"><div><div class="big" id="score">0</div><div class="mut" id="scoreSub"></div></div><button class="pri" id="restart">Restart</button></div>
+ <div class="stat" id="rstats"></div>
+ <div class="row" style="margin-top:12px"><button id="showReview">Review answers</button><a class="sm" href="index.html" style="text-decoration:none">← Topic list</a><button id="backHome">Home</button></div>
+ <div id="review" class="hide" style="margin-top:12px"></div>
+</div>
+</div>
+<script id="qdata" type="application/json">[{"n":1,"q":"If (5, 5) are the coordinates of the geometric centre of a triangle whose vertices are (9, 5), (4, p) and (q, 4), then find the values for p and q, respectively. [RRB NTPC G 27/03/26 Shift 2]","o":["4, 3","3, 4","6, 2","2, 6"],"a":3,"s":"2025 P1","c":"Other / Mixed","sameType":1},{"n":2,"q":"A geological survey team has established three research stations forming a triangular monitoring zone. The stations are located at coordinates P(2,5), Q(8,1), and R(4,9) on a coordinate grid where each unit represents 1 kilometer. What is the area of the triangular monitoring zone? [RRB NTPC G 19/03/26 Shift 1]","o":["10 square kilometers","14 square kilometers","12 square kilometers","16 square kilometers"],"a":4,"s":"2025 P1","c":"Other / Mixed","sameType":1},{"n":3,"q":"Find the vertex C (x, y) of a ∆ABC whose other vertices are A(1, 5) and B(4, 7), and the centroid is D(4, 5). [RRB NTPC G CBT 2 10/07/26 Shift 1]","o":["C (7, 4)","C (3, 6)","C (6, 3)","C (7, 3)"],"a":4,"s":"2025 P1","c":"Other / Mixed","sameType":1},{"n":4,"q":"Find the coordinates of a point P on the x-axis which is equidistant from the points A(2, 3) and B(−4, 5). [RRB TECH Gr I Signal 13/03/26 Shift 1]","o":["\\(\\left(-\\frac{7}{3}, 0\\right)\\)","\\(\\left(\\frac{3}{7}, 0\\right)\\)","\\(\\left(\\frac{1}{4}, 0\\right)\\)","(−7, 0)"],"a":1,"s":"2025 P1","c":"Other / Mixed","sameType":1},{"n":5,"q":"The coordinates of the centroid of the triangle ABC whose vertices are A(−16, 13), B(−2, −9) and C(2, 13), is [RRB TECH Gr I Signal 13/03/26 Shift 1]","o":["\\(\\left(-\\frac{14}{3}, \\frac{18}{3}\\right)\\)","\\(\\left(-\\frac{16}{3}, \\frac{17}{3}\\right)\\)","\\(\\left(-\\frac{16}{3}, \\frac{15}{3}\\right)\\)","\\(\\left(-\\frac{17}{3}, \\frac{17}{3}\\right)\\)"],"a":2,"s":"2025 P1","c":"Other / Mixed","sameType":2},{"n":6,"q":"The coordinates of the centroid of the triangle ABC whose vertices are A(−5, 7), B(−4, −5) and C(4, 5), is: [RRB TECH Gr I Signal 19/12/24 Shift 2]","o":["\\(\\left(-\\frac{7}{3}, \\frac{5}{3}\\right)\\)","\\(\\left(-\\frac{5}{3}, \\frac{7}{3}\\right)\\)","\\(\\left(-\\frac{5}{3}, -\\frac{7}{3}\\right)\\)","\\(\\left(-\\frac{4}{3}, \\frac{7}{3}\\right)\\)"],"a":2,"s":"2024 P1","c":"Other / Mixed","sameType":2},{"n":7,"q":"The midpoint of a line segment joining two points P(−14, 4) and Q(2, −4) is: [RRB TECH Gr I Signal 09/10/26 Shift 3]","o":["(−7, 0)","(−6, −2)","(−4, 1)","(−6, 0)"],"a":4,"s":"2025 P1","c":"Other / Mixed","sameType":1},{"n":8,"q":"A line passes through the point (4,3) and intercepts the x-axis at 8. Find its y-intercept. [RRB TECH Gr I Signal 09/10/26 Shift 3]","o":["3 units","1 unit","6 units","4 units"],"a":3,"s":"2025 P1","c":"Other / Mixed","sameType":1},{"n":9,"q":"The point P(4,5) divides AB internally in the ratio 1:1, where A(2,3) and B(x,y). What are the coordinates (x,y)? [RRB TECH Gr I Signal 09/10/26 Shift 2]","o":["(6,7)","(5,6)","(3,4)","(2,5)"],"a":1,"s":"2025 P1","c":"Other / Mixed","sameType":1},{"n":10,"q":"A(2,3), B(4,7)and C(6,11) are three points in a plane. Choose the correct statement. [RRB TECH Gr I Signal 09/10/26 Shift 2]","o":["AB=CA","AB is perpendicular to BC","A, B and C are collinear","A,B and C are vertices of a triangle"],"a":3,"s":"2025 P1","c":"Other / Mixed","sameType":1},{"n":11,"q":"The coordinates of a triangle are A(1, 2), B(4, 6), and C(k, 10). If the area of the triangle is 15 square units, then the possible value(s) of k is (are): [RRB SEC CONT CBT 1 12/10/26 Shift 1]","o":["− 1 and 29","14.5 only","− 0.5 only","− 0.5 and 14.5"],"a":4,"s":"2025 P1","c":"Squares, Cubes & Roots","sameType":1},{"n":12,"q":"A (x, 5), B (3, – 4) and C (– 6, y) are the three vertices of a triangle ABC. If (3.5, 4.5) is the centroid of the triangle, find the point (x + 3, y – 4). [RRB NTPC G 23/06/25 Shift 2]","o":["(8.5, 16.5)","(13.5, 12.5)","(15.5, 9.5)","(16.5, 8.5)"],"a":4,"s":"2024 P1","c":"Other / Mixed","sameType":1},{"n":13,"q":"If (3, 2) are coordinates of the centroid of a triangle, whose vertices are (0, 4), (-2, 0) and (p, 2), then find the value of p. [RRB NTPC G 12/06/25 Shift 2]","o":["9","11","10","8"],"a":2,"s":"2024 P1","c":"Other / Mixed","sameType":1},{"n":14,"q":"Find the co-ordinates of the centroid of a triangle whose vertices are A(1, 4), B(7, 8) and C(10, 12). [RRB NTPC G 12/06/25 Shift 1]","o":["(6, 8)","(7, 9)","(6, 9)","(7, 8)"],"a":1,"s":"2024 P1","c":"Other / Mixed","sameType":1},{"n":15,"q":"The area of a quadrilateral whose vertices are (3, 0), (4, 5), (-1, 4) and (-2,-1) taken in order, is: [RRB TECH Gr I Signal 20/12/24 Shift 1]","o":["30 sq.units","12 sq.units","24 sq.units","48 sq.units"],"a":3,"s":"2024 P1","c":"Other / Mixed","sameType":1},{"n":16,"q":"The coordinates of a point A, where AB is the diameter of a circle whose centre is (2, – 3) and B is (1, 4) is: [RRB TECH Gr I Signal 20/12/24 Shift 1]","o":["(-2, 10)","(2, -10)","(-3, 10)","(3, -10)"],"a":4,"s":"2024 P1","c":"Other / Mixed","sameType":1},{"n":17,"q":"The point (9, 0), (9, 6), (-9, 6) and (-9, 0) are the vertices of a _________. [RRB TECH Gr I Signal 19/12/24 Shift 3]","o":["square","rectangle","trapezium","rhombus"],"a":2,"s":"2024 P1","c":"Other / Mixed","sameType":1},{"n":18,"q":"The distance between the points (0, 3) and (–3, 0) is : [RRB TECH Gr I Signal 19/12/24 Shift 3]","o":["\\(3\\sqrt{2}\\) units","3 units","6 units","\\(2\\sqrt{3}\\) units"],"a":1,"s":"2024 P1","c":"Other / Mixed","sameType":1},{"n":19,"q":"The area of the triangle ABC with the vertices A(-5, 7), B(-4, -5) and C(4, 5) is [RRB TECH Gr I Signal 19/12/24 Shift 3]","o":["36 sq. units","53 sq. units","63 sq. units","35 sq. units"],"a":2,"s":"2024 P1","c":"Other / Mixed","sameType":1},{"n":20,"q":"If the points A(1, 2), B(4, 3), C(1, 0) and D(k, −1) are the vertices of a parallelogram, then the value of k is: [RRB TECH Gr I Signal 19/12/24 Shift 2]","o":["-1","-2","2","1"],"a":2,"s":"2024 P1","c":"Other / Mixed","sameType":1},{"n":21,"q":"The distance of the point P(2, 3) from the x-axis is [RRB TECH Gr I Signal 19/12/24 Shift 1]","o":["5","1","3","2"],"a":3,"s":"2024 P1","c":"Other / Mixed","sameType":1},{"n":22,"q":"The points (−5, 1), (1, k) and (4, −2) are collinear if the value of k is: [RRB TECH Gr I Signal 19/12/24 Shift 1]","o":["−1","2","3","1"],"a":1,"s":"2024 P1","c":"Other / Mixed","sameType":1}]</script>
+<script>
+(function(){
+'use strict';
+var Q=JSON.parse(document.getElementById('qdata').textContent), N=Q.length;
+var KEY='mmh_ns_concept_quiz_v1';
+var ans={}, pool=Q.map(function(q,i){return i;}), cur=0, started=0, timer=null, mode='All';
+var $=function(id){return document.getElementById(id);};
+function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.ans)ans=o.ans;if(o&&o.mode)mode=o.mode;if(o&&typeof o.cur==='number')cur=o.cur;}catch(e){}
+ if(mode!=='All')pool=Q.map(function(q,i){return i;}).filter(function(i){return Q[i].c===mode;});
+ if(!pool.length){pool=Q.map(function(q,i){return i;});mode='All';}
+ cur=Math.min(Math.max(0,cur),pool.length-1);}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({ans:ans,cur:cur,mode:mode,started:started}));}catch(e){}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function pad(n){return String(n).padStart(2,'0');}
+function tick(){if(!started)return;var s=Math.floor((Date.now()-started)/1000);$('clock').textContent=pad(Math.floor(s/60))+':'+pad(s%60);}
+function show(id){['start','quiz','result'].forEach(function(x){$(x).classList.toggle('hide',x!==id);});}
+function buildChips(){
+ var counts={};Q.forEach(function(q){counts[q.c]=(counts[q.c]||0)+1;});
+ var box=$('concepts');box.innerHTML='';
+ var names=Object.keys(counts).sort(function(a,b){return counts[b]-counts[a]||a.localeCompare(b);});
+ $('nconcept').textContent=names.length;
+ names.forEach(function(n){var b=document.createElement('button');b.className='chip'+(mode===n?' on':'');b.textContent=n+' ('+counts[n]+')';
+  b.onclick=function(){mode=n;pool=Q.map(function(q,i){return i;}).filter(function(i){return Q[i].c===n;});cur=0;save();buildChips();$('begin').textContent='Start '+n+' ('+pool.length+')';};box.appendChild(b);});
+ if(mode!=='All'){var a=document.createElement('button');a.className='chip';a.textContent='↩ All questions';a.onclick=function(){mode='All';pool=Q.map(function(q,i){return i;});cur=0;save();buildChips();$('begin').textContent='Start All ('+N+')';};box.appendChild(a);}
+}
+function render(){
+ var qi=pool[cur],q=Q[qi];
+ $('pos').textContent='Question '+(cur+1)+' / '+pool.length+' · '+mode;
+ $('qconcept').textContent=q.c + (q.sameType>1 ? ' · ×'+q.sameType+' same type · '+priority(q.sameType)[0] : '');
+ $('qconcept').className='concept '+(q.sameType>=5?'pri-hi':q.sameType>=2?'pri-md':'pri-lo');
+ $('qtext').textContent=(cur+1)+'. '+q.q;
+ var box=$('opts');box.innerHTML='';var letters=['A','B','C','D','E'];
+ q.o.forEach(function(t,i){var b=document.createElement('button');b.className='opt'+(ans[qi]===i+1?' sel':'');b.innerHTML='<b>'+letters[i]+'</b><span></span>';b.querySelector('span').textContent=t;
+  b.onclick=function(){ans[qi]=i+1;save();render();};box.appendChild(b);});
+ var done=pool.filter(function(i){return ans[i]!=null;}).length;
+ $('answeredCount').textContent=done+' answered';
+ $('prog').style.width=(done/pool.length*100)+'%';
+ $('prev').disabled=cur===0;$('next').textContent=cur===pool.length-1?'Finish →':'Save & Next →';
+ var pal=$('pal');pal.innerHTML='';
+ (function(){for(var i=0;i<pool.length;i++){(function(i){var b=document.createElement('button');b.textContent=i+1;
+  if(ans[pool[i]]!=null)b.className='done';if(i===cur)b.className+=' cur';
+  b.onclick=function(){cur=i;save();render();};pal.appendChild(b);});}})();
+}
+function result(){
+ var r=0,w=0,s=0,score=0;
+ pool.forEach(function(i){if(ans[i]==null){s++;}else if(ans[i]===Q[i].a){r++;score+=1;}else{w++;score-=0.33;}});
+ score=Math.round(score*100)/100;var acc=Math.round(r/pool.length*100);
+ show('result');$('score').textContent=score+' / '+pool.length;
+ $('scoreSub').textContent='Concept: '+mode+' · Accuracy '+acc+'%';
+ $('rstats').innerHTML='<div><b style="color:var(--ok)">'+r+'</b><span>Correct</span></div><div><b style="color:var(--bad)">'+w+'</b><span>Wrong</span></div><div><b>'+s+'</b><span>Skipped</span></div><div><b>'+acc+'%</b><span>Accuracy</span></div>';
+ var rev=$('review');rev.innerHTML='';
+ var letters=['A','B','C','D','E'];
+ pool.forEach(function(i){var q=Q[i],my=ans[i],ok=my===q.a,d=document.createElement('div');d.className='rev';
+  d.innerHTML='<div class="spread"><b>Q'+(i+1)+(my==null?' — skipped':(ok?' ✓':' ✗'))+' <span class="mut">'+esc(q.c)+(q.sameType>1?' ×'+q.sameType+' same type':'')+'</span></b><span class="mut">'+esc(q.s)+'</span></div>'+
+   '<div style="margin-top:5px">'+esc(q.q)+'</div><div class="mut">Correct: '+letters[q.a-1]+') '+esc(q.o[q.a-1]||'')+(my!=null?' · Yours: '+letters[my-1]+') '+esc(q.o[my-1]||''):'')+'</div>';
+  rev.appendChild(d);});
+}
+$('begin').onclick=function(){if(!started)started=Date.now();save();show('quiz');render();if(!timer)timer=setInterval(tick,1000);tick();};
+$('theme').onclick=function(){var d=document.documentElement.getAttribute('data-theme')==='dark';document.documentElement.setAttribute('data-theme',d?'light':'dark');$('theme').textContent=d?'🌙 Dark':'☀️ Light';};
+$('wipe').onclick=function(){if(!confirm('Delete saved answers?'))return;ans={};cur=0;started=0;localStorage.removeItem(KEY);render();};
+$('clear').onclick=function(){delete ans[pool[cur]];save();render();};
+$('prev').onclick=function(){if(cur>0){cur--;save();render();}};
+$('next').onclick=function(){if(cur<pool.length-1){cur++;save();render();}else result();};
+$('submit').onclick=function(){if(!confirm('Submit and see results?'))return;result();};
+$('home').onclick=function(){show('start');};
+$('restart').onclick=function(){ans={};cur=0;started=Date.now();save();show('quiz');render();};
+$('showReview').onclick=function(){$('review').classList.toggle('hide');};
+$('backHome').onclick=function(){show('start');};
+
+function sigText(s){return String(s||'').toLowerCase().replace(/\[[^\]]*\]/g,' ').replace(/\d+(?:\.\d+)?/g,'#').replace(/(?:#[\s,]+)+#/g,'#').replace(/[^a-z#]+/g,' ').replace(/\s+/g,' ').trim();}
+function priority(n){return n>=10?['🔥 Very high','pri-hi']:n>=5?['⚡ High','pri-md']:n>=2?['📌 Medium','pri-lo']:['—','']; }
+function buildHot(){
+ var m={};
+ Q.forEach(function(q){var k=q.c+'|'+sigText(q.q);if(!m[k])m[k]={n:0,c:q.c,s:q.q};m[k].n++;});
+ var arr=Object.keys(m).map(function(k){return m[k];}).sort(function(a,b){return b.n-a.n||a.c.localeCompare(b.c);}).slice(0,10);
+ var box=$('hotTypes'); if(!box)return;
+ box.innerHTML='<div class="pri-box"><div class="mut" style="font-weight:800;margin-bottom:6px">🔥 MOST REPEATED TYPES — revise these first</div>'+
+  arr.map(function(x){var p=priority(x.n);return '<button type="button" class="hot" data-hot="'+esc(x.c+'|'+sigText(x.s))+'"><span class="hb">×'+x.n+'</span><b>'+esc(x.c)+'</b><span class="mut">'+esc(x.s.slice(0,95))+'</span><span class="mut" style="margin-left:auto">'+p[0]+'</span></button>';}).join('')+'</div>';
+ box.querySelectorAll('[data-hot]').forEach(function(b){b.onclick=function(){var parts=b.dataset.hot.split('|'),c=parts[0],sg=parts.slice(1).join('|');
+  var idx=-1;for(var i=0;i<Q.length;i++){if(Q[i].c===c&&sigText(Q[i].q)===sg){idx=i;break;}}
+  if(idx<0)return;mode='All';pool=Q.map(function(q,i){return i;});cur=pool.indexOf(idx);save();buildChips();show('quiz');render();if(!timer)timer=setInterval(tick,1000);};});
+}
+
+load();buildChips();buildHot();
+$('begin').textContent=(mode==='All'?'Start All ('+N+')':'Start '+mode+' ('+pool.length+')');
+tick();
+})();
+</script></body></html>

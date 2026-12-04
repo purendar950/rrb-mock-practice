@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Partnership Same-type collapsed only</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--ac:#4f46e5;--ac2:#7c3aed;--ok:#15803d;--okbg:#dcfce7;--bad:#dc2626;--badbg:#fee2e2;--warn:#d97706}
+html[data-theme=dark]{--bg:#0f141e;--card:#161b26;--ink:#f1f5f9;--mut:#94a3b8;--line:#283345;--ac:#818cf8;--ok:#4ade80;--okbg:rgba(34,197,94,.16);--bad:#f87171;--badbg:rgba(248,113,113,.16);--warn:#fbbf24}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:14px 14px 40px}
+.hdr{background:linear-gradient(135deg,#0f766e,#4f46e5 60%,#7c3aed);color:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 8px 24px rgba(79,70,229,.2)}
+.hdr h1{margin:0;font-size:19px}.hdr p{margin:4px 0 0;font-size:12.5px;opacity:.92}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px;box-shadow:0 3px 14px rgba(15,23,42,.05)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spread{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 13px;font-weight:700}
+button:hover{border-color:var(--ac)}button:disabled{opacity:.45;cursor:not-allowed}
+.pri{border:0;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;padding:11px 18px;font-size:15px}
+.sm{padding:5px 10px;font-size:12px}
+.mut{color:var(--mut);font-size:12.5px}
+.stat{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.stat div{flex:1;min-width:105px;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:10px}
+.stat b{display:block;font-size:20px}.stat span{font-size:11px;color:var(--mut)}
+.bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;background:var(--ac);width:0;transition:width .2s}
+.qtext{font-size:15.5px;line-height:1.6;font-weight:600;white-space:pre-wrap}
+.concept{display:inline-block;background:var(--ac);color:#fff;border-radius:99px;padding:3px 10px;font-size:11px;font-weight:800;margin-bottom:8px}
+.opts{display:grid;gap:8px;margin-top:12px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:11px 13px;border:1.5px solid var(--line);border-radius:11px;background:var(--bg);font-weight:500}
+.opt.sel{border-color:var(--ac);background:rgba(79,70,229,.1)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt b{flex:0 0 22px;color:var(--ac)}
+.pal{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;max-height:170px;overflow:auto}
+.pal button{min-width:32px;padding:4px 0;text-align:center;font-size:11px;font-weight:800;border-radius:6px}
+.pal .done{background:rgba(79,70,229,.14);border-color:var(--ac)}
+.pal .cur{border-color:var(--warn);box-shadow:0 0 0 1px var(--warn)}
+.hide{display:none!important}.big{font-size:30px;font-weight:900}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer}
+.chip:hover{border-color:var(--ac);background:rgba(79,70,229,.1)}
+.chip.on{border-color:var(--ac);background:var(--ac);color:#fff}
+.rev{border-top:1px dashed var(--line);padding:11px 0}
+@media(max-width:600px){.wrap{padding:10px 10px 30px}.hdr h1{font-size:16px}}
+
+.pri-box{background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:10px;margin-top:12px}
+.hot{display:flex;gap:8px;align-items:center;width:100%;text-align:left;margin:4px 0;padding:7px 9px;border-radius:8px;background:var(--card);border:1px solid var(--line);font-size:12px;flex-wrap:wrap}
+.hot:hover{border-color:var(--ac)}
+.hb{background:#dc2626;color:#fff;border-radius:99px;padding:2px 8px;font-weight:900;font-size:11px;white-space:nowrap}
+.pri-hi{background:rgba(220,38,38,.14);color:#dc2626;border-color:#dc2626}
+.pri-md{background:rgba(217,119,6,.14);color:#d97706;border-color:#d97706}
+.pri-lo{background:rgba(79,70,229,.12);color:var(--ac)}
+</style></head><body><div class="wrap">
+<div class="hdr"><h1>📘 Partnership — Same-type collapsed only</h1><p id="sub">48 questions · Same-type collapsed only</p></div>
+
+<div class="card" id="start">
+ <div class="stat"><div><b>48</b><span>Questions</span></div><div><b id="nconcept">—</b><span>Concept groups</span></div><div><b>48</b><span>Same-type in topic</span></div></div>
+ <p class="mut" style="margin:14px 0 4px">One question per concept + solution type. Badge shows how many same-type questions were collapsed.</p>
+ <div class="chips" id="concepts"></div><div id="hotTypes"></div>
+ <div class="row" style="margin-top:14px"><a class="sm" href="index.html" style="text-decoration:none">← Topic list</a><button class="pri" id="begin">Start All (48)</button><button id="theme">🌙 Dark</button><button id="wipe">Reset progress</button></div>
+</div>
+
+<div class="card hide" id="quiz">
+ <div class="spread"><b id="pos">Question 1</b><span class="mut"><span id="clock">00:00</span> · <span id="answeredCount">0 answered</span></span></div>
+ <div class="bar"><i id="prog"></i></div>
+ <span class="concept" id="qconcept">Concept</span>
+ <div class="qtext" id="qtext"></div>
+ <div class="opts" id="opts"></div>
+ <div class="row" style="margin-top:12px"><button class="sm" id="clear">Clear response</button><button class="sm" id="prev">← Previous</button><button class="pri" id="next">Save & Next →</button><button class="sm" id="submit">Submit</button><a class="sm" href="index.html" style="text-decoration:none">← Topic list</a><button class="sm" id="home">Home</button></div>
+ <details style="margin-top:12px"><summary class="mut">Question palette</summary><div class="pal" id="pal"></div></details>
+</div>
+
+<div class="card hide" id="result">
+ <div class="spread"><div><div class="big" id="score">0</div><div class="mut" id="scoreSub"></div></div><button class="pri" id="restart">Restart</button></div>
+ <div class="stat" id="rstats"></div>
+ <div class="row" style="margin-top:12px"><button id="showReview">Review answers</button><a class="sm" href="index.html" style="text-decoration:none">← Topic list</a><button id="backHome">Home</button></div>
+ <div id="review" class="hide" style="margin-top:12px"></div>
+</div>
+</div>
+<script id="qdata" type="application/json">[{"n":1,"q":"Three friends X, Y and Z started a business by investing a sum of money in the ratio of 9 : 5: 2. After 6 months, X withdraws half of his capital. If the sum invested by Z is ₹83,000, then out of a total annual profit of ₹88,000, what is the difference between X's and Y's profit? [RRB NTPC G 22/03/26 Shift 2]","o":["₹10,945","₹10,550","₹12,710","₹11,200"],"a":4,"s":"2025 P1","c":"Sums & Averages","sameType":5},{"n":2,"q":"Three friends X, Y and Z started a business by investing a sum of money in the ratio of 6 : 3 : 5. After 6 months, X withdraws half of his capital. If the sum invested by Z is ₹12,000, then out of a total annual profit of ₹69,000, what is the difference between X's and Y's profit? [RRB NTPC G 19/03/26 Shift 2]","o":["₹8120","₹9910","₹7290","₹8280"],"a":4,"s":"2025 P1","c":"Sums & Averages","sameType":5},{"n":3,"q":"Three friends X, Y and Z started a business by investing a sum of money in the ratio of 5 : 3 : 7. After 6 months, X withdraws half of his capital. If the sum invested by Z is ₹14,000, then out of a total annual profit of ₹55,000, what is the difference between X's and Y's profit? [RRB NTPC G 17/03/26 Shift 2]","o":["₹1910","₹4465","₹3000","₹3440"],"a":3,"s":"2025 P1","c":"Sums & Averages","sameType":5},{"n":4,"q":"Three friends X, Y and Z started a business by investing a sum of money in the ratio of 4 : 2 : 5. After 6 months, X withdraws half of his capital. If the sum invested by Z is ₹23,000, then out of a total annual profit of ₹37,000, what is the difference between X's and Y's profit? [RRB NTPC G 16/03/26 Shift 1]","o":["₹3700","₹5015","₹3065","₹4255"],"a":1,"s":"2025 P1","c":"Sums & Averages","sameType":5},{"n":5,"q":"Two friends, P and Q, started a business by investing ₹2,300 and ₹4,600, respectively. At the end of one year, the business earned a total profit of ₹37,272. What is the share (in ₹) of P in the profit? [RRB NTPC UG 14/06/26 Shift 3]","o":["12,524","12,274","12,374","12,424"],"a":4,"s":"2025 P1","c":"Other / Mixed","sameType":2},{"n":6,"q":"Kirti starts a business with ₹35,000 and after 3 months, Vaishnavi joins Kirti as her partner. After a year, the profit is divided in the ratio 7 : 6. What is Vaishnavi's contribution in the capital? [RRB TECH Gr III 09/03/26 Shift 1]","o":["₹41,020","₹40,000","₹39,255","₹38,240"],"a":2,"s":"2025 P2","c":"Other / Mixed","sameType":2},{"n":7,"q":"A and B start a cafe with a capital of ₹4,400 and ₹4,400, respectively. After a year, out of the profit of ₹3,400, A gets his share of profit plus some money as his salary. In total, if A gets ₹4,700, what is the salary amount (in ₹) he received? [RRB SEC CONT CBT 1 12/10/26 Shift 2]","o":["3,000","3,002","2,999","2,998"],"a":1,"s":"2025 P4","c":"Other / Mixed","sameType":3},{"n":8,"q":"A and B start a cafe with a capital of ₹7,000 and ₹3,000, respectively. After a year, out of the profit of ₹6,700, A gets his share of profit plus some money as his salary. In total, if A gets ₹8,800, what is the salary amount (in ₹) he received? [RRB SEC CONT CBT 1 12/10/26 Shift 1]","o":["4,104","4,111","4,110","4,115"],"a":3,"s":"2025 P4","c":"Other / Mixed","sameType":3},{"n":9,"q":"A total profit of ₹25,300 is to be distributed amongst P, Q, and R such that P : Q = 9 : 7 and Q : R = 3 : 12. The share (in ₹) of R in the profit is: [RRB NTPC G 20/06/25 Shift 1]","o":["16,100","16,150","16,050","16,000"],"a":1,"s":"2024 P1","c":"Other / Mixed","sameType":2},{"n":10,"q":"X, Y and Z invest a sum in the ratio 6 : 59 : 41 respectively. If they earned total profit of ₹3,180 at the end of year, then what is the difference between the share of Y and Z? [RRB NTPC G 06/06/25 Shift 1]","o":["₹540","₹432","₹484","₹634"],"a":1,"s":"2024 P1","c":"Other / Mixed","sameType":2},{"n":11,"q":"Aman and Pawan together invested ₹76,500 in a business. At the end of the year, out of a total profit of ₹20,000, Pawan's share was ₹4,800. What was the difference between their investments? [RRB NTPC UG 19/08/25 Shift 2]","o":["₹39,780","₹40,609","₹39,923","₹41,601"],"a":1,"s":"2024 P3","c":"Other / Mixed","sameType":2},{"n":12,"q":"M and N start a business. M invests ₹39,000 more than N for 4 months and N invests for 7 months. M's share is ₹508 more than that of N, out of a total profit of ₹4,064. Find the capital contributed by M. [RRB NTPC UG 01/09/25 Shift 1]","o":["₹70,322","₹70,243","₹70,200","₹70,391"],"a":3,"s":"2024 P2","c":"Other / Mixed","sameType":12},{"n":13,"q":"M and N start a business. M invests ₹33,000 more than N for 2 months and N invests for 7 months. M's share is ₹605 more than that of N, out of a total profit of ₹1,815. Find the capital contributed by M. [RRB NTPC UG 29/08/25 Shift 3]","o":["₹38,500","₹38,300","₹38,697","₹38,339"],"a":1,"s":"2024 P2","c":"Other / Mixed","sameType":12},{"n":14,"q":"M and N start a business. M invests ₹17,000 more than N for 6 months and N invests for 5 months. M's share is ₹498 more than that of N, out of a total profit of ₹1,494. Find the capital contributed by M. [RRB NTPC UG 28/08/25 Shift 3]","o":["₹42,500","₹42,661","₹42,304","₹42,326"],"a":1,"s":"2024 P2","c":"Other / Mixed","sameType":12},{"n":15,"q":"M and N start a business. M invests ₹24,000 more than N for 3 months and N invests for 4 months. M's share is ₹962 more than that of N, out of a total profit of ₹7,696. Find the capital contributed by M. [RRB NTPC UG 22/08/25 Shift 3]","o":["₹57,424","₹57,600","₹57,692","₹57,626"],"a":2,"s":"2024 P2","c":"Other / Mixed","sameType":12},{"n":16,"q":"M and N start a business. M invests ₹64,000 more than N for 2 months and N invests for 3 months. M's share is ₹552 more than that of N, out of a total profit of ₹1,656. Find the capital contributed by M. [RRB NTPC UG 21/08/25 Shift 1]","o":["₹95,828","₹95,898","₹95,804","₹96,000"],"a":4,"s":"2024 P3","c":"Other / Mixed","sameType":12},{"n":17,"q":"M and N start a business. M invests ₹49,000 more than N for 6 months and N invests for 7 months. M's share is ₹207 more than that of N, out of a total profit of ₹3,519. Find the capital contributed by M. [RRB NTPC UG 18/08/25 Shift 1]","o":["₹2,05,873","₹2,05,777","₹2,05,800","₹2,05,705"],"a":3,"s":"2024 P3","c":"Other / Mixed","sameType":12},{"n":18,"q":"M and N start a business. M invests ₹35,000 more than N for 7 months and N invests for 5 months. M's share is ₹372 more than that of N, out of a total profit of ₹1,860. Find the capital contributed by M. [RRB NTPC UG 13/08/25 Shift 3]","o":["₹5,35,000","₹6,25,000","₹6,00,000","₹5,25,000"],"a":4,"s":"2024 P3","c":"Other / Mixed","sameType":12},{"n":19,"q":"M and N start a business. M invests ₹79,000 more than N for 7 months and N invests for 6 months. M's share is ₹745 more than that of N, out of a total profit of ₹6,705. Find the capital contributed by M. [RRB NTPC UG 12/08/25 Shift 3]","o":["₹12,00,000","₹12,05,000","₹11,80,000","₹11,85,000"],"a":4,"s":"2024 P4","c":"Other / Mixed","sameType":12},{"n":20,"q":"M and N start a business. M invests ₹68,000 more than N for 4 months and N invests for 7 months. M's share is ₹856 more than that of N, out of a total profit of ₹6,848. Find the capital contributed by M. [RRB NTPC UG 12/08/25 Shift 2]","o":["₹1,22,000","₹1,23,400","₹1,22,400","₹1,23,000"],"a":3,"s":"2024 P4","c":"Other / Mixed","sameType":12},{"n":21,"q":"M and N start a business. M invests ₹70,000 more than N for 3 months and N invests for 5 months. M's share is ₹288 more than that of N, out of a total profit of ₹4,896. Find the capital contributed by M. [RRB NTPC UG 11/08/25 Shift 2]","o":["₹1,40,000","₹1,80,000","₹1,60,000","₹1,50,000"],"a":4,"s":"2024 P4","c":"Other / Mixed","sameType":12},{"n":22,"q":"M and N start a business. M invests ₹46,000 more than N for 3 months and N invests for 4 months. M's share is ₹453 more than that of N, out of a total profit of ₹1,359. Find the capital contributed by M. [RRB NTPC UG 08/08/25 Shift 3]","o":["₹73,715","₹73,608","₹73,516","₹73,600"],"a":4,"s":"2024 P4","c":"Other / Mixed","sameType":12},{"n":23,"q":"Anubhav and Gaurav start a business. Anubhav invests ₹55,000 more than Gaurav for 2 months and Gaurav invests for 5 months. Anubhav's share is ₹1,431 more than that of Gaurav, out of a total profit of ₹7,155. Find the capital contributed by Anubhav. [RRB NTPC UG 07/08/25 Shift 2]","o":["₹70,000","₹75,000","₹80,000","₹90,000"],"a":2,"s":"2024 P4","c":"Other / Mixed","sameType":2},{"n":24,"q":"A, B and C started a business investing ₹1,340, ₹1,100 and ₹2,440, respectively. If B's share in the profit earned by them is ₹814, what is the difference in the profit (in ₹) earned by A and C? [RRB NTPC UG 01/09/25 Shift 1]","o":["₹816","₹811","₹815","₹814"],"a":4,"s":"2024 P2","c":"Other / Mixed","sameType":3},{"n":25,"q":"A, B and C started a business investing ₹610, ₹630 and ₹1,450, respectively. If B's share in the profit earned by them is ₹591. what is the difference in the profit (in ₹) earned by A and C? [RRB NTPC UG 13/08/25 Shift 2]","o":["₹785","₹786","₹791","₹788"],"a":4,"s":"2024 P3","c":"Other / Mixed","sameType":3},{"n":26,"q":"M and N started a business. M invested ₹50,000 more than N for 3 months, while N invested for 7 months. M's share is ₹328 more than that of N, out of a total profit of ₹4,920. Find the capital contributed by M. [RRB NTPC UG 02/09/25 Shift 1]","o":["₹1,20,000","₹80,000","₹1,00,000","₹60,000"],"a":2,"s":"2024 P2","c":"Other / Mixed","sameType":5},{"n":27,"q":"M and N started a business. M invested ₹31,000 more than N for 2 months, while N invested for 7 months. M's share is ₹139 more than that of N, out of a total profit of ₹5,977. Find the capital contributed by M. [RRB NTPC UG 01/09/25 Shift 2]","o":["₹42,441","₹42,529","₹42,561","₹42,625"],"a":4,"s":"2024 P2","c":"Other / Mixed","sameType":5},{"n":28,"q":"M and N started a business. M invested ₹48,000 more than N for 3 months, while N invested for 4 months. M's share is ₹498 more than that of N, out of a total profit of ₹1,494. Find the capital contributed by M. [RRB NTPC UG 21/08/25 Shift 3]","o":["₹78,600","₹76,800","₹75,000","₹78,000"],"a":2,"s":"2024 P3","c":"Other / Mixed","sameType":5},{"n":29,"q":"M and N started a business. M invested ₹69,000 more than N for 5 months, while N invested for 3 months. M's share is ₹720 more than that of N, out of a total profit of ₹2,160. Find the capital contributed by M. [RRB NTPC UG 20/08/25 Shift 2]","o":["₹4,14,120","₹4,14,000","₹4,14,073","₹4,14,100"],"a":2,"s":"2024 P3","c":"Other / Mixed","sameType":5},{"n":30,"q":"Abdul and Mohsin together invested ₹76,800 in a business. At the end of the year, out of a total profit of ₹19,000, Mohsin's share was ₹3,800. What was the difference between their investments? [RRB NTPC UG 19/08/25 Shift 3]","o":["₹46,300","₹45,780","₹44,260","₹46,080"],"a":4,"s":"2024 P3","c":"Other / Mixed","sameType":2},{"n":31,"q":"Praveen and Hemant start a business. Praveen invests ₹78,000 more than Hemant for 5 months and Hemant invests for 6 months. Praveen's share is ₹1,360 more than that of Hemant, out of a total profit of ₹5,440. Find the capital contributed by Praveen. [RRB NTPC UG 29/08/25 Shift 2]","o":["₹1,55,955","₹1,55,875","₹1,56,185","₹1,56,000"],"a":4,"s":"2024 P2","c":"Other / Mixed","sameType":2},{"n":32,"q":"Anshuman and Kunal together invested ₹48,300 in a business. At the end of the year, out of a total profit of ₹14,000, Kunal's share was ₹6,000. What was the difference between their investments? [RRB NTPC UG 28/08/25 Shift 2]","o":["₹5,940","₹6,900","₹7,640","₹6,500"],"a":2,"s":"2024 P2","c":"Other / Mixed","sameType":3},{"n":33,"q":"Anshuman and Kunal together invested ₹36,400 in a business. At the end of the year, out of a total profit of ₹19,500, Kunal's share was ₹6,300. What was the difference between their investments? [RRB NTPC UG 21/08/25 Shift 2]","o":["₹14,688","₹14,879","₹12,892","₹12,880"],"a":4,"s":"2024 P3","c":"Other / Mixed","sameType":3},{"n":34,"q":"Kushal and Brijesh together invested ₹63,300 in a business. At the end of the year, out of a total profit of ₹17,600, Brijesh's share was ₹2,200. What was the difference between their investments? [RRB NTPC UG 22/08/25 Shift 1]","o":["₹46,154","₹48,876","₹47,475","₹45,979"],"a":3,"s":"2024 P2","c":"Other / Mixed","sameType":3},{"n":35,"q":"Kushal and Brijesh together invested ₹37,100 in a business. At the end of the year, out of a total profit of ₹12,000, Brijesh's share was ₹5,700. What was the difference between their investments? [RRB NTPC UG 20/08/25 Shift 1]","o":["₹1,855","₹1,742","₹3,438","₹2,347"],"a":1,"s":"2024 P3","c":"Other / Mixed","sameType":3},{"n":36,"q":"Salman and Vivek together invested ₹45,200 in a business. At the end of the year, out of a total profit of ₹16,000, Vivek's share was ₹6,400. What was the difference between their investments? [RRB NTPC UG 08/08/25 Shift 1]","o":["₹9,093","₹10,752","₹7,053","₹9,040"],"a":4,"s":"2024 P4","c":"Other / Mixed","sameType":2},{"n":37,"q":"Ritu, Sameer, and Isha invest ₹1,350, ₹1,470, and ₹1,380, respectively, to start a business. If the profit at the end of the year is ₹1,330, then what is the share of Isha in the profit? [RRB NTPC UG 11/08/25 Shift 1]","o":["₹435","₹438","₹437","₹439"],"a":3,"s":"2024 P4","c":"Other / Mixed","sameType":2},{"n":38,"q":"X, Y and Z invest a sum in the ratio of 16 : 85 : 54, respectively. If they earned a total profit of ₹3,750 at the end of the year, then what is the difference between share of Y and Z? [RRB NTPC UG 18/08/25 Shift 3]","o":["₹676","₹750","₹706","₹742"],"a":2,"s":"2024 P3","c":"Other / Mixed","sameType":2},{"n":39,"q":"A company earns a profit (in ₹) that is distributed among the company's three partners in the ratio of 14 : 10 : 16. If the difference between the smallest and the largest shares is ₹29,547, the total profit (in ₹) of the company is: [RRB NTPC UG 21/08/25 Shift 3]","o":["1,96,892","1,96,980","1,97,067","1,96,943"],"a":2,"s":"2024 P3","c":"Other / Mixed","sameType":5},{"n":40,"q":"A company earns a profit (in ₹) that is distributed among the company's three partners in the ratio of 13 : 3 : 9. If the difference between the smallest and the largest shares is ₹36,846, the total profit (in ₹) of the company is: [RRB NTPC UG 18/08/25 Shift 1]","o":["92,051","92,110","92,167","92,115"],"a":4,"s":"2024 P3","c":"Other / Mixed","sameType":5},{"n":41,"q":"A company earns a profit (in ₹) that is distributed among the company's three partners in the ratio of 5 : 8 : 17. If the difference between the smallest and the largest shares is ₹78,106, the total profit (in ₹) of the company is: [RRB NTPC UG 12/08/25 Shift 3]","o":["1,95,265","1,95,278","1,95,302","1,95,361"],"a":1,"s":"2024 P4","c":"Other / Mixed","sameType":5},{"n":42,"q":"A company earns a profit (in ₹) that is distributed among the company's three partners in the ratio of 4 : 12 : 5. If the difference between the smallest and the largest shares is ₹20208, the total profit (in ₹) of the company is: [RRB JE 18/12/24 Shift 3]","o":["53097","53096","53060","53046"],"a":4,"s":"2024 P4","c":"Other / Mixed","sameType":5},{"n":43,"q":"Ritik and Sanjay together invested ₹62,400 in a business. At the end of the year, out of a total profit of ₹15,600, Sanjay's share was ₹1,900. What was the difference between their investments? [RRB NTPC UG 19/08/25 Shift 1]","o":["₹46,800","₹47,200","₹47,000","₹46,200"],"a":2,"s":"2024 P3","c":"Other / Mixed","sameType":3},{"n":44,"q":"Ritik and Sanjay together invested ₹79,200 in a business. At the end of the year, out of a total profit of ₹16,500, Sanjay's share was ₹3,600. What was the difference between their investments? [RRB NTPC UG 08/08/25 Shift 2]","o":["₹42,824","₹46,400","₹42,889","₹44,640"],"a":4,"s":"2024 P4","c":"Other / Mixed","sameType":3},{"n":45,"q":"X, Y and Z invested a sum in the ratio of 32 : 40 : 68, respectively. If they earned a total profit of ₹3,210 at the end of the year, what is the difference between the shares of Y and Z? [RRB NTPC UG 19/08/25 Shift 1]","o":["₹771","₹742","₹642","₹777"],"a":3,"s":"2024 P3","c":"Other / Mixed","sameType":4},{"n":46,"q":"X, Y and Z invested a sum in the ratio of 58 : 72 : 20, respectively. If they earned a total profit of ₹3,750 at the end of the year, what is the difference between the shares of Y and Z? [RRB NTPC UG 14/08/25 Shift 3]","o":["₹1,300","₹1,404","₹1,231","₹1,254"],"a":1,"s":"2024 P3","c":"Other / Mixed","sameType":4},{"n":47,"q":"X, Y and Z invested a sum in the ratio of 86 : 60 : 24, respectively. If they earned a total profit of ₹4,590 at the end of the year, what is the difference between the shares of Y and Z? [RRB NTPC UG 07/08/25 Shift 2]","o":["₹994","₹972","₹1,065","₹864"],"a":2,"s":"2024 P4","c":"Other / Mixed","sameType":4},{"n":48,"q":"A, B and C invest a sum in the ratio of 63 : 35 : 42, respectively. If they earned a total profit of ₹5,120 at the end of the year, then what is the difference between share of B and C? [RRB NTPC UG 07/08/25 Shift 3]","o":["₹221","₹256","₹340","₹274"],"a":2,"s":"2024 P4","c":"Other / Mixed","sameType":2}]</script>
+<script>
+(function(){
+'use strict';
+var Q=JSON.parse(document.getElementById('qdata').textContent), N=Q.length;
+var KEY='mmh_ns_concept_quiz_v1';
+var ans={}, pool=Q.map(function(q,i){return i;}), cur=0, started=0, timer=null, mode='All';
+var $=function(id){return document.getElementById(id);};
+function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.ans)ans=o.ans;if(o&&o.mode)mode=o.mode;if(o&&typeof o.cur==='number')cur=o.cur;}catch(e){}
+ if(mode!=='All')pool=Q.map(function(q,i){return i;}).filter(function(i){return Q[i].c===mode;});
+ if(!pool.length){pool=Q.map(function(q,i){return i;});mode='All';}
+ cur=Math.min(Math.max(0,cur),pool.length-1);}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({ans:ans,cur:cur,mode:mode,started:started}));}catch(e){}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function pad(n){return String(n).padStart(2,'0');}
+function tick(){if(!started)return;var s=Math.floor((Date.now()-started)/1000);$('clock').textContent=pad(Math.floor(s/60))+':'+pad(s%60);}
+function show(id){['start','quiz','result'].forEach(function(x){$(x).classList.toggle('hide',x!==id);});}
+function buildChips(){
+ var counts={};Q.forEach(function(q){counts[q.c]=(counts[q.c]||0)+1;});
+ var box=$('concepts');box.innerHTML='';
+ var names=Object.keys(counts).sort(function(a,b){return counts[b]-counts[a]||a.localeCompare(b);});
+ $('nconcept').textContent=names.length;
+ names.forEach(function(n){var b=document.createElement('button');b.className='chip'+(mode===n?' on':'');b.textContent=n+' ('+counts[n]+')';
+  b.onclick=function(){mode=n;pool=Q.map(function(q,i){return i;}).filter(function(i){return Q[i].c===n;});cur=0;save();buildChips();$('begin').textContent='Start '+n+' ('+pool.length+')';};box.appendChild(b);});
+ if(mode!=='All'){var a=document.createElement('button');a.className='chip';a.textContent='↩ All questions';a.onclick=function(){mode='All';pool=Q.map(function(q,i){return i;});cur=0;save();buildChips();$('begin').textContent='Start All ('+N+')';};box.appendChild(a);}
+}
+function render(){
+ var qi=pool[cur],q=Q[qi];
+ $('pos').textContent='Question '+(cur+1)+' / '+pool.length+' · '+mode;
+ $('qconcept').textContent=q.c + (q.sameType>1 ? ' · ×'+q.sameType+' same type · '+priority(q.sameType)[0] : '');
+ $('qconcept').className='concept '+(q.sameType>=5?'pri-hi':q.sameType>=2?'pri-md':'pri-lo');
+ $('qtext').textContent=(cur+1)+'. '+q.q;
+ var box=$('opts');box.innerHTML='';var letters=['A','B','C','D','E'];
+ q.o.forEach(function(t,i){var b=document.createElement('button');b.className='opt'+(ans[qi]===i+1?' sel':'');b.innerHTML='<b>'+letters[i]+'</b><span></span>';b.querySelector('span').textContent=t;
+  b.onclick=function(){ans[qi]=i+1;save();render();};box.appendChild(b);});
+ var done=pool.filter(function(i){return ans[i]!=null;}).length;
+ $('answeredCount').textContent=done+' answered';
+ $('prog').style.width=(done/pool.length*100)+'%';
+ $('prev').disabled=cur===0;$('next').textContent=cur===pool.length-1?'Finish →':'Save & Next →';
+ var pal=$('pal');pal.innerHTML='';
+ (function(){for(var i=0;i<pool.length;i++){(function(i){var b=document.createElement('button');b.textContent=i+1;
+  if(ans[pool[i]]!=null)b.className='done';if(i===cur)b.className+=' cur';
+  b.onclick=function(){cur=i;save();render();};pal.appendChild(b);});}})();
+}
+function result(){
+ var r=0,w=0,s=0,score=0;
+ pool.forEach(function(i){if(ans[i]==null){s++;}else if(ans[i]===Q[i].a){r++;score+=1;}else{w++;score-=0.33;}});
+ score=Math.round(score*100)/100;var acc=Math.round(r/pool.length*100);
+ show('result');$('score').textContent=score+' / '+pool.length;
+ $('scoreSub').textContent='Concept: '+mode+' · Accuracy '+acc+'%';
+ $('rstats').innerHTML='<div><b style="color:var(--ok)">'+r+'</b><span>Correct</span></div><div><b style="color:var(--bad)">'+w+'</b><span>Wrong</span></div><div><b>'+s+'</b><span>Skipped</span></div><div><b>'+acc+'%</b><span>Accuracy</span></div>';
+ var rev=$('review');rev.innerHTML='';
+ var letters=['A','B','C','D','E'];
+ pool.forEach(function(i){var q=Q[i],my=ans[i],ok=my===q.a,d=document.createElement('div');d.className='rev';
+  d.innerHTML='<div class="spread"><b>Q'+(i+1)+(my==null?' — skipped':(ok?' ✓':' ✗'))+' <span class="mut">'+esc(q.c)+(q.sameType>1?' ×'+q.sameType+' same type':'')+'</span></b><span class="mut">'+esc(q.s)+'</span></div>'+
+   '<div style="margin-top:5px">'+esc(q.q)+'</div><div class="mut">Correct: '+letters[q.a-1]+') '+esc(q.o[q.a-1]||'')+(my!=null?' · Yours: '+letters[my-1]+') '+esc(q.o[my-1]||''):'')+'</div>';
+  rev.appendChild(d);});
+}
+$('begin').onclick=function(){if(!started)started=Date.now();save();show('quiz');render();if(!timer)timer=setInterval(tick,1000);tick();};
+$('theme').onclick=function(){var d=document.documentElement.getAttribute('data-theme')==='dark';document.documentElement.setAttribute('data-theme',d?'light':'dark');$('theme').textContent=d?'🌙 Dark':'☀️ Light';};
+$('wipe').onclick=function(){if(!confirm('Delete saved answers?'))return;ans={};cur=0;started=0;localStorage.removeItem(KEY);render();};
+$('clear').onclick=function(){delete ans[pool[cur]];save();render();};
+$('prev').onclick=function(){if(cur>0){cur--;save();render();}};
+$('next').onclick=function(){if(cur<pool.length-1){cur++;save();render();}else result();};
+$('submit').onclick=function(){if(!confirm('Submit and see results?'))return;result();};
+$('home').onclick=function(){show('start');};
+$('restart').onclick=function(){ans={};cur=0;started=Date.now();save();show('quiz');render();};
+$('showReview').onclick=function(){$('review').classList.toggle('hide');};
+$('backHome').onclick=function(){show('start');};
+
+function sigText(s){return String(s||'').toLowerCase().replace(/\[[^\]]*\]/g,' ').replace(/\d+(?:\.\d+)?/g,'#').replace(/(?:#[\s,]+)+#/g,'#').replace(/[^a-z#]+/g,' ').replace(/\s+/g,' ').trim();}
+function priority(n){return n>=10?['🔥 Very high','pri-hi']:n>=5?['⚡ High','pri-md']:n>=2?['📌 Medium','pri-lo']:['—','']; }
+function buildHot(){
+ var m={};
+ Q.forEach(function(q){var k=q.c+'|'+sigText(q.q);if(!m[k])m[k]={n:0,c:q.c,s:q.q};m[k].n++;});
+ var arr=Object.keys(m).map(function(k){return m[k];}).sort(function(a,b){return b.n-a.n||a.c.localeCompare(b.c);}).slice(0,10);
+ var box=$('hotTypes'); if(!box)return;
+ box.innerHTML='<div class="pri-box"><div class="mut" style="font-weight:800;margin-bottom:6px">🔥 MOST REPEATED TYPES — revise these first</div>'+
+  arr.map(function(x){var p=priority(x.n);return '<button type="button" class="hot" data-hot="'+esc(x.c+'|'+sigText(x.s))+'"><span class="hb">×'+x.n+'</span><b>'+esc(x.c)+'</b><span class="mut">'+esc(x.s.slice(0,95))+'</span><span class="mut" style="margin-left:auto">'+p[0]+'</span></button>';}).join('')+'</div>';
+ box.querySelectorAll('[data-hot]').forEach(function(b){b.onclick=function(){var parts=b.dataset.hot.split('|'),c=parts[0],sg=parts.slice(1).join('|');
+  var idx=-1;for(var i=0;i<Q.length;i++){if(Q[i].c===c&&sigText(Q[i].q)===sg){idx=i;break;}}
+  if(idx<0)return;mode='All';pool=Q.map(function(q,i){return i;});cur=pool.indexOf(idx);save();buildChips();show('quiz');render();if(!timer)timer=setInterval(tick,1000);};});
+}
+
+load();buildChips();buildHot();
+$('begin').textContent=(mode==='All'?'Start All ('+N+')':'Start '+mode+' ('+pool.length+')');
+tick();
+})();
+</script></body></html>
