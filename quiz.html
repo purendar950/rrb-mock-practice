@@ -2371,7 +2371,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v20';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v21';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -4772,12 +4772,60 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   const loadedScripts = {};
+  const prefetchedScripts = {};
   const globalCorpusCache = {};
+  function prefetchScriptFile(file) {
+    if (!file || prefetchedScripts[file] || loadedScripts[file]) return null;
+    if (typeof fetch !== 'function') return null;
+    prefetchedScripts[file] = ensureUpdatesLoaded().catch(() => {}).then(() => {
+      const v = appUpdates && appUpdates.version ? `?v=${encodeURIComponent(appUpdates.version)}` : '';
+      // Warm browser/SW cache without executing the JS bundle.
+      return fetch(file + v, { credentials: 'same-origin', cache: 'force-cache' }).then(r => {
+        if (!r || !r.ok) throw new Error('prefetch ' + file);
+        return r;
+      }).catch(() => { delete prefetchedScripts[file]; });
+    });
+    return prefetchedScripts[file];
+  }
+  function prefetchScriptFiles(files) {
+    [...new Set((files || []).filter(Boolean))].forEach(prefetchScriptFile);
+  }
+  function navPrefetchFiles(key) {
+    const ids = activeBoard === 'both' ? getSingleBoardIds() : [activeBoard];
+    const files = [];
+    const addExam = id => { const c = boardCfg(id); if (c && c.examFile) files.push(c.examFile); };
+    const addNonLazyCh = id => { const c = boardCfg(id); (c.chBanks || []).forEach(bk => { if (!bk.lazy && bk.file) files.push(bk.file); }); };
+    if (key === 'tabExamwise' || key === 'examwise') ids.forEach(addExam);
+    else if (key === 'tabChapterwise' || key === 'tabMerged') ids.forEach(addNonLazyCh);
+    else if (key && key.startsWith('tabMaths')) files.push('data-maths-priority.js');
+    else if (key && key.startsWith('tabReasoning')) files.push('data-reasoning-priority.js');
+    else if (key && key.startsWith('tabEnglish')) files.push('data-english-priority.js');
+    return [...new Set(files.filter(Boolean))];
+  }
+  function maybeIdlePrefetch() {
+    try {
+      const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (conn && conn.saveData) return;
+      if (conn && /2g|slow-2g/.test(String(conn.effectiveType || ''))) return;
+      const files = [];
+      const ids = activeBoard === 'both' ? getSingleBoardIds() : [activeBoard, 'rrb', 'ssc'];
+      for (const id of [...new Set(ids.filter(x => x && x !== 'both'))]) {
+        const c = boardCfg(id);
+        if (c && c.examFile) files.push(c.examFile); // most-used section
+      }
+      prefetchScriptFiles(files.slice(0, 2)); // budgeted: at most 2 large bundles
+    } catch (_) {}
+  }
+  function scheduleIdlePrefetch() {
+    const run = () => { try { maybeIdlePrefetch(); } catch (_) {} };
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: 3000 });
+    else setTimeout(run, 1500);
+  }
   function loadScript(file, checkFn) {
     if (checkFn()) return Promise.resolve();
     if (loadedScripts[file]) return loadedScripts[file];
     loadedScripts[file] = ensureUpdatesLoaded().then(() => new Promise((res, rej) => {
-      const v = appUpdates && appUpdates.version ? `?v=${appUpdates.version}` : '';
+      const v = appUpdates && appUpdates.version ? `?v=${encodeURIComponent(appUpdates.version)}` : '';
       const s = document.createElement('script'); s.src = file + v;
       s.onload = () => { for (const k of Object.keys(globalCorpusCache)) delete globalCorpusCache[k]; res(); };
       s.onerror = () => { delete loadedScripts[file]; rej(new Error('Could not load ' + file)); };
@@ -5499,6 +5547,18 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     if (spSub) spSub.textContent = 'EDIQUITY & TCS CBT Engines · Practice to Perfection';
     if (!window.spSideBound) {
       window.spSideBound = true;
+      const navKeyFromEl = el => {
+        if (!el) return '';
+        if (el.dataset && el.dataset.sp) return el.dataset.sp;
+        if (el.id && /^tab[A-Z]/.test(el.id)) return el.id;
+        return '';
+      };
+      const prefetchFromEl = el => { const k = navKeyFromEl(el); if (k) prefetchScriptFiles(navPrefetchFiles(k)); };
+      const navIntentSelector = '.sp-side [data-sp], .mode-card[id^="tab"]';
+      document.addEventListener('pointerover', function(e){ prefetchFromEl(e.target && e.target.closest ? e.target.closest(navIntentSelector) : null); }, { passive: true });
+      document.addEventListener('focusin', function(e){ prefetchFromEl(e.target && e.target.closest ? e.target.closest(navIntentSelector) : null); });
+      document.addEventListener('touchstart', function(e){ prefetchFromEl(e.target && e.target.closest ? e.target.closest(navIntentSelector) : null); }, { passive: true });
+      document.addEventListener('pointerdown', function(e){ prefetchFromEl(e.target && e.target.closest ? e.target.closest(navIntentSelector) : null); });
       document.addEventListener('click', function(e){
         const el = e.target && e.target.closest ? e.target.closest('.sp-side [data-sp]') : null;
         if (!el) return;
@@ -5507,10 +5567,16 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         if (el.dataset.spHome) { spNavKey = 'tabExamwise'; spCompactView = false; activeMode = 'examwise'; renderHome(); window.scrollTo(0, 0); return; }
         spCompactView = true;
         spNavKey = key === 'tabExamwise' ? 'examwise' : key;
-        if (key.startsWith('tabMaths')) { activeMode = 'mathspriority'; openMathsPriority(key === 'tabMathsRailway' ? 'railway' : key === 'tabMathsSsc' ? 'ssc' : 'combined'); return; }
-        if (key.startsWith('tabReasoning')) { activeMode = 'reasoningpriority'; openReasoningPriority(key === 'tabReasoningRailway' ? 'railway' : key === 'tabReasoningSsc' ? 'ssc' : 'combined'); return; }
-        if (key.startsWith('tabEnglish')) { activeMode = 'englishpriority'; openEnglishPriority(key === 'tabEnglishRailway' ? 'railway' : key === 'tabEnglishSsc' ? 'ssc' : 'combined'); return; }
+        prefetchScriptFiles(navPrefetchFiles(key));
+        const showSectionLoading = (label) => {
+          const body = document.getElementById('browseBody');
+          if (body) body.innerHTML = `<div class="panel loading">Loading ${esc(label)}…<div style="margin-top:8px;font-size:12px;color:var(--muted);font-weight:500">First load may take a few seconds for large question banks. Next opens are instant.</div></div>`;
+        };
+        if (key.startsWith('tabMaths')) { activeMode = 'mathspriority'; showSectionLoading('Maths question bank'); openMathsPriority(key === 'tabMathsRailway' ? 'railway' : key === 'tabMathsSsc' ? 'ssc' : 'combined'); return; }
+        if (key.startsWith('tabReasoning')) { activeMode = 'reasoningpriority'; showSectionLoading('Reasoning question bank'); openReasoningPriority(key === 'tabReasoningRailway' ? 'railway' : key === 'tabReasoningSsc' ? 'ssc' : 'combined'); return; }
+        if (key.startsWith('tabEnglish')) { activeMode = 'englishpriority'; showSectionLoading('English question bank'); openEnglishPriority(key === 'tabEnglishRailway' ? 'railway' : key === 'tabEnglishSsc' ? 'ssc' : 'combined'); return; }
         activeMode = key === 'tabChapterwise' ? 'chapterwise' : key === 'tabMerged' ? 'merged' : key === 'tabRevision' ? 'revision' : key === 'tabCustom' ? 'custom' : 'examwise';
+        if (activeMode === 'chapterwise' || activeMode === 'merged') showSectionLoading(activeMode === 'merged' ? 'merged topics' : 'chapter-wise banks');
         renderHome(); window.scrollTo(0, 0);
       });
     }
@@ -5580,6 +5646,9 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   function openMathsPriority(scope) {
+    const _bb = document.getElementById('browseBody');
+    if (_bb) _bb.innerHTML = '<div class="panel loading">Loading Maths question bank…<div style="margin-top:8px;font-size:12px;color:var(--muted);font-weight:500">First load may take a few seconds for large question banks. Next opens are instant.</div></div>';
+    prefetchScriptFiles(['data-maths-priority.js']);
     loadScript('data-maths-priority.js', () => !!window.MMH_MATHS_PRIORITY).then(() => {
       const D = window.MMH_MATHS_PRIORITY;
       scope = scope || (spNavKey === 'tabEnglishSsc' ? 'ssc' : spNavKey === 'tabEnglishCombined' ? 'combined' : (activeBoard === 'ssc' ? 'ssc' : 'railway'));
@@ -5621,6 +5690,9 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
 
   /* ── Reasoning Priority Sets: same 3 modes, same EDIQUITY / TCS engines ── */
   function openReasoningPriority(scope) {
+    const _bb = document.getElementById('browseBody');
+    if (_bb) _bb.innerHTML = '<div class="panel loading">Loading Reasoning question bank…<div style="margin-top:8px;font-size:12px;color:var(--muted);font-weight:500">First load may take a few seconds for large question banks. Next opens are instant.</div></div>';
+    prefetchScriptFiles(['data-reasoning-priority.js']);
     loadScript('data-reasoning-priority.js', () => !!window.MMH_REASONING_PRIORITY).then(() => {
       const D = window.MMH_REASONING_PRIORITY, QB = D.qbank || {};
       scope = scope || (activeBoard === 'ssc' ? 'ssc' : 'railway');
@@ -5669,6 +5741,9 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
 
   /* ── English PYQs from the original Railway + SSC question banks ── */
   function openEnglishPriority(scope) {
+    const _bb = document.getElementById('browseBody');
+    if (_bb) _bb.innerHTML = '<div class="panel loading">Loading English question bank…<div style="margin-top:8px;font-size:12px;color:var(--muted);font-weight:500">First load may take a few seconds for large question banks. Next opens are instant.</div></div>';
+    prefetchScriptFiles(['data-english-priority.js']);
     loadScript('data-english-priority.js', () => !!window.MMH_ENGLISH_PRIORITY).then(() => {
       const D = window.MMH_ENGLISH_PRIORITY;
       scope = scope || (activeBoard === 'ssc' ? 'ssc' : 'railway');
@@ -9892,7 +9967,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         maybeAutoShowUpdatesPopup();
       }
     });
-    if (!nav || !nav.v || nav.v === 'ephemeral') { renderHome(); return; }
+    if (!nav || !nav.v || nav.v === 'ephemeral') { renderHome(); scheduleIdlePrefetch(); return; }
     if (nav.v !== 'home') {
       const bId = (nav.board && BOARDS[nav.board]) ? nav.board : (nav.testDesc ? boardForTestDesc(nav.testDesc) : activeBoard);
       const baseMode = nav.v === 'exam' ? 'examwise' : ((nav.v === 'chapter' || nav.v === 'parts') ? 'chapterwise' : 'examwise');
@@ -9912,6 +9987,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       } catch (_) {}
       curRouteKey = navRouteKey(nav);
     }
+    scheduleIdlePrefetch();
     await restoreNavState(nav);
   }
 
