@@ -723,7 +723,6 @@
 </style>
 <style id="sp-home-skin">
 body.sp-ui{background:#f5f6fa!important;color:#111827!important;font-family:system-ui,-apple-system,"Segoe UI",sans-serif!important}
-body.sp-ui:before{content:"";position:fixed;left:0;top:0;bottom:0;width:236px;background:linear-gradient(180deg,#0d1526,#111b32);z-index:0}
 body.sp-ui .wrap{position:relative;z-index:1;margin-left:236px;max-width:1360px;padding:24px 30px 60px}
 body.sp-ui .browse-hdr{background:transparent!important;border:0!important;padding:0 0 22px!important;box-shadow:none!important;margin-bottom:0!important;gap:14px}
 body.sp-ui .browse-hdr .logo{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,#6366f1,#a855f7);display:grid!important;place-items:center;color:#fff;font-weight:900;font-size:12px}
@@ -733,7 +732,7 @@ body.sp-ui .browse-hdr .sub{color:#6b7280!important;font-size:11px!important}
 body.sp-ui .lang-seg,body.sp-ui .icon-btn,body.sp-ui .upd-bell-btn{background:#fff!important;border:1px solid #e6e9f0!important;color:#374151!important;border-radius:10px!important}
 body.sp-ui .lang-seg button{color:#6b7280!important}
 body.sp-ui .lang-seg button.active{background:#4f46e5!important;color:#fff!important}
-.sp-side{position:fixed;left:0;top:0;bottom:0;width:236px;z-index:2;padding:20px 13px;color:#cbd5e1;display:flex;flex-direction:column}
+.sp-side{position:fixed;left:0;top:0;bottom:0;width:236px;z-index:2;padding:20px 13px;color:#cbd5e1;display:flex;flex-direction:column;background:linear-gradient(180deg,#0d1526,#111b32)}
 .sp-side .brand{display:flex;align-items:center;gap:10px;padding:2px 7px 18px;border-bottom:1px solid rgba(255,255,255,.09);margin-bottom:14px}
 .sp-side .brand .mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#6366f1,#a855f7);display:grid;place-items:center;font-weight:900;font-size:12px;color:#fff}
 .sp-side .brand b{color:#fff;font-size:13px;letter-spacing:.4px;display:block}.sp-side .brand b span:last-child{color:#34d399}
@@ -776,7 +775,7 @@ body.sp-ui .exam p{font-size:10.5px!important;color:#6b7280!important}
 body.sp-ui .row-card{background:#fff!important;border:1px solid #e6e9f0!important;border-radius:13px!important;box-shadow:0 3px 12px rgba(15,23,42,.03)!important}
 body.sp-ui .row-card:hover{border-color:#c7d2fe!important}
 body.sp-ui .rev-card{background:#fff!important;border:1px solid #e6e9f0!important;border-radius:14px!important}
-@media(max-width:1100px){body.sp-ui:before{display:none}body.sp-ui .wrap{margin-left:0}.sp-hero{grid-template-columns:1fr}body.sp-ui .mode-tabs{grid-template-columns:repeat(2,1fr)!important}body.sp-ui .sp-kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:1100px){body.sp-ui .wrap{margin-left:0}.sp-hero{grid-template-columns:1fr}body.sp-ui .mode-tabs{grid-template-columns:repeat(2,1fr)!important}body.sp-ui .sp-kpis{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:640px){body.sp-ui .wrap{padding:14px}body.sp-ui .mode-tabs{grid-template-columns:1fr!important}body.sp-ui .sp-kpis{grid-template-columns:1fr 1fr}}
 body.sp-ui.sp-focused-view .sp-hero,body.sp-ui.sp-focused-view .sp-kpis,body.sp-ui.sp-focused-view .board-bar,body.sp-ui.sp-focused-view .gsearch-bar,body.sp-ui.sp-focused-view .mode-tabs{display:none!important}
 body.sp-ui.sp-focused-view #modeBody{margin-top:18px}
@@ -787,7 +786,7 @@ body.sp-ui .row-card .mut,body.sp-ui .rev-card .mut{color:#4b5563!important;opac
 body.sp-ui .toprow .back{background:#fff!important;border:1px solid #d7dce5!important}
 body.sp-ui .browse-hdr h1 span:first-child{color:#111827!important}
 body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
-@media(max-width:1100px){body.sp-ui:before{display:none!important}.sp-side{display:flex!important;position:relative!important;top:auto!important;left:auto!important;bottom:auto!important;width:100%!important;height:auto!important;min-height:52px;margin:0 0 14px;background:#0d1526;border-radius:14px;flex-direction:row;align-items:center;overflow-x:auto;white-space:nowrap;padding:8px;gap:4px;z-index:5}.sp-side .brand,.sp-side .lab,.sp-side .foot{display:none!important}.sp-side button{display:flex!important;width:auto!important;flex:0 0 auto;padding:9px 11px;color:#e2e8f0!important}.sp-side button.on{background:rgba(99,102,241,.35)!important;box-shadow:inset 0 -2px 0 #818cf8}}
+@media(max-width:1100px){.sp-side{display:flex!important;position:relative!important;top:auto!important;left:auto!important;bottom:auto!important;width:100%!important;height:auto!important;min-height:52px;margin:0 0 14px;background:#0d1526;border-radius:14px;flex-direction:row;align-items:center;overflow-x:auto;white-space:nowrap;padding:8px;gap:4px;z-index:5}.sp-side .brand,.sp-side .lab,.sp-side .foot{display:none!important}.sp-side button{display:flex!important;width:auto!important;flex:0 0 auto;padding:9px 11px;color:#e2e8f0!important}.sp-side button.on{background:rgba(99,102,241,.35)!important;box-shadow:inset 0 -2px 0 #818cf8}}
 </style>
 </head>
 <body>
@@ -2372,7 +2371,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v18';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v19';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
