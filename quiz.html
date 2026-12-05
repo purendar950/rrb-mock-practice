@@ -2911,9 +2911,12 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     const sys = hintOnly
       ? `You are a helpful ${bCfg.aiExamShort} exam tutor. Always answer in ${replyLang}. NEVER reveal or hint which option letter or text is correct; only explain background concepts cleanly with '-' bullets, straight quotes, and no decorative ASCII art.`
       : `You are a concise ${bCfg.aiTutor}. Always answer in ${replyLang}. Use crisp '-' bullet points, **bold** keywords, straight quotes, and clean formatting without decorative symbols.`;
+    const solEn = hintOnly ? '' : stripHtmlPlain(q.s);
+    const solHi = hintOnly ? '' : stripHtmlPlain(q.sh);
+    const solText = lang === 'hi' ? (solHi || solEn) : (solEn || solHi);
     const contextBlock = hintOnly
       ? `Topic: ${q.tp || q.sb || bCfg.aiExamShort}\nQuestion: ${stem}\nOptions:\n${opts}`
-      : `Topic: ${q.tp || q.sb || bCfg.aiExamShort}\nQuestion: ${stem}\nOptions:\n${opts}\nCorrect Answer: ${ansLabel}) ${ansText}`;
+      : `Topic: ${q.tp || q.sb || bCfg.aiExamShort}\nQuestion: ${stem}\nOptions:\n${opts}\nCorrect Answer: ${ansLabel}) ${ansText}${solText ? `\nOfficial solution (reference): ${solText}` : ''}`;
     const user = `${contextBlock}\n\nRequest: ${taskText}`;
     return {
       sys,
@@ -3308,7 +3311,8 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         ? `<div class="ai-pop-ans">✓ Answer: ${esc(info.ansLine)}</div>`
         : `<div class="ai-pop-ans hint">${mode === 'cbt' ? '⏱ CBT Active — Answer hidden so your score stays honest' : '💡 Hint Mode — Pick an option or reveal AI solution'}</div>`;
       const pillsHtml = canShowAns
-        ? `<button type="button" class="ai-pill-btn" data-aiq="${esc(keyFactsPrompt)}">✨ Key Facts &amp; Tricks</button>
+        ? `<button type="button" class="ai-pill-btn" data-aiq="Solve this question step by step: state the formula or concept, show every calculation step, and end with the final answer.">🧮 Step-by-Step Solution</button>
+           <button type="button" class="ai-pill-btn" data-aiq="${esc(keyFactsPrompt)}">✨ Key Facts &amp; Tricks</button>
            <button type="button" class="ai-pill-btn" data-aiq="Give 3 similar ${esc(aiExam)} exam one-liner practice questions &amp; answers from this topic.">❓ Related PYQs</button>
            <button type="button" class="ai-pill-btn" data-aiq="Explain why the other 3 options are incorrect or what they refer to.">🆚 Why Others Wrong?</button>
            <button type="button" class="ai-pill-btn" data-aiq="Explain this concept simply in Hindi + key English terms for fast revision.">🇮🇳 Simple Hindi</button>`
@@ -3415,6 +3419,10 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         inp.value = '';
         runQuery(txt, txt);
       };
+      // Render LaTeX from AI replies ($...$, \(...\)) instead of showing raw code.
+      if (window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise([ov]).catch(() => {});
+      }
     }
 
     async function runQuery(displayLabel, taskPrompt) {
