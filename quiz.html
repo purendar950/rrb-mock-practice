@@ -4774,13 +4774,19 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   const loadedScripts = {};
   const prefetchedScripts = {};
   const globalCorpusCache = {};
+  // Bump a file's revision when its data changes without an updates.json version change.
+  const DATA_FILE_REV = { 'data-maths-priority.js': '2' };
+  function versionedFileUrl(file) {
+    const v = appUpdates && appUpdates.version ? `?v=${encodeURIComponent(appUpdates.version)}` : '';
+    const rev = DATA_FILE_REV[file];
+    return file + v + (rev ? (v ? '&' : '?') + 'r=' + encodeURIComponent(rev) : '');
+  }
   function prefetchScriptFile(file) {
     if (!file || prefetchedScripts[file] || loadedScripts[file]) return null;
     if (typeof fetch !== 'function') return null;
     prefetchedScripts[file] = ensureUpdatesLoaded().catch(() => {}).then(() => {
-      const v = appUpdates && appUpdates.version ? `?v=${encodeURIComponent(appUpdates.version)}` : '';
       // Warm browser/SW cache without executing the JS bundle.
-      return fetch(file + v, { credentials: 'same-origin', cache: 'force-cache' }).then(r => {
+      return fetch(versionedFileUrl(file), { credentials: 'same-origin', cache: 'force-cache' }).then(r => {
         if (!r || !r.ok) throw new Error('prefetch ' + file);
         return r;
       }).catch(() => { delete prefetchedScripts[file]; });
@@ -4825,8 +4831,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     if (checkFn()) return Promise.resolve();
     if (loadedScripts[file]) return loadedScripts[file];
     loadedScripts[file] = ensureUpdatesLoaded().then(() => new Promise((res, rej) => {
-      const v = appUpdates && appUpdates.version ? `?v=${encodeURIComponent(appUpdates.version)}` : '';
-      const s = document.createElement('script'); s.src = file + v;
+      const s = document.createElement('script'); s.src = versionedFileUrl(file);
       s.onload = () => { for (const k of Object.keys(globalCorpusCache)) delete globalCorpusCache[k]; res(); };
       s.onerror = () => { delete loadedScripts[file]; rej(new Error('Could not load ' + file)); };
       document.body.appendChild(s);
