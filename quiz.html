@@ -2371,7 +2371,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v19';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v20';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -9897,8 +9897,20 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       const bId = (nav.board && BOARDS[nav.board]) ? nav.board : (nav.testDesc ? boardForTestDesc(nav.testDesc) : activeBoard);
       const baseMode = nav.v === 'exam' ? 'examwise' : ((nav.v === 'chapter' || nav.v === 'parts') ? 'chapterwise' : 'examwise');
       const baseHome = { v: 'home', board: BOARDS[bId] ? bId : activeBoard, activeMode: baseMode, activeRevTab: 'overview' };
-      try { history.replaceState(baseHome, '', '#s=' + encodeURIComponent(JSON.stringify(baseHome))); } catch (_) {}
-      curRouteKey = navRouteKey(baseHome);
+      const navState = { ...nav, _hi: navHistoryDepth };
+      const navHash = '#s=' + encodeURIComponent(JSON.stringify(nav));
+      // Keep the URL on the restored page so refresh / reopen stays here.
+      // Only add a home entry behind it when there is no back history (direct link).
+      try {
+        if (history.length <= 1) {
+          history.replaceState({ ...baseHome, _hi: 0 }, '', '#s=' + encodeURIComponent(JSON.stringify(baseHome)));
+          history.pushState(navState, '', navHash);
+          navHistoryDepth = 1;
+        } else {
+          history.replaceState(navState, '', navHash);
+        }
+      } catch (_) {}
+      curRouteKey = navRouteKey(nav);
     }
     await restoreNavState(nav);
   }
