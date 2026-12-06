@@ -2414,7 +2414,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v57';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v58';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -5891,8 +5891,8 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   ];
   async function loadCombinedSubjectGroups(subject) {
     const want = subject && subject !== 'General' ? subject : 'all';
-    await ensureChapters('both', want);
-    await ensurePendingLedgerBanks();
+    try { await ensureChapters('both', want); } catch (e) {}
+    try { await ensurePendingLedgerBanks(); } catch (e) {}
     const groups = new Map();
     for (const it of getMergedTopicIndex('both')) {
       const subj = it.sb || 'General';
