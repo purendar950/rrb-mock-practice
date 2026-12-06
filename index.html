@@ -2414,7 +2414,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v56';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v57';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -5889,9 +5889,9 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     { name: 'Math', icon: '∑' }, { name: 'Reasoning', icon: '🧠' }, { name: 'English', icon: 'Aa' },
     { name: 'GK', icon: '🏛️' }, { name: 'Science', icon: '🔬' }, { name: 'Computer', icon: '💻' }, { name: 'Hindi', icon: '🇮🇳' },
   ];
-  async function loadCombinedSubjectGroups() {
-    await ensureChapters('both', 'all');
-    await ensureUsedBoards();
+  async function loadCombinedSubjectGroups(subject) {
+    const want = subject && subject !== 'General' ? subject : 'all';
+    await ensureChapters('both', want);
     await ensurePendingLedgerBanks();
     const groups = new Map();
     for (const it of getMergedTopicIndex('both')) {
@@ -5944,7 +5944,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     };
     let groups = null;
     search.oninput = () => { if (groups) paint(); };
-    try { groups = await loadCombinedSubjectGroups(); }
+    try { groups = await loadCombinedSubjectGroups(meta.name); }
     catch (e) { box.innerHTML = `<div class="panel">Failed to load topics: ${esc(e.message)}</div>`; return; }
     allTopics = [...groups.values()].filter(g => g.sb.toLowerCase() === meta.name.toLowerCase())
       .sort((a, b) => b.count - a.count || a.topic.localeCompare(b.topic));
