@@ -2409,7 +2409,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v51';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v52';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -5879,6 +5879,71 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     try { window.scrollTo(0, 0); } catch (e) {}
   }
 
+  function renderCombinedSubjects() {
+    const ov = document.createElement('div');
+    ov.className = 'mip-ov';
+    ov.innerHTML = `<style>
+      .cs-wrap{width:100%;max-width:980px;background:var(--card);border:1px solid var(--line-soft);border-radius:20px;padding:20px;box-shadow:0 30px 80px rgba(15,23,42,.35)}
+      .cs-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}.cs-head h3{margin:0;font-size:16px}.cs-x{margin-left:auto;border:0;background:transparent;font-size:23px;color:var(--muted);cursor:pointer}
+      .cs-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.cs-chip{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:99px;padding:6px 12px;font:700 11px inherit;cursor:pointer}.cs-chip.on{background:#4f46e5;border-color:#4f46e5;color:#fff}
+      .cs-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;max-height:58vh;overflow:auto}.cs-item{display:flex;align-items:center;gap:10px;border:1px solid var(--line-soft);border-radius:12px;padding:11px 13px;background:var(--bg);cursor:pointer;text-align:left}.cs-item:hover{border-color:#a5b4fc}.cs-item b{font-size:12px}.cs-item small{display:block;color:var(--muted);font-size:9.5px;margin-top:2px}.cs-n{margin-left:auto;font-size:10px;font-weight:800;color:#059669;background:#d1fae5;border-radius:99px;padding:4px 8px}
+      @media(max-width:720px){.cs-grid{grid-template-columns:1fr}.cs-wrap{padding:14px}}
+    </style>
+    <div class="cs-wrap"><div class="cs-head"><h3>📚 Subject-wise Merged Topics</h3><button type="button" class="cs-x" id="csX" aria-label="Close">×</button></div><div id="csBody"><div class="panel loading">Merging topic banks across all boards…</div></div></div>`;
+    document.body.appendChild(ov);
+    const close = () => ov.remove();
+    ov.querySelector('#csX').onclick = close;
+    ov.onclick = e => { if (e.target === ov) close(); };
+    (async () => {
+      try {
+        await ensureChapters('both', 'all');
+        await ensureUsedBoards();
+        await ensurePendingLedgerBanks();
+      } catch (e) {
+        ov.querySelector('#csBody').innerHTML = `<div class="panel">Failed to load banks: ${esc(e.message)}</div>`;
+        return;
+      }
+      const groups = new Map();
+      const add = (subj, topic, it) => {
+        const key = `${subj}::${String(topic).toLowerCase()}`;
+        if (!groups.has(key)) groups.set(key, { subj, topic, items: [], qids: new Set(), boards: new Set() });
+        const g = groups.get(key);
+        g.items.push(it);
+        (it.quizzes || []).forEach(x => {
+          if (x.bId) g.boards.add(x.bId);
+          const qz = x.qz || {};
+          (qz.parts || []).forEach(part => (part.qids || []).forEach(id => g.qids.add(id)));
+        });
+      };
+      for (const it of getMergedTopicIndex('both')) add(it.sb || 'General', it.st || it.c, it);
+      const subjects = Array.from(new Set([...groups.values()].map(g => g.sb))).sort((a, b) => {
+        const order = ['Math', 'Reasoning', 'English', 'GK', 'Science', 'Computer', 'Hindi'];
+        return (order.indexOf(a) < 0 ? 99 : order.indexOf(a)) - (order.indexOf(b) < 0 ? 99 : order.indexOf(b)) || a.localeCompare(b);
+      });
+      let filter = subjects[0] || '';
+      const body = ov.querySelector('#csBody');
+      const paint = () => {
+        const list = [...groups.values()].filter(g => g.sb === filter).sort((a, b) => b.qids.size - a.qids.size || a.topic.localeCompare(b.topic));
+        body.innerHTML = `<div class="cs-chips">${subjects.map(s => `<button type="button" class="cs-chip ${s === filter ? 'on' : ''}" data-s="${esc(s)}">${esc(s)} (${[...groups.values()].filter(g => g.sb === s).length})</button>`).join('')}</div>
+          <div class="cs-grid">${list.map(g => `<button type="button" class="cs-item" data-k="${esc(g.subj + '::' + g.topic)}"><span class="eh-ico" style="background:#eef2ff">📘</span><span><b>${esc(g.topic)}</b><small>${esc(g.subj)} · ${[...g.boards].map(b => boardCfg(b).short || b).join(' + ') || 'All boards'}</small></span><span class="cs-n">${g.qids.size} Qs</span></button>`).join('')}</div>`;
+        body.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { filter = b.dataset.s; paint(); });
+        body.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
+          const g = groups.get(b.dataset.k);
+          if (!g || !g.items.length) return;
+          const seen = new Set(), qs = [];
+          g.items.forEach(it => buildMergedTestQs(it).forEach(q => { if (q && q.qid && !seen.has(q.qid)) { seen.add(q.qid); qs.push(q); } }));
+          if (!qs.length) return;
+          const title = `${g.topic} · Merged All Boards`;
+          close();
+          promptStartTest(`mergedall:${g.subj}:${g.topic.replace(/\s+/g, '_')}`, title, title, qs,
+            () => renderBoardPage('both'),
+            { kind: 'custom', qids: qs.map(q => q.qid), neededSubjs: [g.subj], title });
+        });
+      };
+      paint();
+    })();
+  }
+
   function renderBoardPage(boardKey) {
     if (!BOARD_PAGE_META[boardKey]) { goHomeHub(); return; }
     const meta = BOARD_PAGE_META[boardKey];
@@ -5887,6 +5952,9 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       SOON_EXAMS[boardKey].forEach(x => cards.push(`<button type="button" class="eh-card" data-exam="1" data-soon="1" data-name="${esc(x.name)}"><span class="eh-ico" style="background:#f5f3ff">${x.icon}</span><span><h3>${esc(x.name)} <span class="eh-badge soon">SOON</span></h3><p>${esc(x.sub)}</p></span><span class="eh-chev">›</span></button>`));
     } else {
       cards.push(`<button type="button" class="eh-card" data-exam="1" data-special="chapter"><span class="eh-ico" style="background:#eef2ff">📚</span><span><h3>CHAPTER WISE PYQ ${(boardKey === 'rrb' || boardKey === 'both') ? '<span class="eh-badge">NEW</span>' : ''}</h3><p>All Exams Together</p></span><span class="eh-chev">›</span></button>`);
+      if (boardKey === 'both') {
+        cards.push(`<button type="button" class="eh-card" data-exam="1" data-special="subjects"><span class="eh-ico" style="background:#eef2ff">🧩</span><span><h3>SUBJECT-WISE MERGED TOPICS <span class="eh-badge">NEW</span></h3><p>Maths, English, GK, Reasoning · all boards merged</p></span><span class="eh-chev">›</span></button>`);
+      }
       if (boardKey === 'ssc' || boardKey === 'both') {
         cards.push(`<button type="button" class="eh-card" data-exam="1" data-special="chapter-exam"><span class="eh-ico" style="background:#ecfdf5">🗂️</span><span><h3>CHAPTER WISE PYQ (EXAM WISE) <span class="eh-badge">NEW</span></h3><p>Exam Wise Folder</p></span><span class="eh-chev">›</span></button>`);
         cards.push(`<button type="button" class="eh-card" data-exam="1" data-special="top"><span class="eh-ico" style="background:#fff7ed">⭐</span><span><h3>SSC TOP QUESTIONS <span class="eh-badge">NEW</span></h3><p>All SSC Exams Top Questions</p></span><span class="eh-chev">›</span></button>`);
@@ -5955,6 +6023,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         });
         return;
       }
+      if (card.dataset.special === 'subjects') { renderCombinedSubjects(); return; }
       if (card.dataset.special === 'chapter' || card.dataset.special === 'chapter-exam') {
         homeView = 'workspace'; activeMode = 'chapterwise';
         activeBoard = boardKey === 'both' ? 'both' : boardKey;
