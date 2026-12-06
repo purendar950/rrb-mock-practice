@@ -2414,7 +2414,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v55';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v56';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -6088,7 +6088,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       document.querySelectorAll('#bpGrid .eh-card').forEach(c => { c.style.display = !q || c.textContent.toLowerCase().includes(q) ? '' : 'none'; });
     };
     document.getElementById('bpGrid').onclick = e => {
-      const card = e.target.closest('[data-exam]');
+      const card = e.target.closest('[data-exam],[data-subject]');
       if (!card) return;
       if (card.dataset.soon === '1') { showConfirmDlg(card.dataset.name, 'This exam bank is being prepared. Coming soon!', 'OK', () => {}); return; }
       if (card.dataset.soonWeb === '1') {
