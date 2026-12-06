@@ -1,0 +1,38 @@
+-- Supabase schema for Mock Matrix Hub cloud attempt sync.
+-- Run in Supabase SQL Editor. Then enable Auth > Providers > Anonymous Sign-Ins.
+
+create table if not exists public.attempts (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  att_key text not null,
+  status text,
+  score numeric,
+  max_score numeric,
+  total int,
+  right int,
+  wrong int,
+  skip int,
+  answers jsonb,
+  marked jsonb,
+  checked jsonb,
+  q_time jsonb,
+  sec_idx int,
+  q_idx int,
+  iface text,
+  run_mode text,
+  no_timer boolean,
+  test_desc jsonb,
+  scheme jsonb,
+  updated_ms bigint,
+  primary key (user_id, att_key)
+);
+
+alter table public.attempts enable row level security;
+
+create policy "own attempts select" on public.attempts
+  for select using (auth.uid() = user_id);
+create policy "own attempts insert" on public.attempts
+  for insert with check (auth.uid() = user_id);
+create policy "own attempts update" on public.attempts
+  for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "own attempts delete" on public.attempts
+  for delete using (auth.uid() = user_id);

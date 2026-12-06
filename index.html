@@ -2383,7 +2383,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v24';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v25';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -5557,6 +5557,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           <button class="icon-btn" id="pwaInstallBtn" style="display:${deferredInstallPrompt?'inline-flex':'none'}" title="Install Android App">📲 App</button>
           <button class="icon-btn upd-bell-btn" id="updBellBtn" title="What's New &amp; Auto-Sync Updates">🔔${hasUnseenUpdate() ? '<span class="upd-bell-dot"></span>' : ''}</button>
           <button class="icon-btn" id="aiCfgBtn" title="${esc(aiProviderLabel())}">🤖 AI</button>
+          <button class="icon-btn" id="cloudSyncBtn" title="Supabase Cloud Sync">☁️ Sync</button>
           <button class="icon-btn" id="themeBtn" title="Toggle theme">◐</button>
         </div>
       </header>
@@ -5625,6 +5626,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       const b = document.getElementById('aiCfgBtn');
       if (b) b.title = aiProviderLabel();
     });
+    document.getElementById('cloudSyncBtn').onclick = () => openCloudSyncModal();
     document.getElementById('themeBtn').onclick = toggleDark;
     document.getElementById('langSeg').onclick = e => {
       const b = e.target.closest('button[data-l]');
@@ -10107,6 +10109,219 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     scheduleIdlePrefetch();
     await restoreNavState(nav);
   }
+
+  /* ── Supabase cloud sync: local-first attempt backup (no question banks) ── */
+  const SB_URL_KEY = 'mmh_sb_url_v1', SB_KEY_KEY = 'mmh_sb_key_v1', SB_SESS_KEY = 'mmh_sb_session_v1', SB_AUTO_KEY = 'mmh_sb_auto_v1', SB_DIRTY_KEY = 'mmh_sb_dirty_v1';
+  const SB_SQL = [
+    'create table if not exists public.attempts (',
+    '  user_id uuid not null references auth.users(id) on delete cascade,',
+    '  att_key text not null,',
+    '  status text, score numeric, max_score numeric, total int,',
+    '  right int, wrong int, skip int,',
+    '  answers jsonb, marked jsonb, checked jsonb, q_time jsonb,',
+    '  sec_idx int, q_idx int, iface text, run_mode text, no_timer boolean,',
+    '  test_desc jsonb, scheme jsonb, updated_ms bigint,',
+    '  primary key (user_id, att_key)',
+    ');',
+    'alter table public.attempts enable row level security;',
+    'create policy "own attempts select" on public.attempts for select using (auth.uid() = user_id);',
+    'create policy "own attempts insert" on public.attempts for insert with check (auth.uid() = user_id);',
+    'create policy "own attempts update" on public.attempts for update using (auth.uid() = user_id) with check (auth.uid() = user_id);',
+    'create policy "own attempts delete" on public.attempts for delete using (auth.uid() = user_id);',
+    '-- Enable anonymous sign-ins in Supabase Auth > Providers > Anonymous Sign-Ins.',
+  ].join('\n');
+  let sbBusy = false, sbTimer = null, sbPulling = false, sbLastSync = 0;
+  function sbCfg() {
+    try {
+      return {
+        url: (localStorage.getItem(SB_URL_KEY) || '').replace(/\/+$/, ''),
+        key: localStorage.getItem(SB_KEY_KEY) || '',
+        auto: localStorage.getItem(SB_AUTO_KEY) !== '0',
+      };
+    } catch (e) { return { url: '', key: '', auto: true }; }
+  }
+  function sbSession() { try { return JSON.parse(localStorage.getItem(SB_SESS_KEY) || 'null'); } catch (e) { return null; } }
+  function sbUid(sess) { try { return JSON.parse(atob((sess.access_token || '').split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub || ''; } catch (e) { return ''; } }
+  function sbDirty() { try { return new Set(JSON.parse(localStorage.getItem(SB_DIRTY_KEY) || '[]')); } catch (e) { return new Set(); } }
+  function sbSetDirty(s) { try { localStorage.setItem(SB_DIRTY_KEY, JSON.stringify([...s])); } catch (e) {} }
+  async function sbReq(path, opts, auth, extra) {
+    const cfg = sbCfg();
+    if (!cfg.url || !cfg.key) throw new Error('Supabase URL and anon key are not configured');
+    const sess = sbSession();
+    const headers = { apikey: cfg.key, 'Content-Type': 'application/json' };
+    if (auth && sess && sess.access_token) headers.Authorization = 'Bearer ' + sess.access_token;
+    if (extra) Object.assign(headers, extra);
+    const r = await fetch(cfg.url + path, Object.assign({}, opts, { headers }));
+    if (!r.ok) {
+      const txt = await r.text().catch(() => '');
+      throw new Error('Supabase ' + r.status + ': ' + txt.slice(0, 160));
+    }
+    return r.status === 204 ? null : r.json();
+  }
+  async function sbEnsureSession(force) {
+    let s = sbSession();
+    const expMs = s && s.expires_at ? s.expires_at * 1000 : ((s && s.expires_in) ? Date.now() + (s.expires_in - 120) * 1000 : 0);
+    if (!force && s && s.access_token && expMs > Date.now() + 60000) return s;
+    if (!force && s && s.refresh_token) {
+      try {
+        const r = await sbReq('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: JSON.stringify({ refresh_token: s.refresh_token }) }, false);
+        if (r && r.access_token) {
+          const next = { access_token: r.access_token, refresh_token: r.refresh_token || s.refresh_token, expires_in: r.expires_in, user: r.user || s.user };
+          try { localStorage.setItem(SB_SESS_KEY, JSON.stringify(next)); } catch (e) {}
+          return next;
+        }
+      } catch (e) {}
+    }
+    const r = await sbReq('/auth/v1/signup', { method: 'POST', body: JSON.stringify({}) }, false);
+    if (!r || !r.access_token) throw new Error('Anonymous sign-in failed. Enable Anonymous Sign-Ins in Supabase Auth settings.');
+    const next = { access_token: r.access_token, refresh_token: r.refresh_token, expires_in: r.expires_in, user: r.user };
+    try { localStorage.setItem(SB_SESS_KEY, JSON.stringify(next)); } catch (e) {}
+    return next;
+  }
+  function sbRow(attKey, uid) {
+    const st = loadAttempt(attKey);
+    if (!st) return null;
+    const sum = getAttemptIdx()[attKey] || {};
+    return {
+      user_id: uid, att_key: attKey,
+      status: st.status || 'in_progress',
+      score: Number(st.score || 0), max_score: Number(st.maxScore || sum.maxScore || 0), total: Number(st.total || 0),
+      right: Number(st.right || 0), wrong: Number(st.wrong || 0), skip: Number(st.skip || 0),
+      answers: st.answers || {}, marked: st.marked || {}, checked: st.checked || {}, q_time: st.qTime || {},
+      sec_idx: Number(st.secIdx || 0), q_idx: Number(st.qIdx || 0),
+      iface: st.iface || '', run_mode: st.runMode || 'cbt', no_timer: !!st.noTimer,
+      test_desc: sum.td || null, scheme: st.scheme || null,
+      updated_ms: Number(st.updatedAt || Date.now()),
+    };
+  }
+  function sbApplyRow(row) {
+    if (!row || !row.att_key) return;
+    const local = loadAttempt(row.att_key);
+    if (local && Number(local.updatedAt || 0) >= Number(row.updated_ms || 0)) return;
+    const st = {
+      status: row.status || 'in_progress',
+      iface: row.iface || 'ediquity', runMode: row.run_mode || 'cbt', noTimer: !!row.no_timer,
+      secIdx: Number(row.sec_idx || 0), qIdx: Number(row.q_idx || 0),
+      answers: row.answers || {}, marked: row.marked || {}, checked: row.checked || {}, solRevealed: row.sol_revealed || {},
+      qTime: row.q_time || {}, visited: row.visited || {},
+      timeLeft: 0, elapsed: 0, scheme: row.scheme || null,
+      right: Number(row.right || 0), wrong: Number(row.wrong || 0), skip: Number(row.skip || 0),
+      total: Number(row.total || 0), score: Number(row.score || 0), maxScore: Number(row.max_score || 0),
+      updatedAt: Number(row.updated_ms || Date.now()),
+    };
+    const sum = {
+      status: st.status, title: (row.test_desc && row.test_desc.title) || row.att_key,
+      td: row.test_desc || null, iface: st.iface, runMode: st.runMode,
+      secIdx: st.secIdx, qIdx: st.qIdx, answered: Object.keys(st.answers).filter(k => st.answers[k] != null).length,
+      total: st.total, maxScore: st.maxScore, timeLeft: 0, score: st.score,
+      right: st.right, wrong: st.wrong, skip: st.skip, scheme: st.scheme, updatedAt: st.updatedAt,
+    };
+    sbPulling = true;
+    try { saveAttempt(row.att_key, st, sum); } finally { sbPulling = false; }
+  }
+  function sbSchedule() {
+    if (!sbCfg().auto || sbBusy) return;
+    clearTimeout(sbTimer);
+    sbTimer = setTimeout(() => { sbSyncAll().catch(() => {}); }, 1500);
+  }
+  function sbMarkDirty(attKey) {
+    if (!attKey) return;
+    const s = sbDirty(); s.add(attKey); sbSetDirty(s); sbSchedule();
+  }
+  const _sbSaveAttempt = saveAttempt;
+  saveAttempt = function (attKey, stateObj, summaryObj) {
+    _sbSaveAttempt(attKey, stateObj, summaryObj);
+    if (!sbPulling) sbMarkDirty(attKey);
+  };
+  async function sbSyncAll() {
+    if (sbBusy) return;
+    const cfg = sbCfg();
+    if (!cfg.url || !cfg.key) throw new Error('Supabase is not configured');
+    sbBusy = true;
+    try {
+      const sess = await sbEnsureSession();
+      const uid = sbUid(sess);
+      if (!uid) throw new Error('Could not read user id from session');
+      const dirty = sbDirty();
+      // First successful connection: upload all attempts already stored locally.
+      try {
+        if (!localStorage.getItem('mmh_sb_seeded_v1')) {
+          Object.keys(getAttemptIdx()).forEach(k => dirty.add(k));
+          localStorage.setItem('mmh_sb_seeded_v1', '1');
+        }
+      } catch (e) {}
+      const rows = [...dirty].map(k => sbRow(k, uid)).filter(Boolean);
+      if (rows.length) {
+        await sbReq('/rest/v1/attempts?on_conflict=user_id,att_key', {
+          method: 'POST', body: JSON.stringify(rows), keepalive: true,
+        }, true, { Prefer: 'resolution=merge-duplicates,return=minimal' });
+        dirty.clear(); sbSetDirty(dirty);
+      }
+      const remote = await sbReq('/rest/v1/attempts?user_id=eq.' + encodeURIComponent(uid) + '&select=*', { method: 'GET' }, true) || [];
+      remote.forEach(sbApplyRow);
+      sbLastSync = Date.now();
+      return rows.length;
+    } finally { sbBusy = false; }
+  }
+  function openCloudSyncModal() {
+    const cfg = sbCfg();
+    const ov = document.createElement('div');
+    ov.className = 'dlg-ov';
+    ov.innerHTML = `<div class="dlg-box" style="max-width:540px;max-height:92vh;overflow-y:auto" role="dialog" aria-modal="true" aria-label="Supabase Cloud Sync">
+      <h3 style="margin:0 0 6px">☁️ Supabase Cloud Sync</h3>
+      <p style="margin:0 0 14px;color:var(--muted);font-size:12px">Backs up your <b>attempt status, answers and scores</b> to your own Supabase project. Local storage stays the source of truth offline. Question banks are not uploaded.</p>
+      <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px">Project URL<input id="sbUrlInp" value="${esc(cfg.url)}" placeholder="https://YOURPROJECT.supabase.co" style="width:100%;margin-top:4px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)"></label>
+      <label style="display:block;font-size:11px;font-weight:700;margin:10px 0 4px">Anon / public key<input id="sbKeyInp" value="${esc(cfg.key)}" placeholder="eyJhbGciOi..." style="width:100%;margin-top:4px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)"></label>
+      <label style="display:flex;align-items:center;gap:7px;font-size:12px;margin:12px 0"><input type="checkbox" id="sbAutoInp" ${cfg.auto ? 'checked' : ''}> Auto-sync when attempts change</label>
+      <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px">
+        <button type="button" class="btn-blue" id="sbSaveBtn">💾 Save settings</button>
+        <button type="button" class="btn-ghost" id="sbSyncBtn">🔄 Sync now</button>
+        <button type="button" class="btn-ghost" id="sbCloseBtn">Close</button>
+      </div>
+      <div id="sbStatus" style="font-size:11px;color:var(--muted);min-height:18px">${cfg.url && cfg.key ? 'Ready. Click Sync now to connect.' : 'Add your Supabase URL and anon key to begin.'}</div>
+      <details style="margin-top:12px;border-top:1px solid var(--line-soft);padding-top:10px">
+        <summary style="cursor:pointer;font-size:12px;font-weight:700">📋 One-time Supabase setup (SQL)</summary>
+        <pre id="sbSqlPre" style="white-space:pre-wrap;font-size:10px;background:var(--bg);padding:10px;border-radius:8px;max-height:220px;overflow:auto">${esc(SB_SQL)}</pre>
+        <button type="button" class="btn-ghost" id="sbCopySqlBtn">Copy SQL</button>
+        <p style="font-size:10px;color:var(--muted)">Run this in Supabase SQL Editor, then enable <b>Anonymous Sign-Ins</b> under Auth → Providers.</p>
+      </details>
+    </div>`;
+    document.body.appendChild(ov);
+    const status = ov.querySelector('#sbStatus');
+    const setStatus = t => { if (status) status.textContent = t; };
+    ov.querySelector('#sbCloseBtn').onclick = () => ov.remove();
+    ov.onclick = e => { if (e.target === ov) ov.remove(); };
+    ov.querySelector('#sbSaveBtn').onclick = () => {
+      const url = ov.querySelector('#sbUrlInp').value.trim().replace(/\/+$/, '');
+      const key = ov.querySelector('#sbKeyInp').value.trim();
+      const auto = !!ov.querySelector('#sbAutoInp').checked;
+      try {
+        localStorage.setItem(SB_URL_KEY, url); localStorage.setItem(SB_KEY_KEY, key);
+        localStorage.setItem(SB_AUTO_KEY, auto ? '1' : '0');
+      } catch (e) {}
+      setStatus('Settings saved' + (url && key ? '. Click Sync now to connect.' : '.'));
+    };
+    ov.querySelector('#sbSyncBtn').onclick = async () => {
+      const url = ov.querySelector('#sbUrlInp').value.trim().replace(/\/+$/, '');
+      const key = ov.querySelector('#sbKeyInp').value.trim();
+      const auto = !!ov.querySelector('#sbAutoInp').checked;
+      try { localStorage.setItem(SB_URL_KEY, url); localStorage.setItem(SB_KEY_KEY, key); localStorage.setItem(SB_AUTO_KEY, auto ? '1' : '0'); } catch (e) {}
+      setStatus('Connecting and syncing…');
+      try {
+        const pushed = await sbSyncAll();
+        setStatus(`Synced ✓ ${pushed || 0} attempt(s) uploaded · ${new Date().toLocaleTimeString()}`);
+      } catch (e) { setStatus('Failed: ' + (e.message || String(e))); }
+    };
+    ov.querySelector('#sbCopySqlBtn').onclick = () => {
+      const txt = SB_SQL;
+      const flash = () => { const b = ov.querySelector('#sbCopySqlBtn'); if (b) { b.textContent = '✓ Copied'; setTimeout(() => { if (b && b.isConnected) b.textContent = 'Copy SQL'; }, 1400); } };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(flash).catch(() => {});
+      else { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); flash(); } catch (e) {} ta.remove(); }
+    };
+  }
+  window.addEventListener('online', () => { if (sbCfg().auto && sbCfg().url) sbSyncAll().catch(() => {}); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && sbCfg().auto && sbDirty().size) sbSchedule(); });
+  if (sbCfg().url && sbCfg().key && sbCfg().auto && sbDirty().size) sbSchedule();
 
   bootApp();
 })();
