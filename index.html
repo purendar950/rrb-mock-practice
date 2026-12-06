@@ -2384,7 +2384,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v28';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v29';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -10125,6 +10125,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     '  test_desc jsonb, scheme jsonb, updated_ms bigint,',
     '  primary key (user_id, att_key)',
     ');',
+    'grant select, insert, update, delete on public.attempts to authenticated;',
     'alter table public.attempts enable row level security;',
     'create policy "own attempts select" on public.attempts for select using (auth.uid() = user_id);',
     'create policy "own attempts insert" on public.attempts for insert with check (auth.uid() = user_id);',

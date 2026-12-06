@@ -26,6 +26,8 @@ create table if not exists public.attempts (
   primary key (user_id, att_key)
 );
 
+grant select, insert, update, delete on public.attempts to authenticated;
+
 alter table public.attempts enable row level security;
 
 create policy "own attempts select" on public.attempts
