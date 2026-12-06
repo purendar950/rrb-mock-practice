@@ -2385,7 +2385,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v36';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v37';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -10078,6 +10078,9 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
 
   async function bootApp() {
     await initAppStorage();
+    if (await sbHandleOAuthCallback()) {
+      try { localStorage.setItem('mmh_auth_seen_v1', '1'); } catch (e) {}
+    }
     if (sbCfg().url && sbCfg().key && sbCfg().auto) sbSyncAll().catch(() => {});
     // First-visit welcome: offer sign-in / sign-up once, never block the app.
     if (!sbUserEmail()) {
@@ -10241,6 +10244,33 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     return sbReq('/auth/v1/token?grant_type=id_token', {
       method: 'POST', body: JSON.stringify({ provider: 'google', token }),
     }, false);
+  }
+  let _sbSdkClient = null;
+  async function sbSdkClient() {
+    if (_sbSdkClient) return _sbSdkClient;
+    await new Promise((res, rej) => {
+      if (window.supabase) return res();
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+      s.onload = res; s.onerror = rej;
+      document.head.appendChild(s);
+    });
+    const cfg = sbCfg();
+    _sbSdkClient = window.supabase.createClient(cfg.url, cfg.key, {
+      auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true },
+    });
+    return _sbSdkClient;
+  }
+  async function sbHandleOAuthCallback() {
+    const looksLikeCallback = /access_token|error=/.test(location.hash) || /[?&]code=/.test(location.search);
+    if (!looksLikeCallback) return false;
+    try {
+      const client = await sbSdkClient();
+      const { data } = await client.auth.getSession();
+      if (data && data.session) sbStoreSession(data.session);
+    } catch (e) {}
+    try { history.replaceState(null, '', location.origin + location.pathname); } catch (e) {}
+    return true;
   }
   async function sbLoadProfile(uid) {
     if (!uid) return null;
@@ -10532,10 +10562,22 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     const fallbackGoogle = () => {
       const b = ov.querySelector('#wmGoogle');
       if (!b) return;
-      b.onclick = () => {
+      b.onclick = async () => {
         if (!cfg.url) { close(); openAuthPage('signin'); return; }
-        try { localStorage.setItem('mmh_auth_seen_v1', '1'); } catch (e) {}
-        window.location.href = `${cfg.url}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(location.href)}`;
+        const msg = ov.querySelector('#wmMsg');
+        b.disabled = true; b.textContent = 'Redirecting to Google…';
+        try {
+          const client = await sbSdkClient();
+          try { localStorage.setItem('mmh_auth_seen_v1', '1'); } catch (e) {}
+          const { error } = await client.auth.signInWithOAuth({
+            provider: 'google',
+            options: { redirectTo: location.origin + location.pathname },
+          });
+          if (error) throw error;
+        } catch (e) {
+          b.disabled = false; b.textContent = 'Sign in with Google';
+          if (msg) msg.textContent = 'Google sign-in failed: ' + (e && e.message ? e.message : String(e));
+        }
       };
     };
     let gTries = 0;
