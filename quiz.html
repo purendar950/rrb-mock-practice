@@ -2383,7 +2383,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v23';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v24';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -9637,8 +9637,85 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     }
   }
 
+  /* Rebuild priority-set tests (Maths / Reasoning / English) after a refresh.
+     These kinds were missing from resolveTestDesc, so reloading a test opened
+     from a priority section fell through to renderHome() and changed the page. */
+  async function resolvePriorityTestDesc(desc) {
+    const kind = desc.kind;
+    const setMode = desc.setMode || 'all';
+    const name = desc.topic || '';
+    const attKey = `${kind}:${desc.board}:${name.replace(/\s+/g, '_')}:${setMode}`;
+    const title = `${name} · ${setMode}`;
+    if (kind === 'mathspriority') {
+      await loadScript('data-maths-priority.js', () => !!window.MMH_MATHS_PRIORITY);
+      const D = window.MMH_MATHS_PRIORITY || {};
+      const scope = desc.board === 'all' ? 'combined' : desc.board;
+      let rows;
+      if (scope === 'combined') {
+        const merged = mpMergeTopics(D.railway && D.railway.topics, D.ssc && D.ssc.topics)
+          .map(t => Object.assign({}, t, { mode: 'all' }));
+        rows = merged.concat([Object.assign({}, D.combined || {}, { mode: 'all' })]);
+      } else {
+        rows = ((D[scope] && D[scope].topics) || []).map(t => Object.assign({}, t, { mode: scope }));
+      }
+      const t = rows.find(x => x && x.name === name);
+      if (!t) return null;
+      const qs = t[setMode] || t.all || [];
+      if (!qs.length) return null;
+      return { attKey, testId: 'MP_' + setMode, title, questions: qs, backFn: () => openMathsPriority(scope) };
+    }
+    if (kind === 'reasoningpriority') {
+      await loadScript('data-reasoning-priority.js', () => !!window.MMH_REASONING_PRIORITY);
+      const D = window.MMH_REASONING_PRIORITY || {}, QB = D.qbank || {};
+      const scope = desc.board === 'all' ? 'combined' : desc.board;
+      let rows;
+      if (scope === 'combined') {
+        const toObjs = list => (list || []).map(t => ({ name: t.name, all: (t.all || []).map(id => QB[id]).filter(Boolean) }));
+        const A = toObjs(D.railway && D.railway.topics), B = toObjs(D.ssc && D.ssc.topics);
+        rows = mpMergeTopics(A, B).map(t => ({
+          name: t.name, n: t.n, u: t.u, x: t.x, ra: t.ra, sc: t.sc, mode: 'all',
+          all: t.all.map(q => q.qid), unique: t.unique.map(q => q.qid), collapsed: t.collapsed.map(q => q.qid),
+        }));
+        if (D.combined) rows.push(Object.assign({}, D.combined, { mode: 'all' }));
+      } else {
+        rows = ((D[scope] && D[scope].topics) || []).map(t => Object.assign({}, t, { mode: scope }));
+      }
+      const t = rows.find(x => x && x.name === name);
+      if (!t) return null;
+      const qs = (t[setMode] || []).map(id => QB[id]).filter(Boolean);
+      if (!qs.length) return null;
+      return { attKey, testId: 'RP_' + setMode, title, questions: qs, backFn: () => openReasoningPriority(scope) };
+    }
+    if (kind === 'englishpriority') {
+      await loadScript('data-english-priority.js', () => !!window.MMH_ENGLISH_PRIORITY);
+      const D = window.MMH_ENGLISH_PRIORITY || {};
+      const scope = desc.board;
+      const source = scope === 'combined'
+        ? { qbank: D.combinedQbank || {}, topics: D.combinedTopics || [] }
+        : (D[scope] || {});
+      const bank = source.qbank || {};
+      const topics = source.topics || [];
+      const rows = topics.map(t => Object.assign({}, t));
+      const total = {
+        name: scope === 'combined' ? 'All English · Railway + SSC' : scope === 'ssc' ? 'All SSC English' : 'All Railway English',
+        all: rows.flatMap(t => t.all || []), unique: rows.flatMap(t => t.unique || []), collapsed: rows.flatMap(t => t.collapsed || []),
+      };
+      total.n = total.all.length; total.u = total.unique.length; total.x = total.collapsed.length;
+      rows.unshift(total);
+      const t = rows.find(x => x && x.name === name);
+      if (!t) return null;
+      const qs = (t[setMode] || []).map(id => bank[id]).filter(Boolean);
+      if (!qs.length) return null;
+      return { attKey, testId: 'EN_' + setMode, title, questions: qs, backFn: () => openEnglishPriority(scope) };
+    }
+    return null;
+  }
+
   async function resolveTestDesc(desc) {
     if (!desc || !desc.kind) return null;
+    if (desc.kind === 'mathspriority' || desc.kind === 'reasoningpriority' || desc.kind === 'englishpriority') {
+      return resolvePriorityTestDesc(desc);
+    }
     const anyExtra = isMathRepoEnabled() || areExtraSubjectsEnabled();
     const wantSet = detectBankSubjectsForDesc('', { td: desc });
     if (desc.kind === 'mock') {
