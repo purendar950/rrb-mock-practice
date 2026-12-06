@@ -10,6 +10,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
+<script src="./sb-config.js"></script>
 <title>Railway &amp; SSC GK, Science &amp; Computer — EDIQUITY &amp; TCS Test Engines | Mock Matrix Hub</title>
 <script>
   window.MathJax = { tex: { inlineMath: [['\\(','\\)'], ['$', '$']] }, svg: { fontCache: 'none' } };
@@ -2383,7 +2384,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v26';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v27';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -10132,13 +10133,19 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   ].join('\n');
   let sbBusy = false, sbTimer = null, sbPulling = false, sbLastSync = 0;
   function sbCfg() {
+    let local = { url: '', key: '', auto: true };
     try {
-      return {
+      local = {
         url: (localStorage.getItem(SB_URL_KEY) || '').replace(/\/+$/, ''),
         key: localStorage.getItem(SB_KEY_KEY) || '',
         auto: localStorage.getItem(SB_AUTO_KEY) !== '0',
       };
-    } catch (e) { return { url: '', key: '', auto: true }; }
+    } catch (e) {}
+    const inj = (typeof window !== 'undefined' && window.SB_CONFIG) ? window.SB_CONFIG : null;
+    if (inj && inj.url && inj.key) {
+      return { url: String(inj.url).replace(/\/+$/, ''), key: String(inj.key), auto: local.auto, injected: true };
+    }
+    return { url: local.url, key: local.key, auto: local.auto, injected: false };
   }
   function sbSession() { try { return JSON.parse(localStorage.getItem(SB_SESS_KEY) || 'null'); } catch (e) { return null; } }
   function sbUid(sess) { try { return JSON.parse(atob((sess.access_token || '').split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub || ''; } catch (e) { return ''; } }
@@ -10270,8 +10277,9 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     ov.innerHTML = `<div class="dlg-box" style="max-width:540px;max-height:92vh;overflow-y:auto" role="dialog" aria-modal="true" aria-label="Supabase Cloud Sync">
       <h3 style="margin:0 0 6px">☁️ Supabase Cloud Sync</h3>
       <p style="margin:0 0 14px;color:var(--muted);font-size:12px">Backs up your <b>attempt status, answers and scores</b> to your own Supabase project. Local storage stays the source of truth offline. Question banks are not uploaded.</p>
-      <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px">Project URL<input id="sbUrlInp" value="${esc(cfg.url)}" placeholder="https://YOURPROJECT.supabase.co" style="width:100%;margin-top:4px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)"></label>
-      <label style="display:block;font-size:11px;font-weight:700;margin:10px 0 4px">Anon / public key<input id="sbKeyInp" value="${esc(cfg.key)}" placeholder="eyJhbGciOi..." style="width:100%;margin-top:4px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)"></label>
+      <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px">Project URL<input id="sbUrlInp" value="${esc(cfg.url)}" placeholder="https://YOURPROJECT.supabase.co" ${cfg.injected ? 'readonly' : ''} style="width:100%;margin-top:4px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)${cfg.injected ? ';opacity:.7' : ''}"></label>
+      <label style="display:block;font-size:11px;font-weight:700;margin:10px 0 4px">Anon / public key<input id="sbKeyInp" value="${esc(cfg.key)}" placeholder="eyJhbGciOi..." ${cfg.injected ? 'readonly' : ''} style="width:100%;margin-top:4px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)${cfg.injected ? ';opacity:.7' : ''}"></label>
+      ${cfg.injected ? '<div style="font-size:10px;color:#059669;margin-top:7px">🔒 Loaded from GitHub Secrets (read-only). Add or change secrets in your repository settings.</div>' : ''}
       <label style="display:flex;align-items:center;gap:7px;font-size:12px;margin:12px 0"><input type="checkbox" id="sbAutoInp" ${cfg.auto ? 'checked' : ''}> Auto-sync when attempts change</label>
       <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px">
         <button type="button" class="btn-blue" id="sbSaveBtn">💾 Save settings</button>
