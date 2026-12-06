@@ -2404,7 +2404,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v47';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v48';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -5616,7 +5616,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         if (!el) return;
         e.preventDefault();
         const key = el.dataset.sp;
-        if (el.dataset.spHome) { spNavKey = 'tabExamwise'; spCompactView = false; activeMode = 'examwise'; homeView = 'hub'; renderHome(); window.scrollTo(0, 0); return; }
+        if (el.dataset.spHome) { goHomeHub(); return; }
         spCompactView = true;
         homeView = 'workspace';
         spNavKey = key === 'tabExamwise' ? 'examwise' : key;
@@ -5865,8 +5865,17 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       { name: 'DSSSB MTS', sub: 'Multi Tasking Staff', icon: '💼' },
     ],
   };
+  function goHomeHub() {
+    homeView = 'hub';
+    activeMode = 'examwise';
+    spCompactView = false;
+    spNavKey = 'tabExamwise';
+    renderHome({ homeView: 'hub', activeMode: 'examwise' });
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+
   function renderBoardPage(boardKey) {
-    if (!BOARD_PAGE_META[boardKey]) { homeView = 'hub'; renderHome(); return; }
+    if (!BOARD_PAGE_META[boardKey]) { goHomeHub(); return; }
     const meta = BOARD_PAGE_META[boardKey];
     const cards = [];
     if (boardKey === 'ib' || boardKey === 'dsssb') {
@@ -5924,7 +5933,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       <div class="eh-grid" id="bpGrid">${cards.join('')}</div>
     `);
     document.body.classList.add('sp-ui');
-    document.getElementById('bpBack').onclick = () => { homeView = 'hub'; renderHome(); };
+    document.getElementById('bpBack').onclick = goHomeHub;
     document.getElementById('bpTheme').onclick = toggleDark;
     const bpSearch = document.getElementById('bpSearch');
     bpSearch.oninput = () => {
