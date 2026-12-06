@@ -2404,7 +2404,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v44';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v45';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -5872,12 +5872,23 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     if (boardKey === 'ib' || boardKey === 'dsssb') {
       SOON_EXAMS[boardKey].forEach(x => cards.push(`<button type="button" class="eh-card" data-exam="1" data-soon="1" data-name="${esc(x.name)}"><span class="eh-ico" style="background:#f5f3ff">${x.icon}</span><span><h3>${esc(x.name)} <span class="eh-badge soon">SOON</span></h3><p>${esc(x.sub)}</p></span><span class="eh-chev">›</span></button>`));
     } else {
-      cards.push(`<button type="button" class="eh-card" data-exam="1" data-special="chapter"><span class="eh-ico" style="background:#eef2ff">📚</span><span><h3>CHAPTER WISE PYQ <span class="eh-badge">NEW</span></h3><p>All Exams Together</p></span><span class="eh-chev">›</span></button>`);
+      cards.push(`<button type="button" class="eh-card" data-exam="1" data-special="chapter"><span class="eh-ico" style="background:#eef2ff">📚</span><span><h3>CHAPTER WISE PYQ</h3><p>All Exams Together</p></span><span class="eh-chev">›</span></button>`);
+      if (boardKey === 'ssc' || boardKey === 'both') {
+        cards.push(`<button type="button" class="eh-card" data-exam="1" data-special="chapter-exam"><span class="eh-ico" style="background:#ecfdf5">🗂️</span><span><h3>CHAPTER WISE PYQ (EXAM WISE) <span class="eh-badge">NEW</span></h3><p>Exam Wise Folder</p></span><span class="eh-chev">›</span></button>`);
+        cards.push(`<button type="button" class="eh-card" data-exam="1" data-special="top"><span class="eh-ico" style="background:#fff7ed">⭐</span><span><h3>SSC TOP QUESTIONS <span class="eh-badge">NEW</span></h3><p>All SSC Exams Top Questions</p></span><span class="eh-chev">›</span></button>`);
+      }
+      const sscOrder = ['cgl', 'chsl', 'mts', 'cpo', 'steno', 'selection-post', 'gd'];
       const keys = boardKey === 'both' ? ['rrb', 'ssc'] : [boardKey];
-      keys.forEach(k => (BOARDS[k].exams || []).forEach(x => {
-        const isNew = latestUpdExamSet.has(x.eid);
-        cards.push(`<button type="button" class="eh-card" data-exam="1" data-eid="${esc(x.eid)}" data-board="${esc(k)}"><span class="eh-ico" style="background:#f1f5f9">${x.icon || '📝'}</span><span><h3>${esc(x.name)} ${isNew ? '<span class="eh-badge">NEW</span>' : (x.badge && /soon|locked/i.test(x.badge) ? '<span class="eh-badge soon">SOON</span>' : '')}</h3><p>${esc(x.sub || '')}</p></span><span class="eh-chev">›</span></button>`);
-      }));
+      keys.forEach(k => {
+        const all = BOARDS[k].exams || [];
+        const list = k === 'ssc' ? sscOrder.map(id => all.find(x => x.eid === id)).filter(Boolean) : all;
+        list.forEach(x => {
+          const isNew = latestUpdExamSet.has(x.eid);
+          const name = (k === 'ssc' && x.eid === 'selection-post') ? 'SSC PHASE' : x.name;
+          const sub = (k === 'ssc' && x.eid === 'selection-post') ? 'Selection Posts Phase' : (x.sub || '');
+          cards.push(`<button type="button" class="eh-card" data-exam="1" data-eid="${esc(x.eid)}" data-board="${esc(k)}"><span class="eh-ico" style="background:#f1f5f9">${x.icon || '📝'}</span><span><h3>${esc(name)} ${isNew ? '<span class="eh-badge">NEW</span>' : (x.badge && /soon|locked/i.test(x.badge) ? '<span class="eh-badge soon">SOON</span>' : '')}</h3><p>${esc(sub)}</p></span><span class="eh-chev">›</span></button>`);
+        });
+      });
     }
     saveNav({ v: 'board', boardKey, board: activeBoard });
     browseShell(`
@@ -5897,10 +5908,17 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       const card = e.target.closest('[data-exam]');
       if (!card) return;
       if (card.dataset.soon === '1') { showConfirmDlg(card.dataset.name, 'This exam bank is being prepared. Coming soon!', 'OK', () => {}); return; }
-      if (card.dataset.special === 'chapter') {
+      if (card.dataset.special === 'chapter' || card.dataset.special === 'chapter-exam') {
         homeView = 'workspace'; activeMode = 'chapterwise';
         activeBoard = boardKey === 'both' ? 'both' : boardKey;
+        if (card.dataset.special === 'chapter-exam') activeChFolder = 'ssc-sub';
         renderHome(); window.scrollTo(0, 0); return;
+      }
+      if (card.dataset.special === 'top') {
+        showConfirmDlg('SSC Top Questions', 'This set is not bundled in the app yet. Opening the original website to fetch it.', 'Open original site', () => {
+          window.open('https://mockmatrixhub.in/exams/?b=ssc', '_blank');
+        });
+        return;
       }
       const bk = card.dataset.board || boardKey;
       activeBoard = bk; homeView = 'workspace'; activeMode = 'examwise';
