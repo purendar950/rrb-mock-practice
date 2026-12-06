@@ -258,6 +258,17 @@
   .cbt-hdr{height:54px;display:flex;align-items:center;gap:8px;padding:0 12px}
   .cbt-brand{display:flex;align-items:center;gap:7px;font-weight:800;font-size:13px;color:#1d4ed8;letter-spacing:.01em}
   body.dark .cbt-brand{color:#60a5fa}
+  /* Study Planner wordmark inside the test/instruction headers */
+  .cbt-sp-brand{display:inline-flex;align-items:center;gap:7px;position:relative;background:linear-gradient(135deg,#0d1526,#1b2a4a);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:5px 10px 5px 6px;color:#fff;font-weight:900;font-size:12px;letter-spacing:.03em;box-shadow:0 3px 10px rgba(15,23,42,.2)}
+  .cbt-sp-logo{width:22px;height:22px;border-radius:7px;background:linear-gradient(135deg,#6366f1,#a855f7);display:grid;place-items:center;color:#fff;font-size:9px;font-weight:900;flex:0 0 22px}
+  .cbt-sp-word{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+  .cbt-sp-word .sp-study{position:relative;color:#fff;display:inline-block}
+  .cbt-sp-word .sp-planner{color:#34d399}
+  .cbt-sp-orbit{position:absolute;left:50%;top:50%;width:40px;height:18px;transform:translate(-50%,-50%);pointer-events:none;animation:spOrbit 3.2s linear infinite}
+  .cbt-sp-orbit::before{content:"";position:absolute;left:50%;top:-2px;width:2px;height:2px;border-radius:50%;background:#fff;box-shadow:0 0 6px 2px rgba(255,255,255,.7)}
+  @keyframes spOrbit{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+  body.dark .cbt-sp-brand{color:#fff;border-color:rgba(255,255,255,.12)}
+  @media(prefers-reduced-motion:reduce){.cbt-sp-orbit{animation:none;display:none}}
   .cbt-center-title{flex:1;text-align:center;min-width:0;line-height:1.2}
   .cbt-center-title strong{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .cbt-center-title span{font-size:11.5px;color:var(--muted)}
@@ -2372,7 +2383,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v22';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v23';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -8224,7 +8235,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       root.innerHTML = `<div class="ws-wrap">
         <div class="ws-bar">
           <button class="back" id="wsBack">‹</button>
-          <div class="ws-logo-circle">MMH</div>
+          <div class="cbt-sp-brand"><div class="cbt-sp-logo">SP</div><span class="cbt-sp-word"><span class="sp-study">STUDY<span class="cbt-sp-orbit"></span></span><span class="sp-planner">PLANNER</span></span></div>
           <div class="ws-title">${esc(testId || title)} · Instructions</div>
           <button class="icon-btn" id="wsTheme">◐</button>
           <select id="wsLang" style="padding:5px 8px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:12.5px">
@@ -8317,7 +8328,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       root.innerHTML = `<div class="ws-wrap">
         <div class="ws-bar">
           <button class="back" id="wsBack2">‹</button>
-          <div class="ws-logo-circle">MMH</div>
+          <div class="cbt-sp-brand"><div class="cbt-sp-logo">SP</div><span class="cbt-sp-word"><span class="sp-study">STUDY<span class="cbt-sp-orbit"></span></span><span class="sp-planner">PLANNER</span></span></div>
           <div class="ws-title">${esc(testId || title)} · Symbols</div>
           <button class="icon-btn" id="wsTheme2">◐</button>
         </div>
@@ -8582,7 +8593,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         <div class="cbt-top-wrap">
           <div class="cbt-hdr">
             <button class="back" id="cbtExit" title="Back">←</button>
-            <div class="cbt-brand"><div class="ws-logo-circle" style="width:26px;height:26px;font-size:9px">MMH</div><span>MOCK MATRIX HUB</span></div>
+            <div class="cbt-brand cbt-sp-brand"><div class="cbt-sp-logo">SP</div><span class="cbt-sp-word"><span class="sp-study">STUDY<span class="cbt-sp-orbit"></span></span><span class="sp-planner">PLANNER</span></span></div>
             <button class="icon-btn" id="zoomOutBtn" title="Zoom out">🔍-</button>
             <button class="icon-btn zoom-pct-btn" id="zoomResetBtn" title="Reset text zoom to 100%">${Math.round(qScale*100)}%</button>
             <button class="icon-btn" id="zoomInBtn" title="Zoom in">🔍+</button>
