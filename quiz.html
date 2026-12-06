@@ -141,8 +141,8 @@
   .mip-name{font-size:15px;font-weight:800;letter-spacing:.03em;padding-left:2px}
   .mip-radio{margin-left:auto;width:22px;height:22px;border-radius:50%;border:2px solid #cbd5e1;display:flex;align-items:center;justify-content:center;flex:0 0 22px;font-size:12px;font-weight:800}
   .mip-opt.on .mip-radio{border-color:#3b5bfd;background:#3b5bfd;color:#fff}
-  .mip-mode-box{margin:10px 20px 0;padding:8px;border-radius:12px;background:var(--bg);border:1px solid var(--line-soft);display:grid;grid-template-columns:1fr 1fr;gap:7px}
-  .mip-mode-btn{border:1px solid var(--line-soft);background:var(--card);color:var(--muted);border-radius:9px;padding:7px 8px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;text-align:center}
+  .mip-mode-box{margin:10px 20px 0;padding:8px;border-radius:12px;background:var(--bg);border:1px solid var(--line-soft);display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .mip-mode-btn{border:1px solid var(--line-soft);background:var(--card);color:var(--muted);border-radius:9px;padding:7px 5px;font:inherit;font-size:11px;font-weight:700;cursor:pointer;text-align:center;line-height:1.25}
   .mip-mode-btn.on{border-color:#3b5bfd;background:var(--accent-soft);color:#3b5bfd}
   .mip-scheme-box{margin:9px 20px 0;padding:8px 10px;border-radius:11px;background:var(--bg);border:1px solid var(--line-soft);display:grid;grid-template-columns:1.35fr .85fr;gap:7px;align-items:center}
   .mip-scheme-fld label{display:block;font-size:10.5px;font-weight:700;color:var(--muted);margin-bottom:3px;text-transform:uppercase;letter-spacing:.04em}
@@ -812,7 +812,8 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     if (sl === 'en' || sl === 'hi' || sl === 'both') lang = sl;
     if (localStorage.getItem('mmh_rrb_theme') === 'dark') document.body.classList.add('dark');
     if (localStorage.getItem('mmh_test_interface') === 'tcs') savedIface = 'tcs';
-    if (localStorage.getItem('mmh_rrb_test_mode') === 'practice') savedMode = 'practice';
+    const sm0 = localStorage.getItem('mmh_rrb_test_mode');
+    if (sm0 === 'practice' || sm0 === 'practice_notimer') savedMode = sm0;
     const sq = parseFloat(localStorage.getItem(QSCALE_KEY) || '1');
     if (isFinite(sq) && sq >= 0.8 && sq <= 1.4) savedQScale = +sq.toFixed(2);
     if (localStorage.getItem(AUTO_HI_KEY) === '0') autoHiTranslate = false;
@@ -2371,7 +2372,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v21';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v22';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -3317,7 +3318,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
            <button type="button" class="ai-pill-btn" data-aiq="Explain why the other 3 options are incorrect or what they refer to.">🆚 Why Others Wrong?</button>
            <button type="button" class="ai-pill-btn" data-aiq="Explain this concept simply in Hindi + key English terms for fast revision.">🇮🇳 Simple Hindi</button>`
         : `<button type="button" class="ai-pill-btn" data-aiq="Give a background concept clue without naming or hinting at which option (A/B/C/D) is correct.">💡 Concept Hint (No Answer)</button>
-           ${mode === 'practice' ? `<button type="button" class="ai-pill-btn reveal" id="aiPopRevealBtn">👁 Reveal Solution + AI Facts</button>` : ''}`;
+           ${(mode === 'practice' || mode === 'practice_notimer') ? `<button type="button" class="ai-pill-btn reveal" id="aiPopRevealBtn">👁 Reveal Solution + AI Facts</button>` : ''}`;
 
       const hist = aiSessionCache.get(keyFor()) || [];
       let msgsHtml = '';
@@ -7066,7 +7067,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           const badge = isPaused
             ? `<span class="badge badge-resume">▶ Q${(s.qIdx || 0) + 1} (${s.answered || 0}/${s.total || '?'})</span>`
             : `<span class="badge badge-done">✓ ${s.score}/${s.maxScore || s.total}</span>`;
-          const metaStr = `${String(s.iface || 'ediquity').toUpperCase()}${s.runMode === 'practice' ? ' · Practice' : ' · CBT'}${s.timeLeft && isPaused ? ` · ${fmtTimerCompact(s.timeLeft)} left` : ''}`;
+          const metaStr = `${String(s.iface || 'ediquity').toUpperCase()}${s.runMode === 'practice' ? ' · Practice' : (s.runMode === 'practice_notimer' ? ' · No Timer Practice' : ' · CBT')}${s.timeLeft && isPaused ? ` · ${fmtTimerCompact(s.timeLeft)} left` : ''}`;
           return `<div class="row-card" style="cursor:default">
             <span class="emoji">${isPaused ? '⏸' : '✅'}</span>
             <span class="txt" style="cursor:pointer" data-openak="${esc(ak)}"><h3>${esc(ttl)}</h3><p>${esc(metaStr)}</p></span>
@@ -8050,8 +8051,9 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       </div>
       ${resumeBanner}
       <div class="mip-mode-box">
-        <button type="button" class="mip-mode-btn ${selMode==='cbt'?'on':''}" data-m="cbt">⏱ Timed CBT Exam</button>
-        <button type="button" class="mip-mode-btn ${selMode==='practice'?'on':''}" data-m="practice">⚡ Instant Practice</button>
+        <button type="button" class="mip-mode-btn ${selMode==='cbt'?'on':''}" data-m="cbt">⏱ Timed CBT</button>
+        <button type="button" class="mip-mode-btn ${selMode==='practice'?'on':''}" data-m="practice">⚡ Practice</button>
+        <button type="button" class="mip-mode-btn ${selMode==='practice_notimer'?'on':''}" data-m="practice_notimer" title="Practice without any timer or time tracking">♾ No Timer</button>
       </div>
       <div class="mip-scheme-box">
         <div class="mip-scheme-fld">
@@ -8068,6 +8070,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           </select>
         </div>
       </div>
+      <div class="mip-note" id="mipNoTimerNote" style="display:${selMode==='practice_notimer'?'block':'none'}">♾ Untimed practice — no countdown and no per-question timer. Answers and progress are still saved.</div>
       <div class="mip-note">ⓘ Your choice is remembered for the next test.</div>
       <div class="mip-foot">${footHtml}</div>
     </div>`;
@@ -8080,6 +8083,13 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         b.querySelector('.mip-radio').textContent = on ? '✓' : '';
       });
       ov.querySelectorAll('.mip-mode-btn').forEach(b => b.classList.toggle('on', b.dataset.m === selMode));
+      const nt = selMode === 'practice_notimer';
+      const ntNote = ov.querySelector('#mipNoTimerNote');
+      if (ntNote) ntNote.style.display = nt ? 'block' : 'none';
+      const minsSel = ov.querySelector('#mipMinsSel');
+      if (minsSel) minsSel.disabled = nt;
+      const minsFld = minsSel && minsSel.closest('.mip-scheme-fld');
+      if (minsFld) minsFld.style.opacity = nt ? '.5' : '';
     }
     ov.querySelectorAll('.mip-opt').forEach(b => b.onclick = () => { selIface = b.dataset.i; syncPicker(); });
     ov.querySelectorAll('.mip-mode-btn').forEach(b => b.onclick = () => { selMode = b.dataset.m; syncPicker(); });
@@ -8092,6 +8102,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       if (opt0) opt0.textContent = `Auto (${autoMinsForPreset(selPresetId)}m)`;
     };
     mipMinsSel.onchange = e => { selMins = Number(e.target.value) || 0; schemeTouched = true; };
+    syncPicker();
     const close = () => ov.remove();
     ov.querySelector('.mip-x').onclick = close;
     ov.onclick = e => { if (e.target === ov) close(); };
@@ -8125,7 +8136,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       close();
       const freshResume = markFreshFlag ? { _freshNoSync: true, scheme: useTd.scheme } : { scheme: useTd.scheme };
       if (savedMode === 'cbt') showWelcome(attKey, testId, title, questions, savedIface, backFn, useTd, 1, !!markFreshFlag);
-      else launchTestEngine(attKey, testId, title, questions, savedIface, 'practice', backFn, freshResume, useTd);
+      else launchTestEngine(attKey, testId, title, questions, savedIface, savedMode, backFn, freshResume, useTd);
     }
 
     function launchSynced(targetMode) {
@@ -8134,7 +8145,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       close();
       try { sessionStorage.removeItem(SOL_UI_KEY); } catch (_) {}
       const preChecked = {};
-      if (targetMode === 'practice' || targetMode === 'solution') {
+      if (targetMode === 'practice' || targetMode === 'practice_notimer' || targetMode === 'solution') {
         for (const k of Object.keys(syncInfo.mergedAns)) preChecked[k] = true;
       }
       const resumeObj = {
@@ -8361,7 +8372,10 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     const sections = buildSections(rawQuestions);
     let secIdx = 0, qIdx = 0;
     const answers = {}, marked = {}, visited = {}, checked = {}, solRevealed = {}, qTime = {};
-    let mode = runMode; // 'cbt' | 'practice' | 'solution'
+    let mode = runMode; // 'cbt' | 'practice' | 'practice_notimer' | 'solution'
+    let noTimer = (mode === 'practice_notimer') || !!(resumeState && resumeState.noTimer);
+    if (noTimer && mode === 'practice') mode = 'practice_notimer';
+    const isPractice = () => mode === 'practice' || mode === 'practice_notimer';
     let solFilter = 'all', reattemptInSol = false, paused = false, qScale = savedQScale;
     setQScale(qScale);
     const testScheme = resolveExamScheme(testDesc, rawQuestions, resumeState && resumeState.scheme);
@@ -8453,6 +8467,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         _freshNoSync: freshNoSync,
         iface,
         runMode: mode === 'solution' ? (resumeState?.runMode || 'cbt') : mode,
+        noTimer,
         secIdx,
         qIdx,
         answers,
@@ -8477,6 +8492,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         td: testDesc || null,
         iface,
         runMode: stateObj.runMode,
+        noTimer: stateObj.noTimer,
         secIdx,
         qIdx,
         answered: ansCnt,
@@ -8524,10 +8540,10 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
 
     function startTicker() {
       stopTimer();
-      if (mode !== 'cbt' && mode !== 'practice') return;
+      if (noTimer || (mode !== 'cbt' && !isPractice())) return;
       let tickSave = 0;
       activeTimerId = setInterval(() => {
-        if (paused || (mode !== 'cbt' && mode !== 'practice')) return;
+        if (paused || (mode !== 'cbt' && !isPractice())) return;
         elapsed++; tickSave++;
         const k = keyOf(secIdx, qIdx);
         qTime[k] = (qTime[k] || 0) + 1;
@@ -8548,7 +8564,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     function qState(sI, i, q) {
       const k = keyOf(sI, i), ans = answers[k], hasAns = ans !== undefined && ans !== null;
       if (mode === 'solution') return !hasAns ? 'skip' : (ans === q.a ? 'right' : 'wrong');
-      if (mode === 'practice' && checked[k]) return ans === q.a ? 'right' : 'wrong';
+      if (isPractice() && checked[k]) return ans === q.a ? 'right' : 'wrong';
       const mk = !!marked[k];
       if (hasAns && mk) return 'amr';
       if (mk) return 'mr';
@@ -8615,7 +8631,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
 
       document.getElementById('cbtExit').onclick = () => {
         if (mode === 'cbt') confirmExitModal();
-        else { if (mode === 'practice') persistProgress('in_progress', true); flushIdbWrites(); cleanupListeners(); stopTimer(); goBackOr(backFn); }
+        else { if (isPractice()) persistProgress('in_progress', true); flushIdbWrites(); cleanupListeners(); stopTimer(); goBackOr(backFn); }
       };
       const syncZoomUi = () => {
         qScale = savedQScale;
@@ -8725,8 +8741,8 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           edBtns.innerHTML = `
             <button id="edPrevBtn">Previous</button>
             <button id="edMarkBtn" class="${marked[k]?'active-mark':''}">${mkTxt}</button>
-            <button id="edNextBtn">${mode==='practice'?'Next':'Save &amp; Next'}</button>
-            <button id="edSubmitBtn">${mode==='practice'?'Summary':'Submit Test'}</button>
+            <button id="edNextBtn">${isPractice()?'Next':'Save &amp; Next'}</button>
+            <button id="edSubmitBtn">${isPractice()?'Summary':'Submit Test'}</button>
           `;
           document.getElementById('edMarkBtn').onclick = () => { if (marked[k]) delete marked[k]; else marked[k] = true; paintAll(); };
           document.getElementById('edSubmitBtn').onclick = confirmSubmitModal;
@@ -8737,7 +8753,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
 
       // Main card & section bar
       const myAns = answers[k];
-      const showCheck = (mode === 'solution' && (!reattemptInSol || !!solRevealed[k])) || (mode === 'practice' && !!checked[k]);
+      const showCheck = (mode === 'solution' && (!reattemptInSol || !!solRevealed[k])) || (isPractice() && !!checked[k]);
       const optCount = Math.max((q.o || []).length, (q.oi || []).length) || 4;
       const optsHtml = [0, 1, 2, 3].slice(0, optCount).map(i => {
         const body = optionBodyHtml(q, i);
@@ -8775,7 +8791,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         <div class="qbox">
           <div class="qbox-head">
             <span class="qbox-qnum">Question: ${qIdx + 1}</span>
-            <span class="qtimer-badge" id="qTimerVal">: ${fmtQTime(qTime[k] || 0)}</span>
+            ${noTimer ? `<span class="qtimer-badge" title="Untimed practice — take your time" style="opacity:.75">♾ No timer</span>` : `<span class="qtimer-badge" id="qTimerVal">: ${fmtQTime(qTime[k] || 0)}</span>`}
             ${q.tp ? `<span class="badge badge-gk">${esc(q.tp)}</span>` : ''}
             ${hiCtrlHtml}
             <div class="qbox-acts">
@@ -8806,7 +8822,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         showCheck,
         mode,
         cacheId: q.qid || k,
-        onReveal: () => { if (mode === 'practice') { checked[k] = true; paintAll(); } },
+        onReveal: () => { if (isPractice()) { checked[k] = true; paintAll(); } },
       });
       document.getElementById('cardAiBtn').onclick = launchAiPop;
       if (document.getElementById('solAiBtn')) document.getElementById('solAiBtn').onclick = launchAiPop;
@@ -8855,7 +8871,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         const wasChecked = !!checked[k];
         answers[k] = picked;
         recordQidAnswer(q.qid, picked, picked === q.a);
-        if (mode === 'practice') {
+        if (isPractice()) {
           checked[k] = true;
           if (!wasChecked) recordMistakeBatch([{ q, isCorrect: picked === q.a }]);
           recordPerfSnapshot(attKey || ('prac_' + testId), title, attKey || '', sections, answers, qTime);
@@ -8874,7 +8890,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           <button class="btn-tcs-mark ${marked[k]?'active-mark':''}" id="fMarkBtn">🏳 ${mkLbl}</button>
           <button class="btn-tcs-clear" id="fClearBtn">Clear Response</button>
           <button class="btn-tcs-prev" id="fPrevBtn">‹ Previous</button>
-          <button class="btn-tcs-next" id="fNextBtn">${mode==='practice'?'Next ›':'Save &amp; Next ›'}</button>
+          <button class="btn-tcs-next" id="fNextBtn">${isPractice()?'Next ›':'Save &amp; Next ›'}</button>
         `;
         document.getElementById('fMarkBtn').onclick = () => {
           if (marked[k]) delete marked[k]; else marked[k] = true;
@@ -8953,7 +8969,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           else showResults();
         };
       } else {
-        foot.innerHTML = `<button class="btn-blue" id="palSubmitBtn">${mode==='practice'?'Finish &amp; Summary':'Submit Test'}</button>`;
+        foot.innerHTML = `<button class="btn-blue" id="palSubmitBtn">${isPractice()?'Finish &amp; Summary':'Submit Test'}</button>`;
         document.getElementById('palSubmitBtn').onclick = confirmSubmitModal;
       }
     }
