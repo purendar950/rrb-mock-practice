@@ -2404,7 +2404,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v45';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v46';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -5872,23 +5872,50 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     if (boardKey === 'ib' || boardKey === 'dsssb') {
       SOON_EXAMS[boardKey].forEach(x => cards.push(`<button type="button" class="eh-card" data-exam="1" data-soon="1" data-name="${esc(x.name)}"><span class="eh-ico" style="background:#f5f3ff">${x.icon}</span><span><h3>${esc(x.name)} <span class="eh-badge soon">SOON</span></h3><p>${esc(x.sub)}</p></span><span class="eh-chev">›</span></button>`));
     } else {
-      cards.push(`<button type="button" class="eh-card" data-exam="1" data-special="chapter"><span class="eh-ico" style="background:#eef2ff">📚</span><span><h3>CHAPTER WISE PYQ</h3><p>All Exams Together</p></span><span class="eh-chev">›</span></button>`);
+      cards.push(`<button type="button" class="eh-card" data-exam="1" data-special="chapter"><span class="eh-ico" style="background:#eef2ff">📚</span><span><h3>CHAPTER WISE PYQ ${(boardKey === 'rrb' || boardKey === 'both') ? '<span class="eh-badge">NEW</span>' : ''}</h3><p>All Exams Together</p></span><span class="eh-chev">›</span></button>`);
       if (boardKey === 'ssc' || boardKey === 'both') {
         cards.push(`<button type="button" class="eh-card" data-exam="1" data-special="chapter-exam"><span class="eh-ico" style="background:#ecfdf5">🗂️</span><span><h3>CHAPTER WISE PYQ (EXAM WISE) <span class="eh-badge">NEW</span></h3><p>Exam Wise Folder</p></span><span class="eh-chev">›</span></button>`);
         cards.push(`<button type="button" class="eh-card" data-exam="1" data-special="top"><span class="eh-ico" style="background:#fff7ed">⭐</span><span><h3>SSC TOP QUESTIONS <span class="eh-badge">NEW</span></h3><p>All SSC Exams Top Questions</p></span><span class="eh-chev">›</span></button>`);
       }
-      const sscOrder = ['cgl', 'chsl', 'mts', 'cpo', 'steno', 'selection-post', 'gd'];
-      const keys = boardKey === 'both' ? ['rrb', 'ssc'] : [boardKey];
-      keys.forEach(k => {
-        const all = BOARDS[k].exams || [];
-        const list = k === 'ssc' ? sscOrder.map(id => all.find(x => x.eid === id)).filter(Boolean) : all;
-        list.forEach(x => {
-          const isNew = latestUpdExamSet.has(x.eid);
-          const name = (k === 'ssc' && x.eid === 'selection-post') ? 'SSC PHASE' : x.name;
-          const sub = (k === 'ssc' && x.eid === 'selection-post') ? 'Selection Posts Phase' : (x.sub || '');
-          cards.push(`<button type="button" class="eh-card" data-exam="1" data-eid="${esc(x.eid)}" data-board="${esc(k)}"><span class="eh-ico" style="background:#f1f5f9">${x.icon || '📝'}</span><span><h3>${esc(name)} ${isNew ? '<span class="eh-badge">NEW</span>' : (x.badge && /soon|locked/i.test(x.badge) ? '<span class="eh-badge soon">SOON</span>' : '')}</h3><p>${esc(sub)}</p></span><span class="eh-chev">›</span></button>`);
-        });
-      });
+      const pushExam = (k, x, name, sub, forceBadge) => {
+        const isNew = forceBadge === 'NEW' || latestUpdExamSet.has(x.eid);
+        const badge = isNew ? '<span class="eh-badge">NEW</span>'
+          : (x.badge && /soon|locked/i.test(x.badge) ? '<span class="eh-badge soon">SOON</span>' : '');
+        cards.push(`<button type="button" class="eh-card" data-exam="1" data-eid="${esc(x.eid)}" data-board="${esc(k)}"><span class="eh-ico" style="background:#f1f5f9">${x.icon || '📝'}</span><span><h3>${esc(name)} ${badge}</h3><p>${esc(sub || '')}</p></span><span class="eh-chev">›</span></button>`);
+      };
+      const sscOrder = [
+        { id: 'cgl', name: 'SSC CGL', sub: 'Combined Graduate Level' },
+        { id: 'chsl', name: 'SSC CHSL', sub: 'Combined Higher Secondary Level' },
+        { id: 'mts', name: 'SSC MTS', sub: 'Multi Tasking Staff' },
+        { id: 'cpo', name: 'SSC CPO', sub: 'Central Police Organization' },
+        { id: 'steno', name: 'SSC STENO', sub: 'Stenographer Grade C & D' },
+        { id: 'selection-post', name: 'SSC PHASE', sub: 'Selection Posts Phase' },
+        { id: 'gd', name: 'SSC GD', sub: 'GD CONSTABLE' },
+      ];
+      const railOrder = [
+        { id: 'ntpcg', name: 'RRB NTPC GRADUATE LEVEL', sub: 'Non-Technical Popular Categories', badge: 'NEW' },
+        { id: 'ntpc-ug', name: 'RRB NTPC UG', sub: 'Non-Technical Popular Categories' },
+        { id: 'rrb-section-controller', name: 'RRB SECTION CONTROLLER', sub: 'Section Controller' },
+        { id: 'group-d', name: 'RRB Group D', sub: 'Level 1 Post' },
+        { id: 'alp', name: 'RRB ALP', sub: 'Assistant Loco Pilot' },
+        { id: 'rrb-je', name: 'RRB JE', sub: 'Junior Engineer', badge: 'NEW' },
+        { id: 'rrb-technician-gr1', name: 'RRB TECHNICIAN GRADE I', sub: 'Technician Grade I Signal', badge: 'NEW' },
+        { id: 'rrb-technician-gr3', name: 'RRB TECHNICIAN GRADE III', sub: 'Technician Grade III', badge: 'NEW' },
+      ];
+      const railSoon = [
+        { name: 'RRB STATION MASTER', sub: 'Station Master', icon: '🚉' },
+        { name: 'RPF CONSTABLE', sub: 'Railway Protection Force Constable', icon: '🛡️' },
+        { name: 'RPF SI', sub: 'Railway Protection Force Sub Inspector', icon: '🛡️' },
+      ];
+      if (boardKey === 'ssc' || boardKey === 'both') {
+        const all = BOARDS.ssc.exams || [];
+        sscOrder.forEach(item => { const x = all.find(y => y.eid === item.id); if (x) pushExam('ssc', x, item.name, item.sub); });
+      }
+      if (boardKey === 'rrb' || boardKey === 'both') {
+        const all = BOARDS.rrb.exams || [];
+        railOrder.forEach(item => { const x = all.find(y => y.eid === item.id); if (x) pushExam('rrb', x, item.name, item.sub, item.badge); });
+        railSoon.forEach(x => cards.push(`<button type="button" class="eh-card" data-exam="1" data-soon-web="1" data-name="${esc(x.name)}"><span class="eh-ico" style="background:#f5f3ff">${x.icon}</span><span><h3>${esc(x.name)} <span class="eh-badge soon">SOON</span></h3><p>${esc(x.sub)}</p></span><span class="eh-chev">›</span></button>`));
+      }
     }
     saveNav({ v: 'board', boardKey, board: activeBoard });
     browseShell(`
@@ -5908,6 +5935,12 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       const card = e.target.closest('[data-exam]');
       if (!card) return;
       if (card.dataset.soon === '1') { showConfirmDlg(card.dataset.name, 'This exam bank is being prepared. Coming soon!', 'OK', () => {}); return; }
+      if (card.dataset.soonWeb === '1') {
+        showConfirmDlg(card.dataset.name, 'This exam is not bundled in the app yet. Opening the original website to fetch it.', 'Open original site', () => {
+          window.open('https://mockmatrixhub.in/exams/?b=railway', '_blank');
+        });
+        return;
+      }
       if (card.dataset.special === 'chapter' || card.dataset.special === 'chapter-exam') {
         homeView = 'workspace'; activeMode = 'chapterwise';
         activeBoard = boardKey === 'both' ? 'both' : boardKey;
