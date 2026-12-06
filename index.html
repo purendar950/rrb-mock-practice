@@ -2384,7 +2384,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v27';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v28';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -10071,6 +10071,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
 
   async function bootApp() {
     await initAppStorage();
+    if (sbCfg().url && sbCfg().key && sbCfg().auto) sbSyncAll().catch(() => {});
     ensureHiCacheLoaded().then(() => {
       if (lang !== 'en') {
         if (typeof window.__mmhTestHiRefresh === 'function') window.__mmhTestHiRefresh();
@@ -10276,7 +10277,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     ov.className = 'dlg-ov';
     ov.innerHTML = `<div class="dlg-box" style="max-width:540px;max-height:92vh;overflow-y:auto" role="dialog" aria-modal="true" aria-label="Supabase Cloud Sync">
       <h3 style="margin:0 0 6px">☁️ Supabase Cloud Sync</h3>
-      <p style="margin:0 0 14px;color:var(--muted);font-size:12px">Backs up your <b>attempt status, answers and scores</b> to your own Supabase project. Local storage stays the source of truth offline. Question banks are not uploaded.</p>
+      <p style="margin:0 0 14px;color:var(--muted);font-size:12px">Backs up your <b>attempt status, answers and scores</b> to your own Supabase project. Local storage stays the source of truth offline. Question banks are not uploaded. Auto-sync runs every 60 seconds while the app is open.</p>
       <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px">Project URL<input id="sbUrlInp" value="${esc(cfg.url)}" placeholder="https://YOURPROJECT.supabase.co" ${cfg.injected ? 'readonly' : ''} style="width:100%;margin-top:4px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)${cfg.injected ? ';opacity:.7' : ''}"></label>
       <label style="display:block;font-size:11px;font-weight:700;margin:10px 0 4px">Anon / public key<input id="sbKeyInp" value="${esc(cfg.key)}" placeholder="eyJhbGciOi..." ${cfg.injected ? 'readonly' : ''} style="width:100%;margin-top:4px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)${cfg.injected ? ';opacity:.7' : ''}"></label>
       ${cfg.injected ? '<div style="font-size:10px;color:#059669;margin-top:7px">🔒 Loaded from GitHub Secrets (read-only). Add or change secrets in your repository settings.</div>' : ''}
@@ -10330,6 +10331,10 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   window.addEventListener('online', () => { if (sbCfg().auto && sbCfg().url) sbSyncAll().catch(() => {}); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && sbCfg().auto && sbDirty().size) sbSchedule(); });
   if (sbCfg().url && sbCfg().key && sbCfg().auto && sbDirty().size) sbSchedule();
+  // Always sync in the background while the app is open (push dirty + pull remote).
+  setInterval(() => {
+    if (sbCfg().url && sbCfg().key && sbCfg().auto) sbSyncAll().catch(() => {});
+  }, 60000);
 
   bootApp();
 })();
