@@ -2404,7 +2404,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v43';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v44';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -5980,7 +5980,6 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       return `<button type="button" data-board="${esc(id)}" class="${activeBoard===id?'active':''}">${cfg.emoji} ${esc(cfg.label)}</button>`;
     }).join('');
     browseShell(`
-      ${examHubHtml()}
       <div class="board-bar" id="boardBar" role="tablist" aria-label="Select Exam Board">
         ${singleBtnsHtml}
         <button type="button" data-board="both" class="${activeBoard==='both'?'active':''}">🌐 All Boards Merged</button>
