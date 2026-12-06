@@ -2414,7 +2414,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v59';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v60';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -5944,23 +5944,29 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     document.getElementById('subTheme').onclick = toggleDark;
     const box = document.getElementById('subjectTopics');
     const search = document.getElementById('subSearch');
-    let allTopics = [];
+    let allTopics = [], groups = new Map(), loading = true;
     const paint = () => {
       const q = (search.value || '').trim().toLowerCase();
       const list = allTopics.filter(g => !q || g.topic.toLowerCase().includes(q));
-      box.innerHTML = `<div class="section-title">${list.length} MERGED TOPICS</div><div class="cs-grid">${list.map(g => `<button type="button" class="cs-item" data-k="${esc(g.subj + '::' + g.topic)}"><span class="eh-ico" style="background:#eef2ff">📘</span><span><b>${esc(g.topic)}</b><small>${[...g.boards].map(b => boardCfg(b).short || b).join(' + ') || 'All boards'}</small></span><span class="cs-n">${g.count} Qs</span></button>`).join('') || '<div class="empty">No topics match.</div>'}</div>`;
+      const note = loading ? '<div class="mut" style="font-size:11px;margin:0 0 8px">Loading topic banks in the background…</div>' : '';
+      box.innerHTML = note + `<div class="section-title">${list.length} MERGED TOPICS</div><div class="cs-grid">${list.map(g => `<button type="button" class="cs-item" data-k="${esc(g.subj + '::' + g.topic)}"><span class="eh-ico" style="background:#eef2ff">📘</span><span><b>${esc(g.topic)}</b><small>${[...g.boards].map(b => boardCfg(b).short || b).join(' + ') || 'All boards'}</small></span><span class="cs-n">${g.count} Qs</span></button>`).join('') || (loading ? '<div class="empty">Preparing topics…</div>' : '<div class="empty">No topics match.</div>')}</div>`;
       box.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
         const g = groups.get(b.dataset.k);
         if (g) openMergedTopicTest(g);
       });
     };
-    let groups = null;
-    search.oninput = () => { if (groups) paint(); };
-    try { groups = await loadCombinedSubjectGroups(meta.name); }
-    catch (e) { box.innerHTML = `<div class="panel">Failed to load topics: ${esc(e.message)}</div>`; return; }
-    allTopics = [...groups.values()].filter(g => g.sb.toLowerCase() === meta.name.toLowerCase())
-      .sort((a, b) => b.count - a.count || a.topic.localeCompare(b.topic));
+    search.oninput = paint;
     paint();
+    loadCombinedSubjectGroups(meta.name).then(g => {
+      groups = g;
+      loading = false;
+      allTopics = [...groups.values()].filter(x => String(x.sb).toLowerCase() === meta.name.toLowerCase())
+        .sort((a, b) => b.count - a.count || a.topic.localeCompare(b.topic));
+      paint();
+    }).catch(e => {
+      loading = false;
+      box.innerHTML = `<div class="panel">Failed to load topics: ${esc(e.message)}</div>`;
+    });
   }
 
   function renderCombinedSubjects() {
