@@ -2384,7 +2384,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v31';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v32';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -10188,20 +10188,28 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     return next;
   }
   function sbUserEmail() { const s = sbSession(); return (s && s.user && s.user.email) || ''; }
-  async function sbSendOtp(email) {
-    return sbReq('/auth/v1/otp', { method: 'POST', body: JSON.stringify({ email, create_user: true }) }, false);
-  }
-  async function sbVerifyOtp(email, token) {
-    const r = await sbReq('/auth/v1/verify', {
-      method: 'POST', body: JSON.stringify({ email, token: String(token).trim(), type: 'magiclink' }),
-    }, false);
-    if (!r || !r.access_token) throw new Error('Invalid or expired code');
+  function sbStoreSession(r) {
+    if (!r || !r.access_token) return false;
     try {
       localStorage.setItem(SB_SESS_KEY, JSON.stringify({
         access_token: r.access_token, refresh_token: r.refresh_token, expires_in: r.expires_in, user: r.user,
       }));
     } catch (e) {}
-    return r;
+    return true;
+  }
+  async function sbSignUp(email, password) {
+    return sbReq('/auth/v1/signup', {
+      method: 'POST', body: JSON.stringify({ email, password }),
+    }, false);
+  }
+  async function sbSignIn(email, password) {
+    return sbReq('/auth/v1/token?grant_type=password', {
+      method: 'POST', body: JSON.stringify({ email, password }),
+    }, false);
+  }
+  async function sbSignOut() {
+    try { await sbReq('/auth/v1/logout', { method: 'POST' }, true); } catch (e) {}
+    try { localStorage.removeItem(SB_SESS_KEY); } catch (e) {}
   }
   function sbRow(attKey, uid) {
     const st = loadAttempt(attKey);
@@ -10296,6 +10304,102 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       return rows.length;
     } finally { sbBusy = false; }
   }
+  function openAuthPage(initialMode) {
+    let mode = initialMode || (sbUserEmail() ? 'signin' : 'signup');
+    const ov = document.createElement('div');
+    ov.className = 'mip-ov';
+    ov.innerHTML = `<style>
+      .au-wrap{width:100%;max-width:920px;min-height:540px;background:var(--card);border-radius:22px;overflow:hidden;display:flex;box-shadow:0 30px 80px rgba(15,23,42,.35);border:1px solid var(--line-soft)}
+      .au-side{width:42%;background:linear-gradient(150deg,#0d1526,#243a6b 70%,#4b3b83);color:#fff;padding:38px;display:flex;flex-direction:column;justify-content:space-between}
+      .au-side h1{font-size:30px;line-height:1.15;letter-spacing:-.04em;margin:0 0 12px}
+      .au-side p{font-size:13px;color:#c8d4ee;line-height:1.6;margin:0}
+      .au-side small{font-size:10px;color:#9fb0d2;letter-spacing:.06em}
+      .au-formbox{flex:1;display:grid;place-items:center;padding:34px}
+      .au-form{width:100%;max-width:360px}
+      .au-tabs{display:flex;gap:6px;background:var(--bg);padding:5px;border-radius:11px;margin-bottom:22px}
+      .au-tab{flex:1;border:0;background:transparent;color:var(--muted);font:700 12px inherit;padding:9px;border-radius:8px;cursor:pointer}
+      .au-tab.on{background:var(--card);color:#3b5bfd;box-shadow:0 2px 8px rgba(15,23,42,.08)}
+      .au-form h2{margin:0 0 5px;font-size:22px;letter-spacing:-.03em}
+      .au-form .au-sub{margin:0 0 20px;font-size:12px;color:var(--muted)}
+      .au-fld{display:block;font-size:11px;font-weight:700;margin-bottom:13px}
+      .au-fld input{width:100%;box-sizing:border-box;margin-top:5px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px;outline:none}
+      .au-fld input:focus{border-color:#7c8ffc;box-shadow:0 0 0 3px rgba(99,102,241,.12)}
+      .au-btn{width:100%;border:0;border-radius:10px;padding:12px;font:800 13px inherit;cursor:pointer;background:linear-gradient(130deg,#3b5bfd,#7c4de6);color:#fff;box-shadow:0 8px 18px rgba(59,91,253,.25)}
+      .au-btn:disabled{opacity:.6;cursor:wait}
+      .au-skip{width:100%;border:0;background:transparent;color:var(--muted);font:600 11px inherit;margin-top:12px;cursor:pointer}
+      .au-err{min-height:17px;font-size:11px;color:#dc2626;margin:0 0 8px}
+      .au-x{position:absolute;top:14px;right:18px;border:0;background:transparent;font-size:24px;color:var(--muted);cursor:pointer}
+      @media(max-width:720px){.au-wrap{flex-direction:column;min-height:auto}.au-side{width:100%;padding:24px}.au-side h1{font-size:22px}.au-formbox{padding:22px}}
+    </style>
+    <div class="au-wrap" style="position:relative">
+      <button type="button" class="au-x" id="auX" aria-label="Close">×</button>
+      <div class="au-side">
+        <div class="cbt-sp-brand"><div class="cbt-sp-logo">SP</div><span class="cbt-sp-word"><span class="sp-study">STUDY<span class="cbt-sp-orbit"></span></span><span class="sp-planner">PLANNER</span></span></div>
+        <div><h1>Your practice,<br>everywhere.</h1><p>Sign in to keep your mock attempts, answers, scores and revision progress in sync across all your devices.</p></div>
+        <small>EDIQUITY · TCS · RAILWAY &amp; SSC</small>
+      </div>
+      <div class="au-formbox">
+        <form class="au-form" id="auForm">
+          <div class="au-tabs">
+            <button type="button" class="au-tab ${mode==='signin'?'on':''}" id="auTabIn">Sign in</button>
+            <button type="button" class="au-tab ${mode==='signup'?'on':''}" id="auTabUp">Create account</button>
+          </div>
+          <h2>${mode==='signin'?'Welcome back':'Create your account'}</h2>
+          <p class="au-sub">${mode==='signin'?'Sign in to sync your attempts across devices.':'One account for all your practice progress.'}</p>
+          <label class="au-fld">Email address<input id="auEmail" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+          <label class="au-fld">Password<input id="auPass" type="password" autocomplete="${mode==='signin'?'current-password':'new-password'}" required minlength="6" placeholder="At least 6 characters"></label>
+          <div class="au-err" id="auErr"></div>
+          <button type="submit" class="au-btn" id="auSubmit">${mode==='signin'?'Sign in →':'Create account →'}</button>
+          <button type="button" class="au-skip" id="auSkip">Continue without signing in</button>
+        </form>
+      </div>
+    </div>`;
+    document.body.appendChild(ov);
+    const $ = id => ov.querySelector(id);
+    const err = $('#auErr');
+    const close = () => ov.remove();
+    function switchMode(m) {
+      const email = $('#auEmail').value;
+      close();
+      openAuthPage(m);
+      const ne = document.querySelector('#auEmail');
+      if (ne) ne.value = email;
+    }
+    $('#auX').onclick = close;
+    ov.onclick = e => { if (e.target === ov) close(); };
+    $('#auSkip').onclick = close;
+    $('#auTabIn').onclick = () => { if (mode !== 'signin') switchMode('signin'); };
+    $('#auTabUp').onclick = () => { if (mode !== 'signup') switchMode('signup'); };
+    $('#auForm').onsubmit = async e => {
+      e.preventDefault();
+      const email = $('#auEmail').value.trim();
+      const password = $('#auPass').value;
+      if (!email || !password) { err.textContent = 'Enter your email and password.'; return; }
+      const btn = $('#auSubmit');
+      btn.disabled = true; btn.textContent = 'Please wait…'; err.textContent = '';
+      try {
+        const r = mode === 'signin'
+          ? await sbSignIn(email, password)
+          : await sbSignUp(email, password);
+        if (!r || !r.access_token) {
+          err.textContent = 'Account created. Please check your inbox to confirm your email, then sign in.';
+          btn.disabled = false; btn.textContent = 'Sign in →';
+          if (mode !== 'signin') { mode = 'signin'; $('#auTabIn').classList.add('on'); $('#auTabUp').classList.remove('on'); $('#auForm').querySelector('h2').textContent = 'Welcome back'; }
+          return;
+        }
+        sbStoreSession(r);
+        btn.textContent = 'Syncing…';
+        try { await sbSyncAll(); } catch (syncErr) {}
+        close();
+        renderHome();
+      } catch (ex) {
+        err.textContent = (ex && ex.message) ? ex.message.replace(/^Supabase \d+: /, '') : String(ex);
+        btn.disabled = false;
+        btn.textContent = mode === 'signin' ? 'Sign in →' : 'Create account →';
+      }
+    };
+  }
+
   function openCloudSyncModal() {
     const cfg = sbCfg();
     const ov = document.createElement('div');
@@ -10308,15 +10412,13 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       ${cfg.injected ? '<div style="font-size:10px;color:#059669;margin-top:7px">🔒 Loaded from GitHub Secrets (read-only). Add or change secrets in your repository settings.</div>' : ''}
       <label style="display:flex;align-items:center;gap:7px;font-size:12px;margin:12px 0"><input type="checkbox" id="sbAutoInp" ${cfg.auto ? 'checked' : ''}> Auto-sync when attempts change</label>
       <div style="border-top:1px solid var(--line-soft);padding-top:10px;margin-bottom:10px">
-        <div style="font-size:11px;font-weight:800;margin-bottom:4px">🌐 Cross-device sign-in (email OTP)</div>
+        <div style="font-size:11px;font-weight:800;margin-bottom:4px">🌐 Cross-device account</div>
         <div id="sbUserLine" style="font-size:10px;color:var(--muted);margin-bottom:7px">Currently: ${esc(sbUserEmail() || 'Anonymous (this device only)')}</div>
-        <input id="sbEmailInp" type="email" placeholder="you@example.com" style="width:100%;padding:7px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:12px">
-        <div style="display:flex;gap:6px;margin-top:6px">
-          <button type="button" class="btn-ghost" id="sbOtpBtn">Send code</button>
-          <input id="sbOtpInp" inputmode="numeric" placeholder="6-digit code" style="flex:1;min-width:0;padding:7px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:12px">
-          <button type="button" class="btn-blue" id="sbVerifyBtn">Verify</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" class="btn-blue" id="sbAuthBtn">🔐 Sign in / Sign up</button>
+          <button type="button" class="btn-ghost" id="sbSignOutBtn">Sign out</button>
         </div>
-        <div style="font-size:10px;color:var(--muted);margin-top:5px">Use the same email on every device to see the same attempts.</div>
+        <div style="font-size:10px;color:var(--muted);margin-top:5px">Use the same email and password on every device.</div>
       </div>
       <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px">
         <button type="button" class="btn-blue" id="sbSaveBtn">💾 Save settings</button>
@@ -10335,25 +10437,12 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     const status = ov.querySelector('#sbStatus');
     const setStatus = t => { if (status) status.textContent = t; };
     const userLine = ov.querySelector('#sbUserLine');
-    ov.querySelector('#sbOtpBtn').onclick = async () => {
-      const email = (ov.querySelector('#sbEmailInp').value || '').trim();
-      if (!email) { setStatus('Enter your email first.'); return; }
-      setStatus('Sending code to ' + email + '…');
-      try { await sbSendOtp(email); setStatus('Code sent to ' + email + '. Enter it and tap Verify.'); }
-      catch (e) { setStatus('Failed: ' + (e.message || String(e))); }
-    };
-    ov.querySelector('#sbVerifyBtn').onclick = async () => {
-      const email = (ov.querySelector('#sbEmailInp').value || '').trim();
-      const token = (ov.querySelector('#sbOtpInp').value || '').trim();
-      if (!email || !token) { setStatus('Enter your email and the 6-digit code.'); return; }
-      setStatus('Verifying…');
-      try {
-        await sbVerifyOtp(email, token);
-        if (userLine) userLine.textContent = 'Currently: ' + email;
-        setStatus('Signed in as ' + email + '. Syncing attempts…');
-        await sbSyncAll();
-        setStatus('Signed in and synced ✓ ' + email);
-      } catch (e) { setStatus('Failed: ' + (e.message || String(e))); }
+    ov.querySelector('#sbAuthBtn').onclick = () => { ov.remove(); openAuthPage(sbUserEmail() ? 'signin' : 'signup'); };
+    ov.querySelector('#sbSignOutBtn').onclick = async () => {
+      setStatus('Signing out…');
+      await sbSignOut();
+      if (userLine) userLine.textContent = 'Currently: Anonymous (this device only)';
+      setStatus('Signed out. Local attempts are still saved on this device.');
     };
     ov.querySelector('#sbCloseBtn').onclick = () => ov.remove();
     ov.onclick = e => { if (e.target === ov) ov.remove(); };
