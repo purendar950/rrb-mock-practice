@@ -2414,7 +2414,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v58';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v59';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -5889,10 +5889,22 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     { name: 'Math', icon: '∑' }, { name: 'Reasoning', icon: '🧠' }, { name: 'English', icon: 'Aa' },
     { name: 'GK', icon: '🏛️' }, { name: 'Science', icon: '🔬' }, { name: 'Computer', icon: '💻' }, { name: 'Hindi', icon: '🇮🇳' },
   ];
+  async function ensureSubjectBanksOnly(subject) {
+    const jobs = [];
+    const want = String(subject || '').toLowerCase();
+    getSingleBoardIds().forEach(id => {
+      if (id === 'sscai') return;
+      const cfg = boardCfg(id);
+      (cfg.chBanks || []).forEach(bk => {
+        if (String(bk.sb || '').toLowerCase() === want) {
+          jobs.push(loadScript(bk.file, () => !!window[bk.globalKey]).catch(() => {}));
+        }
+      });
+    });
+    await Promise.all(jobs);
+  }
   async function loadCombinedSubjectGroups(subject) {
-    const want = subject && subject !== 'General' ? subject : 'all';
-    try { await ensureChapters('both', want); } catch (e) {}
-    try { await ensurePendingLedgerBanks(); } catch (e) {}
+    await ensureSubjectBanksOnly(subject || '');
     const groups = new Map();
     for (const it of getMergedTopicIndex('both')) {
       const subj = it.sb || 'General';
