@@ -2385,7 +2385,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v37';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v38';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -10242,7 +10242,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
   async function sbSignInWithGoogleIdToken(token) {
     return sbReq('/auth/v1/token?grant_type=id_token', {
-      method: 'POST', body: JSON.stringify({ provider: 'google', token }),
+      method: 'POST', body: JSON.stringify({ provider: 'google', id_token: token }),
     }, false);
   }
   let _sbSdkClient = null;
