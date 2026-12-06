@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mmh-rrb-cache-v61';
+const CACHE_NAME = 'mmh-rrb-cache-v62';
 const RUNTIME_ASSET_CACHE = 'mmh-runtime-assets-v1';
 const CORE_SHELL = [
   './',
