@@ -2384,7 +2384,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v32';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v33';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -5559,6 +5559,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           <button class="icon-btn upd-bell-btn" id="updBellBtn" title="What's New &amp; Auto-Sync Updates">🔔${hasUnseenUpdate() ? '<span class="upd-bell-dot"></span>' : ''}</button>
           <button class="icon-btn" id="aiCfgBtn" title="${esc(aiProviderLabel())}">🤖 AI</button>
           <button class="icon-btn" id="cloudSyncBtn" title="Supabase Cloud Sync">☁️ Sync</button>
+          <button class="icon-btn" id="profileBtn" title="User profile">👤 Profile</button>
           <button class="icon-btn" id="themeBtn" title="Toggle theme">◐</button>
         </div>
       </header>
@@ -5628,6 +5629,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       if (b) b.title = aiProviderLabel();
     });
     document.getElementById('cloudSyncBtn').onclick = () => openCloudSyncModal();
+    document.getElementById('profileBtn').onclick = () => openProfilePage();
     document.getElementById('themeBtn').onclick = toggleDark;
     document.getElementById('langSeg').onclick = e => {
       const b = e.target.closest('button[data-l]');
@@ -10328,14 +10330,27 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       .au-btn:disabled{opacity:.6;cursor:wait}
       .au-skip{width:100%;border:0;background:transparent;color:var(--muted);font:600 11px inherit;margin-top:12px;cursor:pointer}
       .au-err{min-height:17px;font-size:11px;color:#dc2626;margin:0 0 8px}
+      .au-lock{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:99px;padding:6px 11px;font-size:10px;font-weight:800;letter-spacing:.04em}
+      .au-trust{display:grid;gap:6px;margin-top:16px;font-size:11px;color:#c8d4ee}
+      .au-pw{position:relative}
+      .au-pw input{padding-right:46px!important}
+      .au-eye{position:absolute;right:8px;top:33px;border:0;background:transparent;color:var(--muted);font-size:13px;cursor:pointer;padding:4px 6px}
+      .au-strength{display:flex;gap:4px;margin-top:6px}
+      .au-strength i{height:3px;flex:1;background:var(--line);border-radius:9px;transition:.2s}
+      .au-strength i.on{background:#34d399}
+      .au-strength i.mid{background:#fbbf24}
+      .au-remember{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);margin:2px 0 14px}
+      .au-foot{font-size:10px;color:var(--muted);text-align:center;margin-top:12px;line-height:1.5}
       .au-x{position:absolute;top:14px;right:18px;border:0;background:transparent;font-size:24px;color:var(--muted);cursor:pointer}
       @media(max-width:720px){.au-wrap{flex-direction:column;min-height:auto}.au-side{width:100%;padding:24px}.au-side h1{font-size:22px}.au-formbox{padding:22px}}
     </style>
     <div class="au-wrap" style="position:relative">
       <button type="button" class="au-x" id="auX" aria-label="Close">×</button>
       <div class="au-side">
-        <div class="cbt-sp-brand"><div class="cbt-sp-logo">SP</div><span class="cbt-sp-word"><span class="sp-study">STUDY<span class="cbt-sp-orbit"></span></span><span class="sp-planner">PLANNER</span></span></div>
-        <div><h1>Your practice,<br>everywhere.</h1><p>Sign in to keep your mock attempts, answers, scores and revision progress in sync across all your devices.</p></div>
+        <div><div class="cbt-sp-brand"><div class="cbt-sp-logo">SP</div><span class="cbt-sp-word"><span class="sp-study">STUDY<span class="cbt-sp-orbit"></span></span><span class="sp-planner">PLANNER</span></span></div>
+          <div style="margin-top:18px"><span class="au-lock">🔒 Secure account access</span></div></div>
+        <div><h1>Your practice,<br>everywhere.</h1><p>Sign in to keep your mock attempts, answers, scores and revision progress in sync across all your devices.</p>
+          <div class="au-trust"><span>✓ End-to-end account isolation</span><span>✓ Your attempts, just for you</span><span>✓ Works offline, syncs when online</span></div></div>
         <small>EDIQUITY · TCS · RAILWAY &amp; SSC</small>
       </div>
       <div class="au-formbox">
@@ -10347,10 +10362,14 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           <h2>${mode==='signin'?'Welcome back':'Create your account'}</h2>
           <p class="au-sub">${mode==='signin'?'Sign in to sync your attempts across devices.':'One account for all your practice progress.'}</p>
           <label class="au-fld">Email address<input id="auEmail" type="email" autocomplete="email" required placeholder="you@example.com"></label>
-          <label class="au-fld">Password<input id="auPass" type="password" autocomplete="${mode==='signin'?'current-password':'new-password'}" required minlength="6" placeholder="At least 6 characters"></label>
+          <label class="au-fld" for="auPass">Password</label>
+          <div class="au-pw"><input id="auPass" type="password" autocomplete="${mode==='signin'?'current-password':'new-password'}" required minlength="6" placeholder="At least 6 characters"><button type="button" class="au-eye" id="auEye" aria-label="Show password">👁</button></div>
+          <div class="au-strength" id="auStrength"><i></i><i></i><i></i></div>
+          <label class="au-remember"><input type="checkbox" id="auRemember" checked> Keep me signed in on this device</label>
           <div class="au-err" id="auErr"></div>
           <button type="submit" class="au-btn" id="auSubmit">${mode==='signin'?'Sign in →':'Create account →'}</button>
           <button type="button" class="au-skip" id="auSkip">Continue without signing in</button>
+          <div class="au-foot">Your practice data stays yours.<br>Protected by Supabase Row Level Security.</div>
         </form>
       </div>
     </div>`;
@@ -10367,6 +10386,22 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     }
     $('#auX').onclick = close;
     ov.onclick = e => { if (e.target === ov) close(); };
+    $('#auEye').onclick = () => {
+      const p = $('#auPass'), b = $('#auEye');
+      p.type = p.type === 'password' ? 'text' : 'password';
+      b.textContent = p.type === 'password' ? '👁' : '🙈';
+    };
+    $('#auPass').oninput = () => {
+      const v = $('#auPass').value;
+      let score = 0;
+      if (v.length >= 6) score++;
+      if (v.length >= 10 && /[A-Za-z]/.test(v) && /\d/.test(v)) score++;
+      if (v.length >= 12 && /[^A-Za-z0-9]/.test(v)) score++;
+      const bars = [...$('#auStrength').children];
+      bars.forEach((bar, i) => {
+        bar.className = i < score ? (score < 2 ? 'mid' : 'on') : '';
+      });
+    };
     $('#auSkip').onclick = close;
     $('#auTabIn').onclick = () => { if (mode !== 'signin') switchMode('signin'); };
     $('#auTabUp').onclick = () => { if (mode !== 'signup') switchMode('signup'); };
@@ -10397,6 +10432,77 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         btn.disabled = false;
         btn.textContent = mode === 'signin' ? 'Sign in →' : 'Create account →';
       }
+    };
+  }
+
+  function openProfilePage() {
+    const email = sbUserEmail();
+    const signedIn = !!email;
+    const initials = (email ? email.split('@')[0] : 'Guest').slice(0, 2).toUpperCase();
+    const attCount = Object.keys(getAttemptIdx()).length;
+    const last = sbLastSync ? new Date(sbLastSync).toLocaleString() : 'Not yet';
+    const ov = document.createElement('div');
+    ov.className = 'mip-ov';
+    ov.innerHTML = `<style>
+      .pf-wrap{width:100%;max-width:520px;background:var(--card);border:1px solid var(--line-soft);border-radius:20px;padding:22px;box-shadow:0 30px 80px rgba(15,23,42,.35)}
+      .pf-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+      .pf-head h3{margin:0;font-size:17px;letter-spacing:-.03em}
+      .pf-x{border:0;background:transparent;font-size:24px;color:var(--muted);cursor:pointer}
+      .pf-hero{display:flex;align-items:center;gap:14px;padding:18px;border-radius:15px;background:linear-gradient(120deg,#0d1526,#243a6b);color:#fff;margin-bottom:14px}
+      .pf-avatar{width:54px;height:54px;border-radius:16px;background:linear-gradient(135deg,#6366f1,#a855f7);display:grid;place-items:center;font-size:18px;font-weight:900;flex:0 0 54px}
+      .pf-hero h4{margin:0 0 4px;font-size:15px;word-break:break-all}
+      .pf-badge{display:inline-block;font-size:9px;font-weight:800;letter-spacing:.05em;border-radius:99px;padding:4px 8px;background:rgba(52,211,153,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.3)}
+      .pf-badge.guest{background:rgba(255,255,255,.1);color:#cbd5e1;border-color:rgba(255,255,255,.2)}
+      .pf-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+      .pf-stat{background:var(--bg);border:1px solid var(--line-soft);border-radius:12px;padding:12px}
+      .pf-stat small{display:block;font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:800}
+      .pf-stat b{display:block;font-size:15px;margin-top:4px}
+      .pf-sec{border-top:1px solid var(--line-soft);padding-top:13px;margin-top:6px}
+      .pf-sec h4{margin:0 0 9px;font-size:12px;letter-spacing:.03em}
+      .pf-row{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid var(--line-soft);font-size:12px}
+      .pf-row:last-child{border:0}
+      .pf-row .grow{flex:1}
+      .pf-btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:8px 11px;font:700 11px inherit;cursor:pointer}
+      .pf-btn.pri{border:0;background:linear-gradient(130deg,#3b5bfd,#7c4de6);color:#fff}
+      .pf-note{margin-top:12px;font-size:10px;color:var(--muted);line-height:1.5}
+      @media(max-width:520px){.pf-wrap{padding:16px}.pf-stats{grid-template-columns:1fr 1fr}}
+    </style>
+    <div class="pf-wrap">
+      <div class="pf-head"><h3>👤 User profile</h3><button type="button" class="pf-x" id="pfX" aria-label="Close">×</button></div>
+      <div class="pf-hero">
+        <div class="pf-avatar">${esc(initials)}</div>
+        <div><h4>${esc(email || 'Guest learner')}</h4><span class="pf-badge ${signedIn ? '' : 'guest'}">${signedIn ? '✓ VERIFIED ACCOUNT' : 'GUEST · THIS DEVICE ONLY'}</span></div>
+      </div>
+      <div class="pf-stats">
+        <div class="pf-stat"><small>Attempts</small><b>${attCount}</b></div>
+        <div class="pf-stat"><small>Last sync</small><b style="font-size:11px">${esc(last)}</b></div>
+        <div class="pf-stat"><small>Mode</small><b style="font-size:11px">${signedIn ? 'Cross-device' : 'Local'}</b></div>
+      </div>
+      <div class="pf-sec">
+        <h4>Account &amp; security</h4>
+        <div class="pf-row"><span class="grow">${signedIn ? 'Email' : 'Cloud account'}</span><b style="font-size:11px">${esc(email || 'Not connected')}</b></div>
+        <div class="pf-row"><span class="grow">Background sync</span><b style="font-size:11px;color:#059669">${sbCfg().auto ? 'ON · every 15s' : 'OFF'}</b></div>
+        <div class="pf-row"><span class="grow">Cloud settings</span><button type="button" class="pf-btn" id="pfCloud">Open</button></div>
+        <div class="pf-row"><span class="grow">${signedIn ? 'Sign out of this account' : 'Sign in or create an account'}</span><button type="button" class="pf-btn pri" id="pfAuth">${signedIn ? 'Sign out' : 'Continue'}</button></div>
+        <div class="pf-row"><span class="grow">Sync attempts now</span><button type="button" class="pf-btn" id="pfSync">Sync now</button></div>
+      </div>
+      <div class="pf-note">🔒 Your attempts are protected by Supabase Row Level Security — only your account can read them. You can always continue as a guest; data stays on this device.</div>
+    </div>`;
+    document.body.appendChild(ov);
+    const close = () => ov.remove();
+    ov.querySelector('#pfX').onclick = close;
+    ov.onclick = e => { if (e.target === ov) close(); };
+    ov.querySelector('#pfCloud').onclick = () => { close(); openCloudSyncModal(); };
+    ov.querySelector('#pfAuth').onclick = async () => {
+      if (signedIn) { await sbSignOut(); close(); openProfilePage(); }
+      else { close(); openAuthPage('signup'); }
+    };
+    ov.querySelector('#pfSync').onclick = async () => {
+      const b = ov.querySelector('#pfSync');
+      b.disabled = true; b.textContent = 'Syncing…';
+      try { await sbSyncAll(); b.textContent = '✓ Done'; }
+      catch (e) { b.textContent = 'Failed'; }
+      setTimeout(() => { if (b.isConnected) { b.textContent = 'Sync now'; b.disabled = false; } }, 1600);
     };
   }
 
