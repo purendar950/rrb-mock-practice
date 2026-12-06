@@ -2404,7 +2404,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v42';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v43';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -5618,6 +5618,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         const key = el.dataset.sp;
         if (el.dataset.spHome) { spNavKey = 'tabExamwise'; spCompactView = false; activeMode = 'examwise'; homeView = 'hub'; renderHome(); window.scrollTo(0, 0); return; }
         spCompactView = true;
+        homeView = 'workspace';
         spNavKey = key === 'tabExamwise' ? 'examwise' : key;
         prefetchScriptFiles(navPrefetchFiles(key));
         const showSectionLoading = (label) => {
