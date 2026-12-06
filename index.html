@@ -2384,7 +2384,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v33';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v34';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -5558,6 +5558,8 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           <button class="icon-btn" id="pwaInstallBtn" style="display:${deferredInstallPrompt?'inline-flex':'none'}" title="Install Android App">📲 App</button>
           <button class="icon-btn upd-bell-btn" id="updBellBtn" title="What's New &amp; Auto-Sync Updates">🔔${hasUnseenUpdate() ? '<span class="upd-bell-dot"></span>' : ''}</button>
           <button class="icon-btn" id="aiCfgBtn" title="${esc(aiProviderLabel())}">🤖 AI</button>
+          <button class="icon-btn" id="loginBtn" title="Login to your account">🔐 Login</button>
+          <button class="icon-btn" id="signupBtn" title="Create a new account">✍ Sign up</button>
           <button class="icon-btn" id="cloudSyncBtn" title="Supabase Cloud Sync">☁️ Sync</button>
           <button class="icon-btn" id="profileBtn" title="User profile">👤 Profile</button>
           <button class="icon-btn" id="themeBtn" title="Toggle theme">◐</button>
@@ -5628,6 +5630,8 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       const b = document.getElementById('aiCfgBtn');
       if (b) b.title = aiProviderLabel();
     });
+    document.getElementById('loginBtn').onclick = () => openWelcomeAuth();
+    document.getElementById('signupBtn').onclick = () => openWelcomeAuth();
     document.getElementById('cloudSyncBtn').onclick = () => openCloudSyncModal();
     document.getElementById('profileBtn').onclick = () => openProfilePage();
     document.getElementById('themeBtn').onclick = toggleDark;
@@ -10074,6 +10078,16 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   async function bootApp() {
     await initAppStorage();
     if (sbCfg().url && sbCfg().key && sbCfg().auto) sbSyncAll().catch(() => {});
+    // First-visit welcome: offer sign-in / sign-up once, never block the app.
+    if (!sbUserEmail()) {
+      try {
+        if (!localStorage.getItem('mmh_auth_seen_v1')) {
+          setTimeout(() => {
+            if (!sbUserEmail() && !document.getElementById('cbtMain') && !document.querySelector('.ws-wrap,.res-wrap,.ai-pop-ov,.mip-ov,.dlg-ov')) openWelcomeAuth();
+          }, 700);
+        }
+      } catch (e) {}
+    }
     ensureHiCacheLoaded().then(() => {
       if (lang !== 'en') {
         if (typeof window.__mmhTestHiRefresh === 'function') window.__mmhTestHiRefresh();
@@ -10432,6 +10446,54 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         btn.disabled = false;
         btn.textContent = mode === 'signin' ? 'Sign in →' : 'Create account →';
       }
+    };
+  }
+
+  function openWelcomeAuth() {
+    const ov = document.createElement('div');
+    ov.className = 'mip-ov';
+    ov.innerHTML = `<style>
+      .wm-card{width:100%;max-width:420px;background:var(--card);border:1px solid var(--line-soft);border-radius:20px;padding:30px 30px 24px;text-align:center;box-shadow:0 30px 80px rgba(15,23,42,.4);position:relative}
+      .wm-x{position:absolute;top:12px;right:14px;border:1px solid var(--line-soft);background:var(--card);color:var(--muted);width:30px;height:30px;border-radius:50%;font-size:16px;cursor:pointer}
+      .wm-logo{width:66px;height:66px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;background:#fff;border:3px solid #e5e7eb;box-shadow:0 0 0 3px #6366f1,0 0 0 6px #a855f7;color:#1d4ed8;font-weight:900;font-size:20px}
+      .wm-brand{font-weight:900;letter-spacing:.02em;font-size:15px;margin:0 0 16px}.wm-brand span{color:#db2777}
+      .wm-card h2{margin:0 0 6px;font-size:22px;letter-spacing:-.03em}
+      .wm-card .wm-sub{margin:0 0 20px;font-size:12px;color:var(--muted)}
+      .wm-btn{width:100%;box-sizing:border-box;border-radius:99px;padding:12px 14px;font:700 12.5px inherit;cursor:pointer;position:relative;margin-bottom:10px}
+      .wm-google{background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46}
+      .wm-rec{position:absolute;right:10px;top:-9px;background:#059669;color:#fff;font-size:8px;font-weight:900;letter-spacing:.04em;border-radius:99px;padding:3px 7px}
+      .wm-email{background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3}
+      .wm-or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:10px;font-weight:800;margin:6px 0 12px}
+      .wm-or:before,.wm-or:after{content:"";height:1px;background:var(--line);flex:1}
+      .wm-new{font-size:11px;color:var(--ink);margin-top:6px}.wm-new button{border:0;background:transparent;color:#2563eb;font-weight:800;cursor:pointer;font-size:11px}
+      .wm-links{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:16px;font-size:9.5px;color:#2563eb}
+      .wm-guest{display:block;margin-top:12px;border:0;background:transparent;color:var(--muted);font-size:10px;cursor:pointer;text-decoration:underline}
+    </style>
+    <div class="wm-card" role="dialog" aria-modal="true" aria-label="Welcome">
+      <button type="button" class="wm-x" id="wmX" aria-label="Close">×</button>
+      <div class="wm-logo">SP</div>
+      <div class="wm-brand">MOCK <span>MATRIX</span> HUB</div>
+      <h2>Welcome Back</h2>
+      <p class="wm-sub">Choose how you want to sign in to your account.</p>
+      <button type="button" class="wm-btn wm-google" id="wmGoogle"><span style="color:#4285F4;font-weight:900">G</span> Sign in with Google <span class="wm-rec">RECOMMENDED</span></button>
+      <div class="wm-or">OR</div>
+      <button type="button" class="wm-btn wm-email" id="wmEmail">👤 Sign in with Email, Mobile or Username</button>
+      <div class="wm-new">New aspirant? <button type="button" id="wmCreate">Create New Account</button></div>
+      <div class="wm-links"><span>Terms</span><span>Privacy</span><span>Refunds</span><span>About</span><span>Contact</span></div>
+      <button type="button" class="wm-guest" id="wmGuest">Continue as guest</button>
+    </div>`;
+    document.body.appendChild(ov);
+    const close = () => { try { localStorage.setItem('mmh_auth_seen_v1', '1'); } catch (e) {} ov.remove(); };
+    ov.querySelector('#wmX').onclick = close;
+    ov.onclick = e => { if (e.target === ov) close(); };
+    ov.querySelector('#wmGuest').onclick = close;
+    ov.querySelector('#wmEmail').onclick = () => { close(); openAuthPage('signin'); };
+    ov.querySelector('#wmCreate').onclick = () => { close(); openAuthPage('signup'); };
+    ov.querySelector('#wmGoogle').onclick = () => {
+      const cfg = sbCfg();
+      if (!cfg.url) { close(); openAuthPage('signin'); return; }
+      try { localStorage.setItem('mmh_auth_seen_v1', '1'); } catch (e) {}
+      window.location.href = `${cfg.url}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(location.href)}`;
     };
   }
 
