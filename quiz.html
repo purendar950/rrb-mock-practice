@@ -2414,7 +2414,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v62';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v63';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -5904,27 +5904,42 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     await Promise.all(jobs);
   }
   async function loadCombinedSubjectGroups(subject) {
-    try { await ensureChapters('both', 'all'); } catch (e) {}
-    try { await ensureUsedBoards(); } catch (e) {}
-    try { mergedTopicsCache['both'] = null; } catch (e) {}
+    await ensureSubjectBanksOnly(subject || '');
     const groups = new Map();
-    for (const it of getMergedTopicIndex('both')) {
-      const subj = it.sb || 'General';
-      const topic = it.st || it.c;
-      const key = `${subj}::${String(topic).toLowerCase()}`;
-      if (!groups.has(key)) groups.set(key, { subj, topic, items: [], count: 0, boards: new Set() });
-      const g = groups.get(key);
-      g.items.push(it);
-      g.count += it.qidsSet ? it.qidsSet.size : (it.entries || []).length;
-      Object.keys(it.bCounts || {}).forEach(b => g.boards.add(b));
-    }
+    const want = String(subject || '').toLowerCase();
+    getSingleBoardIds().forEach(id => {
+      if (id === 'sscai') return;
+      const cfg = boardCfg(id);
+      (cfg.chBanks || []).forEach(bk => {
+        if (String(bk.sb || '').toLowerCase() !== want) return;
+        const bank = window[bk.globalKey];
+        if (!bank || !Array.isArray(bank.quizzes)) return;
+        bank.quizzes.forEach(qz => {
+          const topic = qz.st || qz.c || 'Miscellaneous';
+          const key = String(topic).toLowerCase();
+          if (!groups.has(key)) groups.set(key, { subj: subject, topic, items: [], qids: new Set(), boards: new Set(), qzList: [], count: 0 });
+          const g = groups.get(key);
+          g.boards.add(id);
+          g.qzList.push({ qz, qbank: bank.qbank || {}, bId: id });
+          (qz.parts || []).forEach(part => (part.qids || []).forEach(qid => g.qids.add(qid)));
+        });
+      });
+    });
+    for (const g of groups.values()) { g.items = g.qzList; g.count = g.qids.size; }
     combinedSubjectGroups = groups;
     return groups;
   }
   function openMergedTopicTest(g) {
-    if (!g || !g.items.length) return;
+    if (!g || !g.qzList || !g.qzList.length) return;
     const seen = new Set(), qs = [];
-    g.items.forEach(it => buildMergedTestQs(it).forEach(q => { if (q && q.qid && !seen.has(q.qid)) { seen.add(q.qid); qs.push(q); } }));
+    g.qzList.forEach(entry => {
+      const qbank = entry.qbank || {};
+      (entry.qz.parts || []).forEach(part => (part.qids || []).forEach(qid => {
+        if (seen.has(qid) || !qbank[qid]) return;
+        seen.add(qid);
+        qs.push({ ...qbank[qid], qid, _board: entry.bId });
+      }));
+    });
     if (!qs.length) return;
     const title = `${g.topic} · Merged All Boards`;
     promptStartTest(`mergedall:${g.subj}:${g.topic.replace(/\s+/g, '_')}`, title, title, qs,
