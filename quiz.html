@@ -2352,6 +2352,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   function navRouteKey(o) {
     if (!o || !o.v) return '';
     if (o.v === 'home') return `home:${o.board || activeBoard}:${o.activeMode || 'examwise'}:${o.activeRevTab || 'overview'}`;
+    if (o.v === 'workspace') return `workspace:${o.board || activeBoard}:${o.activeMode || 'examwise'}:${o.activeRevTab || 'overview'}`;
     if (o.v === 'exam') return `exam:${o.board || activeBoard}:${o.eid || ''}`;
     if (o.v === 'chapter') return `chapter:${o.board || activeBoard}:${o.sb || ''}:${o.c || ''}`;
     if (o.v === 'parts') return `parts:${o.board || activeBoard}:${o.qzId || ''}`;
@@ -2407,7 +2408,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v49';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v50';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -5513,7 +5514,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   let homeView = 'hub';
   let activeMode = 'examwise', spCompactView = false, spNavKey = 'tabExamwise', activeChSubj = 'GK', activeChYr = '', activeChFolder = '', activeChQ = '', activeMergedOverlap = true, activeMergedSubj = 'GK', activeMergedChap = '', activeMergedQ = '', activeRevTab = 'overview', activeCustomMix = cloneDefaultCustomMix(), currentBrowseRender = null;
   function saveHomeNav() {
-    saveNav({ v: 'home', board: activeBoard, activeMode, homeView, activeChSubj, activeChYr, activeChFolder, activeChQ, activeMergedOverlap, activeMergedSubj, activeMergedChap, activeMergedQ, activeRevTab, activeCustomMix });
+    saveNav({ v: homeView === 'hub' ? 'home' : 'workspace', board: activeBoard, activeMode, homeView, activeChSubj, activeChYr, activeChFolder, activeChQ, activeMergedOverlap, activeMergedSubj, activeMergedChap, activeMergedQ, activeRevTab, activeCustomMix });
   }
   function switchBoard(nextBoard) {
     if (!BOARDS[nextBoard] || nextBoard === activeBoard) return;
@@ -9927,11 +9928,11 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         return;
       }
       if (nav.v === 'board') { renderBoardPage(nav.boardKey || nav.board); return; }
-      if (nav.v === 'home') {
+      if (nav.v === 'home' || nav.v === 'workspace') {
         renderHome({
           board: (nav.board && BOARDS[nav.board]) ? nav.board : activeBoard,
           activeMode: nav.activeMode || 'examwise',
-          homeView: nav.homeView || 'hub',
+          homeView: nav.v === 'workspace' ? 'workspace' : (nav.homeView || 'hub'),
           activeChSubj: nav.activeChSubj,
           activeChYr: nav.activeChYr,
           activeChFolder: nav.activeChFolder,
@@ -10071,7 +10072,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       }
     });
     if (!nav || !nav.v || nav.v === 'ephemeral') { renderHome(); scheduleIdlePrefetch(); return; }
-    if (nav.v !== 'home') {
+    if (nav.v !== 'home' && nav.v !== 'workspace') {
       const bId = (nav.board && BOARDS[nav.board]) ? nav.board : (nav.testDesc ? boardForTestDesc(nav.testDesc) : activeBoard);
       const baseMode = nav.v === 'exam' ? 'examwise' : ((nav.v === 'chapter' || nav.v === 'parts') ? 'chapterwise' : 'examwise');
       const baseHome = { v: 'home', board: BOARDS[bId] ? bId : activeBoard, activeMode: baseMode, activeRevTab: 'overview' };
