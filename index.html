@@ -800,6 +800,9 @@ body.sp-ui .toprow .back{background:#fff!important;border:1px solid #d7dce5!impo
 body.sp-ui .browse-hdr h1 span:first-child{color:#111827!important}
 body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   /* Exam hub home cards */
+  .ew-scope{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 14px}
+  .ew-scope button{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:99px;padding:7px 13px;font:700 11px inherit;cursor:pointer}
+  .ew-scope button.on{background:#4f46e5;border-color:#4f46e5;color:#fff}
   .bp-head{display:flex;align-items:center;gap:12px;padding:10px 2px 16px;margin-bottom:4px}
   .bp-back{width:32px;height:32px;border:1px solid var(--line-soft);border-radius:9px;background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
   .bp-head h3{margin:0;font-size:15px;letter-spacing:-.02em}
@@ -2404,7 +2407,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v48';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v49';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -6172,6 +6175,11 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   function renderExamwiseHome() {
     const body = document.getElementById('modeBody');
     if (!body) return;
+    const scopeBar = `<div class="ew-scope">
+      <button type="button" data-scope="both" class="${activeBoard === 'both' ? 'on' : ''}">🌐 All Exams</button>
+      <button type="button" data-scope="rrb" class="${activeBoard === 'rrb' ? 'on' : ''}">🚆 Railway</button>
+      <button type="button" data-scope="ssc" class="${activeBoard === 'ssc' ? 'on' : ''}">🏛 SSC</button>
+    </div>`;
     const sscOrder = [
       { id: 'cgl', name: 'SSC CGL', sub: 'Combined Graduate Level' },
       { id: 'chsl', name: 'SSC CHSL', sub: 'Combined Higher Secondary Level' },
@@ -6212,16 +6220,19 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       const all = BOARDS.rrb.exams || [];
       return chapterCard(true) + railOrder.map(i => { const x = all.find(y => y.eid === i.id); return x ? examCard('rrb', x, i.name, i.sub, i.badge) : ''; }).join('') + railSoon.map(soonCard).join('');
     };
-    if (activeBoard === 'both') body.innerHTML = section('SSC Exams', sscCards()) + section('Railway Exams', rrbCards());
-    else if (activeBoard === 'ssc') body.innerHTML = section('SSC Exams', sscCards());
-    else if (activeBoard === 'rrb') body.innerHTML = section('Railway Exams', rrbCards());
-    else body.innerHTML = '<div class="panel" style="text-align:center;padding:24px 16px"><b>This board has no separate exam shifts.</b><div style="margin-top:10px"><button type="button" class="btn-blue" id="exGoChBtn">📚 Open Chapter-wise</button></div></div>';
+    if (activeBoard === 'both') body.innerHTML = scopeBar + section('SSC Exams', sscCards()) + section('Railway Exams', rrbCards());
+    else if (activeBoard === 'ssc') body.innerHTML = scopeBar + section('SSC Exams', sscCards());
+    else if (activeBoard === 'rrb') body.innerHTML = scopeBar + section('Railway Exams', rrbCards());
+    else body.innerHTML = scopeBar + '<div class="panel" style="text-align:center;padding:24px 16px"><b>This board has no separate exam shifts.</b><div style="margin-top:10px"><button type="button" class="btn-blue" id="exGoChBtn">📚 Open Chapter-wise</button></div></div>';
     body.querySelectorAll('[data-eid]').forEach(el => el.onclick = () => openExam(el.dataset.eid, { board: el.dataset.board }));
     body.querySelectorAll('[data-chapter]').forEach(el => el.onclick = () => { activeMode = 'chapterwise'; renderHome(); window.scrollTo(0, 0); });
     body.querySelectorAll('[data-soon-web]').forEach(el => el.onclick = () => {
       showConfirmDlg(el.dataset.name, 'This exam is not bundled in the app yet. Opening the original website to fetch it.', 'Open original site', () => {
         window.open('https://mockmatrixhub.in/exams/?b=railway', '_blank');
       });
+    });
+    body.querySelectorAll('[data-scope]').forEach(el => el.onclick = () => {
+      switchBoard(el.dataset.scope);
     });
     const chBtn = document.getElementById('exGoChBtn');
     if (chBtn) chBtn.onclick = () => { activeMode = 'chapterwise'; renderHome(); };
