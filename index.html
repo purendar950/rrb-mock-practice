@@ -2399,7 +2399,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v40';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v41';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -5502,9 +5502,10 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       counts: { GK: 10, Science: 10, Computer: 0, Math: 15, Reasoning: 15, English: 0, Hindi: 0 },
     };
   }
+  let homeView = 'hub';
   let activeMode = 'examwise', spCompactView = false, spNavKey = 'tabExamwise', activeChSubj = 'GK', activeChYr = '', activeChFolder = '', activeChQ = '', activeMergedOverlap = true, activeMergedSubj = 'GK', activeMergedChap = '', activeMergedQ = '', activeRevTab = 'overview', activeCustomMix = cloneDefaultCustomMix(), currentBrowseRender = null;
   function saveHomeNav() {
-    saveNav({ v: 'home', board: activeBoard, activeMode, activeChSubj, activeChYr, activeChFolder, activeChQ, activeMergedOverlap, activeMergedSubj, activeMergedChap, activeMergedQ, activeRevTab, activeCustomMix });
+    saveNav({ v: 'home', board: activeBoard, activeMode, homeView, activeChSubj, activeChYr, activeChFolder, activeChQ, activeMergedOverlap, activeMergedSubj, activeMergedChap, activeMergedQ, activeRevTab, activeCustomMix });
   }
   function switchBoard(nextBoard) {
     if (!BOARDS[nextBoard] || nextBoard === activeBoard) return;
@@ -5610,7 +5611,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         if (!el) return;
         e.preventDefault();
         const key = el.dataset.sp;
-        if (el.dataset.spHome) { spNavKey = 'tabExamwise'; spCompactView = false; activeMode = 'examwise'; renderHome(); window.scrollTo(0, 0); return; }
+        if (el.dataset.spHome) { spNavKey = 'tabExamwise'; spCompactView = false; activeMode = 'examwise'; homeView = 'hub'; renderHome(); window.scrollTo(0, 0); return; }
         spCompactView = true;
         spNavKey = key === 'tabExamwise' ? 'examwise' : key;
         prefetchScriptFiles(navPrefetchFiles(key));
@@ -5837,6 +5838,39 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     }).catch(e => browseShell('<div class="empty">English question bank could not load: '+esc(e.message||e)+'</div>'));
   }
 
+  function examHubHtml() {
+    return `
+      <div class="eh-search"><span>⌕</span><input id="hubSearchInp" type="search" placeholder="Search boards or exams..." aria-label="Search boards or exams"></div>
+      <div class="eh-grid" id="examHub">
+        <button type="button" class="eh-card" data-hub="ssc"><span class="eh-ico" style="background:#fef2f2">🏛️</span><span><h3>SSC EXAMS</h3><p>CGL, CHSL, MTS, CPO, STENO, PHASE...</p></span><span class="eh-chev">›</span></button>
+        <button type="button" class="eh-card" data-hub="rrb"><span class="eh-ico" style="background:#eff6ff">🚆</span><span><h3>RAILWAY EXAMS</h3><p>NTPC, Group D, ALP, RPF...</p></span><span class="eh-chev">›</span></button>
+        <button type="button" class="eh-card" data-hub="ssc"><span class="eh-ico" style="background:#ecfdf5">🛡️</span><span><h3>IB EXAMS <span class="eh-badge">NEW</span></h3><p>ACIO, Security Assistant, MTS</p></span><span class="eh-chev">›</span></button>
+        <button type="button" class="eh-card" data-hub="ssc"><span class="eh-ico" style="background:#fff7ed">💼</span><span><h3>DSSSB EXAMS <span class="eh-badge">NEW</span></h3><p>ASO, JJA, Junior Assistant, Patwari, MTS</p></span><span class="eh-chev">›</span></button>
+        <button type="button" class="eh-card" data-hub="soon"><span class="eh-ico" style="background:#fff7ed">🗺️</span><span><h3>STATE EXAMS <span class="eh-badge soon">COMING SOON</span></h3><p>PCS, Police, Patwari &amp; State Govt...</p></span><span class="eh-chev">›</span></button>
+        <button type="button" class="eh-card" data-hub="both"><span class="eh-ico" style="background:#f5f3ff">🌐</span><span><h3>ALL COMBINED <span class="eh-badge">POPULAR</span></h3><p>RRB + SSC merged · All boards, all PYQs</p></span><span class="eh-chev">›</span></button>
+      </div>`;
+  }
+  function bindExamHub() {
+    const examHub = document.getElementById('examHub');
+    if (examHub) examHub.onclick = e => {
+      const card = e.target.closest('[data-hub]');
+      if (!card) return;
+      const k = card.dataset.hub;
+      if (k === 'soon') {
+        showConfirmDlg('State Exams', 'State exam question banks are being prepared. Coming soon!', 'OK', () => {});
+        return;
+      }
+      activeBoard = k;
+      activeMode = 'examwise'; spNavKey = 'examwise'; spCompactView = true; homeView = 'workspace';
+      try { localStorage.setItem(BOARD_KEY, activeBoard); } catch (_) {}
+      renderHome(); window.scrollTo(0, 0);
+    };
+    const hubSearchInp = document.getElementById('hubSearchInp');
+    if (hubSearchInp) hubSearchInp.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); openGlobalSearch({ q: (hubSearchInp.value || '').trim(), board: activeBoard }); }
+    });
+  }
+
   function renderHome(init) {
     if (init && typeof init === 'object') {
       if (init.board && BOARDS[init.board]) {
@@ -5858,6 +5892,14 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         activeCustomMix = { ...def, ...init.activeCustomMix, counts: { ...def.counts, ...(init.activeCustomMix.counts || {}) } };
       }
     }
+    if (init && typeof init === 'object' && (init.homeView === 'hub' || init.homeView === 'workspace')) homeView = init.homeView;
+    if (homeView === 'hub') {
+      currentBrowseRender = () => renderHome();
+      saveHomeNav();
+      browseShell(examHubHtml());
+      bindExamHub();
+      return;
+    }
     currentBrowseRender = () => renderHome();
     saveHomeNav();
     const b = boardCfg();
@@ -5869,15 +5911,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       return `<button type="button" data-board="${esc(id)}" class="${activeBoard===id?'active':''}">${cfg.emoji} ${esc(cfg.label)}</button>`;
     }).join('');
     browseShell(`
-      <div class="eh-search"><span>⌕</span><input id="hubSearchInp" type="search" placeholder="Search boards or exams..." aria-label="Search boards or exams"></div>
-      <div class="eh-grid" id="examHub">
-        <button type="button" class="eh-card" data-hub="ssc"><span class="eh-ico" style="background:#fef2f2">🏛️</span><span><h3>SSC EXAMS</h3><p>CGL, CHSL, MTS, CPO, STENO, PHASE...</p></span><span class="eh-chev">›</span></button>
-        <button type="button" class="eh-card" data-hub="rrb"><span class="eh-ico" style="background:#eff6ff">🚆</span><span><h3>RAILWAY EXAMS</h3><p>NTPC, Group D, ALP, RPF...</p></span><span class="eh-chev">›</span></button>
-        <button type="button" class="eh-card" data-hub="ssc"><span class="eh-ico" style="background:#ecfdf5">🛡️</span><span><h3>IB EXAMS <span class="eh-badge">NEW</span></h3><p>ACIO, Security Assistant, MTS</p></span><span class="eh-chev">›</span></button>
-        <button type="button" class="eh-card" data-hub="ssc"><span class="eh-ico" style="background:#fff7ed">💼</span><span><h3>DSSSB EXAMS <span class="eh-badge">NEW</span></h3><p>ASO, JJA, Junior Assistant, Patwari, MTS</p></span><span class="eh-chev">›</span></button>
-        <button type="button" class="eh-card" data-hub="soon"><span class="eh-ico" style="background:#fff7ed">🗺️</span><span><h3>STATE EXAMS <span class="eh-badge soon">COMING SOON</span></h3><p>PCS, Police, Patwari &amp; State Govt...</p></span><span class="eh-chev">›</span></button>
-        <button type="button" class="eh-card" data-hub="both"><span class="eh-ico" style="background:#f5f3ff">🌐</span><span><h3>ALL COMBINED <span class="eh-badge">POPULAR</span></h3><p>RRB + SSC merged · All boards, all PYQs</p></span><span class="eh-chev">›</span></button>
-      </div>
+      ${examHubHtml()}
       <div class="board-bar" id="boardBar" role="tablist" aria-label="Select Exam Board">
         ${singleBtnsHtml}
         <button type="button" data-board="both" class="${activeBoard==='both'?'active':''}">🌐 All Boards Merged</button>
@@ -5973,24 +6007,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       const spBtn = document.getElementById('spResumeBtn');
       if (spBtn) spBtn.onclick = () => { const t = document.getElementById('tabRevision'); if (t) t.click(); };
     } catch (_) {}
-    const examHub = document.getElementById('examHub');
-    if (examHub) examHub.onclick = e => {
-      const card = e.target.closest('[data-hub]');
-      if (!card) return;
-      const k = card.dataset.hub;
-      if (k === 'soon') {
-        showConfirmDlg('State Exams', 'State exam question banks are being prepared. Coming soon!', 'OK', () => {});
-        return;
-      }
-      activeBoard = k;
-      activeMode = 'examwise'; spNavKey = 'examwise'; spCompactView = true;
-      try { localStorage.setItem(BOARD_KEY, activeBoard); } catch (_) {}
-      renderHome(); window.scrollTo(0, 0);
-    };
-    const hubSearchInp = document.getElementById('hubSearchInp');
-    if (hubSearchInp) hubSearchInp.addEventListener('keydown', e => {
-      if (e.key === 'Enter') { e.preventDefault(); openGlobalSearch({ q: (hubSearchInp.value || '').trim(), board: activeBoard }); }
-    });
+    bindExamHub();
     document.getElementById('boardBar').onclick = e => {
       const btn = e.target.closest('button[data-board]');
       if (btn) switchBoard(btn.dataset.board);
@@ -10011,6 +10028,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         renderHome({
           board: (nav.board && BOARDS[nav.board]) ? nav.board : activeBoard,
           activeMode: nav.activeMode || 'examwise',
+          homeView: nav.homeView || 'hub',
           activeChSubj: nav.activeChSubj,
           activeChYr: nav.activeChYr,
           activeChFolder: nav.activeChFolder,
