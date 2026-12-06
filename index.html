@@ -2385,7 +2385,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v35';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v36';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -5521,6 +5521,10 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     root.innerHTML = `<div class="wrap">
       <aside class="sp-side">
         <div class="brand"><div class="mark">SP</div><div><b><span>STUDY</span><span>PLANNER</span></b><small>Practice to Perfection</small></div></div>
+        <button type="button" id="spAccountBtn" style="display:flex;align-items:center;gap:10px;width:100%;margin:0 0 8px;padding:10px;border:1px solid rgba(255,255,255,.1);border-radius:11px;background:rgba(255,255,255,.06);color:#e2e8f0;text-align:left;cursor:pointer">
+          <span style="width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#6366f1,#a855f7);display:grid;place-items:center;font-size:12px;font-weight:900;color:#fff">${sbUserEmail() ? esc((sbUserEmail() || '').split('@')[0].slice(0, 2).toUpperCase()) : '👤'}</span>
+          <span style="min-width:0"><b style="display:block;font-size:11.5px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(sbUserEmail() ? (sbUserEmail() || '').split('@')[0] : 'Aspirant')}</b><small style="font-size:9px;color:#94a3b8">${sbUserEmail() ? 'Cross-device sync on' : 'Login to continue ›'}</small></span>
+        </button>
         <div class="lab">Workspace</div>
         <button class="${spNavKey==='tabExamwise'?'on':''}" data-sp="tabExamwise" data-sp-home="1">📝 Home</button>
         <button class="${spNavKey==='examwise'?'on':''}" data-sp="tabExamwise">▤ Exam-wise Mocks</button>
@@ -5559,10 +5563,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           <button class="icon-btn" id="pwaInstallBtn" style="display:${deferredInstallPrompt?'inline-flex':'none'}" title="Install Android App">📲 App</button>
           <button class="icon-btn upd-bell-btn" id="updBellBtn" title="What's New &amp; Auto-Sync Updates">🔔${hasUnseenUpdate() ? '<span class="upd-bell-dot"></span>' : ''}</button>
           <button class="icon-btn" id="aiCfgBtn" title="${esc(aiProviderLabel())}">🤖 AI</button>
-          <button class="icon-btn" id="loginBtn" title="Login to your account">🔐 Login</button>
-          <button class="icon-btn" id="signupBtn" title="Create a new account">✍ Sign up</button>
-          <button class="icon-btn" id="cloudSyncBtn" title="Supabase Cloud Sync">☁️ Sync</button>
-          <button class="icon-btn" id="profileBtn" title="User profile">👤 Profile</button>
+          <button class="icon-btn" id="accountBtn" title="${sbUserEmail() ? 'Account & profile' : 'Login to continue'}" style="${sbUserEmail() ? '' : 'background:#2563eb;color:#fff;border-color:#2563eb;font-weight:800'}">${sbUserEmail() ? '👤 ' + esc((sbUserEmail() || '').split('@')[0]) : 'LOGIN'}</button>
           <button class="icon-btn" id="themeBtn" title="Toggle theme">◐</button>
         </div>
       </header>
@@ -5631,10 +5632,9 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       const b = document.getElementById('aiCfgBtn');
       if (b) b.title = aiProviderLabel();
     });
-    document.getElementById('loginBtn').onclick = () => openWelcomeAuth();
-    document.getElementById('signupBtn').onclick = () => openWelcomeAuth();
-    document.getElementById('cloudSyncBtn').onclick = () => openCloudSyncModal();
-    document.getElementById('profileBtn').onclick = () => openProfilePage();
+    document.getElementById('accountBtn').onclick = () => { if (sbUserEmail()) openProfilePage(); else openWelcomeAuth(); };
+    const sideAcct = document.getElementById('spAccountBtn');
+    if (sideAcct) sideAcct.onclick = () => { if (sbUserEmail()) openProfilePage(); else openWelcomeAuth(); };
     document.getElementById('themeBtn').onclick = toggleDark;
     document.getElementById('langSeg').onclick = e => {
       const b = e.target.closest('button[data-l]');
@@ -10144,16 +10144,24 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     ');',
     'grant select, insert, update, delete on public.attempts to authenticated;',
     'alter table public.attempts enable row level security;',
+    'drop policy if exists "own attempts select" on public.attempts;',
     'create policy "own attempts select" on public.attempts for select using (auth.uid() = user_id);',
+    'drop policy if exists "own attempts insert" on public.attempts;',
     'create policy "own attempts insert" on public.attempts for insert with check (auth.uid() = user_id);',
+    'drop policy if exists "own attempts update" on public.attempts;',
     'create policy "own attempts update" on public.attempts for update using (auth.uid() = user_id) with check (auth.uid() = user_id);',
+    'drop policy if exists "own attempts delete" on public.attempts;',
     'create policy "own attempts delete" on public.attempts for delete using (auth.uid() = user_id);',
     'create table if not exists public.profiles (id uuid primary key references auth.users(id) on delete cascade, email text, full_name text, username text, mobile text, updated_ms bigint);',
     'grant select, insert, update, delete on public.profiles to authenticated;',
     'alter table public.profiles enable row level security;',
+    'drop policy if exists "own profile select" on public.profiles;',
     'create policy "own profile select" on public.profiles for select using (auth.uid() = id);',
+    'drop policy if exists "own profile insert" on public.profiles;',
     'create policy "own profile insert" on public.profiles for insert with check (auth.uid() = id);',
+    'drop policy if exists "own profile update" on public.profiles;',
     'create policy "own profile update" on public.profiles for update using (auth.uid() = id) with check (auth.uid() = id);',
+    'drop policy if exists "own profile delete" on public.profiles;',
     'create policy "own profile delete" on public.profiles for delete using (auth.uid() = id);',
     '-- Enable anonymous sign-ins in Supabase Auth > Providers > Anonymous Sign-Ins.',
   ].join('\n');
@@ -10502,7 +10510,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     <div class="wm-card" role="dialog" aria-modal="true" aria-label="Welcome">
       <button type="button" class="wm-x" id="wmX" aria-label="Close">×</button>
       <div class="wm-logo">SP</div>
-      <div class="wm-brand">MOCK <span>MATRIX</span> HUB</div>
+      <div class="wm-brand"><span style="color:#111827">STUDY</span><span style="color:#059669">PLANNER</span></div>
       <h2>Welcome Back</h2>
       <p class="wm-sub">Choose how you want to sign in to your account.</p>
       <button type="button" class="wm-btn wm-google" id="wmGoogle"><span style="color:#4285F4;font-weight:900">G</span> Sign in with Google <span class="wm-rec">RECOMMENDED</span></button>
