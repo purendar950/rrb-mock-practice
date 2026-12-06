@@ -2362,6 +2362,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     if (o.v === 'chapter') return `chapter:${o.board || activeBoard}:${o.sb || ''}:${o.c || ''}`;
     if (o.v === 'parts') return `parts:${o.board || activeBoard}:${o.qzId || ''}`;
     if (o.v === 'board') return 'board:' + (o.boardKey || o.board || '');
+    if (o.v === 'subject') return 'subject:' + (o.subject || '');
     if (o.v === 'search') return 'search';
     if (o.v === 'welcome') return `welcome:${o.testDesc?.kind || ''}:${o.testDesc?.qzId || o.testDesc?.mockId || o.testDesc?.key || ''}`;
     if (o.v === 'test') return `test:${o.subView || 'test'}:${o.testDesc?.kind || ''}:${o.testDesc?.qzId || o.testDesc?.mockId || o.testDesc?.key || ''}`;
@@ -2413,7 +2414,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v54';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v55';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -5883,58 +5884,71 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     try { window.scrollTo(0, 0); } catch (e) {}
   }
 
-  let combinedSubjectGroups = null, combinedSelectedSubject = '', repaintMergedTopics = null;
+  let combinedSubjectGroups = null;
   const COMBINED_SUBJECTS = [
     { name: 'Math', icon: '∑' }, { name: 'Reasoning', icon: '🧠' }, { name: 'English', icon: 'Aa' },
     { name: 'GK', icon: '🏛️' }, { name: 'Science', icon: '🔬' }, { name: 'Computer', icon: '💻' }, { name: 'Hindi', icon: '🇮🇳' },
   ];
-  function paintInlineMergedSubjects(container) {
-    if (!container) return;
-    container.innerHTML = '<div class="panel loading">Loading subject-wise merged banks…</div>';
-    (async () => {
-      try {
-        await ensureChapters('both', 'all');
-        await ensureUsedBoards();
-        await ensurePendingLedgerBanks();
-      } catch (e) {
-        container.innerHTML = `<div class="panel">Merged banks failed to load: ${esc(e.message)}</div>`;
-        return;
-      }
-      const groups = new Map();
-      for (const it of getMergedTopicIndex('both')) {
-        const subj = it.sb || 'General';
-        const topic = it.st || it.c;
-        const key = `${subj}::${String(topic).toLowerCase()}`;
-        if (!groups.has(key)) groups.set(key, { subj, topic, items: [], count: 0, boards: new Set() });
-        const g = groups.get(key);
-        g.items.push(it);
-        g.count += it.qidsSet ? it.qidsSet.size : (it.entries || []).length;
-        Object.keys(it.bCounts || {}).forEach(b => g.boards.add(b));
-      }
-      combinedSubjectGroups = groups;
-      const available = COMBINED_SUBJECTS.filter(s => [...groups.values()].some(g => g.sb === s.name)).map(s => s.name);
-      for (const g of groups.values()) if (!available.includes(g.sb)) available.push(g.sb);
-      if (!available.length) { container.innerHTML = '<div class="panel">No merged topics available yet.</div>'; return; }
-      if (!combinedSelectedSubject || !available.includes(combinedSelectedSubject)) combinedSelectedSubject = available.includes('Math') ? 'Math' : available[0];
-      const paint = () => {
-        const list = [...groups.values()].filter(g => g.sb === combinedSelectedSubject)
-          .sort((a, b) => b.count - a.count || a.topic.localeCompare(b.topic));
-        container.innerHTML = `<div class="section-title">${esc(combinedSelectedSubject.toUpperCase())} · ${list.length} TOPICS</div><div class="cs-grid">${list.map(g => `<button type="button" class="cs-item" data-k="${esc(g.subj + '::' + g.topic)}"><span class="eh-ico" style="background:#eef2ff">📘</span><span><b>${esc(g.topic)}</b><small>${[...g.boards].map(b => boardCfg(b).short || b).join(' + ') || 'All boards'}</small></span><span class="cs-n">${g.count} Qs</span></button>`).join('')}</div>`;
-        container.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
-          const g = groups.get(b.dataset.k);
-          if (!g || !g.items.length) return;
-          const seen = new Set(), qs = [];
-          g.items.forEach(it => buildMergedTestQs(it).forEach(q => { if (q && q.qid && !seen.has(q.qid)) { seen.add(q.qid); qs.push(q); } }));
-          if (!qs.length) return;
-          const title = `${g.topic} · Merged All Boards`;
-          promptStartTest(`mergedall:${g.subj}:${g.topic.replace(/\s+/g, '_')}`, title, title, qs,
-            () => renderBoardPage('both'),
-            { kind: 'custom', qids: qs.map(q => q.qid), neededSubjs: [g.subj], title });
-        });
-      };
-      repaintMergedTopics = paint;
-      paint();
-    })();
+  async function loadCombinedSubjectGroups() {
+    await ensureChapters('both', 'all');
+    await ensureUsedBoards();
+    await ensurePendingLedgerBanks();
+    const groups = new Map();
+    for (const it of getMergedTopicIndex('both')) {
+      const subj = it.sb || 'General';
+      const topic = it.st || it.c;
+      const key = `${subj}::${String(topic).toLowerCase()}`;
+      if (!groups.has(key)) groups.set(key, { subj, topic, items: [], count: 0, boards: new Set() });
+      const g = groups.get(key);
+      g.items.push(it);
+      g.count += it.qidsSet ? it.qidsSet.size : (it.entries || []).length;
+      Object.keys(it.bCounts || {}).forEach(b => g.boards.add(b));
+    }
+    combinedSubjectGroups = groups;
+    return groups;
+  }
+  function openMergedTopicTest(g) {
+    if (!g || !g.items.length) return;
+    const seen = new Set(), qs = [];
+    g.items.forEach(it => buildMergedTestQs(it).forEach(q => { if (q && q.qid && !seen.has(q.qid)) { seen.add(q.qid); qs.push(q); } }));
+    if (!qs.length) return;
+    const title = `${g.topic} · Merged All Boards`;
+    promptStartTest(`mergedall:${g.subj}:${g.topic.replace(/\s+/g, '_')}`, title, title, qs,
+      () => renderBoardPage('both'),
+      { kind: 'custom', qids: qs.map(q => q.qid), neededSubjs: [g.subj], title });
+  }
+  async function renderSubjectTopicsPage(subject) {
+    if (!subject) { renderBoardPage('both'); return; }
+    const meta = COMBINED_SUBJECTS.find(s => s.name.toLowerCase() === String(subject).toLowerCase())
+      || { name: subject, icon: '📘' };
+    saveNav({ v: 'subject', subject: meta.name, board: 'both' });
+    browseShell(`
+      <div class="bp-head"><button type="button" class="bp-back" id="subBack" aria-label="Back">‹</button><div><h3>${esc(meta.name.toUpperCase())}</h3><p>Merged topics · all boards</p></div><button type="button" class="icon-btn" id="subTheme" title="Toggle theme" style="margin-left:auto">◐</button></div>
+      <div class="eh-search"><span>⌕</span><input id="subSearch" type="search" placeholder="Search topics..." aria-label="Search topics"></div>
+      <div id="subjectTopics" class="panel loading">Loading ${esc(meta.name)} topics…</div>
+    `);
+    document.body.classList.add('sp-ui');
+    document.getElementById('subBack').onclick = () => renderBoardPage('both');
+    document.getElementById('subTheme').onclick = toggleDark;
+    const box = document.getElementById('subjectTopics');
+    const search = document.getElementById('subSearch');
+    let allTopics = [];
+    const paint = () => {
+      const q = (search.value || '').trim().toLowerCase();
+      const list = allTopics.filter(g => !q || g.topic.toLowerCase().includes(q));
+      box.innerHTML = `<div class="section-title">${list.length} MERGED TOPICS</div><div class="cs-grid">${list.map(g => `<button type="button" class="cs-item" data-k="${esc(g.subj + '::' + g.topic)}"><span class="eh-ico" style="background:#eef2ff">📘</span><span><b>${esc(g.topic)}</b><small>${[...g.boards].map(b => boardCfg(b).short || b).join(' + ') || 'All boards'}</small></span><span class="cs-n">${g.count} Qs</span></button>`).join('') || '<div class="empty">No topics match.</div>'}</div>`;
+      box.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
+        const g = groups.get(b.dataset.k);
+        if (g) openMergedTopicTest(g);
+      });
+    };
+    let groups = null;
+    search.oninput = () => { if (groups) paint(); };
+    try { groups = await loadCombinedSubjectGroups(); }
+    catch (e) { box.innerHTML = `<div class="panel">Failed to load topics: ${esc(e.message)}</div>`; return; }
+    allTopics = [...groups.values()].filter(g => g.sb.toLowerCase() === meta.name.toLowerCase())
+      .sort((a, b) => b.count - a.count || a.topic.localeCompare(b.topic));
+    paint();
   }
 
   function renderCombinedSubjects() {
@@ -6064,7 +6078,6 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       <div class="bp-head"><button type="button" class="bp-back" id="bpBack" aria-label="Back">‹</button><div><h3>${esc(meta.title)}</h3><p>${esc(meta.sub)}</p></div><button type="button" class="icon-btn" id="bpTheme" title="Toggle theme" style="margin-left:auto">◐</button></div>
       <div class="eh-search"><span>⌕</span><input id="bpSearch" type="search" placeholder="Search exams..." aria-label="Search exams"></div>
       <div class="eh-grid" id="bpGrid">${cards.join('')}</div>
-      ${boardKey === 'both' ? '<div id="bpSubjects"><div class="panel loading">Loading merged subjects…</div></div>' : ''}
     `);
     document.body.classList.add('sp-ui');
     document.getElementById('bpBack').onclick = goHomeHub;
@@ -6084,12 +6097,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         });
         return;
       }
-      if (card.dataset.subject) {
-        combinedSelectedSubject = card.dataset.subject;
-        document.querySelectorAll('#bpGrid [data-subject]').forEach(x => x.classList.toggle('on', x.dataset.subject === combinedSelectedSubject));
-        if (typeof repaintMergedTopics === 'function') repaintMergedTopics();
-        return;
-      }
+      if (card.dataset.subject) { renderSubjectTopicsPage(card.dataset.subject); return; }
       if (card.dataset.special === 'subjects') { renderCombinedSubjects(); return; }
       if (card.dataset.special === 'chapter' || card.dataset.special === 'chapter-exam') {
         homeView = 'workspace'; activeMode = 'chapterwise';
@@ -6108,7 +6116,6 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       try { localStorage.setItem(BOARD_KEY, activeBoard); } catch (_) {}
       openExam(card.dataset.eid, { board: bk });
     };
-    if (boardKey === 'both') paintInlineMergedSubjects(document.getElementById('bpSubjects'));
   }
 
   function examHubHtml() {
@@ -10072,6 +10079,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         return;
       }
       if (nav.v === 'board') { renderBoardPage(nav.boardKey || nav.board); return; }
+      if (nav.v === 'subject') { renderSubjectTopicsPage(nav.subject); return; }
       if (nav.v === 'home' || nav.v === 'workspace') {
         renderHome({
           board: (nav.board && BOARDS[nav.board]) ? nav.board : activeBoard,
@@ -10216,7 +10224,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       }
     });
     if (!nav || !nav.v || nav.v === 'ephemeral') { renderHome(); scheduleIdlePrefetch(); return; }
-    if (nav.v !== 'home' && nav.v !== 'workspace') {
+    if (nav.v !== 'home' && nav.v !== 'workspace' && nav.v !== 'board' && nav.v !== 'subject') {
       const bId = (nav.board && BOARDS[nav.board]) ? nav.board : (nav.testDesc ? boardForTestDesc(nav.testDesc) : activeBoard);
       const baseMode = nav.v === 'exam' ? 'examwise' : ((nav.v === 'chapter' || nav.v === 'parts') ? 'chapterwise' : 'examwise');
       const baseHome = { v: 'home', board: BOARDS[bId] ? bId : activeBoard, activeMode: baseMode, activeRevTab: 'overview' };
