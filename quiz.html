@@ -11,6 +11,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <script src="./sb-config.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <title>Railway &amp; SSC GK, Science &amp; Computer — EDIQUITY &amp; TCS Test Engines | Mock Matrix Hub</title>
 <script>
   window.MathJax = { tex: { inlineMath: [['\\(','\\)'], ['$', '$']] }, svg: { fontCache: 'none' } };
@@ -2384,7 +2385,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v34';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v35';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -10147,6 +10148,13 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     'create policy "own attempts insert" on public.attempts for insert with check (auth.uid() = user_id);',
     'create policy "own attempts update" on public.attempts for update using (auth.uid() = user_id) with check (auth.uid() = user_id);',
     'create policy "own attempts delete" on public.attempts for delete using (auth.uid() = user_id);',
+    'create table if not exists public.profiles (id uuid primary key references auth.users(id) on delete cascade, email text, full_name text, username text, mobile text, updated_ms bigint);',
+    'grant select, insert, update, delete on public.profiles to authenticated;',
+    'alter table public.profiles enable row level security;',
+    'create policy "own profile select" on public.profiles for select using (auth.uid() = id);',
+    'create policy "own profile insert" on public.profiles for insert with check (auth.uid() = id);',
+    'create policy "own profile update" on public.profiles for update using (auth.uid() = id) with check (auth.uid() = id);',
+    'create policy "own profile delete" on public.profiles for delete using (auth.uid() = id);',
     '-- Enable anonymous sign-ins in Supabase Auth > Providers > Anonymous Sign-Ins.',
   ].join('\n');
   let sbBusy = false, sbTimer = null, sbPulling = false, sbLastSync = 0;
@@ -10161,9 +10169,9 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     } catch (e) {}
     const inj = (typeof window !== 'undefined' && window.SB_CONFIG) ? window.SB_CONFIG : null;
     if (inj && inj.url && inj.key) {
-      return { url: String(inj.url).replace(/\/+$/, ''), key: String(inj.key), auto: local.auto, injected: true };
+      return { url: String(inj.url).replace(/\/+$/, ''), key: String(inj.key), googleClientId: String(inj.googleClientId || ''), auto: local.auto, injected: true };
     }
-    return { url: local.url, key: local.key, auto: local.auto, injected: false };
+    return { url: local.url, key: local.key, googleClientId: '', auto: local.auto, injected: false };
   }
   function sbSession() { try { return JSON.parse(localStorage.getItem(SB_SESS_KEY) || 'null'); } catch (e) { return null; } }
   function sbUid(sess) { try { return JSON.parse(atob((sess.access_token || '').split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub || ''; } catch (e) { return ''; } }
@@ -10213,10 +10221,30 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     } catch (e) {}
     return true;
   }
-  async function sbSignUp(email, password) {
+  async function sbSignUp(email, password, fullName) {
     return sbReq('/auth/v1/signup', {
-      method: 'POST', body: JSON.stringify({ email, password }),
+      method: 'POST', body: JSON.stringify({
+        email, password,
+        options: { data: { full_name: String(fullName || '').trim() } },
+      }),
     }, false);
+  }
+  async function sbSignInWithGoogleIdToken(token) {
+    return sbReq('/auth/v1/token?grant_type=id_token', {
+      method: 'POST', body: JSON.stringify({ provider: 'google', token }),
+    }, false);
+  }
+  async function sbLoadProfile(uid) {
+    if (!uid) return null;
+    const rows = await sbReq('/rest/v1/profiles?id=eq.' + encodeURIComponent(uid) + '&select=*', { method: 'GET' }, true) || [];
+    return rows[0] || null;
+  }
+  async function sbSaveProfile(uid, profile) {
+    if (!uid) return;
+    await sbReq('/rest/v1/profiles?on_conflict=id', {
+      method: 'POST',
+      body: JSON.stringify({ id: uid, ...profile, updated_ms: Date.now() }),
+    }, true, { Prefer: 'resolution=merge-duplicates,return=minimal' });
   }
   async function sbSignIn(email, password) {
     return sbReq('/auth/v1/token?grant_type=password', {
@@ -10375,6 +10403,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           </div>
           <h2>${mode==='signin'?'Welcome back':'Create your account'}</h2>
           <p class="au-sub">${mode==='signin'?'Sign in to sync your attempts across devices.':'One account for all your practice progress.'}</p>
+          ${mode === 'signup' ? '<label class="au-fld">Full name<input id="auName" type="text" autocomplete="name" placeholder="Your name"></label>' : ''}
           <label class="au-fld">Email address<input id="auEmail" type="email" autocomplete="email" required placeholder="you@example.com"></label>
           <label class="au-fld" for="auPass">Password</label>
           <div class="au-pw"><input id="auPass" type="password" autocomplete="${mode==='signin'?'current-password':'new-password'}" required minlength="6" placeholder="At least 6 characters"><button type="button" class="au-eye" id="auEye" aria-label="Show password">👁</button></div>
@@ -10429,7 +10458,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       try {
         const r = mode === 'signin'
           ? await sbSignIn(email, password)
-          : await sbSignUp(email, password);
+          : await sbSignUp(email, password, ($('#auName') || {}).value || '');
         if (!r || !r.access_token) {
           err.textContent = 'Account created. Please check your inbox to confirm your email, then sign in.';
           btn.disabled = false; btn.textContent = 'Sign in →';
@@ -10450,6 +10479,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   function openWelcomeAuth() {
+    const cfg = sbCfg();
     const ov = document.createElement('div');
     ov.className = 'mip-ov';
     ov.innerHTML = `<style>
@@ -10476,11 +10506,13 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       <h2>Welcome Back</h2>
       <p class="wm-sub">Choose how you want to sign in to your account.</p>
       <button type="button" class="wm-btn wm-google" id="wmGoogle"><span style="color:#4285F4;font-weight:900">G</span> Sign in with Google <span class="wm-rec">RECOMMENDED</span></button>
+      <div id="wmGBtnSlot" style="display:none;margin-bottom:10px"></div>
       <div class="wm-or">OR</div>
       <button type="button" class="wm-btn wm-email" id="wmEmail">👤 Sign in with Email, Mobile or Username</button>
       <div class="wm-new">New aspirant? <button type="button" id="wmCreate">Create New Account</button></div>
       <div class="wm-links"><span>Terms</span><span>Privacy</span><span>Refunds</span><span>About</span><span>Contact</span></div>
       <button type="button" class="wm-guest" id="wmGuest">Continue as guest</button>
+      <div id="wmMsg" style="font-size:10px;color:#dc2626;min-height:14px;margin-top:6px"></div>
     </div>`;
     document.body.appendChild(ov);
     const close = () => { try { localStorage.setItem('mmh_auth_seen_v1', '1'); } catch (e) {} ov.remove(); };
@@ -10489,12 +10521,43 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     ov.querySelector('#wmGuest').onclick = close;
     ov.querySelector('#wmEmail').onclick = () => { close(); openAuthPage('signin'); };
     ov.querySelector('#wmCreate').onclick = () => { close(); openAuthPage('signup'); };
-    ov.querySelector('#wmGoogle').onclick = () => {
-      const cfg = sbCfg();
-      if (!cfg.url) { close(); openAuthPage('signin'); return; }
-      try { localStorage.setItem('mmh_auth_seen_v1', '1'); } catch (e) {}
-      window.location.href = `${cfg.url}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(location.href)}`;
+    const fallbackGoogle = () => {
+      const b = ov.querySelector('#wmGoogle');
+      if (!b) return;
+      b.onclick = () => {
+        if (!cfg.url) { close(); openAuthPage('signin'); return; }
+        try { localStorage.setItem('mmh_auth_seen_v1', '1'); } catch (e) {}
+        window.location.href = `${cfg.url}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(location.href)}`;
+      };
     };
+    let gTries = 0;
+    const initGoogle = () => {
+      if (cfg.googleClientId && window.google && window.google.accounts && window.google.accounts.id) {
+        window.google.accounts.id.initialize({
+          client_id: cfg.googleClientId,
+          callback: async resp => {
+            try {
+              const r = await sbSignInWithGoogleIdToken(resp.credential);
+              if (!sbStoreSession(r)) throw new Error('Google sign-in failed');
+              try { localStorage.setItem('mmh_auth_seen_v1', '1'); } catch (e) {}
+              try { await sbSyncAll(); } catch (e) {}
+              close(); renderHome();
+            } catch (e) {
+              const msg = ov.querySelector('#wmMsg');
+              if (msg) msg.textContent = 'Google sign-in failed: ' + (e.message || e);
+            }
+          },
+        });
+        const slot = ov.querySelector('#wmGBtnSlot'), fake = ov.querySelector('#wmGoogle');
+        if (slot && fake) {
+          slot.style.display = 'block'; fake.style.display = 'none';
+          window.google.accounts.id.renderButton(slot, { theme: 'outline', size: 'large', shape: 'pill', width: 340, text: 'signin_with' });
+        }
+      } else if (gTries++ < 20) {
+        setTimeout(initGoogle, 150);
+      } else fallbackGoogle();
+    };
+    initGoogle();
   }
 
   function openProfilePage() {
@@ -10526,6 +10589,8 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       .pf-row .grow{flex:1}
       .pf-btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:8px 11px;font:700 11px inherit;cursor:pointer}
       .pf-btn.pri{border:0;background:linear-gradient(130deg,#3b5bfd,#7c4de6);color:#fff}
+      .pf-fld{display:block;font-size:10px;font-weight:700;color:var(--muted);margin-bottom:8px}
+      .pf-fld input{width:100%;box-sizing:border-box;margin-top:4px;padding:9px 10px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:12px}
       .pf-note{margin-top:12px;font-size:10px;color:var(--muted);line-height:1.5}
       @media(max-width:520px){.pf-wrap{padding:16px}.pf-stats{grid-template-columns:1fr 1fr}}
     </style>
@@ -10540,6 +10605,16 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         <div class="pf-stat"><small>Last sync</small><b style="font-size:11px">${esc(last)}</b></div>
         <div class="pf-stat"><small>Mode</small><b style="font-size:11px">${signedIn ? 'Cross-device' : 'Local'}</b></div>
       </div>
+      ${signedIn ? `<div class="pf-sec">
+        <h4>Personal details</h4>
+        <label class="pf-fld">Full name<input id="pfName" type="text" placeholder="Your name"></label>
+        <label class="pf-fld">Username<input id="pfUser" type="text" placeholder="choose a username"></label>
+        <label class="pf-fld">Mobile number<input id="pfMobile" type="tel" placeholder="10-digit mobile"></label>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <button type="button" class="pf-btn pri" id="pfSaveProfile">Save profile</button>
+          <span id="pfMsg" style="font-size:10px;color:var(--muted)"></span>
+        </div>
+      </div>` : ''}
       <div class="pf-sec">
         <h4>Account &amp; security</h4>
         <div class="pf-row"><span class="grow">${signedIn ? 'Email' : 'Cloud account'}</span><b style="font-size:11px">${esc(email || 'Not connected')}</b></div>
@@ -10552,6 +10627,34 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     </div>`;
     document.body.appendChild(ov);
     const close = () => ov.remove();
+    if (signedIn) {
+      const uid = sbUid(sbSession());
+      sbLoadProfile(uid).then(p => {
+        if (!p || !ov.isConnected) return;
+        const n = ov.querySelector('#pfName'), u = ov.querySelector('#pfUser'), m = ov.querySelector('#pfMobile');
+        if (n) n.value = p.full_name || '';
+        if (u) u.value = p.username || '';
+        if (m) m.value = p.mobile || '';
+      }).catch(() => {});
+      const saveBtn = ov.querySelector('#pfSaveProfile');
+      if (saveBtn) saveBtn.onclick = async () => {
+        const msg = ov.querySelector('#pfMsg');
+        saveBtn.disabled = true;
+        if (msg) msg.textContent = 'Saving…';
+        try {
+          await sbSaveProfile(uid, {
+            email,
+            full_name: (ov.querySelector('#pfName').value || '').trim(),
+            username: (ov.querySelector('#pfUser').value || '').trim(),
+            mobile: (ov.querySelector('#pfMobile').value || '').trim(),
+          });
+          if (msg) { msg.textContent = '✓ Saved'; msg.style.color = '#059669'; }
+        } catch (e) {
+          if (msg) { msg.textContent = 'Failed: ' + (e.message || e); msg.style.color = '#dc2626'; }
+        }
+        saveBtn.disabled = false;
+      };
+    }
     ov.querySelector('#pfX').onclick = close;
     ov.onclick = e => { if (e.target === ov) close(); };
     ov.querySelector('#pfCloud').onclick = () => { close(); openCloudSyncModal(); };

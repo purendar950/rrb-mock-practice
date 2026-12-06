@@ -23,7 +23,7 @@ jobs:
       - name: Inject Supabase config from secrets
         run: |
           cat > sb-config.js <<'EOF'
-          window.SB_CONFIG = { url: "${{ secrets.SUPABASE_URL }}", key: "${{ secrets.SUPABASE_ANON_KEY }}" };
+          window.SB_CONFIG = { url: "${{ secrets.SUPABASE_URL }}", key: "${{ secrets.SUPABASE_ANON_KEY }}", googleClientId: "${{ secrets.GOOGLE_CLIENT_ID }}" };
           EOF
 
       - uses: actions/configure-pages@v5

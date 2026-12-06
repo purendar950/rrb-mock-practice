@@ -38,3 +38,24 @@ create policy "own attempts update" on public.attempts
   for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
 create policy "own attempts delete" on public.attempts
   for delete using (auth.uid() = user_id);
+
+-- User profiles (editable from the app's Profile screen)
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  email text,
+  full_name text,
+  username text,
+  mobile text,
+  updated_ms bigint
+);
+grant select, insert, update, delete on public.profiles to authenticated;
+alter table public.profiles enable row level security;
+
+create policy "own profile select" on public.profiles
+  for select using (auth.uid() = id);
+create policy "own profile insert" on public.profiles
+  for insert with check (auth.uid() = id);
+create policy "own profile update" on public.profiles
+  for update using (auth.uid() = id) with check (auth.uid() = id);
+create policy "own profile delete" on public.profiles
+  for delete using (auth.uid() = id);
