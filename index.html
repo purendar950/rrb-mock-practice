@@ -2384,7 +2384,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v30';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v31';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -10187,6 +10187,22 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     try { localStorage.setItem(SB_SESS_KEY, JSON.stringify(next)); } catch (e) {}
     return next;
   }
+  function sbUserEmail() { const s = sbSession(); return (s && s.user && s.user.email) || ''; }
+  async function sbSendOtp(email) {
+    return sbReq('/auth/v1/otp', { method: 'POST', body: JSON.stringify({ email, create_user: true }) }, false);
+  }
+  async function sbVerifyOtp(email, token) {
+    const r = await sbReq('/auth/v1/verify', {
+      method: 'POST', body: JSON.stringify({ email, token: String(token).trim(), type: 'magiclink' }),
+    }, false);
+    if (!r || !r.access_token) throw new Error('Invalid or expired code');
+    try {
+      localStorage.setItem(SB_SESS_KEY, JSON.stringify({
+        access_token: r.access_token, refresh_token: r.refresh_token, expires_in: r.expires_in, user: r.user,
+      }));
+    } catch (e) {}
+    return r;
+  }
   function sbRow(attKey, uid) {
     const st = loadAttempt(attKey);
     if (!st) return null;
@@ -10252,6 +10268,14 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       const uid = sbUid(sess);
       if (!uid) throw new Error('Could not read user id from session');
       const dirty = sbDirty();
+      // If the identity changed (e.g. anonymous -> email), re-upload all local attempts to the new user.
+      try {
+        const prevUid = localStorage.getItem('mmh_sb_uid_v1');
+        if (prevUid !== uid) {
+          Object.keys(getAttemptIdx()).forEach(k => dirty.add(k));
+          localStorage.setItem('mmh_sb_uid_v1', uid);
+        }
+      } catch (e) {}
       // First successful connection: upload all attempts already stored locally.
       try {
         if (!localStorage.getItem('mmh_sb_seeded_v1')) {
@@ -10283,6 +10307,17 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       <label style="display:block;font-size:11px;font-weight:700;margin:10px 0 4px">Anon / public key<input id="sbKeyInp" value="${esc(cfg.key)}" placeholder="eyJhbGciOi..." ${cfg.injected ? 'readonly' : ''} style="width:100%;margin-top:4px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)${cfg.injected ? ';opacity:.7' : ''}"></label>
       ${cfg.injected ? '<div style="font-size:10px;color:#059669;margin-top:7px">🔒 Loaded from GitHub Secrets (read-only). Add or change secrets in your repository settings.</div>' : ''}
       <label style="display:flex;align-items:center;gap:7px;font-size:12px;margin:12px 0"><input type="checkbox" id="sbAutoInp" ${cfg.auto ? 'checked' : ''}> Auto-sync when attempts change</label>
+      <div style="border-top:1px solid var(--line-soft);padding-top:10px;margin-bottom:10px">
+        <div style="font-size:11px;font-weight:800;margin-bottom:4px">🌐 Cross-device sign-in (email OTP)</div>
+        <div id="sbUserLine" style="font-size:10px;color:var(--muted);margin-bottom:7px">Currently: ${esc(sbUserEmail() || 'Anonymous (this device only)')}</div>
+        <input id="sbEmailInp" type="email" placeholder="you@example.com" style="width:100%;padding:7px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:12px">
+        <div style="display:flex;gap:6px;margin-top:6px">
+          <button type="button" class="btn-ghost" id="sbOtpBtn">Send code</button>
+          <input id="sbOtpInp" inputmode="numeric" placeholder="6-digit code" style="flex:1;min-width:0;padding:7px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:12px">
+          <button type="button" class="btn-blue" id="sbVerifyBtn">Verify</button>
+        </div>
+        <div style="font-size:10px;color:var(--muted);margin-top:5px">Use the same email on every device to see the same attempts.</div>
+      </div>
       <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px">
         <button type="button" class="btn-blue" id="sbSaveBtn">💾 Save settings</button>
         <button type="button" class="btn-ghost" id="sbSyncBtn">🔄 Sync now</button>
@@ -10299,6 +10334,27 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     document.body.appendChild(ov);
     const status = ov.querySelector('#sbStatus');
     const setStatus = t => { if (status) status.textContent = t; };
+    const userLine = ov.querySelector('#sbUserLine');
+    ov.querySelector('#sbOtpBtn').onclick = async () => {
+      const email = (ov.querySelector('#sbEmailInp').value || '').trim();
+      if (!email) { setStatus('Enter your email first.'); return; }
+      setStatus('Sending code to ' + email + '…');
+      try { await sbSendOtp(email); setStatus('Code sent to ' + email + '. Enter it and tap Verify.'); }
+      catch (e) { setStatus('Failed: ' + (e.message || String(e))); }
+    };
+    ov.querySelector('#sbVerifyBtn').onclick = async () => {
+      const email = (ov.querySelector('#sbEmailInp').value || '').trim();
+      const token = (ov.querySelector('#sbOtpInp').value || '').trim();
+      if (!email || !token) { setStatus('Enter your email and the 6-digit code.'); return; }
+      setStatus('Verifying…');
+      try {
+        await sbVerifyOtp(email, token);
+        if (userLine) userLine.textContent = 'Currently: ' + email;
+        setStatus('Signed in as ' + email + '. Syncing attempts…');
+        await sbSyncAll();
+        setStatus('Signed in and synced ✓ ' + email);
+      } catch (e) { setStatus('Failed: ' + (e.message || String(e))); }
+    };
     ov.querySelector('#sbCloseBtn').onclick = () => ov.remove();
     ov.onclick = e => { if (e.target === ov) ov.remove(); };
     ov.querySelector('#sbSaveBtn').onclick = () => {
