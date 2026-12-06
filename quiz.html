@@ -800,6 +800,10 @@ body.sp-ui .toprow .back{background:#fff!important;border:1px solid #d7dce5!impo
 body.sp-ui .browse-hdr h1 span:first-child{color:#111827!important}
 body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   /* Exam hub home cards */
+  .bp-head{display:flex;align-items:center;gap:12px;padding:10px 2px 16px;margin-bottom:4px}
+  .bp-back{width:32px;height:32px;border:1px solid var(--line-soft);border-radius:9px;background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+  .bp-head h3{margin:0;font-size:15px;letter-spacing:-.02em}
+  .bp-head p{margin:2px 0 0;color:var(--muted);font-size:10.5px}
   .eh-search{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid var(--line-soft);border-radius:14px;padding:12px 16px;margin:0 0 16px;box-shadow:0 4px 14px rgba(15,23,42,.04)}
   .eh-search span{color:#94a3b8;font-size:17px}
   .eh-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:600 13px inherit}
@@ -2348,6 +2352,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     if (o.v === 'exam') return `exam:${o.board || activeBoard}:${o.eid || ''}`;
     if (o.v === 'chapter') return `chapter:${o.board || activeBoard}:${o.sb || ''}:${o.c || ''}`;
     if (o.v === 'parts') return `parts:${o.board || activeBoard}:${o.qzId || ''}`;
+    if (o.v === 'board') return 'board:' + (o.boardKey || o.board || '');
     if (o.v === 'search') return 'search';
     if (o.v === 'welcome') return `welcome:${o.testDesc?.kind || ''}:${o.testDesc?.qzId || o.testDesc?.mockId || o.testDesc?.key || ''}`;
     if (o.v === 'test') return `test:${o.subView || 'test'}:${o.testDesc?.kind || ''}:${o.testDesc?.qzId || o.testDesc?.mockId || o.testDesc?.key || ''}`;
@@ -2399,7 +2404,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v41';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v42';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -5838,6 +5843,71 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     }).catch(e => browseShell('<div class="empty">English question bank could not load: '+esc(e.message||e)+'</div>'));
   }
 
+  const BOARD_PAGE_META = {
+    ssc: { title: 'SSC EXAMS', sub: 'CGL, CHSL, MTS, CPO, STENO, PHASE...' },
+    rrb: { title: 'RAILWAY EXAMS', sub: 'NTPC, Group D, ALP, RPF...' },
+    ib: { title: 'IB EXAMS', sub: 'ACIO, Security Assistant, MTS' },
+    dsssb: { title: 'DSSSB EXAMS', sub: 'ASO, JJA, Junior Assistant, Patwari, MTS' },
+    both: { title: 'ALL COMBINED', sub: 'RRB + SSC · all exams together' },
+  };
+  const SOON_EXAMS = {
+    ib: [
+      { name: 'IB ACIO', sub: 'Assistant Central Intelligence Officer Grade II', icon: '🛡️' },
+      { name: 'IB SECURITY ASSISTANT', sub: 'Security Assistant / Executive', icon: '🛡️' },
+      { name: 'IB MTS', sub: 'Multi Tasking Staff (General)', icon: '💼' },
+    ],
+    dsssb: [
+      { name: 'DSSSB ASO', sub: 'Assistant Section Officer', icon: '🖼️' },
+      { name: 'DSSSB JJA', sub: 'Junior Judicial Assistant', icon: '📜' },
+      { name: 'DSSSB JUNIOR ASSISTANT', sub: 'Junior Assistant', icon: '📄' },
+      { name: 'DSSSB PATWARI', sub: 'Patwari', icon: '🗺️' },
+      { name: 'DSSSB MTS', sub: 'Multi Tasking Staff', icon: '💼' },
+    ],
+  };
+  function renderBoardPage(boardKey) {
+    if (!BOARD_PAGE_META[boardKey]) { homeView = 'hub'; renderHome(); return; }
+    const meta = BOARD_PAGE_META[boardKey];
+    const cards = [];
+    if (boardKey === 'ib' || boardKey === 'dsssb') {
+      SOON_EXAMS[boardKey].forEach(x => cards.push(`<button type="button" class="eh-card" data-exam="1" data-soon="1" data-name="${esc(x.name)}"><span class="eh-ico" style="background:#f5f3ff">${x.icon}</span><span><h3>${esc(x.name)} <span class="eh-badge soon">SOON</span></h3><p>${esc(x.sub)}</p></span><span class="eh-chev">›</span></button>`));
+    } else {
+      cards.push(`<button type="button" class="eh-card" data-exam="1" data-special="chapter"><span class="eh-ico" style="background:#eef2ff">📚</span><span><h3>CHAPTER WISE PYQ <span class="eh-badge">NEW</span></h3><p>All Exams Together</p></span><span class="eh-chev">›</span></button>`);
+      const keys = boardKey === 'both' ? ['rrb', 'ssc'] : [boardKey];
+      keys.forEach(k => (BOARDS[k].exams || []).forEach(x => {
+        const isNew = latestUpdExamSet.has(x.eid);
+        cards.push(`<button type="button" class="eh-card" data-exam="1" data-eid="${esc(x.eid)}" data-board="${esc(k)}"><span class="eh-ico" style="background:#f1f5f9">${x.icon || '📝'}</span><span><h3>${esc(x.name)} ${isNew ? '<span class="eh-badge">NEW</span>' : (x.badge && /soon|locked/i.test(x.badge) ? '<span class="eh-badge soon">SOON</span>' : '')}</h3><p>${esc(x.sub || '')}</p></span><span class="eh-chev">›</span></button>`);
+      }));
+    }
+    saveNav({ v: 'board', boardKey, board: activeBoard });
+    browseShell(`
+      <div class="bp-head"><button type="button" class="bp-back" id="bpBack" aria-label="Back">‹</button><div><h3>${esc(meta.title)}</h3><p>${esc(meta.sub)}</p></div><button type="button" class="icon-btn" id="bpTheme" title="Toggle theme" style="margin-left:auto">◐</button></div>
+      <div class="eh-search"><span>⌕</span><input id="bpSearch" type="search" placeholder="Search exams..." aria-label="Search exams"></div>
+      <div class="eh-grid" id="bpGrid">${cards.join('')}</div>
+    `);
+    document.body.classList.add('sp-ui');
+    document.getElementById('bpBack').onclick = () => { homeView = 'hub'; renderHome(); };
+    document.getElementById('bpTheme').onclick = toggleDark;
+    const bpSearch = document.getElementById('bpSearch');
+    bpSearch.oninput = () => {
+      const q = (bpSearch.value || '').trim().toLowerCase();
+      document.querySelectorAll('#bpGrid .eh-card').forEach(c => { c.style.display = !q || c.textContent.toLowerCase().includes(q) ? '' : 'none'; });
+    };
+    document.getElementById('bpGrid').onclick = e => {
+      const card = e.target.closest('[data-exam]');
+      if (!card) return;
+      if (card.dataset.soon === '1') { showConfirmDlg(card.dataset.name, 'This exam bank is being prepared. Coming soon!', 'OK', () => {}); return; }
+      if (card.dataset.special === 'chapter') {
+        homeView = 'workspace'; activeMode = 'chapterwise';
+        activeBoard = boardKey === 'both' ? 'both' : boardKey;
+        renderHome(); window.scrollTo(0, 0); return;
+      }
+      const bk = card.dataset.board || boardKey;
+      activeBoard = bk; homeView = 'workspace'; activeMode = 'examwise';
+      try { localStorage.setItem(BOARD_KEY, activeBoard); } catch (_) {}
+      openExam(card.dataset.eid, { board: bk });
+    };
+  }
+
   function examHubHtml() {
     return `
       <div class="eh-search"><span>⌕</span><input id="hubSearchInp" type="search" placeholder="Search boards or exams..." aria-label="Search boards or exams"></div>
@@ -5860,10 +5930,8 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         showConfirmDlg('State Exams', 'State exam question banks are being prepared. Coming soon!', 'OK', () => {});
         return;
       }
-      activeBoard = k;
-      activeMode = 'examwise'; spNavKey = 'examwise'; spCompactView = true; homeView = 'workspace';
-      try { localStorage.setItem(BOARD_KEY, activeBoard); } catch (_) {}
-      renderHome(); window.scrollTo(0, 0);
+      renderBoardPage(k);
+      window.scrollTo(0, 0);
     };
     const hubSearchInp = document.getElementById('hubSearchInp');
     if (hubSearchInp) hubSearchInp.addEventListener('keydown', e => {
@@ -10024,6 +10092,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         await openGlobalSearch(nav);
         return;
       }
+      if (nav.v === 'board') { renderBoardPage(nav.boardKey || nav.board); return; }
       if (nav.v === 'home') {
         renderHome({
           board: (nav.board && BOARDS[nav.board]) ? nav.board : activeBoard,
