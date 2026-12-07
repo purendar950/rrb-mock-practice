@@ -900,6 +900,53 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   .pfill-pct{font-size:10px;font-weight:800;padding:2px 7px;border-radius:99px;background:rgba(79,70,229,.12);color:#4f46e5}
   body.dark .pfill-btn:not(.is-done) .pfill-pct,body.dark .st-card:not(.is-done) .pfill-pct{background:rgba(129,140,248,.22);color:#c7d2fe}
   .pfill-lbl-hi .pfill-pct,.pfill-btn.is-done .pfill-pct,.is-done .pfill-pct{background:rgba(255,255,255,.24)!important;color:#fff!important}
+  /* Vocab Matrix (SSC 2025-26) */
+  .vm-hero{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(125deg,#1e1b4b,#312e81 55%,#4c1d95);color:#fff;border-radius:16px;padding:16px 18px;margin-bottom:14px;box-shadow:0 12px 28px rgba(30,27,75,.2)}
+  .vm-hero h2{margin:0 0 4px;font-size:17px;letter-spacing:-.2px}
+  .vm-hero p{margin:0;font-size:11.5px;color:#c7d2fe}
+  .vm-stats{display:flex;gap:7px;flex-wrap:wrap}
+  .vm-stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:6px 10px;font-size:11px;font-weight:700;color:#fff}
+  .vm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .vm-card{background:var(--card);border:1px solid var(--line-soft);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow);transition:border-color .15s,transform .12s}
+  .vm-card:hover{border-color:#818cf8;transform:translateY(-1px)}
+  .vm-card-top{display:flex;align-items:flex-start;gap:10px}
+  .vm-num{font-size:10px;font-weight:900;color:#4f46e5;background:#eef2ff;border-radius:7px;padding:3px 7px;flex:0 0 auto}
+  body.dark .vm-num{background:#1e2949;color:#a5b4fc}
+  .vm-card-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+  .vm-act{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 10px;font:700 11.5px inherit;cursor:pointer;transition:border-color .12s,background .12s}
+  .vm-act:hover{border-color:#6366f1;background:var(--accent-soft)}
+  .vm-act.pri{background:#4f46e5;border-color:#4f46e5;color:#fff}
+  .vm-act.pri:hover{background:#4338ca}
+  .vm-az{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0 10px}
+  .vm-az button{min-width:29px;height:28px;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:7px;font:700 11px inherit;cursor:pointer;padding:0 6px}
+  .vm-az button.on{background:#4f46e5;border-color:#4f46e5;color:#fff}
+  .vm-word-row{background:var(--card);border:1px solid var(--line-soft);border-radius:12px;padding:12px 14px;margin-bottom:8px;display:flex;flex-direction:column;gap:6px;box-shadow:var(--shadow)}
+  .vm-word-row.known{border-color:rgba(5,150,105,.45);background:linear-gradient(90deg,rgba(16,185,129,.05),transparent 55%)}
+  .vm-word-row.rev{border-color:rgba(217,119,6,.45)}
+  .vm-whead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .vm-wtxt{font-size:15px;font-weight:800;color:var(--ink)}
+  .vm-ul{text-decoration:underline;text-decoration-color:#4f46e5;text-decoration-thickness:2px;text-underline-offset:3px;background:rgba(99,102,241,.1);border-radius:3px;padding:0 1px}
+  .vm-star{background:#fef3c7;color:#b45309;font-size:10px;font-weight:800;border-radius:99px;padding:2px 7px}
+  body.dark .vm-star{background:#451a03;color:#fbbf24}
+  .vm-hi{color:#047857;font-weight:700}
+  body.dark .vm-hi{color:#6ee7b7}
+  .vm-sim{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
+  .vm-sim span{font-size:11px;padding:2px 7px;border-radius:7px;background:var(--bg);border:1px solid var(--line-soft);color:var(--muted)}
+  .vm-sim span.b{font-weight:800;color:#4f46e5;border-color:rgba(79,70,229,.35);background:rgba(79,70,229,.08)}
+  body.dark .vm-sim span.b{color:#c7d2fe;background:rgba(99,102,241,.2)}
+  .vm-blur .vm-mval{filter:blur(5px);cursor:pointer;user-select:none;transition:filter .15s}
+  .vm-blur.unblur .vm-mval{filter:none}
+  .vm-stbtns{margin-left:auto;display:flex;gap:5px}
+  .vm-stbtn{border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:8px;padding:4px 9px;font:700 11px inherit;cursor:pointer}
+  .vm-stbtn.ok.on{background:#059669;border-color:#059669;color:#fff}
+  .vm-stbtn.rv.on{background:#d97706;border-color:#d97706;color:#fff}
+  .vm-fc-wrap{max-width:620px;margin:10px auto}
+  .vm-fc{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:24px 20px;min-height:220px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;cursor:pointer;box-shadow:0 12px 30px rgba(15,23,42,.08);transition:border-color .15s,transform .12s;gap:10px}
+  .vm-fc:hover{border-color:#6366f1}
+  .vm-fc.flipped{border-color:#059669;background:linear-gradient(160deg,var(--card),rgba(16,185,129,.06))}
+  .vm-fc-acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+  .vm-subrow{font-size:12px;padding:5px 8px;border-radius:8px;background:var(--bg);border:1px solid var(--line-soft);display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}
+  @media(max-width:720px){.vm-grid{grid-template-columns:1fr}.vm-fc{padding:18px 14px;min-height:190px}}
   @media(max-width:640px){.st-head .st-row{padding:10px 11px}.st-badges{max-width:48%}}
 </style>
 </head>
@@ -1754,6 +1801,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     zero:     { id: 'zero',     label: 'Practice (+1 / No Neg)',          pos: 1, neg: 0,    minPerQ: 0.9 },
   };
   function detectDefaultPresetId(testDesc) {
+    if (testDesc && testDesc.kind === 'vocabquiz') return 'ssc_t1';
     if (!testDesc || (testDesc.kind !== 'mock' && testDesc.kind !== 'topic')) return 'rrb';
     const b = boardForTestDesc(testDesc);
     if (b !== 'ssc') return 'rrb';
@@ -2470,6 +2518,8 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     if (o.v === 'parts') return `parts:${o.board || activeBoard}:${o.qzId || ''}`;
     if (o.v === 'board') return 'board:' + (o.boardKey || o.board || '');
     if (o.v === 'subject') return 'subject:' + (o.subject || '');
+    if (o.v === 'vocab') return 'vocab:' + (o.mode || 'hub');
+    if (o.v === 'vocabTopic') return `vocabTopic:${o.topic || ''}:${o.subTab || 'list'}`;
     if (o.v === 'search') return 'search';
     if (o.v === 'welcome') return `welcome:${o.testDesc?.kind || ''}:${o.testDesc?.qzId || o.testDesc?.mockId || o.testDesc?.key || ''}`;
     if (o.v === 'test') return `test:${o.subView || 'test'}:${o.testDesc?.kind || ''}:${o.testDesc?.qzId || o.testDesc?.mockId || o.testDesc?.key || ''}`;
@@ -4964,6 +5014,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     else if (key && key.startsWith('tabMaths')) files.push('data-maths-priority.js');
     else if (key && key.startsWith('tabReasoning')) files.push('data-reasoning-priority.js');
     else if (key && key.startsWith('tabEnglish')) files.push('data-english-priority.js');
+    else if (key && key.startsWith('tabVocab')) files.push('data-vocab-words.js', 'data-vocab-quiz.js');
     return [...new Set(files.filter(Boolean))];
   }
   function maybeIdlePrefetch() {
@@ -5696,6 +5747,16 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       ],
     },
     {
+      id: 'vocab',
+      label: 'Vocab Matrix (25-26)',
+      items: [
+        { key: 'tabVocabHub', icon: '📖', label: 'Vocab Hub (7 Topics)' },
+        { key: 'tabVocabStar', icon: '⭐', label: 'High-Freq Words (4×+)' },
+        { key: 'tabVocabFlash', icon: '🃏', label: 'Flashcard Trainer' },
+        { key: 'tabVocabQuiz', icon: '🎯', label: 'Vocab PYQ Practice' },
+      ],
+    },
+    {
       id: 'personal',
       label: 'Personal',
       items: [
@@ -5826,6 +5887,12 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         if (key.startsWith('tabMaths')) { activeMode = 'mathspriority'; showSectionLoading('Maths question bank'); openMathsPriority(key === 'tabMathsRailway' ? 'railway' : key === 'tabMathsSsc' ? 'ssc' : 'combined'); return; }
         if (key.startsWith('tabReasoning')) { activeMode = 'reasoningpriority'; showSectionLoading('Reasoning question bank'); openReasoningPriority(key === 'tabReasoningRailway' ? 'railway' : key === 'tabReasoningSsc' ? 'ssc' : 'combined'); return; }
         if (key.startsWith('tabEnglish')) { activeMode = 'englishpriority'; showSectionLoading('English question bank'); openEnglishPriority(key === 'tabEnglishRailway' ? 'railway' : key === 'tabEnglishSsc' ? 'ssc' : 'combined'); return; }
+        if (key === 'tabVocabHub' || key === 'tabVocabStar' || key === 'tabVocabFlash' || key === 'tabVocabQuiz') {
+          activeMode = 'vocab';
+          showSectionLoading('Vocab Matrix (2025-26)');
+          openVocabHub(key === 'tabVocabStar' ? 'star' : key === 'tabVocabFlash' ? 'flash' : key === 'tabVocabQuiz' ? 'quiz' : 'hub');
+          return;
+        }
         activeMode = key === 'tabChapterwise' ? 'chapterwise' : key === 'tabMerged' ? 'merged' : key === 'tabRevision' ? 'revision' : key === 'tabCustom' ? 'custom' : 'examwise';
         if (activeMode === 'chapterwise' || activeMode === 'merged') showSectionLoading(activeMode === 'merged' ? 'merged topics' : 'chapter-wise banks');
         renderHome(); window.scrollTo(0, 0);
@@ -6057,6 +6124,588 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         },
       });
     }).catch(e => browseShell('<div class="empty">English question bank could not load: '+esc(e.message||e)+'</div>'));
+  }
+
+  /* ── Vocab Matrix SSC 2025-26: 7 Word Lists, Flashcards & 8 Practice PYQ Sets ── */
+  const VOCAB_PROG_KEY = 'mmh_vocab_prog_v1';
+  const VOCAB_TOPICS_META = [
+    { id: 'synant', num: '01', name: 'Synonyms & Antonyms', icon: '🔄', desc: 'A-Z words, English + Hindi meanings & bold exam similar words', quizKeys: ['syn', 'ant'] },
+    { id: 'ows', num: '02', name: 'One Word Substitution', icon: '💎', desc: 'Exam definitions, Hindi meanings & repeat frequency', quizKeys: ['ows'] },
+    { id: 'spelling', num: '03', name: 'Spelling Check', icon: '✍️', desc: 'Underlined tricky letters, misspellings asked & 789 PYQs', quizKeys: ['spell'] },
+    { id: 'idioms', num: '04', name: 'Idioms & Phrases', icon: '💬', desc: 'Core idioms with simple English + Hindi meanings', quizKeys: ['idiom'] },
+    { id: 'homophones', num: '05', name: 'Homophones', icon: '🔊', desc: 'Grouped sound-alike word sets with meanings & traps', quizKeys: ['homophone'] },
+    { id: 'homonyms', num: '06', name: 'Homonyms', icon: '🎭', desc: 'Multi-meaning words tested across different contexts', quizKeys: ['homonym'] },
+    { id: 'phrasal', num: '07', name: 'Phrasal Verbs', icon: '🔗', desc: 'High-yield verb + preposition meanings & usage PYQs', quizKeys: ['phrasal'] },
+  ];
+  let vocabProgCache = null;
+  function loadVocabProg() {
+    if (vocabProgCache) return vocabProgCache;
+    try {
+      const raw = JSON.parse(localStorage.getItem(VOCAB_PROG_KEY) || '{}');
+      vocabProgCache = {
+        known: (raw && raw.known && typeof raw.known === 'object') ? raw.known : {},
+        revise: (raw && raw.revise && typeof raw.revise === 'object') ? raw.revise : {},
+      };
+    } catch (e) { vocabProgCache = { known: {}, revise: {} }; }
+    return vocabProgCache;
+  }
+  function saveVocabProg() {
+    if (!vocabProgCache) return;
+    try { localStorage.setItem(VOCAB_PROG_KEY, JSON.stringify(vocabProgCache)); } catch (e) {}
+  }
+  function getVocabItemState(id) {
+    const p = loadVocabProg();
+    return p.known[id] ? 'known' : (p.revise[id] ? 'revise' : '');
+  }
+  function setVocabItemState(id, st) {
+    const p = loadVocabProg();
+    if (st === 'known') {
+      if (p.known[id]) delete p.known[id];
+      else { p.known[id] = 1; delete p.revise[id]; }
+    } else if (st === 'revise') {
+      if (p.revise[id]) delete p.revise[id];
+      else { p.revise[id] = 1; delete p.known[id]; }
+    }
+    saveVocabProg();
+  }
+  function calcVocabStudyFill(items) {
+    const list = Array.isArray(items) ? items : [];
+    const total = list.length;
+    if (!total) return { done: 0, total: 0, pct: 0, state: 'empty' };
+    const p = loadVocabProg();
+    let done = 0;
+    for (const it of list) if (it && p.known[it.id]) done++;
+    const pct = done <= 0 ? 0 : (done >= total ? 100 : Math.min(99, Math.max(1, Math.round((done / total) * 100))));
+    return { done, total, pct, state: done >= total ? 'done' : (done > 0 ? 'prog' : 'blank') };
+  }
+  function ensureVocabLoaded() {
+    prefetchScriptFiles(['data-vocab-words.js', 'data-vocab-quiz.js']);
+    return Promise.all([
+      loadScript('data-vocab-words.js', () => !!window.MMH_VOCAB_WORDS),
+      loadScript('data-vocab-quiz.js', () => !!window.MMH_VOCAB_QUIZ),
+    ]).then(() => ({ words: window.MMH_VOCAB_WORDS, quiz: window.MMH_VOCAB_QUIZ }));
+  }
+  function formatVocabWordTitleHtml(it) {
+    if (Array.isArray(it.ul) && it.ul.length) {
+      return it.ul.map(([seg, isUl]) => isUl ? `<u class="vm-ul">${esc(seg)}</u>` : esc(seg)).join('');
+    }
+    return esc(it.w || '');
+  }
+  function formatVocabBodyHtml(it, hideMeaning) {
+    const cls = hideMeaning ? ' vm-blur' : '';
+    const starTag = it.st ? '<span class="vm-star">★ High-Freq</span>' : '';
+    const repTag = it.r > 0 ? `<span class="cs-n" style="margin-left:0">${it.r}×</span>` : '';
+    if (Array.isArray(it.items) && it.items.length) {
+      const rows = it.items.map(([w, em, hm]) => `<div class="vm-subrow"><b>${esc(w)}</b> <span class="vm-mval"><span>${esc(em)}</span>${hm ? ` · <span class="vm-hi">${esc(hm)}</span>` : ''}</span></div>`).join('');
+      return { metaTags: `${starTag}${repTag}`, bodyHtml: `<div class="${cls}" style="display:flex;flex-direction:column;gap:4px">${rows}</div>` };
+    }
+    if (Array.isArray(it.senses) && it.senses.length) {
+      const rows = it.senses.map(([em, hm], idx) => `<div class="vm-subrow"><span class="mut">${idx + 1}.</span> <span class="vm-mval"><span>${esc(em)}</span>${hm ? ` · <span class="vm-hi">${esc(hm)}</span>` : ''}</span></div>`).join('');
+      return { metaTags: `${starTag}${repTag}`, bodyHtml: `<div class="${cls}" style="display:flex;flex-direction:column;gap:4px">${rows}</div>` };
+    }
+    const simHtml = Array.isArray(it.sw) && it.sw.length
+      ? `<div class="vm-sim vm-mval">${it.sw.map(([sw, isB]) => `<span class="${isB ? 'b' : ''}">${esc(sw)}</span>`).join('')}</div>`
+      : '';
+    const incHtml = Array.isArray(it.inc) && it.inc.length
+      ? `<div class="mut vm-mval" style="font-size:11.5px">✗ <b>Asked misspellings:</b> ${esc(it.inc.join(', '))}</div>`
+      : '';
+    const meanLine = `<div class="vm-mval" style="font-size:13px">${esc(it.em || '')}${it.hm ? ` <span class="vm-hi">(${esc(it.hm)})</span>` : ''}</div>`;
+    return { metaTags: `${starTag}${repTag}`, bodyHtml: `<div class="${cls}">${meanLine}${simHtml}${incHtml}</div>` };
+  }
+  function vocabPracticeChunks(sec) {
+    if (!sec) return [];
+    const chunks = [
+      { key: 'all', label: `📚 All (${sec.total})`, qids: sec.all || [] },
+      { key: 'star', label: `⭐ ★ 4×+ High-Freq (${(sec.star || []).length})`, qids: sec.star || [] },
+    ];
+    if (Array.isArray(sec.letters) && sec.letters.length) {
+      sec.letters.forEach(lt => {
+        chunks.push({ key: 'L_' + lt.l, label: `${lt.l} Words (${lt.qids.length})`, qids: lt.qids });
+      });
+    } else if ((sec.all || []).length > 60) {
+      const all = sec.all || [];
+      for (let i = 0; i < all.length; i += 50) {
+        const part = all.slice(i, i + 50);
+        chunks.push({ key: 'P_' + (i / 50 + 1), label: `Part ${i / 50 + 1} (${i + 1}-${i + part.length})`, qids: part });
+      }
+    }
+    return chunks;
+  }
+  function launchVocabQuizChunk(secKey, secLabel, chunkKey, chunkLabel, qids, backFn) {
+    const D = window.MMH_VOCAB_QUIZ || {};
+    const QB = D.qbank || {};
+    const qs = (qids || []).map(id => QB[id] ? { ...QB[id], qid: id, __ctx: `Vocab Matrix · ${secLabel}` } : null).filter(Boolean);
+    if (!qs.length) return;
+    const attKey = `vocabquiz:${secKey}:${chunkKey}`;
+    const title = `${secLabel} · ${chunkLabel.replace(/^[📚⭐]\s*/, '')}`;
+    promptStartTest(attKey, `VM_${secKey}_${chunkKey}`, title, qs, backFn, {
+      kind: 'vocabquiz', secKey, chunkKey, label: title,
+    });
+  }
+  function vocabItemMatchesQuery(it, ql) {
+    if (!ql) return true;
+    if ((it.w || '').toLowerCase().includes(ql) || (it.em || '').toLowerCase().includes(ql) || (it.hm || '').toLowerCase().includes(ql)) return true;
+    if (Array.isArray(it.sw) && it.sw.some(s => s[0].toLowerCase().includes(ql))) return true;
+    if (Array.isArray(it.inc) && it.inc.some(x => x.toLowerCase().includes(ql))) return true;
+    if (Array.isArray(it.items) && it.items.some(x => x.join(' ').toLowerCase().includes(ql))) return true;
+    if (Array.isArray(it.senses) && it.senses.some(x => x.join(' ').toLowerCase().includes(ql))) return true;
+    return false;
+  }
+  function renderVocabWordRowsHtml(list, hideMeaning) {
+    return list.map(it => {
+      const st = getVocabItemState(it.id);
+      const { metaTags, bodyHtml } = formatVocabBodyHtml(it, hideMeaning);
+      const stCls = st === 'known' ? ' known' : (st === 'revise' ? ' rev' : '');
+      const topicTag = it._tName ? `<span class="mut" style="font-size:10.5px">· ${esc(it._tName)}</span>` : '';
+      return `<div class="vm-word-row${stCls}" data-vid="${esc(it.id)}">
+        <div class="vm-whead">
+          <span class="mut" style="font-size:11px">#${esc(it.no)}</span>
+          <span class="vm-wtxt">${formatVocabWordTitleHtml(it)}</span>
+          ${topicTag}
+          ${metaTags}
+          <div class="vm-stbtns">
+            <button type="button" class="vm-stbtn rv${st === 'revise' ? ' on' : ''}" data-vst="revise" data-id="${esc(it.id)}">↺ Revise</button>
+            <button type="button" class="vm-stbtn ok${st === 'known' ? ' on' : ''}" data-vst="known" data-id="${esc(it.id)}">✓ Known</button>
+          </div>
+        </div>
+        ${bodyHtml}
+      </div>`;
+    }).join('');
+  }
+  function renderVocabFlashPane(host, deckSource, { topicChooserHtml, onRefresh, filterInit }) {
+    let fMode = filterInit || 'all';
+    let letterF = '';
+    let idx = 0;
+    let flipped = false;
+    let reverse = false;
+    let shuffled = false;
+    let curOrder = null;
+
+    const getDeck = () => {
+      let arr = deckSource.slice();
+      if (fMode === 'star') arr = arr.filter(x => x.st);
+      else if (fMode === 'revise') arr = arr.filter(x => getVocabItemState(x.id) !== 'known');
+      else if (fMode === 'known') arr = arr.filter(x => getVocabItemState(x.id) === 'known');
+      if (letterF) arr = arr.filter(x => x.l === letterF);
+      if (shuffled) {
+        if (!curOrder || curOrder.length !== arr.length) {
+          const map = arr.slice();
+          for (let i = map.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [map[i], map[j]] = [map[j], map[i]];
+          }
+          curOrder = map;
+        }
+        arr = curOrder;
+      }
+      return arr;
+    };
+
+    const draw = () => {
+      const deck = getDeck();
+      if (idx >= deck.length) idx = Math.max(0, deck.length - 1);
+      const pf = calcVocabStudyFill(deckSource);
+      const letters = [...new Set(deckSource.map(x => x.l).filter(Boolean))].sort();
+      const it = deck[idx];
+      let cardHtml = '<div class="empty">No flashcards match the current filter.</div>';
+      if (it) {
+        const st = getVocabItemState(it.id);
+        const { metaTags, bodyHtml } = formatVocabBodyHtml(it, false);
+        const wordFace = `
+          <div style="display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap">
+            <span class="mut" style="font-size:11px">#${esc(it.no)}${it._tName ? ` · ${esc(it._tName)}` : ''}</span>
+            ${metaTags}
+            ${st ? `<span class="badge ${st === 'known' ? 'badge-done' : 'badge-resume'}">${st === 'known' ? '✓ Known' : '↺ Revise'}</span>` : ''}
+          </div>
+          <div style="font-size:24px;font-weight:900;color:var(--ink);line-height:1.3">${formatVocabWordTitleHtml(it)}</div>
+        `;
+        const backFace = `<div style="width:100%;max-width:520px;text-align:left">${bodyHtml}</div>`;
+        const showBack = flipped;
+        const primaryFace = (!reverse && !showBack) || (reverse && showBack) ? wordFace : backFace;
+        cardHtml = `
+          <div class="vm-fc-wrap">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12px" class="mut">
+              <span>Card <b>${idx + 1}</b> of <b>${deck.length}</b></span>
+              <span>Mastered: <b>${pf.done}/${pf.total} (${pf.pct}%)</b></span>
+            </div>
+            <div class="vm-fc${showBack ? ' flipped' : ''}" id="vmFlashCard" tabindex="0">
+              ${primaryFace}
+              <div class="mut" style="font-size:11px;margin-top:8px">${showBack ? 'Showing Answer · Tap to flip back' : (reverse ? 'Guess the Word/Idiom · Tap card or press Space' : 'Tap card or press Space to reveal Meaning + Hindi')}</div>
+            </div>
+            <div class="vm-fc-acts">
+              <button type="button" class="vm-act" id="vmFcPrev" ${idx === 0 ? 'disabled' : ''}>← Prev</button>
+              <button type="button" class="vm-act" id="vmFcRev" style="border-color:#d97706;color:#b45309">↺ Revise Again</button>
+              <button type="button" class="vm-act pri" id="vmFcKnown" style="background:#059669;border-color:#059669">✓ Known (Next)</button>
+              <button type="button" class="vm-act" id="vmFcNext" ${idx >= deck.length - 1 ? 'disabled' : ''}>Next →</button>
+            </div>
+          </div>
+        `;
+      }
+      host.innerHTML = `
+        ${topicChooserHtml || ''}
+        <div class="chips" id="vmFcFilters">
+          <button type="button" class="chip ${fMode === 'all' ? 'active' : ''}" data-fm="all">All (${deckSource.length})</button>
+          <button type="button" class="chip ${fMode === 'star' ? 'active' : ''}" data-fm="star">⭐ ★ 4×+ (${deckSource.filter(x => x.st).length})</button>
+          <button type="button" class="chip ${fMode === 'revise' ? 'active' : ''}" data-fm="revise">🔁 Unseen / Revise (${deckSource.filter(x => getVocabItemState(x.id) !== 'known').length})</button>
+          <button type="button" class="chip ${fMode === 'known' ? 'active' : ''}" data-fm="known">✓ Known (${pf.done})</button>
+        </div>
+        <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
+          <select id="vmFcLetterSel" style="padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:12px">
+            <option value="">All Letters (A–Z)</option>
+            ${letters.map(l => `<option value="${l}" ${letterF === l ? 'selected' : ''}>Letter ${l}</option>`).join('')}
+          </select>
+          <button type="button" class="vm-act${shuffled ? ' pri' : ''}" id="vmFcShuffle">🔀 ${shuffled ? 'Shuffled' : 'Shuffle'}</button>
+          <button type="button" class="vm-act${reverse ? ' pri' : ''}" id="vmFcRevMode">🔁 ${reverse ? 'Meaning → Word' : 'Word → Meaning'}</button>
+        </div>
+        ${cardHtml}
+      `;
+      if (onRefresh) onRefresh(host);
+      host.querySelectorAll('#vmFcFilters [data-fm]').forEach(b => b.onclick = () => {
+        fMode = b.dataset.fm; idx = 0; flipped = false; curOrder = null; draw();
+      });
+      const lSel = document.getElementById('vmFcLetterSel');
+      if (lSel) lSel.onchange = e => { letterF = e.target.value; idx = 0; flipped = false; curOrder = null; draw(); };
+      const shBtn = document.getElementById('vmFcShuffle');
+      if (shBtn) shBtn.onclick = () => { shuffled = !shuffled; curOrder = null; idx = 0; flipped = false; draw(); };
+      const rvMode = document.getElementById('vmFcRevMode');
+      if (rvMode) rvMode.onclick = () => { reverse = !reverse; flipped = false; draw(); };
+      const card = document.getElementById('vmFlashCard');
+      if (card) card.onclick = () => { flipped = !flipped; draw(); };
+      const prev = document.getElementById('vmFcPrev');
+      const next = document.getElementById('vmFcNext');
+      const btnRev = document.getElementById('vmFcRev');
+      const btnKnown = document.getElementById('vmFcKnown');
+      if (prev) prev.onclick = () => { if (idx > 0) { idx--; flipped = false; draw(); } };
+      if (next) next.onclick = () => { if (idx < deck.length - 1) { idx++; flipped = false; draw(); } };
+      if (btnRev && it) btnRev.onclick = () => {
+        if (getVocabItemState(it.id) !== 'revise') setVocabItemState(it.id, 'revise');
+        if (idx < deck.length - 1) idx++;
+        flipped = false; curOrder = null; draw();
+      };
+      if (btnKnown && it) btnKnown.onclick = () => {
+        if (getVocabItemState(it.id) !== 'known') setVocabItemState(it.id, 'known');
+        if (idx < deck.length - 1) idx++;
+        flipped = false; curOrder = null; draw();
+      };
+    };
+
+    if (!window.__vmFcKeyBound) {
+      window.__vmFcKeyBound = true;
+      document.addEventListener('keydown', e => {
+        const card = document.getElementById('vmFlashCard');
+        if (!card) return;
+        const tag = (e.target && e.target.tagName) || '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (e.code === 'Space') { e.preventDefault(); card.click(); }
+        else if (e.key === 'ArrowRight') { const n = document.getElementById('vmFcNext'); if (n && !n.disabled) n.click(); }
+        else if (e.key === 'ArrowLeft') { const p = document.getElementById('vmFcPrev'); if (p && !p.disabled) p.click(); }
+      });
+    }
+    draw();
+  }
+  function renderVocabQuizSectionsHtml(secKeys, quizObj) {
+    const tMap = (quizObj && quizObj.topics) || {};
+    return secKeys.map(sk => {
+      const sec = tMap[sk];
+      if (!sec) return '';
+      const chunks = vocabPracticeChunks(sec);
+      const btns = chunks.map(ch => {
+        const pf = calcProgressFill(ch.qids, `vocabquiz:${sk}:${ch.key}`);
+        const stCls = progressFillStateClass(pf);
+        const inner = progressFillInnerHtml(`${esc(ch.label)}${progressPctChipHtml(pf)}`, pf, 'pfill-lbl');
+        return `<button type="button" class="pfill-btn${stCls}" data-vsk="${esc(sk)}" data-vck="${esc(ch.key)}"${!ch.qids.length ? ' disabled' : ''}>${inner}</button>`;
+      }).join('');
+      const hasAz = Array.isArray(sec.letters) && sec.letters.length > 0;
+      return `<div class="row-card" style="display:block;cursor:default">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <h3 style="margin:0">🎯 ${esc(sec.label)} Practice (${sec.total} PYQs)</h3>
+          <span class="mut" style="font-size:11.5px">${hasAz ? `${sec.letters.length} A–Z sections + Full Topic + ★ 4×+` : 'Full Set + ★ 4×+'}</span>
+        </div>
+        <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${btns}</div>
+      </div>`;
+    }).join('');
+  }
+  function bindVocabQuizButtons(container, quizObj, backFn) {
+    const tMap = (quizObj && quizObj.topics) || {};
+    container.querySelectorAll('button[data-vsk]').forEach(btn => btn.onclick = () => {
+      if (btn.disabled) return;
+      const sk = btn.dataset.vsk, ck = btn.dataset.vck;
+      const sec = tMap[sk];
+      if (!sec) return;
+      const ch = vocabPracticeChunks(sec).find(c => c.key === ck);
+      if (ch) launchVocabQuizChunk(sk, sec.label, ch.key, ch.label, ch.qids, backFn);
+    });
+  }
+  async function openVocabTopic(topicId, subTab, initOpts) {
+    const meta = VOCAB_TOPICS_META.find(m => m.id === topicId) || VOCAB_TOPICS_META[0];
+    let tab = (subTab === 'flash' || subTab === 'quiz') ? subTab : 'list';
+    activeMode = 'vocab';
+    spNavKey = tab === 'flash' ? 'tabVocabFlash' : tab === 'quiz' ? 'tabVocabQuiz' : 'tabVocabHub';
+    spCompactView = true;
+    saveNav({ v: 'vocabTopic', topic: meta.id, subTab: tab });
+    browseShell(`<div class="panel loading">Loading ${esc(meta.name)}…</div>`);
+    try {
+      const { words, quiz } = await ensureVocabLoaded();
+      const rawItems = ((words && words.topics && words.topics[meta.id]) || []);
+      let fFilter = (initOpts && initOpts.starOnly) ? 'star' : 'all';
+      let fLetter = '';
+      let qStr = '';
+      let hideM = false;
+      let pageLim = 80;
+
+      const render = () => {
+        currentBrowseRender = () => openVocabTopic(meta.id, tab, { starOnly: fFilter === 'star' });
+        saveNav({ v: 'vocabTopic', topic: meta.id, subTab: tab }, { replace: true });
+        const stPf = calcVocabStudyFill(rawItems);
+        const totalQ = meta.quizKeys.reduce((s, sk) => s + ((quiz.topics[sk] && quiz.topics[sk].total) || 0), 0);
+        browseShell(`
+          <div class="toprow">
+            <button class="back" id="vtBack">← Back to Vocab Hub</button>
+            <div class="where">${meta.icon} ${esc(meta.num)}. ${esc(meta.name)}</div>
+          </div>
+          <div class="rev-card" style="margin-bottom:12px">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+              <div><b>${rawItems.length.toLocaleString()} Study Entries</b> · <b>${totalQ.toLocaleString()} PYQ Practice Questions</b><br><span class="mut">${esc(meta.desc)}</span></div>
+              <span class="pfill-pct">${stPf.done}/${stPf.total} Known (${stPf.pct}%)</span>
+            </div>
+          </div>
+          <div class="chips" id="vtTabs">
+            <button type="button" class="chip ${tab === 'list' ? 'active' : ''}" data-vt="list">📖 A–Z Study List (${rawItems.length})</button>
+            <button type="button" class="chip ${tab === 'flash' ? 'active' : ''}" data-vt="flash">🃏 Flashcard Mode</button>
+            <button type="button" class="chip ${tab === 'quiz' ? 'active' : ''}" data-vt="quiz">🎯 PYQ Practice (${totalQ})</button>
+          </div>
+          <div id="vtBody"></div>
+        `);
+        document.getElementById('vtBack').onclick = () => openVocabHub();
+        document.querySelectorAll('#vtTabs [data-vt]').forEach(b => b.onclick = () => { tab = b.dataset.vt; render(); });
+        const vtBody = document.getElementById('vtBody');
+
+        if (tab === 'list') {
+          const lettersPresent = [...new Set(rawItems.map(x => x.l).filter(Boolean))].sort();
+          const drawList = () => {
+            const ql = qStr.trim().toLowerCase();
+            const filtered = rawItems.filter(it => {
+              if (fFilter === 'star' && !it.st) return false;
+              if (fFilter === 'known' && getVocabItemState(it.id) !== 'known') return false;
+              if (fFilter === 'revise' && getVocabItemState(it.id) !== 'revise') return false;
+              if (fFilter === 'unseen' && getVocabItemState(it.id) !== '') return false;
+              if (fLetter && it.l !== fLetter) return false;
+              return vocabItemMatchesQuery(it, ql);
+            });
+            const shown = filtered.slice(0, pageLim);
+            const starCnt = rawItems.filter(x => x.st).length;
+            const p = loadVocabProg();
+            const knCnt = rawItems.filter(x => p.known[x.id]).length;
+            const rvCnt = rawItems.filter(x => p.revise[x.id]).length;
+            vtBody.innerHTML = `
+              <div class="eh-search" style="margin-bottom:10px;padding:9px 14px">
+                <span>⌕</span>
+                <input id="vtSearch" type="search" value="${esc(qStr)}" placeholder="Search word, Hindi/English meaning, similar words…">
+                <button type="button" class="vm-act${hideM ? ' pri' : ''}" id="vtHideBtn">👁 ${hideM ? 'Meanings Hidden (Tap word)' : 'Hide Meanings'}</button>
+              </div>
+              <div class="chips" id="vtListFilters">
+                <button type="button" class="chip ${fFilter === 'all' ? 'active' : ''}" data-lf="all">All (${rawItems.length})</button>
+                <button type="button" class="chip ${fFilter === 'star' ? 'active' : ''}" data-lf="star">⭐ ★ 4×+ (${starCnt})</button>
+                <button type="button" class="chip ${fFilter === 'revise' ? 'active' : ''}" data-lf="revise">↺ Revise (${rvCnt})</button>
+                <button type="button" class="chip ${fFilter === 'known' ? 'active' : ''}" data-lf="known">✓ Known (${knCnt})</button>
+                <button type="button" class="chip ${fFilter === 'unseen' ? 'active' : ''}" data-lf="unseen">Unseen (${rawItems.length - knCnt - rvCnt})</button>
+              </div>
+              <div class="vm-az" id="vtAzBar">
+                <button type="button" class="${!fLetter ? 'on' : ''}" data-al="">All</button>
+                ${lettersPresent.map(l => `<button type="button" class="${fLetter === l ? 'on' : ''}" data-al="${l}">${l}</button>`).join('')}
+              </div>
+              <div class="mut" style="font-size:11.5px;margin-bottom:8px">Showing <b>${shown.length}</b> of <b>${filtered.length}</b> matching entries</div>
+              <div id="vtRows">${shown.length ? renderVocabWordRowsHtml(shown, hideM) : '<div class="empty">No entries match your filter.</div>'}</div>
+              ${shown.length < filtered.length ? `<div style="display:flex;gap:8px;justify-content:center;margin-top:12px">
+                <button type="button" class="btn-blue" id="vtMoreBtn">Show Next 80 (${filtered.length - shown.length} left)</button>
+                <button type="button" class="vm-act" id="vtAllBtn">Show All ${filtered.length}</button>
+              </div>` : ''}
+            `;
+            const sInp = document.getElementById('vtSearch');
+            if (sInp) {
+              sInp.oninput = e => { qStr = e.target.value; pageLim = 80; drawList(); const el = document.getElementById('vtSearch'); if (el) { el.focus(); el.setSelectionRange(qStr.length, qStr.length); } };
+            }
+            document.getElementById('vtHideBtn').onclick = () => { hideM = !hideM; drawList(); };
+            document.querySelectorAll('#vtListFilters [data-lf]').forEach(b => b.onclick = () => { fFilter = b.dataset.lf; pageLim = 80; drawList(); });
+            document.querySelectorAll('#vtAzBar [data-al]').forEach(b => b.onclick = () => { fLetter = b.dataset.al; pageLim = 80; drawList(); });
+            document.querySelectorAll('#vtRows [data-vst]').forEach(b => b.onclick = () => {
+              setVocabItemState(b.dataset.id, b.dataset.vst);
+              drawList();
+            });
+            document.querySelectorAll('#vtRows .vm-blur').forEach(el => el.onclick = () => el.classList.toggle('unblur'));
+            const mb = document.getElementById('vtMoreBtn');
+            if (mb) mb.onclick = () => { pageLim += 80; drawList(); };
+            const ab = document.getElementById('vtAllBtn');
+            if (ab) ab.onclick = () => { pageLim = filtered.length + 10; drawList(); };
+          };
+          drawList();
+        } else if (tab === 'flash') {
+          renderVocabFlashPane(vtBody, rawItems, {
+            filterInit: fFilter === 'star' ? 'star' : 'all',
+          });
+        } else {
+          backfillQidLedger();
+          vtBody.innerHTML = `<div class="list">${renderVocabQuizSectionsHtml(meta.quizKeys, quiz)}</div>`;
+          bindVocabQuizButtons(vtBody, quiz, () => openVocabTopic(meta.id, 'quiz'));
+        }
+      };
+      render();
+    } catch (e) {
+      browseShell(`<div class="empty">Failed to load Vocabulary topic: ${esc(e.message || e)}</div>`);
+    }
+  }
+  async function openVocabHub(initialView) {
+    let view = (initialView === 'star' || initialView === 'flash' || initialView === 'quiz') ? initialView : 'hub';
+    activeMode = 'vocab';
+    spNavKey = view === 'star' ? 'tabVocabStar' : view === 'flash' ? 'tabVocabFlash' : view === 'quiz' ? 'tabVocabQuiz' : 'tabVocabHub';
+    spCompactView = true;
+    currentBrowseRender = () => openVocabHub(view);
+    saveNav({ v: 'vocab', mode: view });
+    browseShell('<div class="panel loading">Loading VOCAB MATRIX (SSC 2025-26)…<div style="margin-top:8px;font-size:12px;color:var(--muted);font-weight:500">5,445 Study Entries · 2,903 Practice PYQs</div></div>');
+    try {
+      const { words, quiz } = await ensureVocabLoaded();
+      backfillQidLedger();
+      const tWords = (words && words.topics) || {};
+      const tQuiz = (quiz && quiz.topics) || {};
+      const allTaggedWords = VOCAB_TOPICS_META.flatMap(m => (tWords[m.id] || []).map(x => ({ ...x, _tId: m.id, _tName: m.name })));
+      const totalWords = allTaggedWords.length;
+      const totalStar = allTaggedWords.filter(x => x.st).length;
+      const totalQuizQ = Object.values(tQuiz).reduce((s, q) => s + (q.total || 0), 0);
+      let hubSearchQ = '';
+      let starTopicFilter = 'all';
+      let flashTopicFilter = 'all';
+
+      const draw = () => {
+        saveNav({ v: 'vocab', mode: view }, { replace: true });
+        spNavKey = view === 'star' ? 'tabVocabStar' : view === 'flash' ? 'tabVocabFlash' : view === 'quiz' ? 'tabVocabQuiz' : 'tabVocabHub';
+        const stAll = calcVocabStudyFill(allTaggedWords);
+        browseShell(`
+          <div class="toprow">
+            <button class="back" id="vmBack">← Home</button>
+            <div class="where">📖 VOCAB MATRIX · SSC 2025–26</div>
+          </div>
+          <div class="vm-hero">
+            <div>
+              <h2>SSC 2025–26 Complete A–Z Vocabulary Matrix</h2>
+              <p>Updated till SSC CPO Tier II · 28 Nov 2026 · 7 Structured Topics · Bilingual Study + Flashcards + CBT PYQs</p>
+            </div>
+            <div class="vm-stats">
+              <span class="vm-stat">📚 ${totalWords.toLocaleString()} Words</span>
+              <span class="vm-stat">⭐ ${totalStar} High-Freq (4×+)</span>
+              <span class="vm-stat">🎯 ${totalQuizQ.toLocaleString()} PYQs</span>
+              <span class="vm-stat">✓ ${stAll.done} Known</span>
+            </div>
+          </div>
+          <div class="chips" id="vmHubTabs">
+            <button type="button" class="chip ${view === 'hub' ? 'active' : ''}" data-vh="hub">📚 All 7 Topics</button>
+            <button type="button" class="chip ${view === 'star' ? 'active' : ''}" data-vh="star">⭐ High-Freq Words (${totalStar})</button>
+            <button type="button" class="chip ${view === 'flash' ? 'active' : ''}" data-vh="flash">🃏 Flashcard Trainer</button>
+            <button type="button" class="chip ${view === 'quiz' ? 'active' : ''}" data-vh="quiz">🎯 All ${totalQuizQ.toLocaleString()} PYQs</button>
+          </div>
+          <div id="vmHubBody"></div>
+        `);
+        document.getElementById('vmBack').onclick = () => goHomeHub();
+        document.querySelectorAll('#vmHubTabs [data-vh]').forEach(b => b.onclick = () => { view = b.dataset.vh; draw(); });
+        const hubBody = document.getElementById('vmHubBody');
+
+        if (view === 'hub') {
+          const buildCardsHtml = () => VOCAB_TOPICS_META.map(m => {
+            const wList = tWords[m.id] || [];
+            const stPf = calcVocabStudyFill(wList);
+            const starC = wList.filter(x => x.st).length;
+            const qList = m.quizKeys.flatMap(sk => (tQuiz[sk] && tQuiz[sk].all) || []);
+            const qPf = calcProgressFill(qList, `vocabtopic:${m.id}:all`);
+            const qLabel = m.quizKeys.map(sk => tQuiz[sk] ? `${tQuiz[sk].label}: ${tQuiz[sk].total}` : '').filter(Boolean).join(' · ');
+            return `<div class="vm-card">
+              <div class="vm-card-top">
+                <span class="vm-num">${m.num}</span>
+                <div style="min-width:0;flex:1">
+                  <div style="font-size:14.5px;font-weight:800;color:var(--ink)">${m.icon} ${esc(m.name)}</div>
+                  <div class="mut" style="font-size:11.5px;margin-top:2px">${wList.length.toLocaleString()} entries · ⭐ ${starC} (4×+) · ${esc(qLabel)}</div>
+                  <div class="mut" style="font-size:11px;margin-top:3px">${esc(m.desc)}</div>
+                </div>
+              </div>
+              <div class="row" style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="pfill-btn${progressFillStateClass(stPf)}" data-vm-open="${m.id}:list" style="flex:1;min-width:125px">${progressFillInnerHtml(`📖 Study (${stPf.done}/${stPf.total})`, stPf, 'pfill-lbl')}</button>
+                <button type="button" class="pfill-btn${progressFillStateClass(qPf)}" data-vm-open="${m.id}:quiz" style="flex:1;min-width:125px">${progressFillInnerHtml(`🎯 PYQs (${qPf.done}/${qPf.total})`, qPf, 'pfill-lbl')}</button>
+              </div>
+              <div class="vm-card-acts">
+                <button type="button" class="vm-act pri" data-vm-open="${m.id}:list">📖 A–Z Study List</button>
+                <button type="button" class="vm-act" data-vm-open="${m.id}:flash">🃏 Flashcards</button>
+                <button type="button" class="vm-act" data-vm-open="${m.id}:quiz">🎯 A–Z Practice</button>
+              </div>
+            </div>`;
+          }).join('');
+          const drawHubContent = () => {
+            const ql = hubSearchQ.trim().toLowerCase();
+            let searchResultHtml = '';
+            if (ql.length >= 2) {
+              const hits = allTaggedWords.filter(it => vocabItemMatchesQuery(it, ql)).slice(0, 60);
+              searchResultHtml = `<div style="margin-bottom:14px">
+                <div class="section-title">SEARCH MATCHES (${hits.length}${hits.length === 60 ? '+' : ''})</div>
+                ${hits.length ? renderVocabWordRowsHtml(hits, false) : '<div class="empty">No vocabulary entries matched your search.</div>'}
+              </div>`;
+            }
+            hubBody.innerHTML = `
+              <div class="eh-search" style="margin-bottom:14px;padding:10px 14px">
+                <span>⌕</span>
+                <input id="vmHubSearch" type="search" value="${esc(hubSearchQ)}" placeholder="Search across all 5,445 words, idioms, OWS, spelling, homophones, Hindi…">
+              </div>
+              ${searchResultHtml}
+              <div class="vm-grid">${buildCardsHtml()}</div>
+            `;
+            const inp = document.getElementById('vmHubSearch');
+            if (inp) inp.oninput = e => { hubSearchQ = e.target.value; drawHubContent(); const el = document.getElementById('vmHubSearch'); if (el) { el.focus(); el.setSelectionRange(hubSearchQ.length, hubSearchQ.length); } };
+            hubBody.querySelectorAll('[data-vm-open]').forEach(el => el.onclick = () => {
+              const [tid, sub] = el.dataset.vmOpen.split(':');
+              openVocabTopic(tid, sub);
+            });
+            hubBody.querySelectorAll('[data-vst]').forEach(b => b.onclick = () => { setVocabItemState(b.dataset.id, b.dataset.vst); drawHubContent(); });
+          };
+          drawHubContent();
+        } else if (view === 'star') {
+          const drawStar = () => {
+            const pool = allTaggedWords.filter(x => x.st && (starTopicFilter === 'all' || x._tId === starTopicFilter));
+            const starShown = pool.slice(0, 120);
+            hubBody.innerHTML = `
+              <div class="rev-card" style="margin-bottom:10px"><b>⭐ Golden Star High-Frequency Vocabulary (Asked 4× or more in SSC 2025–26)</b><br><span class="mut">Revise these ${pool.length} high-priority items first before attempting full tests.</span></div>
+              <div class="chips" id="vmStarTopics">
+                <button type="button" class="chip ${starTopicFilter === 'all' ? 'active' : ''}" data-stf="all">All Topics (${totalStar})</button>
+                ${VOCAB_TOPICS_META.map(m => `<button type="button" class="chip ${starTopicFilter === m.id ? 'active' : ''}" data-stf="${m.id}">${m.icon} ${esc(m.name)} (${(tWords[m.id] || []).filter(x => x.st).length})</button>`).join('')}
+              </div>
+              <div id="vmStarRows">${renderVocabWordRowsHtml(starShown, false)}</div>
+              ${pool.length > starShown.length ? `<div class="mut" style="text-align:center;margin-top:8px">Showing top ${starShown.length} of ${pool.length} — open any topic card to browse all with A–Z filters.</div>` : ''}
+            `;
+            hubBody.querySelectorAll('#vmStarTopics [data-stf]').forEach(b => b.onclick = () => { starTopicFilter = b.dataset.stf; drawStar(); });
+            hubBody.querySelectorAll('#vmStarRows [data-vst]').forEach(b => b.onclick = () => { setVocabItemState(b.dataset.id, b.dataset.vst); drawStar(); });
+          };
+          drawStar();
+        } else if (view === 'flash') {
+          const drawFlash = () => {
+            const deck = flashTopicFilter === 'all' ? allTaggedWords : allTaggedWords.filter(x => x._tId === flashTopicFilter);
+            const chooser = `<div class="chips" id="vmFlashTopics">
+              <button type="button" class="chip ${flashTopicFilter === 'all' ? 'active' : ''}" data-ftf="all">All Topics (${totalWords})</button>
+              ${VOCAB_TOPICS_META.map(m => `<button type="button" class="chip ${flashTopicFilter === m.id ? 'active' : ''}" data-ftf="${m.id}">${m.icon} ${esc(m.name)} (${(tWords[m.id] || []).length})</button>`).join('')}
+            </div>`;
+            renderVocabFlashPane(hubBody, deck, {
+              topicChooserHtml: chooser,
+              filterInit: flashTopicFilter === 'all' ? 'star' : 'all',
+              onRefresh: container => container.querySelectorAll('#vmFlashTopics [data-ftf]').forEach(b => b.onclick = () => {
+                flashTopicFilter = b.dataset.ftf; drawFlash();
+              }),
+            });
+          };
+          drawFlash();
+        } else {
+          const allKeys = ['syn', 'ant', 'ows', 'spell', 'idiom', 'homophone', 'homonym', 'phrasal'];
+          hubBody.innerHTML = `<div class="list">${renderVocabQuizSectionsHtml(allKeys, quiz)}</div>`;
+          bindVocabQuizButtons(hubBody, quiz, () => openVocabHub('quiz'));
+        }
+      };
+      draw();
+    } catch (e) {
+      browseShell(`<div class="empty">Could not load Vocab Matrix: ${esc(e.message || e)}</div>`);
+    }
   }
 
   const BOARD_PAGE_META = {
@@ -6679,6 +7328,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         <button type="button" class="eh-card" data-hub="ssc"><span class="eh-ico" style="background:#fff7ed">💼</span><span><h3>DSSSB EXAMS <span class="eh-badge">NEW</span></h3><p>ASO, JJA, Junior Assistant, Patwari, MTS</p></span><span class="eh-chev">›</span></button>
         <button type="button" class="eh-card" data-hub="soon"><span class="eh-ico" style="background:#fff7ed">🗺️</span><span><h3>STATE EXAMS <span class="eh-badge soon">COMING SOON</span></h3><p>PCS, Police, Patwari &amp; State Govt...</p></span><span class="eh-chev">›</span></button>
         <button type="button" class="eh-card" data-hub="both"><span class="eh-ico" style="background:#f5f3ff">🌐</span><span><h3>ALL COMBINED <span class="eh-badge">POPULAR</span></h3><p>RRB + SSC merged · All boards, all PYQs</p></span><span class="eh-chev">›</span></button>
+        <button type="button" class="eh-card" data-hub="vocab"><span class="eh-ico" style="background:#eef2ff">📖</span><span><h3>VOCAB MATRIX (2025–26) <span class="eh-badge">NEW</span></h3><p>5,445 Words · Flashcards · 2,903 SSC PYQs</p></span><span class="eh-chev">›</span></button>
       </div>
       <button type="button" class="eh-workspace" id="hubWorkspaceBtn">Open full workspace →</button>`;
   }
@@ -6688,6 +7338,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       const card = e.target.closest('[data-hub]');
       if (!card) return;
       const k = card.dataset.hub;
+      if (k === 'vocab') { openVocabHub('hub'); window.scrollTo(0, 0); return; }
       if (k === 'soon') {
         showConfirmDlg('State Exams', 'State exam question banks are being prepared. Coming soon!', 'OK', () => {});
         return;
@@ -6822,6 +7473,10 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           <div class="ic">🌐</div>
           <div><h2>Combined English</h2><p>Railway + SSC · Merged by topic</p></div>
         </button>
+        <button class="mode-card" id="tabVocabHub">
+          <div class="ic">📖</div>
+          <div><h2>Vocab Matrix (2025–26)</h2><p>5,445 Words · Flashcards · 2,903 A–Z PYQs</p></div>
+        </button>
         <button class="mode-card ${activeMode==='custom'?'active':''}" id="tabCustom">
           <div class="ic">🎲</div>
           <div><h2>Custom Mix Builder</h2><p>Weak-Topic Booster &amp; Multi-Subject Mocks</p></div>
@@ -6862,6 +7517,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     document.getElementById('tabEnglishRailway').onclick = () => { spNavKey = 'tabEnglishRailway'; spCompactView = true; activeMode = 'englishpriority'; openEnglishPriority('railway'); };
     document.getElementById('tabEnglishSsc').onclick = () => { spNavKey = 'tabEnglishSsc'; spCompactView = true; activeMode = 'englishpriority'; openEnglishPriority('ssc'); };
     document.getElementById('tabEnglishCombined').onclick = () => { spNavKey = 'tabEnglishCombined'; spCompactView = true; activeMode = 'englishpriority'; openEnglishPriority('combined'); };
+    document.getElementById('tabVocabHub').onclick = () => { spNavKey = 'tabVocabHub'; spCompactView = true; activeMode = 'vocab'; openVocabHub('hub'); };
     document.getElementById('tabMathsRailway').onclick = () => { spNavKey = 'tabMathsRailway'; spCompactView = true; activeMode = 'mathspriority'; openMathsPriority('railway'); };
     document.getElementById('tabMathsSsc').onclick = () => { spNavKey = 'tabMathsSsc'; spCompactView = true; activeMode = 'mathspriority'; openMathsPriority('ssc'); };
     document.getElementById('tabMathsCombined').onclick = () => { spNavKey = 'tabMathsCombined'; spCompactView = true; activeMode = 'mathspriority'; openMathsPriority('combined'); };
@@ -6872,6 +7528,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     else if (activeMode === 'mathspriority') openMathsPriority();
     else if (activeMode === 'reasoningpriority') openReasoningPriority();
     else if (activeMode === 'englishpriority') openEnglishPriority();
+    else if (activeMode === 'vocab') openVocabHub('hub');
     else renderRevisionHome();
   }
 
@@ -10612,6 +11269,24 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     if (desc.kind === 'mathspriority' || desc.kind === 'reasoningpriority' || desc.kind === 'englishpriority') {
       return resolvePriorityTestDesc(desc);
     }
+    if (desc.kind === 'vocabquiz') {
+      await loadScript('data-vocab-quiz.js', () => !!window.MMH_VOCAB_QUIZ);
+      const D = window.MMH_VOCAB_QUIZ || {};
+      const sec = D.topics && D.topics[desc.secKey];
+      const QB = D.qbank || {};
+      if (!sec) return null;
+      const ch = vocabPracticeChunks(sec).find(c => c.key === desc.chunkKey) || vocabPracticeChunks(sec)[0];
+      const qs = (ch && ch.qids ? ch.qids : []).map(id => QB[id] ? { ...QB[id], qid: id, __ctx: `Vocab Matrix · ${sec.label}` } : null).filter(Boolean);
+      if (!qs.length) return null;
+      const tMeta = VOCAB_TOPICS_META.find(m => m.quizKeys.includes(desc.secKey));
+      return {
+        attKey: `vocabquiz:${desc.secKey}:${desc.chunkKey}`,
+        testId: `VM_${desc.secKey}_${desc.chunkKey}`,
+        title: desc.label || `${sec.label} · ${ch.label}`,
+        questions: qs,
+        backFn: () => tMeta ? openVocabTopic(tMeta.id, 'quiz') : openVocabHub('quiz'),
+      };
+    }
     const anyExtra = isMathRepoEnabled() || areExtraSubjectsEnabled();
     const wantSet = detectBankSubjectsForDesc('', { td: desc });
     if (desc.kind === 'mock') {
@@ -10854,6 +11529,8 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       }
       if (nav.v === 'board') { renderBoardPage(nav.boardKey || nav.board); return; }
       if (nav.v === 'subject') { renderSubjectTopicsPage(nav.subject); return; }
+      if (nav.v === 'vocab') { openVocabHub(nav.mode || 'hub'); return; }
+      if (nav.v === 'vocabTopic' && nav.topic) { openVocabTopic(nav.topic, nav.subTab || 'list'); return; }
       if (nav.v === 'home' || nav.v === 'workspace') {
         renderHome({
           board: (nav.board && BOARDS[nav.board]) ? nav.board : activeBoard,
