@@ -1768,7 +1768,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   function persistSavedIds() {
     const arr = Array.from(savedIds);
     memStore.savedList = arr;
-    if (idbReady) queueIdbPut('saved_ids', arr);
+    if (idbReady) queueIdbPut('saved_ids', arr, true);
     else { try { localStorage.setItem(SAVED_LS_KEY, JSON.stringify(arr)); } catch (_) {} }
   }
   function persistFlaggedIds() {
@@ -2812,7 +2812,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v78';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v79';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -2832,7 +2832,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
   function saveMistakeMap(m) {
     memStore.mistakes = m || {};
-    if (idbReady) queueIdbPut('mistakes', memStore.mistakes);
+    if (idbReady) queueIdbPut('mistakes', memStore.mistakes, true);
     else { try { localStorage.setItem(MISTAKES_KEY, JSON.stringify(memStore.mistakes)); } catch (e) {} }
   }
   function recordMistakeBatch(entries) {
@@ -2847,7 +2847,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           qid: q.qid,
           w: (prev.w || 0) + 1,
           s: 0,
-          tp: q.tp || prev.tp || '',
+          tp: q.tp || q.c || prev.tp || '',
           sb: q.sb || prev.sb || 'GK',
           at: Date.now(),
         };
@@ -4146,14 +4146,14 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     for (const [qid, rec] of Object.entries(mistMap)) {
       const cat = rec.cat || parseTopicCat(rec.tp || 'Other');
       mistByCat.set(cat, (mistByCat.get(cat) || 0) + 1);
-      topMistakes.push({ qid, w: Number(rec.w || 1), tp: rec.tp || cat, rec, q: corpus.byQid.get(qid) || null });
+      topMistakes.push({ qid, w: Number(rec.w || 1), tp: rec.tp || cat, rec, q: resolveQuestionByQid(qid, corpus) });
     }
     topMistakes.sort((a, b) => b.w - a.w || (b.rec.at || 0) - (a.rec.at || 0));
 
     const weakQidSet = new Set();
     for (const m of topMistakes) { if (m.q && weakQidSet.size < 20) weakQidSet.add(m.qid); }
-    for (const qid of fastQidSet) { if (corpus.byQid.has(qid) && weakQidSet.size < 28) weakQidSet.add(qid); }
-    for (const qid of slowQidSet) { if (corpus.byQid.has(qid) && weakQidSet.size < 35) weakQidSet.add(qid); }
+    for (const qid of fastQidSet) { if (resolveQuestionByQid(qid, corpus) && weakQidSet.size < 28) weakQidSet.add(qid); }
+    for (const qid of slowQidSet) { if (resolveQuestionByQid(qid, corpus) && weakQidSet.size < 35) weakQidSet.add(qid); }
 
     const totAtt = totR + totW;
     const hasData = completed.length > 0 || totAtt > 0 || topMistakes.length > 0;
@@ -5017,7 +5017,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       BOARDS.both.exams = sBoards.flatMap(id => BOARDS[id].exams || []);
       BOARDS.both.chBanks = sBoards.flatMap(id => BOARDS[id].chBanks || []);
       mergedTopicsCache.both = null;
-      globalCorpusCache.both = null;
+      invalidateCorpusCaches();
     }
     if (d.totals) {
       const t = d.totals;
@@ -5223,6 +5223,11 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   const loadedScripts = {};
   const prefetchedScripts = {};
   const globalCorpusCache = {};
+  let extraQidIndexCache = null;
+  function invalidateCorpusCaches() {
+    for (const k of Object.keys(globalCorpusCache)) delete globalCorpusCache[k];
+    extraQidIndexCache = null;
+  }
   // Bump a file's revision when its data changes without an updates.json version change.
   const DATA_FILE_REV = { 'data-maths-priority.js': '2' };
   function versionedFileUrl(file) {
@@ -5282,7 +5287,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     if (loadedScripts[file]) return loadedScripts[file];
     loadedScripts[file] = ensureUpdatesLoaded().then(() => new Promise((res, rej) => {
       const s = document.createElement('script'); s.src = versionedFileUrl(file);
-      s.onload = () => { for (const k of Object.keys(globalCorpusCache)) delete globalCorpusCache[k]; res(); };
+      s.onload = () => { invalidateCorpusCaches(); res(); };
       s.onerror = () => { delete loadedScripts[file]; rej(new Error('Could not load ' + file)); };
       document.body.appendChild(s);
     }));
@@ -5646,14 +5651,20 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   async function ensureSscAiLive(forceRefresh = false) {
     if (window.MMH_SSC_AI_QUIZ && !forceRefresh && (sscAiLiveStatus === 'live' || sscAiLiveStatus === 'cached')) return;
     if (sscAiLivePromise && !forceRefresh) return sscAiLivePromise;
+    const setSscAiBank = (bank, status, fetchedAt) => {
+      window.MMH_SSC_AI_QUIZ = bank;
+      sscAiLiveStatus = status;
+      sscAiLiveFetchedAt = fetchedAt || 0;
+      updateSscAiBoardMeta(bank);
+      invalidateCorpusCaches();
+      mergedTopicsCache.sscai = null;
+      mergedTopicsCache.both = null;
+    };
     sscAiLivePromise = (async () => {
       const cached = await readSscAiIdb();
       const freshIdb = cached && cached.bank && (Date.now() - (cached.fetchedAt || 0) < 10 * 60 * 1000);
       if (!forceRefresh && freshIdb) {
-        window.MMH_SSC_AI_QUIZ = cached.bank;
-        sscAiLiveStatus = 'live';
-        sscAiLiveFetchedAt = cached.fetchedAt || Date.now();
-        updateSscAiBoardMeta(cached.bank);
+        setSscAiBank(cached.bank, 'live', cached.fetchedAt || Date.now());
         return;
       }
       if (typeof fetch === 'function' && /^https?:$/i.test(location.protocol)) {
@@ -5667,10 +5678,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
             const etag = res.headers.get('etag') || res.headers.get('last-modified') || '';
             if (!forceRefresh && cached && cached.bank && etag && cached.etag === etag) {
               const now = Date.now();
-              window.MMH_SSC_AI_QUIZ = cached.bank;
-              sscAiLiveStatus = 'live';
-              sscAiLiveFetchedAt = now;
-              updateSscAiBoardMeta(cached.bank);
+              setSscAiBank(cached.bank, 'live', now);
               writeSscAiIdb({ ...cached, fetchedAt: now }).catch(() => {});
               return;
             }
@@ -5679,10 +5687,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
             const bank = parseSscAiQuizData(qd);
             if (bank && bank.quizzes && bank.quizzes.length) {
               const now = Date.now();
-              window.MMH_SSC_AI_QUIZ = bank;
-              sscAiLiveStatus = 'live';
-              sscAiLiveFetchedAt = now;
-              updateSscAiBoardMeta(bank);
+              setSscAiBank(bank, 'live', now);
               writeSscAiIdb({ etag, fetchedAt: now, bank }).catch(() => {});
               return;
             }
@@ -5690,15 +5695,15 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         } catch (_) {}
       }
       if (cached && cached.bank) {
-        window.MMH_SSC_AI_QUIZ = cached.bank;
-        sscAiLiveStatus = 'cached';
-        sscAiLiveFetchedAt = cached.fetchedAt || 0;
-        updateSscAiBoardMeta(cached.bank);
+        setSscAiBank(cached.bank, 'cached', cached.fetchedAt || 0);
         return;
       }
       await loadScript('data-ssc-ai-quiz.js', () => !!window.MMH_SSC_AI_QUIZ);
       sscAiLiveStatus = 'fallback';
-      if (window.MMH_SSC_AI_QUIZ) updateSscAiBoardMeta(window.MMH_SSC_AI_QUIZ);
+      if (window.MMH_SSC_AI_QUIZ) {
+        updateSscAiBoardMeta(window.MMH_SSC_AI_QUIZ);
+        invalidateCorpusCaches();
+      }
     })().finally(() => { sscAiLivePromise = null; applyHiCacheToLoadedBanks(); });
     return sscAiLivePromise;
   }
@@ -5724,7 +5729,103 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       want.size ? ensureExamExtra(b, want, true) : Promise.resolve(),
     ]);
   };
+  /** Index loaded Priority & Vocab Matrix banks without altering Global Search / Custom Mix corpus lists. */
+  function getExtraQidIndex() {
+    if (extraQidIndexCache) return extraQidIndexCache;
+    const map = new Map();
+    const put = (id, q, sb, tp, ctx) => {
+      if (!id || !q || map.has(id)) return;
+      map.set(id, { ...q, qid: id, sb: q.sb || sb, tp: q.tp || q.c || tp, __ctx: q.__ctx || ctx });
+    };
+    const vq = window.MMH_VOCAB_QUIZ;
+    if (vq && vq.qbank) {
+      for (const [id, q] of Object.entries(vq.qbank)) put(id, q, 'English', q?.tp || 'Vocab Matrix', 'Vocab Matrix PYQ');
+    }
+    const mp = window.MMH_MATHS_PRIORITY;
+    if (mp) {
+      for (const sc of ['railway', 'ssc']) {
+        for (const t of (mp[sc]?.topics || [])) {
+          for (const q of (t.all || [])) put(q?.qid, q, 'Math', t.name || 'Maths', `Maths Priority · ${t.name || sc}`);
+        }
+      }
+      for (const q of (mp.combined?.all || [])) put(q?.qid, q, 'Math', q?.c || 'Maths', `Maths Priority · ${q?.c || 'Combined'}`);
+    }
+    const ep = window.MMH_ENGLISH_PRIORITY;
+    if (ep) {
+      for (const [qb, label] of [
+        [ep.railway?.qbank, 'English Priority · Railway'],
+        [ep.ssc?.qbank, 'English Priority · SSC'],
+        [ep.combined?.qbank, 'English Priority · Combined'],
+        [ep.combinedQbank, 'English Priority · Combined'],
+      ]) {
+        if (!qb) continue;
+        for (const [id, q] of Object.entries(qb)) put(id, q, 'English', q?.c || 'English', q?.c ? `English Priority · ${q.c}` : label);
+      }
+    }
+    const rp = window.MMH_REASONING_PRIORITY;
+    if (rp && rp.qbank) {
+      for (const [id, q] of Object.entries(rp.qbank)) {
+        put(id, q, 'Reasoning', q?.c || 'Reasoning', `Reasoning Priority · ${q?.c || 'Reasoning'}`);
+      }
+    }
+    extraQidIndexCache = map;
+    return map;
+  }
+  function resolveQuestionByQid(id, corpus) {
+    if (!id) return null;
+    const main = corpus || getGlobalCorpus('both');
+    return main.byQid.get(id) || getExtraQidIndex().get(id) || null;
+  }
+  const ensureChaptersSoft = (b = activeBoard, subjsArg = false) => {
+    if (b === 'both') return Promise.all(getSingleBoardIds().map(id => ensureChaptersSoft(id, subjsArg)));
+    if (b === 'sscai') return ensureSscAiLive(false).catch(() => {});
+    const c = boardCfg(b);
+    if (!c.chBanks || !c.chBanks.length) return Promise.resolve();
+    const want = normalizeWantSubjs(subjsArg);
+    const targetBanks = c.chBanks.filter(bk => !bk.lazy || want.has(bk.sb) || !!window[bk.globalKey]);
+    return Promise.all(targetBanks.map(bk => loadScript(bk.file, () => !!window[bk.globalKey]).catch(() => {})));
+  };
+  const ensureAllBanksSoft = (b = activeBoard, subjsArg = false) => {
+    if (b === 'both') return Promise.all(getSingleBoardIds().map(id => ensureAllBanksSoft(id, subjsArg)));
+    const want = normalizeWantSubjs(subjsArg);
+    return Promise.all([
+      ensureExamwise(b).catch(() => {}),
+      ensureChaptersSoft(b, want),
+      want.size ? ensureExamExtra(b, want, true) : Promise.resolve(),
+    ]);
+  };
+  const PRIORITY_BANK_FILES = [
+    { file: 'data-vocab-quiz.js', key: 'MMH_VOCAB_QUIZ', match: id => id.startsWith('VM_') },
+    { file: 'data-maths-priority.js', key: 'MMH_MATHS_PRIORITY', match: id => /^(?:railway|ssc)_/.test(id) },
+    { file: 'data-english-priority.js', key: 'MMH_ENGLISH_PRIORITY', match: id => !/^Q\d+$/i.test(id) && !/^SSCAI/i.test(id) && !id.startsWith('VM_') && !/^(?:railway|ssc)_/.test(id) },
+  ];
+  async function ensureSavedBanksLoaded() {
+    const wanted = Array.from(new Set([...Array.from(savedIds), ...Object.keys(getMistakeMap())])).filter(Boolean);
+    if (!wanted.length) return;
+    const left = () => {
+      const c = getGlobalCorpus('both');
+      const ex = getExtraQidIndex();
+      return wanted.filter(id => !c.byQid.has(id) && !ex.has(id));
+    };
+    const isStandardBankId = id => /^Q\d+$/i.test(id) || /^SSCAI/i.test(id);
+    let missing = left();
+    if (!missing.length) return;
+    if (missing.some(isStandardBankId)) {
+      await ensureAllBanksSoft('both', 'all');
+      missing = left();
+      if (!missing.length) return;
+    }
+    const extraJobs = PRIORITY_BANK_FILES
+      .filter(bk => !window[bk.key] && missing.some(bk.match))
+      .map(bk => loadScript(bk.file, () => !!window[bk.key]).catch(() => {}));
+    if (extraJobs.length) await Promise.all(extraJobs);
+  }
+  async function forceLoadAllSavedQuestionBanks() {
+    await ensureAllBanksSoft('both', 'all');
+    await Promise.all(PRIORITY_BANK_FILES.map(bk => loadScript(bk.file, () => !!window[bk.key]).catch(() => {})));
+  }
   async function ensureUsedBoards() {
+    await ensureUpdatesLoaded().catch(() => {});
     const need = new Set([activeBoard]);
     const needByBoard = new Map();
     const addSubjs = (bId, subjs) => {
@@ -5742,44 +5843,8 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         addSubjs(b, wantSubjs);
       }
     }
-    await Promise.all(Array.from(need).map(b => ensureAllBanks(b, needByBoard.get(b) || false)));
+    await Promise.all(Array.from(need).map(b => ensureAllBanksSoft(b, needByBoard.get(b) || false)));
     await ensureSavedBanksLoaded();
-  }
-
-  /* Question banks that use their own question ids (priority sets / merged sets).
-     Saved bookmarks and the mistake bank may hold ids from these files, so the
-     bank that owns an id is loaded on demand instead of searching every file. */
-  const PRIORITY_BANK_FILES = [
-    { file: 'data-maths-priority.js', key: 'MMH_MATHS_PRIORITY', prefixes: ['railway_', 'ssc_', 'combined_'] },
-    { file: 'data-english-priority.js', key: 'MMH_ENGLISH_PRIORITY', prefixes: ['combined_', 'en_', 'eng_'] },
-  ];
-
-  async function ensureSavedBanksLoaded() {
-    const corp = getGlobalCorpus('both');
-    const wanted = Array.from(new Set([...Array.from(savedIds), ...Object.keys(getMistakeMap())]));
-    const left = () => {
-      const c = getGlobalCorpus('both');
-      return wanted.filter(id => !c.byQid.has(id));
-    };
-    const bankish = id => /^Q\d+$/i.test(id) || /^SSCAI/i.test(id);
-    const knownPrefix = id => PRIORITY_BANK_FILES.some(bk => bk.prefixes.some(p => id.startsWith(p)));
-    const resolvable = list => list.some(id => bankish(id) || knownPrefix(id));
-    let missing = left();
-    if (!resolvable(missing)) return;
-    for (const bk of PRIORITY_BANK_FILES) {
-      if (window[bk.key]) continue;
-      if (!missing.some(id => bk.prefixes.some(p => id.startsWith(p)))) continue;
-      try { await loadScript(bk.file, () => !!window[bk.key]); } catch (e) {}
-      missing = left();
-      if (!missing.length) return;
-    }
-    if (missing.some(bankish)) {
-      try { await ensureChapters('both', 'all'); } catch (e) {}
-      missing = left();
-      if (!missing.length) return;
-    }
-    if (!resolvable(missing)) return;
-    try { await ensureAllBanks('both', 'all'); } catch (e) {}
   }
 
   const stripTagsFast = raw => String(raw || '').replace(/<[^>]+>/g, ' ').toLowerCase();
@@ -5835,29 +5900,6 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         }
       }
     }
-      /* Priority & merged sets own their own question ids, so include them too */
-      const MP = window.MMH_MATHS_PRIORITY;
-      if (MP) {
-        const addSet = list => (list || []).forEach(t => (t.all || []).forEach(q => {
-          if (q && q.qid) addQ(q.qid, q, 'mathspriority', `Maths Priority · ${t.name || 'Set'}`, 'mathspriority');
-        }));
-        addSet(MP.railway && MP.railway.topics);
-        addSet(MP.ssc && MP.ssc.topics);
-      }
-      const EP = window.MMH_ENGLISH_PRIORITY;
-      if (EP) {
-        const addBank = (bank, label) => {
-          for (const [id, q] of Object.entries(bank || {})) addQ(id, q, 'englishpriority', label, 'englishpriority');
-        };
-        addBank(EP.railway && EP.railway.qbank, 'English Priority · Railway');
-        addBank(EP.ssc && EP.ssc.qbank, 'English Priority · SSC');
-        addBank(EP.combined && EP.combined.qbank, 'English Priority · Combined');
-        addBank(EP.combinedQbank, 'English Priority · Combined');
-      }
-      const RP = window.MMH_REASONING_PRIORITY;
-      if (RP && RP.qbank) {
-        for (const [id, q] of Object.entries(RP.qbank)) addQ(id, q, 'reasoningpriority', 'Reasoning Priority', 'reasoningpriority');
-      }
     globalCorpusCache[key] = { byQid, list: Array.from(byQid.values()) };
     return globalCorpusCache[key];
   }
@@ -5957,21 +5999,23 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     if (!missing.length) return;
     await ensureUsedBoards();
     for (const [ak, s] of missing) {
-      const desc = testDescFromAttKey(ak, s);
-      if (!desc) continue;
-      const resolved = await resolveTestDesc(desc);
-      const st = loadAttempt(ak);
-      if (!resolved || !st || !st.answers) continue;
-      const secs = buildSections(resolved.questions);
-      recordPerfSnapshot(ak, s.title || resolved.title, ak, secs, st.answers, st.qTime || {});
-      if (s.status === 'completed') {
-        const batch = [];
-        secs.forEach((sec, sI) => sec.qs.forEach((q, i) => {
-          const my = st.answers[`${sI}:${i}`];
-          if (my != null) batch.push({ q, isCorrect: my === q.a });
-        }));
-        recordMistakeBatch(batch);
-      }
+      try {
+        const desc = testDescFromAttKey(ak, s);
+        if (!desc) continue;
+        const resolved = await resolveTestDesc(desc);
+        const st = loadAttempt(ak);
+        if (!resolved || !st || !st.answers) continue;
+        const secs = buildSections(resolved.questions);
+        recordPerfSnapshot(ak, s.title || resolved.title, ak, secs, st.answers, st.qTime || {});
+        if (s.status === 'completed') {
+          const batch = [];
+          secs.forEach((sec, sI) => sec.qs.forEach((q, i) => {
+            const my = st.answers[`${sI}:${i}`];
+            if (my != null) batch.push({ q, isCorrect: my === q.a });
+          }));
+          recordMistakeBatch(batch);
+        }
+      } catch (_) {}
     }
   }
 
@@ -9774,17 +9818,19 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         if (document.getElementById('ovStartSaved')) {
           document.getElementById('ovStartSaved').onclick = async () => {
             revBody.innerHTML = '<div class="panel loading">Loading saved bookmarks…</div>';
-            const res = await resolveTestDesc({ kind: 'saved' });
+            let res = null;
+            try { res = await resolveTestDesc({ kind: 'saved' }); } catch (_) {}
             if (res && res.questions.length) promptStartTest(res.attKey, res.testId, res.title, res.questions, backHere('overview'), { kind: 'saved' });
-            else drawRevTab();
+            else { tab = 'bookmarks'; drawRevTab(); }
           };
         }
         if (document.getElementById('ovStartMist')) {
           document.getElementById('ovStartMist').onclick = async () => {
             revBody.innerHTML = '<div class="panel loading">Loading mistake bank…</div>';
-            const res = await resolveTestDesc({ kind: 'mistakes', cat: '' });
+            let res = null;
+            try { res = await resolveTestDesc({ kind: 'mistakes', cat: '' }); } catch (_) {}
             if (res && res.questions.length) promptStartTest(res.attKey, res.testId, res.title, res.questions, backHere('overview'), { kind: 'mistakes', cat: '' });
-            else drawRevTab();
+            else { tab = 'mistakes'; drawRevTab(); }
           };
         }
         revBody.querySelectorAll('[data-openak]').forEach(el => el.onclick = () => {
@@ -9803,21 +9849,46 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           return;
         }
         revBody.innerHTML = '<div class="panel loading">Loading bookmarked questions…</div>';
-        await ensureUsedBoards();
+        try { await ensureUsedBoards(); } catch (_) {}
         const corpus = getGlobalCorpus('both');
-        const bmList = Array.from(savedIds).map(id => corpus.byQid.get(id)).filter(Boolean);
+        const bmList = Array.from(savedIds).map(id => resolveQuestionByQid(id, corpus)).filter(Boolean);
+        const missingCnt = savedIds.size - bmList.length;
+        const syncSavedCountUi = () => {
+          const bmChip = body.querySelector('[data-rt="bookmarks"]');
+          if (bmChip) bmChip.textContent = `🔖 Bookmarks (${savedIds.size})`;
+          const kpiNum = document.querySelector('#kpiSavedBtn b');
+          if (kpiNum) kpiNum.textContent = String(savedIds.size);
+        };
         if (!bmList.length) {
-          revBody.innerHTML = `<div class="panel empty">${savedIds.size} bookmarked question${savedIds.size > 1 ? 's' : ''} ${savedIds.size > 1 ? 'are' : 'is'} not in the loaded question banks yet.<div style="margin-top:10px"><button type="button" class="btn-blue" id="bmRetryBtn">Load all question banks & retry</button></div></div>`;
+          revBody.innerHTML = `<div class="panel empty">
+            <b>${savedIds.size} bookmarked question${savedIds.size > 1 ? 's' : ''} could not be displayed right now.</b>
+            <div class="mut" style="margin-top:6px">These saved items belong to a question bank that isn't cached offline yet.</div>
+            <div style="margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+              <button type="button" class="btn-blue" id="bmRetryBtn">Load all question banks &amp; retry</button>
+              <button type="button" class="btn-ghost" id="bmClearBtn">Clear All</button>
+            </div>
+          </div>`;
           document.getElementById('bmRetryBtn').onclick = async () => {
             revBody.innerHTML = '<div class="panel loading">Loading all question banks…<div style="margin-top:8px;font-size:12px;color:var(--muted);font-weight:500">Large banks download once and then stay cached.</div></div>';
-            try { await ensureAllBanks('both', 'all'); } catch (e) {}
+            try { await forceLoadAllSavedQuestionBanks(); } catch (_) {}
             drawRevTab();
+          };
+          document.getElementById('bmClearBtn').onclick = () => {
+            showConfirmDlg('Clear All Bookmarks?', `Remove all ${savedIds.size} saved bookmarks?`, 'Clear All', () => {
+              clearAllSaved();
+              syncSavedCountUi();
+              drawRevTab();
+            });
           };
           return;
         }
+        const bmNote = [
+          missingCnt > 0 ? `${missingCnt} in uncached offline pack` : '',
+          bmList.length > 80 ? `showing first 80 of ${bmList.length}` : '',
+        ].filter(Boolean).join(' · ');
         revBody.innerHTML = `
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
-            <span style="font-size:13px;font-weight:700">${bmList.length} Saved Questions</span>
+            <span style="font-size:13px;font-weight:700">${bmList.length} Saved Questions${bmNote ? ` <small class="mut" style="font-weight:600">(${esc(bmNote)})</small>` : ''}</span>
             <button type="button" class="btn-blue" id="bmPracticeBtn" style="margin-left:auto">🚀 Practice All ${bmList.length}</button>
             <button type="button" class="btn-ghost" id="bmClearBtn">Clear All</button>
           </div>
@@ -9826,14 +9897,8 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         document.getElementById('bmPracticeBtn').onclick = () => {
           promptStartTest('rev:saved', 'Saved Bookmarks', `Saved Bookmarks (${bmList.length} Qs)`, bmList, backHere('bookmarks'), { kind: 'saved' });
         };
-        const syncSavedCountUi = () => {
-          const bmChip = body.querySelector('[data-rt="bookmarks"]');
-          if (bmChip) bmChip.textContent = `🔖 Bookmarks (${savedIds.size})`;
-          const kpiNum = document.querySelector('#kpiSavedBtn b');
-          if (kpiNum) kpiNum.textContent = String(savedIds.size);
-        };
         document.getElementById('bmClearBtn').onclick = () => {
-          showConfirmDlg('Clear All Bookmarks?', `Remove all ${bmList.length} saved bookmarks?`, 'Clear All', () => {
+          showConfirmDlg('Clear All Bookmarks?', `Remove all ${savedIds.size} saved bookmarks?`, 'Clear All', () => {
             clearAllSaved();
             syncSavedCountUi();
             drawRevTab();
@@ -9853,28 +9918,45 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           return;
         }
         revBody.innerHTML = '<div class="panel loading">Loading Mistake Bank…</div>';
-        await ensureUsedBoards();
-        await syncPastAttemptsToPerf();
+        try {
+          await ensureUsedBoards();
+          await syncPastAttemptsToPerf();
+        } catch (_) {}
         const freshMap = getMistakeMap();
+        const freshEntries = Object.values(freshMap);
         const corpus = getGlobalCorpus('both');
-        const allItems = Object.values(freshMap)
-          .map(rec => ({ rec, q: corpus.byQid.get(rec.qid) }))
+        const allItems = freshEntries
+          .map(rec => ({ rec, q: resolveQuestionByQid(rec.qid, corpus) }))
           .filter(x => !!x.q)
           .sort((a, b) => (b.rec.w - a.rec.w) || ((b.rec.at || 0) - (a.rec.at || 0)));
+        if (!allItems.length) {
+          revBody.innerHTML = `<div class="panel empty">
+            <b>${freshEntries.length} tracked mistake${freshEntries.length > 1 ? 's' : ''} could not be displayed right now.</b>
+            <div class="mut" style="margin-top:6px">These questions belong to a pack that isn't cached offline yet.</div>
+            <div style="margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+              <button type="button" class="btn-blue" id="mRetryBtn">Load all question banks &amp; retry</button>
+              <button type="button" class="btn-ghost" id="mClearBtn">Clear All</button>
+            </div>
+          </div>`;
+          document.getElementById('mRetryBtn').onclick = async () => {
+            revBody.innerHTML = '<div class="panel loading">Loading all question banks…<div style="margin-top:8px;font-size:12px;color:var(--muted);font-weight:500">Large banks download once and then stay cached.</div></div>';
+            try { await forceLoadAllSavedQuestionBanks(); } catch (_) {}
+            drawRevTab();
+          };
+          document.getElementById('mClearBtn').onclick = () => {
+            showConfirmDlg('Reset Mistake Bank?', 'Clear all tracked wrong questions?', 'Clear All', () => {
+              saveMistakeMap({});
+              body.querySelector('[data-rt="mistakes"]').textContent = '✗ Mistakes (0)';
+              drawRevTab();
+            });
+          };
+          return;
+        }
+        const missingCnt = freshEntries.length - allItems.length;
         const cats = Array.from(new Set(allItems.map(x => parseTopicCat(x.q.tp || x.rec.tp)))).sort((a, b) => a.localeCompare(b));
         if (mistCat && !cats.includes(mistCat)) mistCat = '';
         const shown = allItems.filter(x => !mistCat || parseTopicCat(x.q.tp || x.rec.tp) === mistCat);
         const shownQs = shown.map(x => x.q);
-
-        if (!shownQs.length) {
-          revBody.innerHTML = `<div class="panel empty">${mEntries.length} tracked mistake${mEntries.length > 1 ? 's' : ''} ${mEntries.length > 1 ? 'are' : 'is'} not in the loaded question banks yet.<div style="margin-top:10px"><button type="button" class="btn-blue" id="mRetryBtn">Load all question banks & retry</button></div></div>`;
-          document.getElementById('mRetryBtn').onclick = async () => {
-            revBody.innerHTML = '<div class="panel loading">Loading all question banks…<div style="margin-top:8px;font-size:12px;color:var(--muted);font-weight:500">Large banks download once and then stay cached.</div></div>';
-            try { await ensureAllBanks('both', 'all'); } catch (e) {}
-            drawRevTab();
-          };
-          return;
-        }
 
         const mistBadgeFn = q => {
           const rec = freshMap[q.qid];
@@ -9882,6 +9964,10 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           return `<span class="badge" style="background:var(--bad-bg);color:var(--bad)">✗ Wrong ${rec.w}×</span>` +
             (rec.s ? `<span class="badge" style="background:var(--ok-bg);color:var(--ok)">✓ ${rec.s}/2 to clear</span>` : '');
         };
+        const mNote = [
+          missingCnt > 0 ? `${missingCnt} in uncached offline pack` : '',
+          shown.length > 80 ? `showing first 80 of ${shown.length}` : '',
+        ].filter(Boolean).join(' · ');
         revBody.innerHTML = `
           <p style="font-size:12.5px;color:var(--muted);margin:0 0 8px">Questions answered wrong are added automatically and clear once answered <b>right 2 times</b>.</p>
           <div class="chips" id="mCatChips">
@@ -9889,7 +9975,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
             ${cats.map(c => `<button class="chip ${mistCat===c?'active':''}" data-mc="${esc(c)}">${esc(c)}</button>`).join('')}
           </div>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
-            <span style="font-size:13px;font-weight:700">${shown.length} Active Mistakes</span>
+            <span style="font-size:13px;font-weight:700">${shown.length} Active Mistakes${mNote ? ` <small class="mut" style="font-weight:600">(${esc(mNote)})</small>` : ''}</span>
             <button type="button" class="btn-blue" id="mStartBtn" style="margin-left:auto">🔥 Practice ${shown.length} Mistakes</button>
             <button type="button" class="btn-ghost" id="mClearBtn">Clear All</button>
           </div>
@@ -9922,8 +10008,10 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
 
       if (tab === 'heatmap') {
         revBody.innerHTML = '<div class="panel loading">Analyzing Topic Accuracy &amp; Speed Insights…</div>';
-        await ensureUsedBoards();
-        await syncPastAttemptsToPerf();
+        try {
+          await ensureUsedBoards();
+          await syncPastAttemptsToPerf();
+        } catch (_) {}
         const perfMap = getPerfMap();
         const catStats = new Map();
         const subStats = new Map();
@@ -12565,7 +12653,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     if (desc.kind === 'saved') {
       await ensureUsedBoards();
       const corpus = getGlobalCorpus('both');
-      const qs = Array.from(savedIds).map(id => corpus.byQid.get(id)).filter(Boolean);
+      const qs = Array.from(savedIds).map(id => resolveQuestionByQid(id, corpus)).filter(Boolean);
       if (!qs.length) return null;
       return {
         attKey: 'rev:saved',
@@ -12580,7 +12668,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       const corpus = getGlobalCorpus('both');
       const mmap = getMistakeMap();
       const qs = Object.values(mmap)
-        .map(rec => ({ rec, q: corpus.byQid.get(rec.qid) }))
+        .map(rec => ({ rec, q: resolveQuestionByQid(rec.qid, corpus) }))
         .filter(x => x.q && (!desc.cat || parseTopicCat(x.q.tp || x.rec.tp) === desc.cat))
         .sort((a, b) => (b.rec.w - a.rec.w) || ((b.rec.at || 0) - (a.rec.at || 0)))
         .map(x => x.q);
@@ -12596,7 +12684,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     if (desc.kind === 'speed') {
       await ensureUsedBoards();
       const corpus = getGlobalCorpus('both');
-      const qs = (desc.qids || []).map(id => corpus.byQid.get(id)).filter(Boolean);
+      const qs = (desc.qids || []).map(id => resolveQuestionByQid(id, corpus)).filter(Boolean);
       if (!qs.length) return null;
       return {
         attKey: null,
@@ -12639,7 +12727,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       await ensureAllBanks(bScope, subjs.length ? subjs : false);
       const corpus = getGlobalCorpus(bScope);
       const qs = desc.qids.map(id => {
-        const q = corpus.byQid.get(id);
+        const q = resolveQuestionByQid(id, corpus);
         return q ? { ...q, sc: q.sb || 'General' } : null;
       }).filter(Boolean);
       if (!qs.length) return null;
