@@ -2812,7 +2812,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v77';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v78';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -5761,8 +5761,11 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       const c = getGlobalCorpus('both');
       return wanted.filter(id => !c.byQid.has(id));
     };
+    const bankish = id => /^Q\d+$/i.test(id) || /^SSCAI/i.test(id);
+    const knownPrefix = id => PRIORITY_BANK_FILES.some(bk => bk.prefixes.some(p => id.startsWith(p)));
+    const resolvable = list => list.some(id => bankish(id) || knownPrefix(id));
     let missing = left();
-    if (!missing.length) return;
+    if (!resolvable(missing)) return;
     for (const bk of PRIORITY_BANK_FILES) {
       if (window[bk.key]) continue;
       if (!missing.some(id => bk.prefixes.some(p => id.startsWith(p)))) continue;
@@ -5770,9 +5773,12 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       missing = left();
       if (!missing.length) return;
     }
-    try { await ensureChapters('both', 'all'); } catch (e) {}
-    missing = left();
-    if (!missing.length) return;
+    if (missing.some(bankish)) {
+      try { await ensureChapters('both', 'all'); } catch (e) {}
+      missing = left();
+      if (!missing.length) return;
+    }
+    if (!resolvable(missing)) return;
     try { await ensureAllBanks('both', 'all'); } catch (e) {}
   }
 
