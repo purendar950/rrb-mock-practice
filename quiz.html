@@ -1053,7 +1053,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         { eid: 'chsl', name: 'SSC CHSL', sub: 'Tier 1 GA (1,250) + Tier 2 GA (20) & Computer (15)', icon: '📓', badge: '51 mocks' },
         { eid: 'mts', name: 'SSC MTS', sub: 'GK extracted cleanly from English+GK (900 Qs)', icon: '💼', badge: '36 mocks' },
         { eid: 'steno', name: 'SSC Stenographer', sub: 'General Awareness intact (50 Qs/mock · 1,000 Qs)', icon: '⌨️', badge: '20 mocks' },
-        { eid: 'cpo', name: 'SSC CPO', sub: 'Tier 1 GA (400 Qs · Tier 2 is English only)', icon: '🚓', badge: '16 mocks' },
+        { eid: 'cpo', name: 'SSC CPO', sub: 'Tier 1 GA (400) + Tier 2 Eng (1,400)', icon: '🚓', badge: '21 mocks' },
       ],
     },
     sscai: {
@@ -6790,6 +6790,11 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   function renderExamwiseHome() {
     const body = document.getElementById('modeBody');
     if (!body) return;
+    if (!appUpdates && !updatesLoadPromise && typeof fetch === 'function') {
+      ensureUpdatesLoaded().then(() => {
+        if (activeMode === 'examwise' && document.getElementById('modeBody')) renderExamwiseHome();
+      });
+    }
     const scopeBar = `<div class="ew-scope">
       <button type="button" data-scope="both" class="${activeBoard === 'both' ? 'on' : ''}">🌐 All Exams</button>
       <button type="button" data-scope="rrb" class="${activeBoard === 'rrb' ? 'on' : ''}">🚆 Railway</button>
@@ -6820,24 +6825,38 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       { name: 'RPF SI', sub: 'Railway Protection Force Sub Inspector', icon: '🛡️' },
     ];
     const examCard = (k, x, name, sub, badge) => {
-      const b = badge === 'NEW' ? '<span class="eh-badge">NEW</span>'
-        : (x.badge ? `<span class="eh-badge">${esc(x.badge)}</span>` : '');
-      return `<button type="button" class="eh-card" data-eid="${esc(x.eid)}" data-board="${esc(k)}"><span class="eh-ico" style="background:#f1f5f9">${x.icon || '📝'}</span><span><h3>${esc(name)} ${b}</h3><p>${esc(sub || '')}</p></span><span class="eh-chev">›</span></button>`;
+      const updBadge = latestUpdExamSet.has(x.eid) ? '<span class="eh-badge">🆕 NEW</span>' : '';
+      const b = updBadge + (badge === 'NEW' ? '<span class="eh-badge">NEW</span>'
+        : (x.badge ? `<span class="eh-badge">${esc(x.badge)}</span>` : ''));
+      const liveSub = (x.sub && /\(\d/.test(x.sub)) ? x.sub : (sub || x.sub || '');
+      return `<button type="button" class="eh-card" data-eid="${esc(x.eid)}" data-board="${esc(k)}"><span class="eh-ico" style="background:#f1f5f9">${x.icon || '📝'}</span><span><h3>${esc(name)} ${b}</h3><p>${esc(liveSub)}</p></span><span class="eh-chev">›</span></button>`;
     };
     const soonCard = x => `<button type="button" class="eh-card" data-soon-web="1" data-name="${esc(x.name)}"><span class="eh-ico" style="background:#f5f3ff">${x.icon}</span><span><h3>${esc(x.name)} <span class="eh-badge soon">SOON</span></h3><p>${esc(x.sub)}</p></span><span class="eh-chev">›</span></button>`;
     const chapterCard = badge => `<button type="button" class="eh-card" data-chapter="1"><span class="eh-ico" style="background:#eef2ff">📚</span><span><h3>CHAPTER WISE PYQ ${badge ? '<span class="eh-badge">NEW</span>' : ''}</h3><p>All Exams Together</p></span><span class="eh-chev">›</span></button>`;
     const section = (title, inner) => `<div class="section-title">${esc(title)}</div><div class="eh-grid">${inner}</div>`;
-    const sscCards = () => {
-      const all = BOARDS.ssc.exams || [];
-      return chapterCard(false) + sscOrder.map(i => { const x = all.find(y => y.eid === i.id); return x ? examCard('ssc', x, i.name, i.sub) : ''; }).join('');
+    const renderBoardExams = (boardId, prefOrder) => {
+      const all = (BOARDS[boardId] && BOARDS[boardId].exams) || [];
+      const seen = new Set();
+      const ordered = [];
+      for (const i of (prefOrder || [])) {
+        const x = all.find(y => y.eid === i.id);
+        if (x) { seen.add(x.eid); ordered.push(examCard(boardId, x, i.name, i.sub, i.badge)); }
+      }
+      for (const x of all) {
+        if (!seen.has(x.eid)) ordered.push(examCard(boardId, x, x.name, x.sub, x.badge || (latestUpdExamSet.has(x.eid) ? 'NEW' : '')));
+      }
+      return ordered.join('');
     };
-    const rrbCards = () => {
-      const all = BOARDS.rrb.exams || [];
-      return chapterCard(true) + railOrder.map(i => { const x = all.find(y => y.eid === i.id); return x ? examCard('rrb', x, i.name, i.sub, i.badge) : ''; }).join('') + railSoon.map(soonCard).join('');
-    };
-    if (activeBoard === 'both') body.innerHTML = scopeBar + section('SSC Exams', sscCards()) + section('Railway Exams', rrbCards());
+    const sscCards = () => chapterCard(false) + renderBoardExams('ssc', sscOrder);
+    const rrbCards = () => chapterCard(true) + renderBoardExams('rrb', railOrder) + railSoon.map(soonCard).join('');
+    const extraSections = getSingleBoardIds()
+      .filter(id => id !== 'rrb' && id !== 'ssc' && id !== 'sscai' && (BOARDS[id]?.exams || []).length)
+      .map(id => section(BOARDS[id].label || id.toUpperCase(), renderBoardExams(id, [])))
+      .join('');
+    if (activeBoard === 'both') body.innerHTML = scopeBar + section('SSC Exams', sscCards()) + section('Railway Exams', rrbCards()) + extraSections;
     else if (activeBoard === 'ssc') body.innerHTML = scopeBar + section('SSC Exams', sscCards());
     else if (activeBoard === 'rrb') body.innerHTML = scopeBar + section('Railway Exams', rrbCards());
+    else if ((BOARDS[activeBoard]?.exams || []).length) body.innerHTML = scopeBar + section(BOARDS[activeBoard].label || activeBoard.toUpperCase(), renderBoardExams(activeBoard, []));
     else body.innerHTML = scopeBar + '<div class="panel" style="text-align:center;padding:24px 16px"><b>This board has no separate exam shifts.</b><div style="margin-top:10px"><button type="button" class="btn-blue" id="exGoChBtn">📚 Open Chapter-wise</button></div></div>';
     body.querySelectorAll('[data-eid]').forEach(el => el.onclick = () => openExam(el.dataset.eid, { board: el.dataset.board }));
     body.querySelectorAll('[data-chapter]').forEach(el => el.onclick = () => { activeMode = 'chapterwise'; renderHome(); window.scrollTo(0, 0); });
@@ -6851,6 +6870,210 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     });
     const chBtn = document.getElementById('exGoChBtn');
     if (chBtn) chBtn.onclick = () => { activeMode = 'chapterwise'; renderHome(); };
+  }
+
+  async function openExam(eid, init) {
+    const examBoard = (init && init.board && BOARDS[init.board]) ? init.board : boardOfExamId(eid);
+    const bCfg = boardCfg(examBoard);
+    const defaultSubj = init?.subj !== undefined ? init.subj : (eid === 'rrb-section-controller' ? 'Math' : '');
+    let year = init?.year || '', subj = defaultSubj, tier = init?.tier || '', topicMode = !!init?.topicMode, topicCat = init?.topicCat || '', searchQ = init?.q || '';
+    const saveExamNav = () => saveNav({ v: 'exam', board: activeBoard, eid, year, subj, tier, topicMode, topicCat, q: searchQ });
+    currentBrowseRender = () => openExam(eid, { board: examBoard, year, subj, tier, topicMode, topicCat, q: searchQ });
+    saveExamNav();
+    browseShell('<div class="panel loading">Loading exam-wise question bank…</div>');
+    const applicableExtras = (bCfg.examExtra || []).filter(ex => (!ex.eids || ex.eids.includes(eid)) && (!ex.skipEids || !ex.skipEids.includes(eid)));
+    const defaultExtraSubjs = eid === 'rrb-section-controller' ? ['Math', 'Reasoning', 'English'] : (eid === 'cpo' ? ['English'] : []);
+    const wantInitialSubjs = (subj === '__ALL__' || subj === 'all')
+      ? applicableExtras.map(ex => ex.sb)
+      : [...new Set([...(subj && LAZY_SUBJ_SET.has(subj) ? [subj] : []), ...defaultExtraSubjs])];
+    try {
+      await ensureExamwise(examBoard);
+      if (wantInitialSubjs.length) await ensureExamExtra(examBoard, wantInitialSubjs, true);
+      await ensurePendingLedgerBanks();
+    } catch (e) {
+      document.getElementById('browseBody').innerHTML = `<div class="panel">Failed to load ${esc(bCfg.examFile)}: ${esc(e.message)}</div>`;
+      return;
+    }
+    let mocks = getCombinedExamMocks(examBoard).filter(m => m.eid === eid);
+    const board = examBoard;
+    const meta = bCfg.exams.find(x => x.eid === eid) || { name: eid };
+    const secSb = bCfg.secSb;
+    let hasDedicatedSec = mocks.some(m => m.qs.some(x => x.sb === secSb));
+    let years = Array.from(new Set(mocks.map(m => m.y))).filter(Boolean).sort().reverse();
+    let tiers = Array.from(new Set(mocks.map(m => m.tr))).filter(Boolean).sort();
+    const parseTopic = tp => {
+      const raw = (tp || 'Miscellaneous').trim();
+      const idx = raw.indexOf(':');
+      return idx >= 0
+        ? { cat: raw.slice(0, idx).trim() || 'Other', sub: raw.slice(idx + 1).trim() || raw }
+        : { cat: raw, sub: raw };
+    };
+
+    function draw() {
+      const chipHtml = (items, cur, attr, allLabel) =>
+        `<button class="chip ${cur===''?'active':''}" data-${attr}="">${allLabel}</button>` +
+        items.map(v => `<button class="chip ${cur===v?'active':''}" data-${attr}="${esc(v)}">${esc(v.toUpperCase())}</button>`).join('');
+      const extraChips = applicableExtras.map(ex => {
+        const em = (SUBJECT_META[ex.sb] || {}).emoji || '';
+        return `<button class="chip ${subj===ex.sb?'active':''}" data-s="${esc(ex.sb)}">${em} ${esc(ex.label || ex.sb)}</button>`;
+      }).join('');
+      const fullAllChip = applicableExtras.length
+        ? `<button class="chip ${subj==='__ALL__'?'active':''}" data-s="__ALL__">⚡ All Sections</button>`
+        : '';
+      const subjChipsHtml = eid === 'rrb-section-controller'
+        ? `${extraChips}${fullAllChip}`
+        : (hasDedicatedSec
+          ? `<button class="chip ${subj===''?'active':''}" data-s="">GK + ${esc(secSb)}</button>
+             <button class="chip ${subj==='GK'?'active':''}" data-s="GK">GK Section</button>
+             <button class="chip ${subj===secSb?'active':''}" data-s="${esc(secSb)}">${esc(secSb)} Section</button>${extraChips}${fullAllChip}`
+          : `<button class="chip ${subj===''?'active':''}" data-s="">All / Base</button>${extraChips}${fullAllChip}`);
+
+      document.getElementById('browseBody').innerHTML = `
+        <div class="toprow"><button class="back" id="backBtn">← Back</button><div class="where">${esc(meta.name)}</div></div>
+        <div class="chips" id="subjChips">${subjChipsHtml}<button class="chip ${topicMode?'active':''}" id="topicToggle">Browse by Topic</button></div>
+        ${years.length > 1 ? `<div class="chips" id="yrChips">${chipHtml(years, year, 'y', 'All Years')}</div>` : ''}
+        ${tiers.length > 1 ? `<div class="chips" id="trChips">${chipHtml(tiers, tier, 't', 'All Tiers')}</div>` : ''}
+        ${topicMode ? '<div class="chips" id="topicCatChips"></div>' : ''}
+        <input class="search" id="exSearch" placeholder="${topicMode ? 'Search topics (Polity, Percentage, Syllogism, Synonyms…)' : 'Search shift / mock title…'}" value="${esc(searchQ)}">
+        <div class="list" id="exList"></div>
+      `;
+      document.getElementById('backBtn').onclick = () => goBackOr(() => { activeMode = 'examwise'; renderHome(); });
+      document.querySelectorAll('#subjChips .chip[data-s]').forEach(b => b.onclick = async () => {
+        subj = b.dataset.s;
+        updateChips();
+        const needLoad = subj === '__ALL__'
+          ? applicableExtras.filter(ex => !Array.isArray(window[ex.globalKey])).map(ex => ex.sb)
+          : (LAZY_SUBJ_SET.has(subj) ? applicableExtras.filter(ex => ex.sb === subj && !Array.isArray(window[ex.globalKey])).map(ex => ex.sb) : []);
+        if (needLoad.length) {
+          const listEl = document.getElementById('exList');
+          if (listEl) listEl.innerHTML = `<div class="panel loading">Loading ${esc(bCfg.short)} ${esc(subj === '__ALL__' ? 'All-Section' : subj)} PYQs…</div>`;
+          await ensureExamExtra(examBoard, needLoad, true);
+          mocks = getCombinedExamMocks(examBoard).filter(m => m.eid === eid);
+          hasDedicatedSec = mocks.some(m => m.qs.some(x => x.sb === secSb));
+          years = Array.from(new Set(mocks.map(m => m.y))).filter(Boolean).sort().reverse();
+          tiers = Array.from(new Set(mocks.map(m => m.tr))).filter(Boolean).sort();
+        }
+        paintList();
+      });
+      document.getElementById('topicToggle').onclick = () => { topicMode = !topicMode; if (!topicMode) topicCat = ''; draw(); };
+      document.querySelectorAll('#yrChips .chip').forEach(b => b.onclick = () => { year = b.dataset.y; updateChips(); paintList(); });
+      document.querySelectorAll('#trChips .chip').forEach(b => b.onclick = () => { tier = b.dataset.t; updateChips(); paintList(); });
+      document.getElementById('exSearch').oninput = paintList;
+
+      function updateChips() {
+        document.querySelectorAll('#subjChips .chip[data-s]').forEach(b => b.classList.toggle('active', b.dataset.s === subj));
+        document.querySelectorAll('#yrChips .chip').forEach(b => b.classList.toggle('active', b.dataset.y === year));
+        document.querySelectorAll('#trChips .chip').forEach(b => b.classList.toggle('active', b.dataset.t === tier));
+      }
+
+      function paintList() {
+        backfillQidLedger();
+        searchQ = document.getElementById('exSearch').value || '';
+        saveExamNav();
+        const q = searchQ.trim().toLowerCase();
+        const filteredMocks = mocks.filter(m => (!year || m.y === year) && (!tier || m.tr === tier));
+        const listEl = document.getElementById('exList');
+        const exBack = () => openExam(eid, { board, year, subj, tier, topicMode, topicCat, q: searchQ });
+        if (!topicMode) {
+          const shown = filteredMocks.map(m => ({ m, qs: filterMockQsBySubj(m.qs, subj, eid) }))
+            .filter(it => it.qs.length > 0 && (!q || it.m.t.toLowerCase().includes(q) || it.m.z.toLowerCase().includes(q)))
+            .sort((a, b) => b.m.y.localeCompare(a.m.y) || String(b.m.tr || '').localeCompare(String(a.m.tr || '')) || a.m.t.localeCompare(b.m.t));
+          const shortNames = { GK: 'GK', Science: 'Sci', Computer: 'Comp', Math: 'Math', Reasoning: 'Reas', English: 'Eng', Hindi: 'Hin' };
+          listEl.innerHTML = shown.length ? shown.map(({ m, qs }) => {
+            const cntMap = {};
+            for (const x of qs) cntMap[x.sb] = (cntMap[x.sb] || 0) + 1;
+            const secParts = ['GK', 'Science', 'Computer', 'Math', 'Reasoning', 'English', 'Hindi']
+              .filter(sb => cntMap[sb] > 0)
+              .map(sb => `${shortNames[sb]} ${cntMap[sb]}`);
+            const secSummary = (!hasDedicatedSec && secParts.length === 1 && cntMap.GK) ? `GK section (${cntMap.GK} Qs)` : (secParts.join(' · ') || `${qs.length} Qs`);
+            const ak = `mock:${m.z}:${subj || 'all'}`;
+            const ab = progressBadgeHtml(ak, qs.map(x => x.qid), `<span class="badge ${m.ty==='free'?'badge-free':'badge-paid'}">${esc(m.ty.toUpperCase())}</span>`);
+            return `<button class="row-card" data-mid="${esc(m.z)}">
+              <span class="txt"><h3>${esc(m.t)}</h3><p>${esc(m.y)} · ${esc(String(m.tr || '').toUpperCase())} · ${secSummary}</p></span>
+              ${ab}
+              <span class="count">${qs.length} Qs</span><span class="chev">›</span></button>`;
+          }).join('') : `<div class="empty">${LAZY_SUBJ_SET.has(subj) ? `${esc(subj)} bundle has no questions for this filter yet (or sync is in progress).` : 'No matching mocks.'}</div>`;
+          listEl.querySelectorAll('.row-card').forEach(b => b.onclick = () => {
+            const found = shown.find(it => it.m.z === b.dataset.mid);
+            if (found) {
+              const ak = `mock:${found.m.z}:${subj || 'all'}`;
+              const td = { kind: 'mock', board, eid, mockId: found.m.z, subj, year, tier };
+              promptStartTest(ak, found.m.z, found.m.t, found.qs.map(x => ({ ...x, __ctx: meta.name + ' · ' + found.m.y })), exBack, td);
+            }
+          });
+        } else {
+          const byTopic = new Map();
+          for (const m of filteredMocks) for (const x of filterMockQsBySubj(m.qs, subj, eid)) {
+            const tp = x.tp || 'Miscellaneous';
+            if (!byTopic.has(tp)) {
+              const { cat, sub } = parseTopic(tp);
+              byTopic.set(tp, { tp, cat, sub, sbs: new Set(), sb: x.sb, qs: [] });
+            }
+            const rec = byTopic.get(tp);
+            rec.sbs.add(x.sb);
+            rec.qs.push({ ...x, __ctx: m.t });
+          }
+          const allTopics = Array.from(byTopic.values());
+          const allCats = Array.from(new Set(allTopics.map(t => t.cat))).sort((a, b) => a.localeCompare(b));
+          if (topicCat && !allCats.includes(topicCat)) { topicCat = ''; saveExamNav(); }
+
+          const catChipsEl = document.getElementById('topicCatChips');
+          if (catChipsEl) {
+            catChipsEl.innerHTML = `<button class="chip ${topicCat===''?'active':''}" data-c="">All Topic Groups (${allCats.length})</button>` +
+              allCats.map(c => `<button class="chip ${topicCat===c?'active':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+            catChipsEl.querySelectorAll('.chip').forEach(b => b.onclick = () => {
+              topicCat = b.dataset.c;
+              paintList();
+            });
+          }
+
+          const matched = allTopics.filter(t =>
+            (!topicCat || t.cat === topicCat) &&
+            (!q || t.tp.toLowerCase().includes(q) || t.cat.toLowerCase().includes(q))
+          );
+          const byCat = new Map();
+          for (const t of matched) {
+            if (!byCat.has(t.cat)) byCat.set(t.cat, []);
+            byCat.get(t.cat).push(t);
+          }
+          const orderedCats = Array.from(byCat.keys()).sort((a, b) => a.localeCompare(b));
+          const orderedTopics = [];
+          const htmlParts = [];
+          for (const cat of orderedCats) {
+            const items = byCat.get(cat).sort((a, b) =>
+              ((a.sub === 'Miscellaneous') - (b.sub === 'Miscellaneous')) ||
+              a.sub.localeCompare(b.sub)
+            );
+            const catQs = items.reduce((sum, it) => sum + it.qs.length, 0);
+            htmlParts.push(`<div class="section-title">${esc(cat)} · ${items.length} topic${items.length===1?'':'s'} · ${catQs} Qs</div>`);
+            for (const t of items) {
+              const idx = orderedTopics.length;
+              orderedTopics.push(t);
+              const ak = `topic:${eid}:${subj || 'all'}:${t.tp}`;
+              const sbList = Array.from(t.sbs);
+              const sbText = sbList.join(' + ');
+              const sbBadge = sbList.length > 1 ? sbList.map(s => s === 'Science' ? 'Sci' : (s === 'Computer' ? 'Comp' : s)).join('+') : t.sb;
+              const badgeCls = sbList.length > 1 ? 'badge-gk' : sbBadgeCls(t.sb);
+              const ab = progressBadgeHtml(ak, t.qs.map(x => x.qid), `<span class="badge ${badgeCls}">${esc(sbBadge)}</span>`);
+              htmlParts.push(`<button class="row-card" data-ti="${idx}">
+                <span class="txt"><h3>${esc(t.tp)}</h3><p>${esc(sbText)} · ${t.qs.length} questions</p></span>
+                ${ab}
+                <span class="count">${t.qs.length}</span><span class="chev">›</span></button>`);
+            }
+          }
+          listEl.innerHTML = orderedTopics.length ? htmlParts.join('') : '<div class="empty">No topics found.</div>';
+          listEl.querySelectorAll('.row-card').forEach(b => b.onclick = () => {
+            const t = orderedTopics[Number(b.dataset.ti)];
+            if (t) {
+              const td = { kind: 'topic', board, eid, subj, year, tier, topicCat, tp: t.tp };
+              promptStartTest(`topic:${eid}:${subj || 'all'}:${t.tp}`, t.tp, `${meta.name} · ${t.tp}`, t.qs, exBack, td);
+            }
+          });
+        }
+      }
+      paintList();
+    }
+    draw();
   }
 
   async function renderChapterwiseHome() {

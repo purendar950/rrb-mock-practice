@@ -852,8 +852,12 @@ def classify_math_exam_q(board: str, eid: str, sname: str, tp: str, idx_in_sec: 
     return classify_subject_exam_q("Math", board, eid, sname, tp, idx_in_sec)
 
 
-def classify_subject_exam_q(target_subj: str, board: str, eid: str, sname: str, tp: str, idx_in_sec: int) -> str | None:
+def classify_subject_exam_q(target_subj: str, board: str, eid: str, sname: str, tp: str, idx_in_sec: int, tier: str = "") -> str | None:
     sec_u = (sname or "").strip().upper()
+    sec_norm = re.sub(r"[_-]+", " ", sec_u).strip()
+    is_generic_part = sec_norm in ("GENERAL", "TEST", "FULL LENGTH TESTS", "ALL", "PART A", "PART B", "SECTION A", "TIER 2", "TIER II") or bool(
+        re.match(r"^(?:PART|SECTION|MODULE|PAPER)\s*\d+$", sec_norm)
+    )
     pref = tp.split(":", 1)[0].strip().lower() if ":" in (tp or "") else (tp or "").strip().lower()
     if target_subj == "Math":
         if sec_u in ("MATH", "MATHS", "MATHEMATICS", "QUANTITATIVE APTITUDE", "QUANT", "ARITHMETIC", "NUMERICAL ABILITY", "NUMERICAL AND MATHEMATICAL ABILITY"):
@@ -865,13 +869,13 @@ def classify_subject_exam_q(target_subj: str, board: str, eid: str, sname: str, 
                 if idx_in_sec < 20 and pref not in REASONING_HINTS_LOWER:
                     return "Math"
                 return None
-            if eid == "chsl" and sec_u == "SECTION 1":
+            if eid == "chsl" and sec_norm == "SECTION 1":
                 if pref in MATH_PREFIXES_LOWER:
                     return "Math"
                 if idx_in_sec < 30 and pref not in REASONING_HINTS_LOWER and (not pref or pref == "miscellaneous"):
                     return "Math"
                 return None
-        if sec_u in ("GENERAL", "TEST", "FULL LENGTH TESTS", "ALL", "PART-A", "PART A", "SECTION-A"):
+        if is_generic_part:
             if pref in MATH_PREFIXES_LOWER:
                 return "Math"
         return None
@@ -886,13 +890,13 @@ def classify_subject_exam_q(target_subj: str, board: str, eid: str, sname: str, 
                 if idx_in_sec >= 20 and pref not in MATH_PREFIXES_LOWER:
                     return "Reasoning"
                 return None
-            if eid == "chsl" and sec_u == "SECTION 1":
+            if eid == "chsl" and sec_norm == "SECTION 1":
                 if pref in REASONING_HINTS_LOWER and not (idx_in_sec < 30 and pref in MATH_PREFIXES_LOWER):
                     return "Reasoning"
                 if idx_in_sec >= 30 and pref not in MATH_PREFIXES_LOWER:
                     return "Reasoning"
                 return None
-        if sec_u in ("GENERAL", "TEST", "FULL LENGTH TESTS", "ALL", "PART-A", "PART A", "PART-B", "SECTION-A"):
+        if is_generic_part:
             if pref in REASONING_HINTS_LOWER:
                 return "Reasoning"
         return None
@@ -901,7 +905,7 @@ def classify_subject_exam_q(target_subj: str, board: str, eid: str, sname: str, 
         if sec_u in ("ENGLISH", "ENGLISH LANGUAGE", "ENGLISH COMPREHENSION", "ENGLISH LANGUAGE AND COMPREHENSION", "GENERAL ENGLISH"):
             return "English"
         if board == "ssc":
-            if eid == "cpo" and sec_u in ("SECTION 1", "SECTION 2", "SECTION 3", "SECTION 4"):
+            if eid == "cpo" and (tier.lower() == "tier2" or re.match(r"^(?:SECTION|PART)\s+\d+$", sec_norm)):
                 return "English"
             if eid == "mts" and "ENGLISH" in sec_u:
                 if pref in ENGLISH_PREFIXES_LOWER:
@@ -909,13 +913,13 @@ def classify_subject_exam_q(target_subj: str, board: str, eid: str, sname: str, 
                 if idx_in_sec >= 25 and pref not in GA_PLUS_COMP_LOWER:
                     return "English"
                 return None
-            if eid == "chsl" and sec_u == "SECTION 2":
+            if eid == "chsl" and sec_norm == "SECTION 2":
                 if pref in ENGLISH_PREFIXES_LOWER:
                     return "English"
                 if idx_in_sec < 40 and pref not in GA_PLUS_COMP_LOWER:
                     return "English"
                 return None
-        if sec_u in ("GENERAL", "TEST", "FULL LENGTH TESTS", "ALL"):
+        if is_generic_part:
             if pref in ENGLISH_PREFIXES_LOWER:
                 return "English"
         return None
@@ -930,6 +934,7 @@ def classify_subject_exam_q(target_subj: str, board: str, eid: str, sname: str, 
 
 def _parse_exam_mock_sections(board: str, meta: dict, d: dict, live_exams: dict, subject_mode: str = "nonmath") -> dict | None:
     eid = meta["exam_id"]
+    tier_str = str(meta.get("tier") or "")
     secs = d.get("sections", {})
     qdict = d.get("questions", {})
     mock_qs = []
@@ -952,7 +957,7 @@ def _parse_exam_mock_sections(board: str, meta: dict, d: dict, live_exams: dict,
                 continue
             tp = (qobj.get("topic") or "").strip()
             if canon_mode != "nonmath":
-                subj = classify_subject_exam_q(canon_mode, board, eid, sname, tp, idx_in_sec)
+                subj = classify_subject_exam_q(canon_mode, board, eid, sname, tp, idx_in_sec, tier=tier_str)
                 fallback_tp = fallback_by_subj.get(canon_mode, canon_mode)
             else:
                 if board == "rrb":
@@ -1147,7 +1152,21 @@ def run_sync(repo_dir: str, email: str, password: str, seed_snapshot: bool = Fal
         old_snap = json.load(f)
 
     deltas = diff_catalog(old_snap, live_snap, force=force)
-    cat_delta_mocks = {b: set(deltas[b]["mocks"]) for b in ("rrb", "ssc")}
+
+    # Reconcile: if any live catalog mock is missing from ALL local bundles (e.g. previously unparsed/failed), queue it automatically.
+    present_by_board = {}
+    for b in ("rrb", "ssc"):
+        present = {m["z"] for m in ex_main_map[b] if m.get("qs")}
+        for lst in ex_lazy_map[b].values():
+            present |= {m["z"] for m in lst if m.get("qs")}
+        present_by_board[b] = present
+        missing = [
+            mid for mid, mm in live_snap[b]["mocks"].items()
+            if mid not in present and int(mm.get("qs") or 0) > 0
+        ]
+        if missing:
+            print(f"Reconciling {len(missing)} {b.upper()} catalog mock(s) missing from local bundles: {missing[:10]}", flush=True)
+            deltas[b]["mocks"] = sorted(set(deltas[b]["mocks"]) | set(missing))
 
     # Bootstrap any missing lazy exam or chapter subject bundle cleanly
     boot_new_subjs = []
@@ -1183,6 +1202,7 @@ def run_sync(repo_dir: str, email: str, password: str, seed_snapshot: bool = Fal
 
     for b in ("rrb", "ssc"):
         deltas[b]["mocks"] = sorted(set(deltas[b]["mocks"]) | boot_mock_jobs[b])
+    cat_delta_mocks = {b: set(deltas[b]["mocks"]) for b in ("rrb", "ssc")}
 
     n_mock_deltas = sum(len(deltas[b]["mocks"]) for b in ("rrb", "ssc")) + sum(len(v["mocks"]) for v in deltas["extra"].values())
     n_ch_deltas = sum(len(deltas[b]["chapters"]) for b in ("rrb", "ssc"))
@@ -1208,27 +1228,34 @@ def run_sync(repo_dir: str, email: str, password: str, seed_snapshot: bool = Fal
         "rrb": {m["eid"] for m in ex_main_map["rrb"] if m.get("qs")} | {m["eid"] for lst in ex_lazy_map["rrb"].values() for m in lst if m.get("qs")},
         "ssc": {m["eid"] for m in ex_main_map["ssc"] if m.get("qs")} | {m["eid"] for lst in ex_lazy_map["ssc"].values() for m in lst if m.get("qs")},
     }
+    before_mids = {}
     before_qids = {}
     for b in ("rrb", "ssc"):
+        m_ids = {m["z"] for m in ex_main_map[b] if m.get("qs")}
         s_ids = {q["qid"] for m in ex_main_map[b] for q in m.get("qs", []) if q.get("qid")}
         for lst in ex_lazy_map[b].values():
             for m in lst:
+                if m.get("qs"):
+                    m_ids.add(m["z"])
                 for q in m.get("qs", []):
                     if q.get("qid"):
                         s_ids.add(q["qid"])
         for (bk_b, _), bank in ch_banks_map.items():
             if bk_b == b:
                 s_ids |= set(bank.get("qbank", {}).keys())
+        before_mids[b] = m_ids
         before_qids[b] = s_ids
     for bid in deltas["extra"].keys():
         ex_l = extra_ex_map.get(bid, [])
         before_eids[bid] = {m["eid"] for m in ex_l if m.get("qs")}
+        before_mids[bid] = {m["z"] for m in ex_l if m.get("qs")}
         before_qids[bid] = {q["qid"] for m in ex_l for q in m.get("qs", []) if q.get("qid")}
 
     new_qids = defaultdict(set)
     new_exams_map = {}
     new_exam_mids_seen = defaultdict(set)
     new_mocks_map = {}
+    new_mock_mids_seen = defaultdict(set)
     updated_topics_map = {}
     updated_exam_ids = defaultdict(set)
     dirty_files = {}
@@ -1254,6 +1281,7 @@ def run_sync(repo_dir: str, email: str, password: str, seed_snapshot: bool = Fal
 
         fetched_mocks = defaultdict(dict)
         fetched_ch = defaultdict(lambda: defaultdict(dict))
+        failed_mocks = defaultdict(set)
         fetch_errs = 0
         done_jobs = 0
         with concurrent.futures.ThreadPoolExecutor(max_workers=12) as ex:
@@ -1263,6 +1291,8 @@ def run_sync(repo_dir: str, email: str, password: str, seed_snapshot: bool = Fal
                 kind, board, iid, part, data, err = fut.result()
                 if err or not data:
                     fetch_errs += 1
+                    if kind == "mock":
+                        failed_mocks[board].add(iid)
                     print(f"  WARN fetch failed ({board} {kind} {iid} {part or ''}): {err}", flush=True)
                 elif kind == "mock":
                     fetched_mocks[board][iid] = data
@@ -1333,10 +1363,11 @@ def run_sync(repo_dir: str, email: str, password: str, seed_snapshot: bool = Fal
                         new_exam_mids_seen[ek].add(mid)
                         rec["mocks"] += 1
                     rec["questions"] += len(parsed["qs"])
-                elif (old_qs_cnt == 0 and s_mode == "nonmath") or added_in_mock > 0:
+                elif mid not in before_mids.get(board, set()) or added_in_mock > 0:
                     mk = (board, eid)
                     rec = new_mocks_map.setdefault(mk, {"board": board, "eid": eid, "examName": parsed["e"], "addedMocks": 0, "addedQs": 0})
-                    if old_qs_cnt == 0 and s_mode == "nonmath":
+                    if mid not in before_mids.get(board, set()) and mid not in new_mock_mids_seen[mk]:
+                        new_mock_mids_seen[mk].add(mid)
                         rec["addedMocks"] += 1
                     rec["addedQs"] += added_in_mock
                 if old_qs_cnt == 0 or added_in_mock > 0:
@@ -1409,7 +1440,14 @@ def run_sync(repo_dir: str, email: str, password: str, seed_snapshot: bool = Fal
     except Exception as exc:
         print(f"WARN SSC-ai-quiz sync failed: {exc}", flush=True)
 
-    # Refresh flags after writing bundles
+    # Refresh flags after writing bundles; keep errored mocks out of saved snapshot so next run retries cleanly
+    for b in ("rrb", "ssc"):
+        for fmid in failed_mocks.get(b, ()):
+            old_entry = old_snap.get(b, {}).get("mocks", {}).get(fmid)
+            if old_entry is not None:
+                live_snap[b]["mocks"][fmid] = old_entry
+            else:
+                live_snap[b]["mocks"].pop(fmid, None)
     live_snap["mathEnabled"] = True
     live_snap["allSubjectsEnabled"] = True
     with open(snap_path, "w", encoding="utf-8") as f:
