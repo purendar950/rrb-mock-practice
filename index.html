@@ -2920,7 +2920,10 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   function navRouteKey(o) {
     if (!o || !o.v) return '';
     if (o.v === 'home') return `home:${o.board || activeBoard}:${o.activeMode || 'examwise'}:${o.activeRevTab || 'overview'}`;
-    if (o.v === 'workspace') return `workspace:${o.board || activeBoard}:${o.activeMode || 'examwise'}:${o.activeRevTab || 'overview'}`;
+    if (o.v === 'workspace') return `workspace:${o.board || activeBoard}:${o.activeMode || 'examwise'}:${o.activeRevTab || 'overview'}:${o.spNavKey || ''}`;
+    if (o.v === 'mathspriority') return `mathspriority:${o.scope || 'railway'}`;
+    if (o.v === 'reasoningpriority') return `reasoningpriority:${o.scope || 'railway'}`;
+    if (o.v === 'englishpriority') return `englishpriority:${o.scope || 'railway'}`;
     if (o.v === 'exam') return `exam:${o.board || activeBoard}:${o.eid || ''}`;
     if (o.v === 'chapter') return `chapter:${o.board || activeBoard}:${o.sb || ''}:${o.c || ''}`;
     if (o.v === 'parts') return `parts:${o.board || activeBoard}:${o.qzId || ''}`;
@@ -2979,7 +2982,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v82';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v83';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -6248,8 +6251,8 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
   let homeView = 'hub';
   let activeMode = 'examwise', spCompactView = false, spNavKey = 'tabExamwise', activeChSubj = 'GK', activeChYr = '', activeChFolder = '', activeChQ = '', activeMergedOverlap = true, activeMergedSubj = 'GK', activeMergedChap = '', activeMergedQ = '', activeRevTab = 'overview', activeAttemptFilter = 'all', activeCustomMix = cloneDefaultCustomMix(), currentBrowseRender = null;
-  function saveHomeNav() {
-    saveNav({ v: homeView === 'hub' ? 'home' : 'workspace', board: activeBoard, activeMode, homeView, activeChSubj, activeChYr, activeChFolder, activeChQ, activeMergedOverlap, activeMergedSubj, activeMergedChap, activeMergedQ, activeRevTab, activeCustomMix });
+  function saveHomeNav(opts) {
+    saveNav({ v: homeView === 'hub' ? 'home' : 'workspace', board: activeBoard, activeMode, homeView, spNavKey, spCompactView, activeChSubj, activeChYr, activeChFolder, activeChQ, activeMergedOverlap, activeMergedSubj, activeMergedChap, activeMergedQ, activeRevTab, activeCustomMix }, opts);
   }
   function switchBoard(nextBoard) {
     if (!BOARDS[nextBoard] || nextBoard === activeBoard) return;
@@ -6576,13 +6579,25 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     });
   }
 
-  function openMathsPriority(scope) {
+  function preparePriorityView(navPrefix, modeName, scope, label, navV) {
+    const scopeKey = scope === 'combined' ? 'Combined' : scope === 'ssc' ? 'Ssc' : 'Railway';
+    homeView = 'workspace';
+    activeMode = modeName;
+    spCompactView = true;
+    spNavKey = navPrefix + scopeKey;
+    saveNav({ v: navV, scope });
+    const loadingHtml = `<div class="panel loading">Loading ${esc(label)}…<div style="margin-top:8px;font-size:12px;color:var(--muted);font-weight:500">First load may take a few seconds for large question banks. Next opens are instant.</div></div>`;
     const _bb = document.getElementById('browseBody');
-    if (_bb) _bb.innerHTML = '<div class="panel loading">Loading Maths question bank…<div style="margin-top:8px;font-size:12px;color:var(--muted);font-weight:500">First load may take a few seconds for large question banks. Next opens are instant.</div></div>';
+    if (_bb) _bb.innerHTML = loadingHtml;
+    else browseShell(loadingHtml);
+  }
+
+  function openMathsPriority(scope) {
+    scope = scope || (spNavKey === 'tabMathsSsc' ? 'ssc' : spNavKey === 'tabMathsCombined' ? 'combined' : (activeBoard === 'ssc' ? 'ssc' : 'railway'));
+    preparePriorityView('tabMaths', 'mathspriority', scope, 'Maths question bank', 'mathspriority');
     prefetchScriptFiles(['data-maths-priority.js']);
     loadScript('data-maths-priority.js', () => !!window.MMH_MATHS_PRIORITY).then(() => {
       const D = window.MMH_MATHS_PRIORITY;
-      scope = scope || (spNavKey === 'tabEnglishSsc' ? 'ssc' : spNavKey === 'tabEnglishCombined' ? 'combined' : (activeBoard === 'ssc' ? 'ssc' : 'railway'));
       const board = scope === 'combined' ? 'all' : scope;
       const topics = scope === 'combined'
         ? mpMergeTopics(D.railway && D.railway.topics, D.ssc && D.ssc.topics)
@@ -6595,7 +6610,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           <span class="mut">All = every instance · Unique = one per type · Collapsed = only repeated variants. Boxes start blank and fill as you attempt.</span></div>
         <div class="list" id="mpList"></div>
       `);
-      document.getElementById('backBtn').onclick = () => goBackOr(() => { activeMode = 'home'; renderHome(); });
+      document.getElementById('backBtn').onclick = () => goBackOr(() => goHomeHub());
       const rows = scope === 'combined' ? allT.concat([Object.assign({}, D.combined, { mode: 'all' })]) : allT;
       renderPriorityCards(document.getElementById('mpList'), rows, {
         keyPrefix: t => 'mathspriority:' + t.mode + ':' + t.name.replace(/\s+/g, '_'),
@@ -6617,12 +6632,11 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
 
   /* ── Reasoning Priority Sets: same 3 modes, same EDIQUITY / TCS engines ── */
   function openReasoningPriority(scope) {
-    const _bb = document.getElementById('browseBody');
-    if (_bb) _bb.innerHTML = '<div class="panel loading">Loading Reasoning question bank…<div style="margin-top:8px;font-size:12px;color:var(--muted);font-weight:500">First load may take a few seconds for large question banks. Next opens are instant.</div></div>';
+    scope = scope || (spNavKey === 'tabReasoningSsc' ? 'ssc' : spNavKey === 'tabReasoningCombined' ? 'combined' : (activeBoard === 'ssc' ? 'ssc' : 'railway'));
+    preparePriorityView('tabReasoning', 'reasoningpriority', scope, 'Reasoning question bank', 'reasoningpriority');
     prefetchScriptFiles(['data-reasoning-priority.js']);
     loadScript('data-reasoning-priority.js', () => !!window.MMH_REASONING_PRIORITY).then(() => {
       const D = window.MMH_REASONING_PRIORITY, QB = D.qbank || {};
-      scope = scope || (activeBoard === 'ssc' ? 'ssc' : 'railway');
       const board = scope === 'combined' ? 'all' : scope;
       let rows;
       if (scope === 'combined') {
@@ -6643,7 +6657,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           <span class="mut">All = every instance · Unique = one per type · Collapsed = only repeated variants. Boxes start blank and fill as you attempt.</span></div>
         <div class="list" id="rpList"></div>
       `);
-      document.getElementById('backBtn').onclick = () => goBackOr(() => { activeMode = 'home'; renderHome(); });
+      document.getElementById('backBtn').onclick = () => goBackOr(() => goHomeHub());
       renderPriorityCards(document.getElementById('rpList'), rows, {
         keyPrefix: t => 'reasoningpriority:' + t.mode + ':' + t.name.replace(/\s+/g, '_'),
         qidExtractor: (t, mode) => t[mode] || [],
@@ -6664,12 +6678,11 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
 
   /* ── English PYQs from the original Railway + SSC question banks ── */
   function openEnglishPriority(scope) {
-    const _bb = document.getElementById('browseBody');
-    if (_bb) _bb.innerHTML = '<div class="panel loading">Loading English question bank…<div style="margin-top:8px;font-size:12px;color:var(--muted);font-weight:500">First load may take a few seconds for large question banks. Next opens are instant.</div></div>';
+    scope = scope || (spNavKey === 'tabEnglishSsc' ? 'ssc' : spNavKey === 'tabEnglishCombined' ? 'combined' : (activeBoard === 'ssc' ? 'ssc' : 'railway'));
+    preparePriorityView('tabEnglish', 'englishpriority', scope, 'English question bank', 'englishpriority');
     prefetchScriptFiles(['data-english-priority.js']);
     loadScript('data-english-priority.js', () => !!window.MMH_ENGLISH_PRIORITY).then(() => {
       const D = window.MMH_ENGLISH_PRIORITY;
-      scope = scope || (activeBoard === 'ssc' ? 'ssc' : 'railway');
       let bank, topics;
       if (scope === 'combined') {
         bank = D.combinedQbank || {};
@@ -6690,7 +6703,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         <div class="rev-card" style="margin-bottom:12px"><b>English PYQs from the original website banks</b><br><span class="mut">All = every question · Unique = exact duplicate removed · Collapsed = repeated question patterns. Boxes start blank and fill as you attempt.</span></div>
         <div class="list" id="engPriorityList"></div>
       `);
-      document.getElementById('engBackBtn').onclick = () => goBackOr(() => { spCompactView = true; activeMode = 'examwise'; renderHome(); });
+      document.getElementById('engBackBtn').onclick = () => goBackOr(() => goHomeHub());
       renderPriorityCards(document.getElementById('engPriorityList'), rows, {
         keyPrefix: t => 'englishpriority:' + scope + ':' + t.name.replace(/\s+/g, '_'),
         qidExtractor: (t, mode) => t[mode] || [],
@@ -8427,6 +8440,8 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         try { localStorage.setItem(BOARD_KEY, activeBoard); } catch (_) {}
       }
       if (init.activeMode) activeMode = init.activeMode;
+      if (init.spNavKey) spNavKey = init.spNavKey;
+      if (init.spCompactView !== undefined) spCompactView = !!init.spCompactView;
       if (init.activeChSubj !== undefined) activeChSubj = init.activeChSubj;
       if (init.activeChYr !== undefined) activeChYr = init.activeChYr;
       if (init.activeChFolder !== undefined) activeChFolder = init.activeChFolder;
@@ -10146,7 +10161,6 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     async function drawRevTab() {
       try { await refreshSharedProgressFromStorage(); } catch (_) {}
       activeRevTab = tab;
-      saveHomeNav();
       const bmChip = body.querySelector('[data-rt="bookmarks"]');
       if (bmChip) bmChip.textContent = `🔖 Bookmarks (${savedIds.size})`;
       const msChip = body.querySelector('[data-rt="mistakes"]');
@@ -10158,6 +10172,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           btn.classList.toggle('on', btn.dataset.sp === nextNavKey);
         });
       }
+      saveHomeNav();
       body.querySelectorAll('#revSubTabs .chip').forEach(b => b.classList.toggle('active', b.dataset.rt === tab));
       const revBody = document.getElementById('revBody');
       if (!revBody) return;
@@ -13177,12 +13192,27 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       if (nav.v === 'subject') { renderSubjectTopicsPage(nav.subject); return; }
       if (nav.v === 'vocab') { openVocabHub(nav.mode || 'hub'); return; }
       if (nav.v === 'vocabTopic' && nav.topic) { openVocabTopic(nav.topic, nav.subTab || 'list'); return; }
+      if (nav.v === 'mathspriority') { openMathsPriority(nav.scope || 'railway'); return; }
+      if (nav.v === 'reasoningpriority') { openReasoningPriority(nav.scope || 'railway'); return; }
+      if (nav.v === 'englishpriority') { openEnglishPriority(nav.scope || 'railway'); return; }
       if (nav.v === 'attempted') { openAttemptedTestsPage(nav.filter); return; }
       if (nav.v === 'home' || nav.v === 'workspace') {
+        const nextHomeView = (nav.homeView === 'hub' || nav.homeView === 'workspace')
+          ? nav.homeView
+          : (nav.v === 'workspace' ? 'workspace' : 'hub');
+        const nextMode = nav.activeMode || 'examwise';
+        const fallbackNavKey = nextMode === 'chapterwise' ? 'tabChapterwise'
+          : nextMode === 'merged' ? 'tabMerged'
+          : nextMode === 'custom' ? 'tabCustom'
+          : nextMode === 'attempted' ? 'tabAttempted'
+          : nextMode === 'revision' ? ((nav.activeRevTab === 'bookmarks') ? 'tabSaved' : 'tabRevision')
+          : (nextHomeView === 'workspace' ? 'examwise' : 'tabExamwise');
         renderHome({
           board: (nav.board && BOARDS[nav.board]) ? nav.board : activeBoard,
-          activeMode: nav.activeMode || 'examwise',
-          homeView: 'hub',
+          activeMode: nextMode,
+          homeView: nextHomeView,
+          spNavKey: nav.spNavKey || fallbackNavKey,
+          spCompactView: nav.spCompactView !== undefined ? !!nav.spCompactView : (nextHomeView === 'workspace'),
           activeChSubj: nav.activeChSubj,
           activeChYr: nav.activeChYr,
           activeChFolder: nav.activeChFolder,
@@ -13347,7 +13377,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       curRouteKey = navRouteKey(nav);
     }
     scheduleIdlePrefetch();
-    await restoreNavState(nav);
+    await applyHistoryNav(nav);
   }
 
   /* ── Supabase cloud sync: local-first attempt backup (no question banks) ── */
