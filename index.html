@@ -2812,7 +2812,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v63';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v77';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -5743,12 +5743,37 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       }
     }
     await Promise.all(Array.from(need).map(b => ensureAllBanks(b, needByBoard.get(b) || false)));
+    await ensureSavedBanksLoaded();
+  }
+
+  /* Question banks that use their own question ids (priority sets / merged sets).
+     Saved bookmarks and the mistake bank may hold ids from these files, so the
+     bank that owns an id is loaded on demand instead of searching every file. */
+  const PRIORITY_BANK_FILES = [
+    { file: 'data-maths-priority.js', key: 'MMH_MATHS_PRIORITY', prefixes: ['railway_', 'ssc_', 'combined_'] },
+    { file: 'data-english-priority.js', key: 'MMH_ENGLISH_PRIORITY', prefixes: ['combined_', 'en_', 'eng_'] },
+  ];
+
+  async function ensureSavedBanksLoaded() {
     const corp = getGlobalCorpus('both');
-    const missingBm = Array.from(savedIds).some(id => !corp.byQid.has(id));
-    const missingMs = Object.keys(getMistakeMap()).some(id => !corp.byQid.has(id));
-    if ((missingBm || missingMs) && (isMathRepoEnabled() || areExtraSubjectsEnabled())) {
-      await ensureAllBanks('both', 'all');
+    const wanted = Array.from(new Set([...Array.from(savedIds), ...Object.keys(getMistakeMap())]));
+    const left = () => {
+      const c = getGlobalCorpus('both');
+      return wanted.filter(id => !c.byQid.has(id));
+    };
+    let missing = left();
+    if (!missing.length) return;
+    for (const bk of PRIORITY_BANK_FILES) {
+      if (window[bk.key]) continue;
+      if (!missing.some(id => bk.prefixes.some(p => id.startsWith(p)))) continue;
+      try { await loadScript(bk.file, () => !!window[bk.key]); } catch (e) {}
+      missing = left();
+      if (!missing.length) return;
     }
+    try { await ensureChapters('both', 'all'); } catch (e) {}
+    missing = left();
+    if (!missing.length) return;
+    try { await ensureAllBanks('both', 'all'); } catch (e) {}
   }
 
   const stripTagsFast = raw => String(raw || '').replace(/<[^>]+>/g, ' ').toLowerCase();
@@ -5804,6 +5829,29 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         }
       }
     }
+      /* Priority & merged sets own their own question ids, so include them too */
+      const MP = window.MMH_MATHS_PRIORITY;
+      if (MP) {
+        const addSet = list => (list || []).forEach(t => (t.all || []).forEach(q => {
+          if (q && q.qid) addQ(q.qid, q, 'mathspriority', `Maths Priority · ${t.name || 'Set'}`, 'mathspriority');
+        }));
+        addSet(MP.railway && MP.railway.topics);
+        addSet(MP.ssc && MP.ssc.topics);
+      }
+      const EP = window.MMH_ENGLISH_PRIORITY;
+      if (EP) {
+        const addBank = (bank, label) => {
+          for (const [id, q] of Object.entries(bank || {})) addQ(id, q, 'englishpriority', label, 'englishpriority');
+        };
+        addBank(EP.railway && EP.railway.qbank, 'English Priority · Railway');
+        addBank(EP.ssc && EP.ssc.qbank, 'English Priority · SSC');
+        addBank(EP.combined && EP.combined.qbank, 'English Priority · Combined');
+        addBank(EP.combinedQbank, 'English Priority · Combined');
+      }
+      const RP = window.MMH_REASONING_PRIORITY;
+      if (RP && RP.qbank) {
+        for (const [id, q] of Object.entries(RP.qbank)) addQ(id, q, 'reasoningpriority', 'Reasoning Priority', 'reasoningpriority');
+      }
     globalCorpusCache[key] = { byQid, list: Array.from(byQid.values()) };
     return globalCorpusCache[key];
   }
@@ -9752,6 +9800,15 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         await ensureUsedBoards();
         const corpus = getGlobalCorpus('both');
         const bmList = Array.from(savedIds).map(id => corpus.byQid.get(id)).filter(Boolean);
+        if (!bmList.length) {
+          revBody.innerHTML = `<div class="panel empty">${savedIds.size} bookmarked question${savedIds.size > 1 ? 's' : ''} ${savedIds.size > 1 ? 'are' : 'is'} not in the loaded question banks yet.<div style="margin-top:10px"><button type="button" class="btn-blue" id="bmRetryBtn">Load all question banks & retry</button></div></div>`;
+          document.getElementById('bmRetryBtn').onclick = async () => {
+            revBody.innerHTML = '<div class="panel loading">Loading all question banks…<div style="margin-top:8px;font-size:12px;color:var(--muted);font-weight:500">Large banks download once and then stay cached.</div></div>';
+            try { await ensureAllBanks('both', 'all'); } catch (e) {}
+            drawRevTab();
+          };
+          return;
+        }
         revBody.innerHTML = `
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
             <span style="font-size:13px;font-weight:700">${bmList.length} Saved Questions</span>
@@ -9802,6 +9859,16 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         if (mistCat && !cats.includes(mistCat)) mistCat = '';
         const shown = allItems.filter(x => !mistCat || parseTopicCat(x.q.tp || x.rec.tp) === mistCat);
         const shownQs = shown.map(x => x.q);
+
+        if (!shownQs.length) {
+          revBody.innerHTML = `<div class="panel empty">${mEntries.length} tracked mistake${mEntries.length > 1 ? 's' : ''} ${mEntries.length > 1 ? 'are' : 'is'} not in the loaded question banks yet.<div style="margin-top:10px"><button type="button" class="btn-blue" id="mRetryBtn">Load all question banks & retry</button></div></div>`;
+          document.getElementById('mRetryBtn').onclick = async () => {
+            revBody.innerHTML = '<div class="panel loading">Loading all question banks…<div style="margin-top:8px;font-size:12px;color:var(--muted);font-weight:500">Large banks download once and then stay cached.</div></div>';
+            try { await ensureAllBanks('both', 'all'); } catch (e) {}
+            drawRevTab();
+          };
+          return;
+        }
 
         const mistBadgeFn = q => {
           const rec = freshMap[q.qid];
