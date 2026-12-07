@@ -2982,7 +2982,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v83';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v84';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -4730,19 +4730,35 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   function applyHiCacheToLoadedBanks() {
     rebuildHiTextIndexes();
     let changed = 0;
+    const applyArr = arr => {
+      for (const q of (arr || [])) if (q && typeof q === 'object' && applyHiToQuestionObj(q)) changed++;
+    };
+    const applyQb = qb => {
+      if (!qb || typeof qb !== 'object') return;
+      for (const [id, q] of Object.entries(qb)) {
+        if (q && !q.qid) q.qid = id;
+        if (applyHiToQuestionObj(q)) changed++;
+      }
+    };
     for (const key of Object.keys(window)) {
       if (!key.startsWith('MMH_') || !window[key]) continue;
       const val = window[key];
       if (Array.isArray(val)) {
-        for (const m of val) for (const q of (m?.qs || [])) if (applyHiToQuestionObj(q)) changed++;
-      } else if (val && val.qbank && typeof val.qbank === 'object') {
-        for (const [id, q] of Object.entries(val.qbank)) {
-          if (q && !q.qid) q.qid = id;
-          if (applyHiToQuestionObj(q)) changed++;
+        for (const m of val) applyArr(m?.qs);
+        continue;
+      }
+      applyQb(val.qbank);
+      applyQb(val.combinedQbank);
+      for (const sc of ['railway', 'ssc', 'combined']) {
+        if (!val[sc]) continue;
+        applyQb(val[sc].qbank);
+        for (const bk of ['all', 'unique', 'collapsed']) applyArr(val[sc][bk]);
+        for (const t of (val[sc].topics || [])) {
+          for (const bk of ['all', 'unique', 'collapsed']) applyArr(t[bk]);
         }
       }
     }
-    if (changed > 0) { for (const k of Object.keys(globalCorpusCache)) delete globalCorpusCache[k]; }
+    if (changed > 0) invalidateCorpusCaches();
     return changed;
   }
   async function ensureHiCacheLoaded(force = false) {
@@ -5417,7 +5433,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     extraQidIndexCache = null;
   }
   // Bump a file's revision when its data changes without an updates.json version change.
-  const DATA_FILE_REV = { 'data-maths-priority.js': '2' };
+  const DATA_FILE_REV = { 'data-maths-priority.js': '3' };
   function versionedFileUrl(file) {
     const v = appUpdates && appUpdates.version ? `?v=${encodeURIComponent(appUpdates.version)}` : '';
     const rev = DATA_FILE_REV[file];
