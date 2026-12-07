@@ -826,6 +826,46 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   @media(max-width:720px){.cs-grid{grid-template-columns:1fr}}
   @media(max-width:720px){.eh-grid{grid-template-columns:1fr}.eh-card{padding:13px}.eh-card p{white-space:normal}}
 @media(max-width:1100px){.sp-side{display:flex!important;position:relative!important;top:auto!important;left:auto!important;bottom:auto!important;width:100%!important;height:auto!important;min-height:52px;margin:0 0 14px;background:#0d1526;border-radius:14px;flex-direction:row;align-items:center;overflow-x:auto;white-space:nowrap;padding:8px;gap:4px;z-index:5}.sp-side .brand,.sp-side .lab,.sp-side .foot{display:none!important}.sp-side button{display:flex!important;width:auto!important;flex:0 0 auto;padding:9px 11px;color:#e2e8f0!important}.sp-side button.on{background:rgba(99,102,241,.35)!important;box-shadow:inset 0 -2px 0 #818cf8}}
+  /* Subject-wise Unique vs Same-Type Repeats & Collapsible Chapters */
+  .st-sum{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line-soft);border-radius:14px;padding:11px 14px;margin:0 0 14px;box-shadow:var(--shadow)}
+  .st-pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:4px 9px;border-radius:99px;background:var(--bg);color:var(--ink);border:1px solid var(--line-soft)}
+  .st-pill.ok{background:var(--ok-bg);color:var(--ok);border-color:transparent}
+  .st-pill.rep{background:var(--badge-soon);color:var(--badge-soon-txt);border-color:transparent}
+  .st-tools{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+  .st-tbtn{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:8px;padding:5px 10px;font:700 10.5px inherit;cursor:pointer}
+  .st-tbtn:hover{border-color:var(--accent);color:var(--ink)}
+  .st-chap{background:var(--card);border:1px solid var(--line-soft);border-radius:14px;margin:0 0 11px;overflow:hidden;box-shadow:var(--shadow)}
+  .st-chap-hd{width:100%;display:flex;align-items:center;gap:10px;padding:12px 14px;border:0;background:transparent;color:var(--ink);text-align:left;cursor:pointer;font:inherit}
+  .st-chap-hd:hover{background:var(--accent-soft)}
+  .st-chap-hd b{font-size:13px}
+  .st-chap-hd small{display:block;font-size:10.5px;color:var(--muted);margin-top:1px}
+  .st-chap-meta{margin-left:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .st-chap-body{padding:0 10px 10px}
+  .st-list{display:flex;flex-direction:column;gap:8px}
+  .st-card{background:var(--card);border:1px solid var(--line-soft);border-radius:12px;overflow:hidden;transition:border-color .15s}
+  .st-card.open{border-color:var(--accent)}
+  .st-head{width:100%;display:flex;align-items:center;gap:10px;padding:11px 13px;border:0;background:transparent;color:var(--ink);text-align:left;cursor:pointer;font:inherit}
+  .st-head:hover{background:var(--bg)}
+  .st-head b{font-size:12.5px;display:block}
+  .st-head small{display:block;font-size:10px;color:var(--muted);margin-top:2px}
+  .st-badges{margin-left:auto;display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end;flex:0 0 auto}
+  .st-cnt{font-size:10px;font-weight:800;border-radius:99px;padding:3px 8px;white-space:nowrap}
+  .st-cnt.uniq{background:var(--ok-bg);color:var(--ok)}
+  .st-cnt.rep{background:var(--badge-soon);color:var(--badge-soon-txt)}
+  .st-cnt.mut{background:var(--bg);color:var(--muted);border:1px solid var(--line-soft)}
+  .st-chev{font-size:13px;color:var(--muted);margin-left:3px}
+  .st-drawer{padding:10px 13px 12px;border-top:1px solid var(--line-soft);background:var(--bg);display:flex;flex-direction:column;gap:8px}
+  .st-play{width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--line-soft);background:var(--card);color:var(--ink);text-align:left;cursor:pointer;font:inherit}
+  .st-play:hover{border-color:var(--accent);background:var(--accent-soft)}
+  .st-play.uniq{border-color:rgba(22,128,73,.35)}
+  .st-play b{font-size:12px;display:block}
+  .st-play small{font-size:10px;color:var(--muted);display:block;margin-top:1px}
+  .st-play .cs-n{margin-left:auto}
+  .st-rep-det{border:1px dashed var(--line);border-radius:10px;background:var(--card);overflow:hidden}
+  .st-rep-det summary{list-style:none;cursor:pointer;padding:8px 11px;font-size:11px;font-weight:700;color:var(--badge-soon-txt);display:flex;align-items:center;gap:7px}
+  .st-rep-det summary::-webkit-details-marker{display:none}
+  .st-rep-det .st-rep-in{padding:0 9px 9px;display:flex;flex-direction:column;gap:6px}
+  @media(max-width:640px){.st-head{padding:10px 11px}.st-badges{max-width:48%}}
 </style>
 </head>
 <body>
@@ -5889,6 +5929,44 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     { name: 'Math', icon: '∑' }, { name: 'Reasoning', icon: '🧠' }, { name: 'English', icon: 'Aa' },
     { name: 'GK', icon: '🏛️' }, { name: 'Science', icon: '🔬' }, { name: 'Computer', icon: '💻' }, { name: 'Hindi', icon: '🇮🇳' },
   ];
+  const GENERIC_Q_WRAPPER_RE = /(which of the following|choose the correctly spelt|select the wrongly spelt|incorrect pair|correctly matched|select the (?:odd|incorrect|correct)|rearrange the following|spot the error|fill in the blank|meaning of the idiom|one word substitute|antonym|synonym)/i;
+  const QUANT_REPEAT_SUBJS = new Set(['math', 'reasoning']);
+  const STRIP_ENTITY_MAP = { '&times;': '×', '&divide;': '÷', '&minus;': '-', '&plus;': '+', '&rArr;': '=>', '&lArr;': '<=', '&#8377;': '₹', '&deg;': '°', '&nbsp;': ' ' };
+  function stripQMeta(raw) {
+    return String(raw || '')
+      .replace(/\[(?:RRB|RPF|SSC|IB|DSSSB|Delhi\s+Police|CHSL|CGL|MTS|CPO|GD)[^\]]*\]/gi, ' ')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/&(?:nbsp|times|divide|minus|plus|rArr|lArr|deg);|&#8377;/g, m => STRIP_ENTITY_MAP[m] || ' ')
+      .replace(/₹|\brs\.?/gi, ' rs ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+  function maskNumsForSig(rawText) {
+    return String(rawText || '').toLowerCase()
+      .replace(/(\d)\s+(st|nd|rd|th)\b/g, '$1$2')
+      .replace(/\d[\d,]*\.?\d*/g, '#')
+      .replace(/#\s*(st|nd|rd|th)\b/g, '#th')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+  function buildQuestionDedupSigs(q, isQuantSubj) {
+    const qClean = stripQMeta((q && (q.q || q.qh)) || '').toLowerCase();
+    const oClean = ((q && q.o) || []).map(x => stripQMeta(x).toLowerCase()).join('|');
+    const exactKey = qClean ? `${qClean}||${oClean}` : '';
+    const solCleaned = stripQMeta((q && (q.s || q.sh)) || '').toLowerCase()
+      .replace(/the correct answer is option \d+ i\.e\.?\s*[^.]+(?:\.|$)/gi, ' ')
+      .replace(/hence,?\s*(the\s+)?correct\s+answer\s+is\s+option\s*\(?[a-d\d]\)?\.?/gi, ' ')
+      .replace(/\boption\s*\(?[a-d\d]\)?\b/gi, ' ');
+    const solSig = maskNumsForSig(solCleaned);
+    const solAlphaLen = solSig.replace(/[^a-z\u0900-\u097f]/g, '').length;
+    const qTmpl = maskNumsForSig(qClean);
+    const useQTmpl = isQuantSubj && !GENERIC_Q_WRAPPER_RE.test(qClean) && qTmpl.length >= 25;
+    return {
+      exactKey,
+      solSig: solAlphaLen >= 20 ? solSig : '',
+      qTmpl: useQTmpl ? qTmpl : '',
+    };
+  }
   function formatMergedTopicLabel(qz) {
     const rawC = String((qz && qz.c) || '').trim();
     const rawSt = String((qz && qz.st) || '').trim();
@@ -5923,15 +6001,23 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   async function loadCombinedSubjectGroups(subject) {
     const subjName = String(subject || '').trim();
     const want = subjName.toLowerCase();
+    const isQuantSubj = QUANT_REPEAT_SUBJS.has(want);
     await ensureSubjectBanksOnly(subjName);
     const groups = new Map();
-    const ensureGroup = topic => {
+    const ensureGroup = (topic, chapter, isAllMixed) => {
       const key = `${want}::${String(topic).toLowerCase()}`;
       if (!groups.has(key)) {
-        groups.set(key, { key, subj: subjName, topic, items: [], qids: new Set(), boards: new Set(), qzList: [], count: 0 });
+        groups.set(key, {
+          key, subj: subjName, topic, chapter: chapter || subjName, isAllMixed: !!isAllMixed,
+          items: [], qids: new Set(), boards: new Set(), qzList: [], count: 0,
+          rawCount: 0, uniqueQs: [], repeatQs: [], allDistinctQs: [], exactCloneCount: 0,
+          uniqueCount: 0, repeatCount: 0,
+        });
       }
       const g = groups.get(key);
       if (topic !== topic.toUpperCase() && g.topic === g.topic.toUpperCase()) g.topic = topic;
+      if (chapter && chapter !== chapter.toUpperCase() && g.chapter === g.chapter.toUpperCase()) g.chapter = chapter;
+      if (!isAllMixed) g.isAllMixed = false;
       return g;
     };
     let hasChBanks = false;
@@ -5944,11 +6030,17 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         const bank = window[bk.globalKey];
         if (!bank || !Array.isArray(bank.quizzes)) return;
         bank.quizzes.forEach(qz => {
+          const rawC = String(qz.c || subjName).trim();
+          const rawSt = String(qz.st || rawC).trim();
+          const isAllMixed = rawSt.toLowerCase() === 'all mixed' && rawC.toLowerCase() !== 'all mixed';
           const topic = formatMergedTopicLabel(qz);
-          const g = ensureGroup(topic);
+          const g = ensureGroup(topic, rawC, isAllMixed);
           g.boards.add(id);
           g.qzList.push({ qz, qbank: bank.qbank || {}, bId: id });
-          (qz.parts || []).forEach(part => (part.qids || []).forEach(qid => g.qids.add(qid)));
+          (qz.parts || []).forEach(part => (part.qids || []).forEach(qid => {
+            g.rawCount++;
+            g.qids.add(qid);
+          }));
         });
       });
     });
@@ -5973,33 +6065,101 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
             });
           });
           byTopic.forEach(({ topic, qids }) => {
-            const g = ensureGroup(topic);
+            const g = ensureGroup(topic, subjName, false);
             g.boards.add(id);
             g.qzList.push({ qz: { parts: [{ p: 'ALL', qids }] }, qbank: synQbank, bId: id });
-            qids.forEach(qid => g.qids.add(qid));
+            qids.forEach(qid => { g.rawCount++; g.qids.add(qid); });
           });
         });
       });
     }
-    for (const g of groups.values()) { g.items = g.qzList; g.count = g.qids.size; }
+
+    // Separate Unique Types vs Same-Type Solution Repeats cleanly.
+    // Process named topics before All Mixed overlaps so specific subtopics retain their unique items.
+    const orderedGroups = [...groups.values()].sort((a, b) => (a.isAllMixed - b.isAllMixed) || a.topic.localeCompare(b.topic));
+    const subjQid = new Set(), subjExact = new Set(), subjSol = new Set(), subjTmpl = new Set();
+    const subjUniqueQids = new Set(), subjDistinctQids = new Set(), subjAllMixedUnique = new Set();
+
+    for (const g of orderedGroups) {
+      g.items = g.qzList;
+      g.count = g.qids.size;
+      const topicEntries = [];
+      g.qzList.forEach(entry => {
+        const qbank = entry.qbank || {};
+        const yr = String((entry.qz && entry.qz.y) || '');
+        (entry.qz.parts || []).forEach(part => (part.qids || []).forEach(qid => {
+          const item = qbank[qid];
+          if (!item) return;
+          const hasSol = !!((item.s || item.sh || '').trim());
+          topicEntries.push({ qid, bId: entry.bId, yr, hasSol, qObj: { ...item, sb: item.sb || g.subj, qid, _board: entry.bId } });
+        }));
+      });
+      // Prefer items with solution explanations & newer years as the canonical unique representative
+      topicEntries.sort((a, b) => (b.hasSol - a.hasSol) || b.yr.localeCompare(a.yr));
+
+      const seenQid = new Set(), seenExact = new Set(), seenSol = new Set(), seenTmpl = new Set();
+      for (const te of topicEntries) {
+        if (seenQid.has(te.qid)) { g.exactCloneCount++; continue; }
+        seenQid.add(te.qid);
+        const { exactKey, solSig, qTmpl } = buildQuestionDedupSigs(te.qObj, isQuantSubj);
+        if (exactKey && seenExact.has(exactKey)) { g.exactCloneCount++; continue; }
+        if (exactKey) seenExact.add(exactKey);
+
+        g.allDistinctQs.push(te.qObj);
+        subjDistinctQids.add(te.qid);
+
+        const isOverlapSubj = g.isAllMixed && (
+          subjQid.has(te.qid) || (exactKey && subjExact.has(exactKey)) ||
+          (solSig && subjSol.has(solSig)) || (qTmpl && subjTmpl.has(qTmpl))
+        );
+        const isSameTypeLocal = (solSig && seenSol.has(solSig)) || (qTmpl && seenTmpl.has(qTmpl));
+
+        if (isOverlapSubj || isSameTypeLocal) {
+          g.repeatQs.push(te.qObj);
+        } else {
+          g.uniqueQs.push(te.qObj);
+          if (solSig) seenSol.add(solSig);
+          if (qTmpl) seenTmpl.add(qTmpl);
+        }
+
+        if (!g.isAllMixed) {
+          if (!subjQid.has(te.qid) && !(exactKey && subjExact.has(exactKey)) && !(solSig && subjSol.has(solSig)) && !(qTmpl && subjTmpl.has(qTmpl))) {
+            subjUniqueQids.add(te.qid);
+          }
+          subjQid.add(te.qid);
+          if (exactKey) subjExact.add(exactKey);
+          if (solSig) subjSol.add(solSig);
+          if (qTmpl) subjTmpl.add(qTmpl);
+        } else if (!isOverlapSubj && !isSameTypeLocal) {
+          subjAllMixedUnique.add(te.qid);
+        }
+      }
+      g.uniqueCount = g.uniqueQs.length;
+      g.repeatCount = g.repeatQs.length;
+      g.distinctCount = g.allDistinctQs.length;
+    }
+
+    groups._meta = {
+      subject: subjName,
+      totalRawRefs: orderedGroups.reduce((s, g) => s + g.rawCount, 0),
+      totalDistinctQids: subjDistinctQids.size,
+      totalUniqueTypes: subjUniqueQids.size,
+      allMixedExtraUnique: subjAllMixedUnique.size,
+    };
     combinedSubjectGroups = groups;
     return groups;
   }
-  function openMergedTopicTest(g) {
-    if (!g || !g.qzList || !g.qzList.length) return;
-    const seen = new Set(), qs = [];
-    g.qzList.forEach(entry => {
-      const qbank = entry.qbank || {};
-      (entry.qz.parts || []).forEach(part => (part.qids || []).forEach(qid => {
-        if (seen.has(qid) || !qbank[qid]) return;
-        seen.add(qid);
-        const item = qbank[qid];
-        qs.push({ ...item, sb: item.sb || g.subj, qid, _board: entry.bId });
-      }));
-    });
+  function openMergedTopicTest(g, subset = 'unique') {
+    if (!g) return;
+    const qs = subset === 'repeat'
+      ? (g.repeatQs || [])
+      : (subset === 'all' ? (g.allDistinctQs || []) : (g.uniqueQs && g.uniqueQs.length ? g.uniqueQs : g.allDistinctQs || []));
     if (!qs.length) return;
-    const title = `${g.topic} · Merged All Boards`;
-    promptStartTest(`mergedall:${g.subj}:${g.topic.replace(/\s+/g, '_')}`, title, title, qs,
+    const modeLabel = subset === 'repeat' ? 'Same-Type Repeats' : (subset === 'all' ? 'All Questions' : 'Unique Types');
+    const title = `${g.topic} · ${modeLabel}`;
+    const slug = g.topic.replace(/\s+/g, '_');
+    const akSuffix = subset === 'all' ? '' : `:${subset}`;
+    promptStartTest(`mergedall:${g.subj}:${slug}${akSuffix}`, title, title, qs,
       () => renderSubjectTopicsPage(g.subj),
       { kind: 'custom', qids: qs.map(q => q.qid), neededSubjs: [g.subj], title });
   }
@@ -6009,9 +6169,9 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       || { name: subject, icon: '📘' };
     saveNav({ v: 'subject', subject: meta.name, board: 'both' });
     browseShell(`
-      <div class="bp-head"><button type="button" class="bp-back" id="subBack" aria-label="Back">‹</button><div><h3>${esc(meta.name.toUpperCase())}</h3><p>Merged topics · all boards</p></div><button type="button" class="icon-btn" id="subTheme" title="Toggle theme" style="margin-left:auto">◐</button></div>
-      <div class="eh-search"><span>⌕</span><input id="subSearch" type="search" placeholder="Search topics..." aria-label="Search topics"></div>
-      <div id="subjectTopics" class="panel loading">Loading ${esc(meta.name)} topics…</div>
+      <div class="bp-head"><button type="button" class="bp-back" id="subBack" aria-label="Back">‹</button><div><h3>${esc(meta.name.toUpperCase())}</h3><p>Merged topics · unique types separated</p></div><button type="button" class="icon-btn" id="subTheme" title="Toggle theme" style="margin-left:auto">◐</button></div>
+      <div class="eh-search"><span>⌕</span><input id="subSearch" type="search" placeholder="Search topics or chapters..." aria-label="Search topics"></div>
+      <div id="subjectTopics" class="panel loading">Analyzing ${esc(meta.name)} topics &amp; separating unique solutions…</div>
     `);
     document.body.classList.add('sp-ui');
     document.getElementById('subBack').onclick = () => renderBoardPage('both');
@@ -6019,14 +6179,132 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     const box = document.getElementById('subjectTopics');
     const search = document.getElementById('subSearch');
     let allTopics = [], groups = new Map(), loading = true;
+    const openChaps = new Set();
+    const openTopics = new Set();
+    let chapInitDone = false;
+
+    const topicCardHtml = g => {
+      const isOpen = openTopics.has(g.key);
+      const uLen = g.uniqueQs.length;
+      const rLen = g.repeatQs.length;
+      const totLen = g.allDistinctQs.length;
+      const boardTxt = [...g.boards].map(b => boardCfg(b).short || b).join(' + ') || 'All boards';
+      const cloneNote = g.exactCloneCount > 0 ? ` · ${g.rawCount} raw refs` : '';
+      const drawer = isOpen ? `<div class="st-drawer">
+        ${uLen ? `<button type="button" class="st-play uniq" data-play="unique" data-k="${esc(g.key)}"><span>✨</span><span><b>Unique Types Only</b><small>Non-repeating question &amp; solution patterns</small></span><span class="cs-n">${uLen} Qs</span></button>` : ''}
+        ${rLen ? `<details class="st-rep-det" ${!uLen ? 'open' : ''}>
+          <summary><span>🔁</span><span>${uLen ? `Same-Type Repeats &amp; All Variants (${rLen} extra repeats)` : `Overlaps Covered in Specific Subtopics (${rLen} Qs)`}</span><span style="margin-left:auto">▾</span></summary>
+          <div class="st-rep-in">
+            <button type="button" class="st-play" data-play="repeat" data-k="${esc(g.key)}"><span>🔁</span><span><b>${uLen ? 'Practice Same-Type Repeats Only' : 'Practice Overlapping Questions'}</b><small>Changed-number / duplicate-type practice variants</small></span><span class="st-cnt rep">${rLen} Qs</span></button>
+            ${uLen ? `<button type="button" class="st-play" data-play="all" data-k="${esc(g.key)}"><span>📚</span><span><b>All Questions Combined</b><small>Unique Types + Same-Type Repeats together</small></span><span class="st-cnt mut">${totLen} Qs</span></button>` : ''}
+          </div>
+        </details>` : ''}
+      </div>` : '';
+      return `<div class="st-card ${isOpen ? 'open' : ''}">
+        <button type="button" class="st-head" data-tk="${esc(g.key)}" aria-expanded="${isOpen}">
+          <span class="eh-ico" style="background:var(--accent-soft);width:38px;height:38px;font-size:16px;flex:0 0 38px">${esc(meta.icon || '📘')}</span>
+          <span style="min-width:0"><b>${esc(g.topic)}</b><small>${esc(boardTxt)} · ${totLen} Qs${esc(cloneNote)}</small></span>
+          <span class="st-badges">
+            <span class="st-cnt uniq">${uLen} Unique</span>
+            ${rLen ? `<span class="st-cnt rep">${rLen} Repeat</span>` : ''}
+            <span class="st-chev">${isOpen ? '▴' : '▾'}</span>
+          </span>
+        </button>${drawer}</div>`;
+    };
+
     const paint = () => {
       const q = (search.value || '').trim().toLowerCase();
-      const list = allTopics.filter(g => !q || g.topic.toLowerCase().includes(q));
-      const note = loading ? '<div class="mut" style="font-size:11px;margin:0 0 8px">Loading topic banks in the background…</div>' : '';
-      box.innerHTML = note + `<div class="section-title">${list.length} MERGED TOPICS</div><div class="cs-grid">${list.map(g => `<button type="button" class="cs-item" data-k="${esc(g.key)}"><span class="eh-ico" style="background:#eef2ff">${esc(meta.icon || '📘')}</span><span><b>${esc(g.topic)}</b><small>${[...g.boards].map(b => boardCfg(b).short || b).join(' + ') || 'All boards'}</small></span><span class="cs-n">${g.count} Qs</span></button>`).join('') || (loading ? '<div class="empty">Preparing topics…</div>' : '<div class="empty">No topics match.</div>')}</div>`;
-      box.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
+      const matched = allTopics.filter(g => !q || g.topic.toLowerCase().includes(q) || g.chapter.toLowerCase().includes(q));
+      if (loading) {
+        box.innerHTML = '<div class="mut" style="font-size:11px;margin:0 0 8px">Loading topic banks &amp; deduplicating same-type solutions…</div><div class="empty">Preparing topics…</div>';
+        return;
+      }
+      const mainTopics = matched.filter(g => !g.isAllMixed);
+      const mixedTopics = matched.filter(g => g.isAllMixed);
+      const chapMap = new Map();
+      mainTopics.forEach(g => {
+        if (!chapMap.has(g.chapter)) chapMap.set(g.chapter, []);
+        chapMap.get(g.chapter).push(g);
+      });
+      const multiChapter = chapMap.size > 1 && [...chapMap.values()].some(items => items.length > 1);
+      if (!chapInitDone && multiChapter) {
+        const firstChap = [...chapMap.keys()][0];
+        if (firstChap) openChaps.add(firstChap);
+        chapInitDone = true;
+      }
+
+      const sm = groups._meta || { totalRawRefs: 0, totalDistinctQids: 0, totalUniqueTypes: 0 };
+      const totRep = mainTopics.reduce((s, g) => s + g.repeatCount, 0);
+      const totUniqTopics = mainTopics.reduce((s, g) => s + g.uniqueCount, 0);
+      const sumBar = `<div class="st-sum">
+        <span class="st-pill ok">✨ ${sm.totalUniqueTypes.toLocaleString()} Unique Types</span>
+        <span class="st-pill rep">🔁 ${totRep.toLocaleString()} Same-Type Repeats</span>
+        <span class="st-pill">📚 ${sm.totalDistinctQids.toLocaleString()} Distinct Qs</span>
+        ${multiChapter ? `<span class="st-tools"><button type="button" class="st-tbtn" id="stExpAll">Expand all</button><button type="button" class="st-tbtn" id="stColAll">Collapse all</button></span>` : ''}
+      </div>`;
+
+      let listHtml = '';
+      if (!matched.length) {
+        listHtml = '<div class="empty">No topics match.</div>';
+      } else if (multiChapter) {
+        const sortedChaps = [...chapMap.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+        listHtml = sortedChaps.map(([chap, items]) => {
+          const isOpen = !!q || openChaps.has(chap);
+          const chUniq = items.reduce((s, x) => s + x.uniqueCount, 0);
+          const chRep = items.reduce((s, x) => s + x.repeatCount, 0);
+          return `<div class="st-chap">
+            <button type="button" class="st-chap-hd" data-chap="${esc(chap)}" aria-expanded="${isOpen}">
+              <span>${isOpen ? '📂' : '📁'}</span>
+              <span><b>${esc(chap)}</b><small>${items.length} topic${items.length === 1 ? '' : 's'}</small></span>
+              <span class="st-chap-meta">
+                <span class="st-cnt uniq">${chUniq} Unique</span>
+                ${chRep ? `<span class="st-cnt rep">${chRep} Repeat</span>` : ''}
+                <span class="st-chev">${isOpen ? '▴' : '▾'}</span>
+              </span>
+            </button>
+            ${isOpen ? `<div class="st-chap-body"><div class="st-list">${items.map(topicCardHtml).join('')}</div></div>` : ''}
+          </div>`;
+        }).join('');
+      } else {
+        const displayUniq = sm.totalUniqueTypes || totUniqTopics;
+        listHtml = `<div class="section-title">${mainTopics.length} TOPICS · ${displayUniq.toLocaleString()} UNIQUE TYPES</div><div class="st-list">${mainTopics.map(topicCardHtml).join('')}</div>`;
+      }
+
+      if (mixedTopics.length) {
+        const mxKey = '__ALL_MIXED__';
+        const mxOpen = !!q || openChaps.has(mxKey);
+        const mxQCount = mixedTopics.reduce((s, x) => s + x.distinctCount, 0);
+        listHtml += `<div class="st-chap" style="margin-top:14px">
+          <button type="button" class="st-chap-hd" data-chap="${mxKey}" aria-expanded="${mxOpen}">
+            <span>📦</span>
+            <span><b>All Mixed Chapter Sets (Overlapping Qs)</b><small>${mixedTopics.length} mixed bundles · separated to keep unique counts accurate</small></span>
+            <span class="st-chap-meta">
+              <span class="st-cnt rep">${mxQCount.toLocaleString()} Overlap Qs</span>
+              <span class="st-chev">${mxOpen ? '▴' : '▾'}</span>
+            </span>
+          </button>
+          ${mxOpen ? `<div class="st-chap-body"><div class="st-list">${mixedTopics.map(topicCardHtml).join('')}</div></div>` : ''}
+        </div>`;
+      }
+
+      box.innerHTML = sumBar + listHtml;
+      const expBtn = document.getElementById('stExpAll');
+      const colBtn = document.getElementById('stColAll');
+      if (expBtn) expBtn.onclick = () => { chapMap.forEach((_, c) => openChaps.add(c)); paint(); };
+      if (colBtn) colBtn.onclick = () => { openChaps.clear(); openTopics.clear(); paint(); };
+      box.querySelectorAll('[data-chap]').forEach(b => b.onclick = () => {
+        const ch = b.dataset.chap;
+        if (openChaps.has(ch)) openChaps.delete(ch); else openChaps.add(ch);
+        paint();
+      });
+      box.querySelectorAll('[data-tk]').forEach(b => b.onclick = () => {
+        const k = b.dataset.tk;
+        if (openTopics.has(k)) openTopics.delete(k); else openTopics.add(k);
+        paint();
+      });
+      box.querySelectorAll('[data-play]').forEach(b => b.onclick = () => {
         const g = groups.get(b.dataset.k);
-        if (g) openMergedTopicTest(g);
+        if (g) openMergedTopicTest(g, b.dataset.play || 'unique');
       });
     };
     search.oninput = paint;
@@ -6035,7 +6313,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       groups = g;
       loading = false;
       allTopics = [...groups.values()].filter(x => String(x.subj || x.sb || '').toLowerCase() === meta.name.toLowerCase())
-        .sort((a, b) => b.count - a.count || a.topic.localeCompare(b.topic));
+        .sort((a, b) => b.uniqueCount - a.uniqueCount || a.topic.localeCompare(b.topic));
       paint();
     }).catch(e => {
       loading = false;
