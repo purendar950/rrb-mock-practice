@@ -855,8 +855,9 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   .st-list{display:flex;flex-direction:column;gap:8px}
   .st-card{background:var(--card);border:1px solid var(--line-soft);border-radius:12px;overflow:hidden;transition:border-color .15s}
   .st-card.open{border-color:var(--accent)}
-  .st-head{width:100%;display:flex;align-items:center;gap:10px;padding:11px 13px;border:0;background:transparent;color:var(--ink);text-align:left;cursor:pointer;font:inherit}
-  .st-head:hover{background:var(--bg)}
+  .st-head{position:relative;overflow:hidden;width:100%;display:flex;align-items:center;gap:10px;padding:11px 13px;border:0;background:transparent;color:var(--ink);text-align:left;cursor:pointer;font:inherit}
+  .st-head:hover{background:rgba(99,102,241,.04)}
+  .st-head>:not(.pfill-bg):not(.pfill-bar),.st-play>:not(.pfill-bg):not(.pfill-bar){position:relative;z-index:1}
   .st-head b{font-size:12.5px;display:block}
   .st-head small{display:block;font-size:10px;color:var(--muted);margin-top:2px}
   .st-badges{margin-left:auto;display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end;flex:0 0 auto}
@@ -866,8 +867,8 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   .st-cnt.mut{background:var(--bg);color:var(--muted);border:1px solid var(--line-soft)}
   .st-chev{font-size:13px;color:var(--muted);margin-left:3px}
   .st-drawer{padding:10px 13px 12px;border-top:1px solid var(--line-soft);background:var(--bg);display:flex;flex-direction:column;gap:8px}
-  .st-play{width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--line-soft);background:var(--card);color:var(--ink);text-align:left;cursor:pointer;font:inherit}
-  .st-play:hover{border-color:var(--accent);background:var(--accent-soft)}
+  .st-play{position:relative;overflow:hidden;width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--line-soft);background:var(--card);color:var(--ink);text-align:left;cursor:pointer;font:inherit}
+  .st-play:hover{border-color:var(--accent)}
   .st-play.uniq{border-color:rgba(22,128,73,.35)}
   .st-play b{font-size:12px;display:block}
   .st-play small{font-size:10px;color:var(--muted);display:block;margin-top:1px}
@@ -876,6 +877,20 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   .st-rep-det summary{list-style:none;cursor:pointer;padding:8px 11px;font-size:11px;font-weight:700;color:var(--badge-soon-txt);display:flex;align-items:center;gap:7px}
   .st-rep-det summary::-webkit-details-marker{display:none}
   .st-rep-det .st-rep-in{padding:0 9px 9px;display:flex;flex-direction:column;gap:6px}
+  /* Blank-until-attempted progress-fill buttons (Priority pages & Subject cards) */
+  .pfill-btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 12px inherit;cursor:pointer;text-align:left;transition:border-color .15s,transform .1s}
+  body.sp-ui:not(.dark) .pfill-btn{background:#fff;border-color:#d8dee9;color:#111827}
+  .pfill-btn:hover:not(:disabled){border-color:#6366f1;transform:translateY(-1px)}
+  .pfill-btn:disabled{opacity:.48;cursor:default}
+  .pfill-btn.is-prog,.st-play.is-prog,.st-card.is-prog{border-color:rgba(79,70,229,.45)}
+  .pfill-btn.is-done,.st-play.is-done,.st-card.is-done{border-color:rgba(5,150,105,.5)}
+  .pfill-bg{position:absolute;left:0;top:0;bottom:0;pointer-events:none;z-index:0;background:linear-gradient(90deg,rgba(99,102,241,.14),rgba(124,58,237,.22));transition:width .25s ease}
+  .is-done>.pfill-bg,.pfill-btn.is-done .pfill-bg{background:linear-gradient(90deg,rgba(16,185,129,.16),rgba(5,150,105,.24))}
+  .pfill-bar{position:absolute;left:0;bottom:0;height:3px;pointer-events:none;z-index:2;background:linear-gradient(90deg,#4f46e5,#7c3aed);transition:width .25s ease}
+  .is-done>.pfill-bar,.pfill-btn.is-done .pfill-bar{background:#059669}
+  .pfill-lbl{position:relative;z-index:1;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .pfill-pct{font-size:10px;font-weight:800;padding:2px 7px;border-radius:99px;background:rgba(79,70,229,.12);color:#4f46e5}
+  .pfill-btn.is-done .pfill-pct,.is-done .pfill-pct{background:rgba(5,150,105,.15);color:#047857}
   @media(max-width:640px){.st-head{padding:10px 11px}.st-badges{max-width:48%}}
 </style>
 </head>
@@ -2392,6 +2407,24 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         : `<span class="badge badge-resume">▶ RESUME (${p.done}/${p.total})</span>`;
     }
     return fallbackHtml || '';
+  }
+  function calcProgressFill(qids, attKey) {
+    const list = Array.isArray(qids) ? qids : [];
+    const p = summarizeQidsProgress(list, attKey);
+    const total = p.total || list.length || 0;
+    const d = p.direct;
+    let done = p.done;
+    if (d && d.status === 'completed') done = Math.max(done, d.total || total);
+    else if (d && d.status === 'in_progress') done = Math.max(done, p.directAns || 0);
+    if (total <= 0) return { done: 0, total: 0, pct: 0, right: 0, state: 'empty' };
+    done = Math.min(total, Math.max(0, done));
+    const pct = Math.min(100, Math.round((done / total) * 100));
+    const state = done >= total ? 'done' : (done > 0 ? 'prog' : 'blank');
+    return { done, total, pct, right: p.right || 0, state };
+  }
+  function progressFillOverlayHtml(pf) {
+    if (!pf || pf.pct <= 0) return '';
+    return `<span class="pfill-bg" style="width:${pf.pct}%"></span><span class="pfill-bar" style="width:${pf.pct}%"></span>`;
   }
 
   /* ── Route / Page Persistence & Browser History Navigation ── */
@@ -5843,6 +5876,37 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     });
   }
 
+  function renderPriorityCards(listEl, rows, { keyPrefix, qidExtractor, showCounts, onOpen }) {
+    backfillQidLedger();
+    listEl.innerHTML = rows.map((t, i) => {
+      const n = Number(t.n || 0), u = Number(t.u || 0), x = Number(t.x || 0);
+      const modes = [
+        ['all', `📚 All (${n})`, n],
+        ['unique', `✨ Unique (${u})`, u],
+        ['collapsed', `🔁 Collapsed (${x})`, x],
+      ];
+      const btns = modes.map(([mKey, label, rawLen]) => {
+        const qids = qidExtractor(t, mKey);
+        const attKey = `${keyPrefix(t)}:${mKey}`;
+        const pf = calcProgressFill(qids, attKey);
+        const totalCnt = pf.total || rawLen;
+        const stCls = pf.state === 'done' ? ' is-done' : (pf.state === 'prog' ? ' is-prog' : '');
+        const pctChip = pf.done > 0
+          ? `<span class="pfill-pct">${pf.state === 'done' ? `✓ ${pf.total}/${pf.total}` : `${pf.done}/${pf.total} (${pf.pct}%)`}</span>`
+          : '';
+        return `<button type="button" class="pfill-btn${stCls}" data-i="${i}" data-m="${mKey}"${totalCnt === 0 ? ' disabled' : ''}>${progressFillOverlayHtml(pf)}<span class="pfill-lbl">${label}${pctChip}</span></button>`;
+      }).join('');
+      const subHtml = showCounts(t)
+        ? `<div class="mut" style="margin-top:4px">🏛️ SSC ${t.sc || 0} + 🚂 Railway ${t.ra || 0} = ${n} questions</div>`
+        : '';
+      return `<div class="row-card" style="display:block"><h3>${esc(t.name)}</h3>${subHtml}<div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${btns}</div></div>`;
+    }).join('');
+    listEl.querySelectorAll('button[data-i]').forEach(btn => btn.onclick = () => {
+      const t = rows[Number(btn.dataset.i)];
+      if (t && !btn.disabled) onOpen(t, btn.dataset.m);
+    });
+  }
+
   function openMathsPriority(scope) {
     const _bb = document.getElementById('browseBody');
     if (_bb) _bb.innerHTML = '<div class="panel loading">Loading Maths question bank…<div style="margin-top:8px;font-size:12px;color:var(--muted);font-weight:500">First load may take a few seconds for large question banks. Next opens are instant.</div></div>';
@@ -5859,27 +5923,23 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       browseShell(`
         <div class="toprow"><button class="back" id="backBtn">← Back</button><div class="where">🎯 Maths Priority · ${esc(scope === 'combined' ? 'Combined (RRB + SSC)' : scope === 'ssc' ? 'SSC' : 'Railway / NTPC')}</div></div>
         <div class="rev-card" style="margin-bottom:12px"><b>One question per concept + solution type</b><br>
-          <span class="mut">All = every instance · Unique = one per type · Collapsed = only repeated variants. Tap a set to open it in the EDIQUITY / TCS test engine.</span></div>
+          <span class="mut">All = every instance · Unique = one per type · Collapsed = only repeated variants. Boxes start blank and fill as you attempt.</span></div>
         <div class="list" id="mpList"></div>
       `);
       document.getElementById('backBtn').onclick = () => goBackOr(() => { activeMode = 'home'; renderHome(); });
-      const list = document.getElementById('mpList');
       const rows = scope === 'combined' ? allT.concat([Object.assign({}, D.combined, { mode: 'all' })]) : allT;
-      list.innerHTML = rows.map((t, i) => {
-        const modes = [['all','📚 All ('+t.n+')'],['unique','✨ Unique ('+t.u+')'],['collapsed','🔁 Collapsed ('+t.x+')']];
-        return `<div class="row-card" style="display:block"><h3>${esc(t.name)}</h3>
-          ${(t.ra !== undefined || t.sc !== undefined) ? `<div class="mut" style="margin-top:4px">🏛️ SSC ${t.sc || 0} + 🚂 Railway ${t.ra || 0} = ${t.n} questions</div>` : ''}
-          <div class="row" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${modes.map(m =>
-            `<button class="btn-blue" data-i="${i}" data-m="${m[0]}" style="font-size:12px">${m[1]}</button>`).join('')}</div></div>`;
-      }).join('');
-      list.querySelectorAll('button[data-i]').forEach(btn => btn.onclick = () => {
-        const t = rows[Number(btn.dataset.i)], mode = btn.dataset.m;
-        const qs = t[mode] || [];
-        if (!qs.length) return;
-        const title = t.name + ' · ' + mode;
-        const attKey = 'mathspriority:' + t.mode + ':' + t.name.replace(/\s+/g, '_') + ':' + mode;
-        promptStartTest(attKey, 'MP_' + mode, title, qs, () => openMathsPriority(scope),
-          { kind: 'mathspriority', board: t.mode, topic: t.name, setMode: mode });
+      renderPriorityCards(document.getElementById('mpList'), rows, {
+        keyPrefix: t => 'mathspriority:' + t.mode + ':' + t.name.replace(/\s+/g, '_'),
+        qidExtractor: (t, mode) => (t[mode] || []).map(q => q && q.qid).filter(Boolean),
+        showCounts: t => t.ra !== undefined || t.sc !== undefined,
+        onOpen: (t, mode) => {
+          const qs = t[mode] || [];
+          if (!qs.length) return;
+          const title = t.name + ' · ' + mode;
+          const attKey = 'mathspriority:' + t.mode + ':' + t.name.replace(/\s+/g, '_') + ':' + mode;
+          promptStartTest(attKey, 'MP_' + mode, title, qs, () => openMathsPriority(scope),
+            { kind: 'mathspriority', board: t.mode, topic: t.name, setMode: mode });
+        },
       });
     }).catch(e => {
       browseShell('<div class="empty">Maths priority data could not load: '+esc(e.message||e)+'</div>');
@@ -5911,26 +5971,22 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       browseShell(`
         <div class="toprow"><button class="back" id="backBtn">← Back</button><div class="where">🧠 Reasoning Priority · ${esc(scope === 'combined' ? 'Combined (RRB + SSC)' : scope === 'ssc' ? 'SSC' : 'Railway / NTPC')}</div></div>
         <div class="rev-card" style="margin-bottom:12px"><b>One question per concept + solution type</b><br>
-          <span class="mut">All = every instance · Unique = one per type · Collapsed = only repeated variants. Tap a set to open it in the EDIQUITY / TCS test engine.</span></div>
+          <span class="mut">All = every instance · Unique = one per type · Collapsed = only repeated variants. Boxes start blank and fill as you attempt.</span></div>
         <div class="list" id="rpList"></div>
       `);
       document.getElementById('backBtn').onclick = () => goBackOr(() => { activeMode = 'home'; renderHome(); });
-      const list = document.getElementById('rpList');
-      list.innerHTML = rows.map((t, i) => {
-        const modes = [['all','📚 All ('+t.n+')'],['unique','✨ Unique ('+t.u+')'],['collapsed','🔁 Collapsed ('+t.x+')']];
-        return `<div class="row-card" style="display:block"><h3>${esc(t.name)}</h3>
-          ${(t.ra !== undefined || t.sc !== undefined) ? `<div class="mut" style="margin-top:4px">🏛️ SSC ${t.sc || 0} + 🚂 Railway ${t.ra || 0} = ${t.n} questions</div>` : ''}
-          <div class="row" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${modes.map(m =>
-            `<button class="btn-blue" data-i="${i}" data-m="${m[0]}" style="font-size:12px">${m[1]}</button>`).join('')}</div></div>`;
-      }).join('');
-      list.querySelectorAll('button[data-i]').forEach(btn => btn.onclick = () => {
-        const t = rows[Number(btn.dataset.i)], mode = btn.dataset.m;
-        const qs = (t[mode] || []).map(id => QB[id]).filter(Boolean);
-        if (!qs.length) return;
-        const title = t.name + ' · ' + mode;
-        const attKey = 'reasoningpriority:' + t.mode + ':' + t.name.replace(/\s+/g, '_') + ':' + mode;
-        promptStartTest(attKey, 'RP_' + mode, title, qs, () => openReasoningPriority(scope),
-          { kind: 'reasoningpriority', board: t.mode, topic: t.name, setMode: mode });
+      renderPriorityCards(document.getElementById('rpList'), rows, {
+        keyPrefix: t => 'reasoningpriority:' + t.mode + ':' + t.name.replace(/\s+/g, '_'),
+        qidExtractor: (t, mode) => t[mode] || [],
+        showCounts: t => t.ra !== undefined || t.sc !== undefined,
+        onOpen: (t, mode) => {
+          const qs = (t[mode] || []).map(id => QB[id]).filter(Boolean);
+          if (!qs.length) return;
+          const title = t.name + ' · ' + mode;
+          const attKey = 'reasoningpriority:' + t.mode + ':' + t.name.replace(/\s+/g, '_') + ':' + mode;
+          promptStartTest(attKey, 'RP_' + mode, title, qs, () => openReasoningPriority(scope),
+            { kind: 'reasoningpriority', board: t.mode, topic: t.name, setMode: mode });
+        },
       });
     }).catch(e => {
       browseShell('<div class="empty">Reasoning priority data could not load: '+esc(e.message||e)+'</div>');
@@ -5962,26 +6018,22 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       currentBrowseRender = () => openEnglishPriority(scope);
       browseShell(`
         <div class="toprow"><button class="back" id="engBackBtn">← Back</button><div class="where">📘 ${esc(scope === 'combined' ? 'Combined English · Railway + SSC' : scope === 'ssc' ? 'SSC English' : 'Railway English')}</div></div>
-        <div class="rev-card" style="margin-bottom:12px"><b>English PYQs from the original website banks</b><br><span class="mut">Questions keep their original wording and answers. All = every question · Unique = exact duplicate removed · Collapsed = repeated question patterns.</span></div>
+        <div class="rev-card" style="margin-bottom:12px"><b>English PYQs from the original website banks</b><br><span class="mut">All = every question · Unique = exact duplicate removed · Collapsed = repeated question patterns. Boxes start blank and fill as you attempt.</span></div>
         <div class="list" id="engPriorityList"></div>
       `);
       document.getElementById('engBackBtn').onclick = () => goBackOr(() => { spCompactView = true; activeMode = 'examwise'; renderHome(); });
-      const list = document.getElementById('engPriorityList');
-      list.innerHTML = rows.map((t, i) => `<div class="row-card" style="display:block"><h3>${esc(t.name)}</h3>
-        ${(scope === 'combined' && i > 0) ? `<div class="mut" style="margin-top:4px">🏛 SSC ${t.sc || 0} + 🚂 Railway ${t.ra || 0} questions</div>` : ''}
-        <div class="row" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
-          <button class="btn-blue" data-i="${i}" data-m="all">📚 All (${t.n})</button>
-          <button class="btn-blue" data-i="${i}" data-m="unique">✨ Unique (${t.u})</button>
-          <button class="btn-blue" data-i="${i}" data-m="collapsed">🔁 Collapsed (${t.x})</button>
-        </div></div>`).join('');
-      list.querySelectorAll('button[data-i]').forEach(btn => btn.onclick = () => {
-        const t = rows[Number(btn.dataset.i)], mode = btn.dataset.m;
-        const qs = (t[mode] || []).map(id => bank[id]).filter(Boolean);
-        if (!qs.length) return;
-        const title = t.name + ' · ' + mode;
-        const attKey = 'englishpriority:' + scope + ':' + t.name.replace(/\s+/g, '_') + ':' + mode;
-        promptStartTest(attKey, 'EN_' + mode, title, qs, () => openEnglishPriority(scope),
-          { kind: 'englishpriority', board: scope, topic: t.name, setMode: mode });
+      renderPriorityCards(document.getElementById('engPriorityList'), rows, {
+        keyPrefix: t => 'englishpriority:' + scope + ':' + t.name.replace(/\s+/g, '_'),
+        qidExtractor: (t, mode) => t[mode] || [],
+        showCounts: t => scope === 'combined' && t !== total,
+        onOpen: (t, mode) => {
+          const qs = (t[mode] || []).map(id => bank[id]).filter(Boolean);
+          if (!qs.length) return;
+          const title = t.name + ' · ' + mode;
+          const attKey = 'englishpriority:' + scope + ':' + t.name.replace(/\s+/g, '_') + ':' + mode;
+          promptStartTest(attKey, 'EN_' + mode, title, qs, () => openEnglishPriority(scope),
+            { kind: 'englishpriority', board: scope, topic: t.name, setMode: mode });
+        },
       });
     }).catch(e => browseShell('<div class="empty">English question bank could not load: '+esc(e.message||e)+'</div>'));
   }
@@ -6280,22 +6332,37 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       const uLen = g.uniqueQs.length;
       const rLen = g.repeatQs.length;
       const totLen = g.allDistinctQs.length;
+      const slug = g.topic.replace(/\s+/g, '_');
+      const uQids = g.uniqueQs.map(q => q.qid);
+      const rQids = g.repeatQs.map(q => q.qid);
+      const aQids = g.allDistinctQs.map(q => q.qid);
+      const pfU = calcProgressFill(uQids, `mergedall:${g.subj}:${slug}:unique`);
+      const pfR = calcProgressFill(rQids, `mergedall:${g.subj}:${slug}:repeat`);
+      const pfA = calcProgressFill(aQids, `mergedall:${g.subj}:${slug}`);
+      const pfHead = uLen ? pfU : pfA;
+      const headCls = pfHead.state === 'done' ? ' is-done' : (pfHead.state === 'prog' ? ' is-prog' : '');
+      const uCls = pfU.state === 'done' ? ' is-done' : (pfU.state === 'prog' ? ' is-prog' : '');
+      const rCls = pfR.state === 'done' ? ' is-done' : (pfR.state === 'prog' ? ' is-prog' : '');
+      const aCls = pfA.state === 'done' ? ' is-done' : (pfA.state === 'prog' ? ' is-prog' : '');
       const boardTxt = [...g.boards].map(b => boardCfg(b).short || b).join(' + ') || 'All boards';
       const cloneNote = g.exactCloneCount > 0 ? ` · ${g.rawCount} raw refs` : '';
+      const progNote = pfHead.done > 0 ? ` · ${pfHead.done}/${pfHead.total} (${pfHead.pct}%)` : '';
+      const pctBadge = pf => pf.done > 0 ? `<span class="pfill-pct">${pf.done}/${pf.total} (${pf.pct}%)</span>` : '';
       const drawer = isOpen ? `<div class="st-drawer">
-        ${uLen ? `<button type="button" class="st-play uniq" data-play="unique" data-k="${esc(g.key)}"><span>✨</span><span><b>Unique Types Only</b><small>Non-repeating question &amp; solution patterns</small></span><span class="cs-n">${uLen} Qs</span></button>` : ''}
+        ${uLen ? `<button type="button" class="st-play uniq${uCls}" data-play="unique" data-k="${esc(g.key)}">${progressFillOverlayHtml(pfU)}<span>✨</span><span><b>Unique Types Only</b><small>Non-repeating question &amp; solution patterns</small></span><span class="st-badges">${pctBadge(pfU)}<span class="cs-n">${uLen} Qs</span></span></button>` : ''}
         ${rLen ? `<details class="st-rep-det" ${!uLen ? 'open' : ''}>
           <summary><span>🔁</span><span>${uLen ? `Same-Type Repeats &amp; All Variants (${rLen} extra repeats)` : `Overlaps Covered in Specific Subtopics (${rLen} Qs)`}</span><span style="margin-left:auto">▾</span></summary>
           <div class="st-rep-in">
-            <button type="button" class="st-play" data-play="repeat" data-k="${esc(g.key)}"><span>🔁</span><span><b>${uLen ? 'Practice Same-Type Repeats Only' : 'Practice Overlapping Questions'}</b><small>Changed-number / duplicate-type practice variants</small></span><span class="st-cnt rep">${rLen} Qs</span></button>
-            ${uLen ? `<button type="button" class="st-play" data-play="all" data-k="${esc(g.key)}"><span>📚</span><span><b>All Questions Combined</b><small>Unique Types + Same-Type Repeats together</small></span><span class="st-cnt mut">${totLen} Qs</span></button>` : ''}
+            <button type="button" class="st-play${rCls}" data-play="repeat" data-k="${esc(g.key)}">${progressFillOverlayHtml(pfR)}<span>🔁</span><span><b>${uLen ? 'Practice Same-Type Repeats Only' : 'Practice Overlapping Questions'}</b><small>Changed-number / duplicate-type practice variants</small></span><span class="st-badges">${pctBadge(pfR)}<span class="st-cnt rep">${rLen} Qs</span></span></button>
+            ${uLen ? `<button type="button" class="st-play${aCls}" data-play="all" data-k="${esc(g.key)}">${progressFillOverlayHtml(pfA)}<span>📚</span><span><b>All Questions Combined</b><small>Unique Types + Same-Type Repeats together</small></span><span class="st-badges">${pctBadge(pfA)}<span class="st-cnt mut">${totLen} Qs</span></span></button>` : ''}
           </div>
         </details>` : ''}
       </div>` : '';
-      return `<div class="st-card ${isOpen ? 'open' : ''}">
+      return `<div class="st-card ${isOpen ? 'open' : ''}${headCls}">
         <button type="button" class="st-head" data-tk="${esc(g.key)}" aria-expanded="${isOpen}">
+          ${progressFillOverlayHtml(pfHead)}
           <span class="eh-ico" style="background:var(--accent-soft);width:38px;height:38px;font-size:16px;flex:0 0 38px">${esc(meta.icon || '📘')}</span>
-          <span style="min-width:0"><b>${esc(g.topic)}</b><small>${esc(boardTxt)} · ${totLen} Qs${esc(cloneNote)}</small></span>
+          <span style="min-width:0"><b>${esc(g.topic)}</b><small>${esc(boardTxt)} · ${totLen} Qs${esc(cloneNote)}${esc(progNote)}</small></span>
           <span class="st-badges">
             <span class="st-cnt uniq">${uLen} Unique</span>
             ${rLen ? `<span class="st-cnt rep">${rLen} Repeat</span>` : ''}
@@ -6305,6 +6372,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     };
 
     const paint = () => {
+      if (!loading) backfillQidLedger();
       const q = (search.value || '').trim().toLowerCase();
       const matched = allTopics.filter(g => !q || g.topic.toLowerCase().includes(q) || g.chapter.toLowerCase().includes(q));
       if (loading) {
