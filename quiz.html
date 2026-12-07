@@ -855,9 +855,11 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   .st-list{display:flex;flex-direction:column;gap:8px}
   .st-card{background:var(--card);border:1px solid var(--line-soft);border-radius:12px;overflow:hidden;transition:border-color .15s}
   .st-card.open{border-color:var(--accent)}
-  .st-head{position:relative;overflow:hidden;width:100%;display:flex;align-items:center;gap:10px;padding:11px 13px;border:0;background:transparent;color:var(--ink);text-align:left;cursor:pointer;font:inherit}
+  .st-head{position:relative;overflow:hidden;width:100%;display:block;padding:0;border:0;background:transparent;color:var(--ink);text-align:left;cursor:pointer;font:inherit;transition:background .15s}
   .st-head:hover{background:rgba(99,102,241,.04)}
-  .st-head>:not(.pfill-bg):not(.pfill-bar),.st-play>:not(.pfill-bg):not(.pfill-bar){position:relative;z-index:1}
+  .st-row{position:relative;z-index:1;width:100%;display:flex;align-items:center;gap:10px;text-align:left}
+  .st-head .st-row{padding:11px 13px}
+  .st-play .st-row{padding:10px 12px}
   .st-head b{font-size:12.5px;display:block}
   .st-head small{display:block;font-size:10px;color:var(--muted);margin-top:2px}
   .st-badges{margin-left:auto;display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end;flex:0 0 auto}
@@ -867,7 +869,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   .st-cnt.mut{background:var(--bg);color:var(--muted);border:1px solid var(--line-soft)}
   .st-chev{font-size:13px;color:var(--muted);margin-left:3px}
   .st-drawer{padding:10px 13px 12px;border-top:1px solid var(--line-soft);background:var(--bg);display:flex;flex-direction:column;gap:8px}
-  .st-play{position:relative;overflow:hidden;width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--line-soft);background:var(--card);color:var(--ink);text-align:left;cursor:pointer;font:inherit}
+  .st-play{position:relative;overflow:hidden;width:100%;display:block;padding:0;border-radius:10px;border:1px solid var(--line-soft);background:var(--card);color:var(--ink);text-align:left;cursor:pointer;font:inherit;transition:border-color .15s,background .15s}
   .st-play:hover{border-color:var(--accent)}
   .st-play.uniq{border-color:rgba(22,128,73,.35)}
   .st-play b{font-size:12px;display:block}
@@ -877,21 +879,28 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   .st-rep-det summary{list-style:none;cursor:pointer;padding:8px 11px;font-size:11px;font-weight:700;color:var(--badge-soon-txt);display:flex;align-items:center;gap:7px}
   .st-rep-det summary::-webkit-details-marker{display:none}
   .st-rep-det .st-rep-in{padding:0 9px 9px;display:flex;flex-direction:column;gap:6px}
-  /* Blank-until-attempted progress-fill buttons (Priority pages & Subject cards) */
-  .pfill-btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 12px inherit;cursor:pointer;text-align:left;transition:border-color .15s,transform .1s}
+  /* Blank (0%) -> Purple liquid fill (1-99%) -> Solid Green filled (100%) */
+  .pfill-btn{position:relative;overflow:hidden;display:inline-flex;align-items:stretch;padding:0;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 12px inherit;cursor:pointer;text-align:left;transition:border-color .15s,transform .1s,box-shadow .15s}
   body.sp-ui:not(.dark) .pfill-btn{background:#fff;border-color:#d8dee9;color:#111827}
   .pfill-btn:hover:not(:disabled){border-color:#6366f1;transform:translateY(-1px)}
   .pfill-btn:disabled{opacity:.48;cursor:default}
-  .pfill-btn.is-prog,.st-play.is-prog,.st-card.is-prog{border-color:rgba(79,70,229,.45)}
-  .pfill-btn.is-done,.st-play.is-done,.st-card.is-done{border-color:rgba(5,150,105,.5)}
-  .pfill-bg{position:absolute;left:0;top:0;bottom:0;pointer-events:none;z-index:0;background:linear-gradient(90deg,rgba(99,102,241,.14),rgba(124,58,237,.22));transition:width .25s ease}
-  .is-done>.pfill-bg,.pfill-btn.is-done .pfill-bg{background:linear-gradient(90deg,rgba(16,185,129,.16),rgba(5,150,105,.24))}
-  .pfill-bar{position:absolute;left:0;bottom:0;height:3px;pointer-events:none;z-index:2;background:linear-gradient(90deg,#4f46e5,#7c3aed);transition:width .25s ease}
-  .is-done>.pfill-bar,.pfill-btn.is-done .pfill-bar{background:#059669}
-  .pfill-lbl{position:relative;z-index:1;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .pfill-btn.is-prog,.st-play.is-prog,.st-card.is-prog{border-color:#6366f1;box-shadow:inset 0 -2px 0 rgba(79,70,229,.22)}
+  .pfill-btn.is-done,.st-play.is-done,.st-card.is-done{border-color:#047857!important}
+  .pfill-btn.is-done,.st-head.is-done,.st-play.is-done{background:linear-gradient(135deg,#059669,#10b981)!important;color:#fff!important;box-shadow:0 4px 12px rgba(5,150,105,.22)}
+  .pfill-btn.is-done:hover:not(:disabled),.st-head.is-done:hover,.st-play.is-done:hover{background:linear-gradient(135deg,#047857,#059669)!important;border-color:#065f46!important}
+  .pfill-bg{position:absolute;left:0;top:0;bottom:0;pointer-events:none;z-index:0;background:linear-gradient(135deg,#4f46e5,#7c3aed);transition:width .25s ease}
+  .pfill-bar{position:absolute;left:0;bottom:0;height:3px;min-width:5px;pointer-events:none;z-index:2;background:linear-gradient(90deg,#3730a3,#9333ea);transition:width .25s ease}
+  .pfill-lbl{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:flex-start;gap:6px;flex-wrap:wrap;padding:9px 13px;width:100%}
+  .pfill-lbl-hi{position:absolute!important;inset:0!important;z-index:3!important;pointer-events:none!important;color:#fff!important}
+  .pfill-lbl-hi b,.pfill-btn.is-done b,.st-head.is-done b,.st-play.is-done b{color:#fff!important}
+  .pfill-lbl-hi small,.st-head.is-done small,.st-play.is-done small{color:rgba(255,255,255,.88)!important}
+  .pfill-lbl-hi .eh-ico,.st-head.is-done .eh-ico{background:rgba(255,255,255,.2)!important;color:#fff!important}
+  .pfill-lbl-hi .st-cnt,.pfill-lbl-hi .cs-n,.st-head.is-done .st-cnt,.st-play.is-done .st-cnt,.st-play.is-done .cs-n{background:rgba(255,255,255,.22)!important;color:#fff!important;border-color:rgba(255,255,255,.32)!important}
+  .pfill-lbl-hi .st-chev,.st-head.is-done .st-chev{color:rgba(255,255,255,.92)!important}
   .pfill-pct{font-size:10px;font-weight:800;padding:2px 7px;border-radius:99px;background:rgba(79,70,229,.12);color:#4f46e5}
-  .pfill-btn.is-done .pfill-pct,.is-done .pfill-pct{background:rgba(5,150,105,.15);color:#047857}
-  @media(max-width:640px){.st-head{padding:10px 11px}.st-badges{max-width:48%}}
+  body.dark .pfill-btn:not(.is-done) .pfill-pct,body.dark .st-card:not(.is-done) .pfill-pct{background:rgba(129,140,248,.22);color:#c7d2fe}
+  .pfill-lbl-hi .pfill-pct,.pfill-btn.is-done .pfill-pct,.is-done .pfill-pct{background:rgba(255,255,255,.24)!important;color:#fff!important}
+  @media(max-width:640px){.st-head .st-row{padding:10px 11px}.st-badges{max-width:48%}}
 </style>
 </head>
 <body>
@@ -2418,13 +2427,27 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     else if (d && d.status === 'in_progress') done = Math.max(done, p.directAns || 0);
     if (total <= 0) return { done: 0, total: 0, pct: 0, right: 0, state: 'empty' };
     done = Math.min(total, Math.max(0, done));
-    const pct = Math.min(100, Math.round((done / total) * 100));
+    // Clamp 1..99 when partially attempted so tiny progress stays visible and 99.6% never turns green early.
+    const pct = done <= 0 ? 0 : (done >= total ? 100 : Math.min(99, Math.max(1, Math.round((done / total) * 100))));
     const state = done >= total ? 'done' : (done > 0 ? 'prog' : 'blank');
     return { done, total, pct, right: p.right || 0, state };
   }
+  function progressFillStateClass(pf) {
+    return pf && pf.state === 'done' ? ' is-done' : (pf && pf.state === 'prog' ? ' is-prog' : '');
+  }
+  function progressPctChipHtml(pf) {
+    if (!pf || pf.done <= 0) return '';
+    return `<span class="pfill-pct">${pf.state === 'done' ? `✓ ${pf.total}/${pf.total}` : `${pf.done}/${pf.total} (${pf.pct}%)`}</span>`;
+  }
   function progressFillOverlayHtml(pf) {
-    if (!pf || pf.pct <= 0) return '';
+    if (!pf || pf.pct <= 0 || pf.state !== 'prog') return '';
     return `<span class="pfill-bg" style="width:${pf.pct}%"></span><span class="pfill-bar" style="width:${pf.pct}%"></span>`;
+  }
+  function progressFillInnerHtml(innerHtml, pf, wrapCls = 'pfill-lbl') {
+    const base = `<span class="${wrapCls}">${innerHtml}</span>`;
+    if (!pf || pf.pct <= 0 || pf.state !== 'prog') return base;
+    const hi = `<span class="${wrapCls} pfill-lbl-hi" aria-hidden="true" style="clip-path:inset(0 ${100 - pf.pct}% 0 0)">${innerHtml}</span>`;
+    return `${progressFillOverlayHtml(pf)}${base}${hi}`;
   }
 
   /* ── Route / Page Persistence & Browser History Navigation ── */
@@ -5890,11 +5913,9 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         const attKey = `${keyPrefix(t)}:${mKey}`;
         const pf = calcProgressFill(qids, attKey);
         const totalCnt = pf.total || rawLen;
-        const stCls = pf.state === 'done' ? ' is-done' : (pf.state === 'prog' ? ' is-prog' : '');
-        const pctChip = pf.done > 0
-          ? `<span class="pfill-pct">${pf.state === 'done' ? `✓ ${pf.total}/${pf.total}` : `${pf.done}/${pf.total} (${pf.pct}%)`}</span>`
-          : '';
-        return `<button type="button" class="pfill-btn${stCls}" data-i="${i}" data-m="${mKey}"${totalCnt === 0 ? ' disabled' : ''}>${progressFillOverlayHtml(pf)}<span class="pfill-lbl">${label}${pctChip}</span></button>`;
+        const stCls = progressFillStateClass(pf);
+        const inner = progressFillInnerHtml(`${label}${progressPctChipHtml(pf)}`, pf, 'pfill-lbl');
+        return `<button type="button" class="pfill-btn${stCls}" data-i="${i}" data-m="${mKey}"${totalCnt === 0 ? ' disabled' : ''}>${inner}</button>`;
       }).join('');
       const subHtml = showCounts(t)
         ? `<div class="mut" style="margin-top:4px">🏛️ SSC ${t.sc || 0} + 🚂 Railway ${t.ra || 0} = ${n} questions</div>`
@@ -6340,35 +6361,34 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       const pfR = calcProgressFill(rQids, `mergedall:${g.subj}:${slug}:repeat`);
       const pfA = calcProgressFill(aQids, `mergedall:${g.subj}:${slug}`);
       const pfHead = uLen ? pfU : pfA;
-      const headCls = pfHead.state === 'done' ? ' is-done' : (pfHead.state === 'prog' ? ' is-prog' : '');
-      const uCls = pfU.state === 'done' ? ' is-done' : (pfU.state === 'prog' ? ' is-prog' : '');
-      const rCls = pfR.state === 'done' ? ' is-done' : (pfR.state === 'prog' ? ' is-prog' : '');
-      const aCls = pfA.state === 'done' ? ' is-done' : (pfA.state === 'prog' ? ' is-prog' : '');
+      const headCls = progressFillStateClass(pfHead);
+      const uCls = progressFillStateClass(pfU);
+      const rCls = progressFillStateClass(pfR);
+      const aCls = progressFillStateClass(pfA);
       const boardTxt = [...g.boards].map(b => boardCfg(b).short || b).join(' + ') || 'All boards';
       const cloneNote = g.exactCloneCount > 0 ? ` · ${g.rawCount} raw refs` : '';
-      const progNote = pfHead.done > 0 ? ` · ${pfHead.done}/${pfHead.total} (${pfHead.pct}%)` : '';
-      const pctBadge = pf => pf.done > 0 ? `<span class="pfill-pct">${pf.done}/${pf.total} (${pf.pct}%)</span>` : '';
+      const progNote = pfHead.done > 0
+        ? (pfHead.state === 'done' ? ` · ✓ ${pfHead.total}/${pfHead.total}` : ` · ${pfHead.done}/${pfHead.total} (${pfHead.pct}%)`)
+        : '';
       const drawer = isOpen ? `<div class="st-drawer">
-        ${uLen ? `<button type="button" class="st-play uniq${uCls}" data-play="unique" data-k="${esc(g.key)}">${progressFillOverlayHtml(pfU)}<span>✨</span><span><b>Unique Types Only</b><small>Non-repeating question &amp; solution patterns</small></span><span class="st-badges">${pctBadge(pfU)}<span class="cs-n">${uLen} Qs</span></span></button>` : ''}
+        ${uLen ? `<button type="button" class="st-play uniq${uCls}" data-play="unique" data-k="${esc(g.key)}">${progressFillInnerHtml(`<span>✨</span><span><b>Unique Types Only</b><small>Non-repeating question &amp; solution patterns</small></span><span class="st-badges">${progressPctChipHtml(pfU)}<span class="cs-n">${uLen} Qs</span></span>`, pfU, 'st-row')}</button>` : ''}
         ${rLen ? `<details class="st-rep-det" ${!uLen ? 'open' : ''}>
           <summary><span>🔁</span><span>${uLen ? `Same-Type Repeats &amp; All Variants (${rLen} extra repeats)` : `Overlaps Covered in Specific Subtopics (${rLen} Qs)`}</span><span style="margin-left:auto">▾</span></summary>
           <div class="st-rep-in">
-            <button type="button" class="st-play${rCls}" data-play="repeat" data-k="${esc(g.key)}">${progressFillOverlayHtml(pfR)}<span>🔁</span><span><b>${uLen ? 'Practice Same-Type Repeats Only' : 'Practice Overlapping Questions'}</b><small>Changed-number / duplicate-type practice variants</small></span><span class="st-badges">${pctBadge(pfR)}<span class="st-cnt rep">${rLen} Qs</span></span></button>
-            ${uLen ? `<button type="button" class="st-play${aCls}" data-play="all" data-k="${esc(g.key)}">${progressFillOverlayHtml(pfA)}<span>📚</span><span><b>All Questions Combined</b><small>Unique Types + Same-Type Repeats together</small></span><span class="st-badges">${pctBadge(pfA)}<span class="st-cnt mut">${totLen} Qs</span></span></button>` : ''}
+            <button type="button" class="st-play${rCls}" data-play="repeat" data-k="${esc(g.key)}">${progressFillInnerHtml(`<span>🔁</span><span><b>${uLen ? 'Practice Same-Type Repeats Only' : 'Practice Overlapping Questions'}</b><small>Changed-number / duplicate-type practice variants</small></span><span class="st-badges">${progressPctChipHtml(pfR)}<span class="st-cnt rep">${rLen} Qs</span></span>`, pfR, 'st-row')}</button>
+            ${uLen ? `<button type="button" class="st-play${aCls}" data-play="all" data-k="${esc(g.key)}">${progressFillInnerHtml(`<span>📚</span><span><b>All Questions Combined</b><small>Unique Types + Same-Type Repeats together</small></span><span class="st-badges">${progressPctChipHtml(pfA)}<span class="st-cnt mut">${totLen} Qs</span></span>`, pfA, 'st-row')}</button>` : ''}
           </div>
         </details>` : ''}
       </div>` : '';
-      return `<div class="st-card ${isOpen ? 'open' : ''}${headCls}">
-        <button type="button" class="st-head" data-tk="${esc(g.key)}" aria-expanded="${isOpen}">
-          ${progressFillOverlayHtml(pfHead)}
-          <span class="eh-ico" style="background:var(--accent-soft);width:38px;height:38px;font-size:16px;flex:0 0 38px">${esc(meta.icon || '📘')}</span>
+      const headInner = progressFillInnerHtml(`<span class="eh-ico" style="background:var(--accent-soft);width:38px;height:38px;font-size:16px;flex:0 0 38px">${esc(meta.icon || '📘')}</span>
           <span style="min-width:0"><b>${esc(g.topic)}</b><small>${esc(boardTxt)} · ${totLen} Qs${esc(cloneNote)}${esc(progNote)}</small></span>
           <span class="st-badges">
             <span class="st-cnt uniq">${uLen} Unique</span>
             ${rLen ? `<span class="st-cnt rep">${rLen} Repeat</span>` : ''}
             <span class="st-chev">${isOpen ? '▴' : '▾'}</span>
-          </span>
-        </button>${drawer}</div>`;
+          </span>`, pfHead, 'st-row');
+      return `<div class="st-card${isOpen ? ' open' : ''}${headCls}">
+        <button type="button" class="st-head${headCls}" data-tk="${esc(g.key)}" aria-expanded="${isOpen}">${headInner}</button>${drawer}</div>`;
     };
 
     const paint = () => {
