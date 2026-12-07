@@ -2963,7 +2963,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v80';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v81';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -5898,12 +5898,17 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     }
     const mp = window.MMH_MATHS_PRIORITY;
     if (mp) {
+      const mpBuckets = ['all', 'unique', 'collapsed'];
       for (const sc of ['railway', 'ssc']) {
         for (const t of (mp[sc]?.topics || [])) {
-          for (const q of (t.all || [])) put(q?.qid, q, 'Math', t.name || 'Maths', `Maths Priority · ${t.name || sc}`);
+          for (const bk of mpBuckets) {
+            for (const q of (t[bk] || [])) put(q?.qid, q, 'Math', t.name || 'Maths', `Maths Priority · ${t.name || sc}`);
+          }
         }
       }
-      for (const q of (mp.combined?.all || [])) put(q?.qid, q, 'Math', q?.c || 'Maths', `Maths Priority · ${q?.c || 'Combined'}`);
+      for (const bk of mpBuckets) {
+        for (const q of (mp.combined?.[bk] || [])) put(q?.qid, q, 'Math', q?.c || 'Maths', `Maths Priority · ${q?.c || 'Combined'}`);
+      }
     }
     const ep = window.MMH_ENGLISH_PRIORITY;
     if (ep) {
@@ -5951,8 +5956,9 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   };
   const PRIORITY_BANK_FILES = [
     { file: 'data-vocab-quiz.js', key: 'MMH_VOCAB_QUIZ', match: id => id.startsWith('VM_') },
-    { file: 'data-maths-priority.js', key: 'MMH_MATHS_PRIORITY', match: id => /^(?:railway|ssc)_/.test(id) },
-    { file: 'data-english-priority.js', key: 'MMH_ENGLISH_PRIORITY', match: id => !/^Q\d+$/i.test(id) && !/^SSCAI/i.test(id) && !id.startsWith('VM_') && !/^(?:railway|ssc)_/.test(id) },
+    { file: 'data-maths-priority.js', key: 'MMH_MATHS_PRIORITY', match: id => /^(?:railway|ssc|ALLM)_/.test(id) },
+    { file: 'data-english-priority.js', key: 'MMH_ENGLISH_PRIORITY', match: id => !/^SSCAI/i.test(id) && !id.startsWith('VM_') && !/^(?:railway|ssc|ALLM)_/.test(id) },
+    { file: 'data-reasoning-priority.js', key: 'MMH_REASONING_PRIORITY', fallbackOnly: true, match: id => /^Q\d+$/i.test(id) },
   ];
   async function ensureSavedBanksLoaded() {
     const wanted = Array.from(new Set([...Array.from(savedIds), ...Object.keys(getMistakeMap())])).filter(Boolean);
@@ -5970,10 +5976,15 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       missing = left();
       if (!missing.length) return;
     }
-    const extraJobs = PRIORITY_BANK_FILES
-      .filter(bk => !window[bk.key] && missing.some(bk.match))
-      .map(bk => loadScript(bk.file, () => !!window[bk.key]).catch(() => {}));
-    if (extraJobs.length) await Promise.all(extraJobs);
+    const loadMatched = fallbackOnly => {
+      const jobs = PRIORITY_BANK_FILES
+        .filter(bk => !!bk.fallbackOnly === fallbackOnly && !window[bk.key] && missing.some(bk.match))
+        .map(bk => loadScript(bk.file, () => !!window[bk.key]).catch(() => {}));
+      return jobs.length ? Promise.all(jobs) : Promise.resolve();
+    };
+    await loadMatched(false);
+    missing = left();
+    if (missing.length) await loadMatched(true);
   }
   async function forceLoadAllSavedQuestionBanks() {
     await ensureAllBanksSoft('both', 'all');
