@@ -690,6 +690,22 @@
   .hm-bar.low{background:var(--bad)}.hm-bar.mid{background:#d97706}.hm-bar.high{background:var(--ok)}
   .off-pill{font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;display:inline-flex;align-items:center;gap:4px}
   .off-on{background:var(--ok-bg);color:var(--ok)}.off-off{background:var(--badge-soon);color:var(--badge-soon-txt)}
+  .rev-sb-sec{margin:0 0 14px}
+  .rev-sb-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 12px;margin:0 0 8px;border-radius:12px;background:var(--card);border:1px solid var(--line-soft);box-shadow:var(--shadow)}
+  .rev-sb-hd b{font-size:13.5px;color:var(--ink)}
+  .rev-sb-cnt{font-size:11.5px;font-weight:700;color:var(--muted)}
+  .rev-sb-hd .ai-sm-btn{margin-left:auto}
+  .rev-tp-box{background:var(--card);border:1px solid var(--line-soft);border-radius:13px;margin:0 0 10px;overflow:hidden;box-shadow:var(--shadow)}
+  .rev-tp-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 12px;background:var(--bg);border-bottom:1px solid var(--line-soft)}
+  .rev-tp-box.closed .rev-tp-hd{border-bottom:0}
+  .rev-tp-box.closed .rev-tp-body{display:none}
+  .rev-tp-toggle{display:flex;align-items:center;gap:7px;flex:1;min-width:140px;border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer;padding:2px 0}
+  .rev-tp-toggle b{font-size:13px}
+  .rev-tp-cnt{font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent-dark)}
+  .rev-tp-chev{font-size:12px;color:var(--muted);transition:transform .15s;display:inline-block}
+  .rev-tp-box.closed .rev-tp-chev{transform:rotate(-90deg)}
+  .rev-tp-body{padding:10px 10px 2px}
+  .rev-tp-cap{padding:6px 4px 10px;font-size:12px;color:var(--muted)}
 
   /* ── Auto-Sync & What's New Popup ── */
   .upd-bell-btn{position:relative}
@@ -2963,7 +2979,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v81';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v82';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -3059,6 +3075,20 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     const raw = (tp || 'Miscellaneous').trim();
     const idx = raw.indexOf(':');
     return idx >= 0 ? (raw.slice(0, idx).trim() || 'Other') : raw;
+  }
+  function questionSubjectAndTopic(q, rec) {
+    const rawSb = String((q && q.sb) || (rec && rec.sb) || '').trim();
+    let sb = rawSb === 'Maths' ? 'Math' : rawSb;
+    if (!sb || !SUBJECT_META[sb]) {
+      const ctx = `${q?.__ctx || ''} ${q?.tp || rec?.tp || ''}`;
+      if (/Maths Priority/i.test(ctx)) sb = 'Math';
+      else if (/Reasoning Priority/i.test(ctx)) sb = 'Reasoning';
+      else if (/English Priority|Vocab Matrix/i.test(ctx)) sb = 'English';
+      else sb = 'GK';
+    }
+    const rawTp = String((q && (q.tp || q.c)) || (rec && rec.tp) || '').trim();
+    const tp = (!rawTp || rawTp === 'Other / Mixed') ? ((SUBJECT_META[sb]?.short) || 'Miscellaneous') : rawTp;
+    return { sb, tp, cat: parseTopicCat(tp) };
   }
   function fmtTimerCompact(sec) {
     sec = Math.max(0, Math.floor(sec || 0));
@@ -5888,9 +5918,13 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   function getExtraQidIndex() {
     if (extraQidIndexCache) return extraQidIndexCache;
     const map = new Map();
-    const put = (id, q, sb, tp, ctx) => {
+    const normTxt = s => String(s || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
+    const put = (id, q, sb, tp, ctx, preferTopic) => {
       if (!id || !q || map.has(id)) return;
-      map.set(id, { ...q, qid: id, sb: q.sb || sb, tp: q.tp || q.c || tp, __ctx: q.__ctx || ctx });
+      const resolvedTp = preferTopic ? (q.tp || tp || q.c || '') : (q.tp || q.c || tp || '');
+      const sub = (preferTopic && q.c && q.c !== 'Other / Mixed' && q.c !== resolvedTp) ? q.c : '';
+      const resolvedCtx = q.__ctx || (ctx && sub ? `${ctx} · ${sub}` : ctx);
+      map.set(id, { ...q, qid: id, sb: q.sb || sb, tp: resolvedTp, __ctx: resolvedCtx });
     };
     const vq = window.MMH_VOCAB_QUIZ;
     if (vq && vq.qbank) {
@@ -5899,15 +5933,24 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     const mp = window.MMH_MATHS_PRIORITY;
     if (mp) {
       const mpBuckets = ['all', 'unique', 'collapsed'];
+      const mpChapByText = new Map();
       for (const sc of ['railway', 'ssc']) {
         for (const t of (mp[sc]?.topics || [])) {
+          const tName = t.name || 'Maths';
           for (const bk of mpBuckets) {
-            for (const q of (t[bk] || [])) put(q?.qid, q, 'Math', t.name || 'Maths', `Maths Priority · ${t.name || sc}`);
+            for (const q of (t[bk] || [])) {
+              const nk = normTxt(q?.q);
+              if (nk && !mpChapByText.has(nk)) mpChapByText.set(nk, tName);
+              put(q?.qid, q, 'Math', tName, `Maths Priority · ${tName}`, true);
+            }
           }
         }
       }
       for (const bk of mpBuckets) {
-        for (const q of (mp.combined?.[bk] || [])) put(q?.qid, q, 'Math', q?.c || 'Maths', `Maths Priority · ${q?.c || 'Combined'}`);
+        for (const q of (mp.combined?.[bk] || [])) {
+          const chap = mpChapByText.get(normTxt(q?.q)) || q?.c || 'Maths';
+          put(q?.qid, q, 'Math', chap, `Maths Priority · ${chap}`, true);
+        }
       }
     }
     const ep = window.MMH_ENGLISH_PRIORITY;
@@ -6091,7 +6134,18 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     if (summary && summary.td && summary.td.kind) return summary.td;
     if (!attKey) return null;
     if (attKey === 'rev:saved') return { kind: 'saved' };
-    if (attKey.startsWith('rev:mistakes:')) return { kind: 'mistakes', cat: attKey.slice('rev:mistakes:'.length) };
+    if (attKey.startsWith('rev:saved:')) {
+      const [sb, cat] = attKey.slice('rev:saved:'.length).split('|');
+      return { kind: 'saved', sb: sb || '', cat: cat || '' };
+    }
+    if (attKey.startsWith('rev:mistakes:')) {
+      const raw = attKey.slice('rev:mistakes:'.length);
+      if (raw.includes('|')) {
+        const [sb, cat] = raw.split('|');
+        return { kind: 'mistakes', sb: sb || '', cat: cat || '' };
+      }
+      return { kind: 'mistakes', cat: raw === 'all' ? '' : raw };
+    }
     if (attKey.startsWith('rev:htopic:')) return { kind: 'htopic', cat: attKey.slice('rev:htopic:'.length) };
     if (attKey.startsWith('merged:both:')) return { kind: 'merged', board: 'both', key: attKey.slice('merged:both:'.length) };
     if (attKey.startsWith('merged:ssc:')) return { kind: 'merged', board: 'ssc', key: attKey.slice('merged:ssc:'.length) };
@@ -9354,12 +9408,15 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           ? `<span class="hi-status-pill ok">🇮🇳 ${q._hiSrc === 'github' ? 'HI (GitHub)' : 'HI Ready'}</span>`
           : `<span class="hi-status-pill">EN only</span><button type="button" class="hi-trans-btn" data-phi="${idx}" title="${esc(hiErr || 'Translate question to Hindi using AI')}">${hiErr ? '↻ Retry HI' : '🇮🇳 Translate HI'}</button>`)
     );
+    const meta = questionSubjectAndTopic(q);
+    const sbMeta = SUBJECT_META[meta.sb] || SUBJECT_META.GK;
     return `
       <div class="rev-card-top">
         <div class="rev-card-q"><b>Q${idx + 1}.</b> ${formatQuestionHtml(q.q, qHi, q.__tag)}${qImg}${qTbl}</div>
       </div>
       <div class="rev-card-meta">
-        ${q.tp ? `<span class="badge badge-gk">${esc(q.tp)}</span>` : ''}
+        <span class="badge ${sbMeta.badgeCls}">${sbMeta.emoji} ${esc(sbMeta.short)}</span>
+        ${meta.tp ? `<span class="badge" style="background:var(--accent-soft);color:var(--accent-dark)">${esc(meta.tp)}</span>` : ''}
         ${hiStatusHtml}
         ${extraBadgeFn ? extraBadgeFn(q) : ''}
         ${srcStr ? `<span>${esc(srcStr)}</span>` : ''}
@@ -9855,7 +9912,185 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   async function renderRevisionHome() {
     const body = document.getElementById('modeBody');
     let tab = activeRevTab || 'overview';
-    let mistCat = '', hmSort = 'weak', hmBySubtopic = false;
+    let hmSort = 'weak', hmBySubtopic = false;
+    const bmFilter = { sb: '', cat: '', collapsed: new Set(), renderCap: 80 };
+    const mistFilter = { sb: '', cat: '', collapsed: new Set(), renderCap: 80 };
+
+    function renderTopicGroupedList(cfg) {
+      const { revBody, items, state, introHtml, noun, missingCnt, practiceLabel, extraBadgeFn, allowRemove, onSaveToggle, onRemove, onClearAll, onPractice, redrawFn } = cfg;
+      const subjOrder = Object.keys(SUBJECT_META);
+      const enriched = items.map(it => ({ ...it, meta: questionSubjectAndTopic(it.q, it.rec) }));
+
+      const subjCounts = new Map();
+      for (const it of enriched) subjCounts.set(it.meta.sb, (subjCounts.get(it.meta.sb) || 0) + 1);
+      const subjList = Array.from(subjCounts.entries()).sort((a, b) => {
+        const ia = subjOrder.indexOf(a[0]), ib = subjOrder.indexOf(b[0]);
+        return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+      });
+      if (state.sb && !subjCounts.has(state.sb)) state.sb = '';
+
+      const sbScoped = enriched.filter(it => !state.sb || it.meta.sb === state.sb);
+      const catCounts = new Map();
+      for (const it of sbScoped) catCounts.set(it.meta.cat, (catCounts.get(it.meta.cat) || 0) + 1);
+      const catList = Array.from(catCounts.entries()).sort((a, b) => (b[1] - a[1]) || a[0].localeCompare(b[0]));
+      if (state.cat && !catCounts.has(state.cat)) state.cat = '';
+
+      const shown = sbScoped.filter(it => !state.cat || it.meta.cat === state.cat);
+      const shownQs = shown.map(it => it.q);
+      const flatIndexed = shown.map((it, idx) => ({ ...it, idx }));
+
+      const subjMap = new Map();
+      for (const it of flatIndexed) {
+        if (!subjMap.has(it.meta.sb)) subjMap.set(it.meta.sb, new Map());
+        const tMap = subjMap.get(it.meta.sb);
+        if (!tMap.has(it.meta.cat)) tMap.set(it.meta.cat, []);
+        tMap.get(it.meta.cat).push(it);
+      }
+
+      const groups = [];
+      const topicPlayLists = [];
+      const subjPlayLists = [];
+      let renderedCards = 0;
+      const renderCap = state.renderCap || 80;
+      const orderedSbs = Array.from(subjMap.keys()).sort((a, b) => {
+        const ia = subjOrder.indexOf(a), ib = subjOrder.indexOf(b);
+        return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+      });
+
+      let allTopicKeys = [];
+      for (const sb of orderedSbs) {
+        const sbMeta = SUBJECT_META[sb] || SUBJECT_META.GK;
+        const tMap = subjMap.get(sb);
+        const topics = Array.from(tMap.entries())
+          .sort((a, b) => (b[1].length - a[1].length) || a[0].localeCompare(b[0]))
+          .map(([cat, list]) => {
+            const tpKey = `${sb}\u0000${cat}`;
+            allTopicKeys.push(tpKey);
+            const tIdx = topicPlayLists.length;
+            topicPlayLists.push({ sb, cat, tpKey, qs: list.map(x => x.q) });
+            const canShow = renderedCards < renderCap;
+            const visible = canShow ? list.slice(0, renderCap - renderedCards) : [];
+            renderedCards += visible.length;
+            const isClosed = state.collapsed.has(tpKey) || !visible.length;
+            return { cat, tpKey, tIdx, list, visible, isClosed };
+          });
+        const sbQs = topics.flatMap(t => t.list.map(x => x.q));
+        const sIdx = subjPlayLists.length;
+        subjPlayLists.push({ sb, qs: sbQs });
+        groups.push({ sb, sbMeta, sIdx, totalQs: sbQs.length, topics });
+      }
+
+      const totalTopics = allTopicKeys.length;
+      const allCollapsed = totalTopics > 1 && allTopicKeys.every(k => state.collapsed.has(k));
+      const noteParts = [
+        `${groups.length} Subject${groups.length === 1 ? '' : 's'}`,
+        `${totalTopics} Topic${totalTopics === 1 ? '' : 's'}`,
+        missingCnt > 0 ? `${missingCnt} in uncached offline pack` : '',
+        shown.length > renderCap ? `showing ${renderedCards} of ${shown.length}` : '',
+      ].filter(Boolean).join(' · ');
+
+      const groupsHtml = groups.map(g => {
+        const topicsHtml = g.topics.map(t => {
+          const cardsHtml = t.visible.map(it =>
+            `<div class="rev-card" data-cidx="${it.idx}">${renderPreviewCardInner(it.q, it.idx, extraBadgeFn, allowRemove)}</div>`
+          ).join('');
+          const hiddenNote = t.visible.length < t.list.length
+            ? `<div class="rev-tp-cap">${t.list.length - t.visible.length} more question(s) in this topic — tap <b>🚀 Practice</b> above or <b>Show All</b> below.</div>`
+            : '';
+          return `
+            <div class="rev-tp-box ${t.isClosed ? 'closed' : ''}">
+              <div class="rev-tp-hd">
+                <button type="button" class="rev-tp-toggle" data-tptog="${t.tIdx}">
+                  <span class="rev-tp-chev">▾</span>
+                  <b>${esc(t.cat)}</b>
+                  <span class="rev-tp-cnt">${t.list.length} Q${t.list.length === 1 ? '' : 's'}</span>
+                </button>
+                <button type="button" class="ai-sm-btn" data-tplay="${t.tIdx}">🚀 Practice</button>
+              </div>
+              <div class="rev-tp-body">${cardsHtml}${hiddenNote}</div>
+            </div>`;
+        }).join('');
+        return `
+          <div class="rev-sb-sec">
+            <div class="rev-sb-hd">
+              <span class="badge ${g.sbMeta.badgeCls}">${g.sbMeta.emoji} ${esc(g.sbMeta.label)}</span>
+              <span class="rev-sb-cnt">${g.topics.length} Topic${g.topics.length === 1 ? '' : 's'} · ${g.totalQs} Q${g.totalQs === 1 ? '' : 's'}</span>
+              <button type="button" class="ai-sm-btn" data-splay="${g.sIdx}">▶ Practice ${esc(g.sbMeta.short)} (${g.totalQs})</button>
+            </div>
+            ${topicsHtml}
+          </div>`;
+      }).join('');
+
+      revBody.innerHTML = `
+        ${introHtml || ''}
+        <div class="chips" id="tgSubjChips">
+          <button type="button" class="chip ${state.sb===''?'active':''}" data-tsb="">All Subjects (${enriched.length})</button>
+          ${subjList.map(([sb, cnt]) => {
+            const sm = SUBJECT_META[sb] || SUBJECT_META.GK;
+            return `<button type="button" class="chip ${state.sb===sb?'active':''}" data-tsb="${esc(sb)}">${sm.emoji} ${esc(sm.short)} (${cnt})</button>`;
+          }).join('')}
+        </div>
+        <div class="chips" id="tgCatChips">
+          <button type="button" class="chip ${state.cat===''?'active':''}" data-tcat="">All Topics (${sbScoped.length})</button>
+          ${catList.map(([c, cnt]) => `<button type="button" class="chip ${state.cat===c?'active':''}" data-tcat="${esc(c)}">${esc(c)} (${cnt})</button>`).join('')}
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+          <span style="font-size:13px;font-weight:700">${shown.length} ${esc(noun)}${shown.length === 1 ? '' : 's'}${noteParts ? ` <small class="mut" style="font-weight:600">(${esc(noteParts)})</small>` : ''}</span>
+          <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+            ${totalTopics > 1 ? `<button type="button" class="btn-ghost" id="tgExpAllBtn">${allCollapsed ? '▾ Expand All' : '▴ Collapse All'}</button>` : ''}
+            <button type="button" class="btn-blue" id="tgPracticeBtn">${esc(practiceLabel(shown.length))}</button>
+            <button type="button" class="btn-ghost" id="tgClearBtn">Clear All</button>
+          </div>
+        </div>
+        <div id="tgGroups">${groupsHtml}</div>
+        ${shown.length > renderCap ? `<div style="display:flex;gap:8px;justify-content:center;margin-top:10px">
+          <button type="button" class="btn-blue" id="tgMoreBtn">Show Next 80 (${shown.length - renderCap} left)</button>
+          <button type="button" class="btn-ghost" id="tgShowAllBtn">Show All ${shown.length}</button>
+        </div>` : ''}
+      `;
+
+      revBody.querySelectorAll('#tgSubjChips .chip').forEach(b => b.onclick = () => {
+        state.sb = b.dataset.tsb; state.cat = ''; state.renderCap = 80; redrawFn();
+      });
+      revBody.querySelectorAll('#tgCatChips .chip').forEach(b => b.onclick = () => {
+        state.cat = b.dataset.tcat; state.renderCap = 80; redrawFn();
+      });
+      const expBtn = document.getElementById('tgExpAllBtn');
+      if (expBtn) expBtn.onclick = () => {
+        if (allCollapsed) state.collapsed.clear();
+        else allTopicKeys.forEach(k => state.collapsed.add(k));
+        redrawFn();
+      };
+      document.getElementById('tgPracticeBtn').onclick = () => onPractice(shownQs, state.sb, state.cat);
+      document.getElementById('tgClearBtn').onclick = onClearAll;
+      revBody.querySelectorAll('[data-splay]').forEach(b => b.onclick = () => {
+        const entry = subjPlayLists[Number(b.dataset.splay)];
+        if (entry) onPractice(entry.qs, entry.sb, '');
+      });
+      revBody.querySelectorAll('[data-tplay]').forEach(b => b.onclick = () => {
+        const entry = topicPlayLists[Number(b.dataset.tplay)];
+        if (entry) onPractice(entry.qs, entry.sb, entry.cat);
+      });
+      revBody.querySelectorAll('[data-tptog]').forEach(b => b.onclick = () => {
+        const entry = topicPlayLists[Number(b.dataset.tptog)];
+        if (!entry) return;
+        const key = entry.tpKey;
+        const box = b.closest('.rev-tp-box');
+        if (state.collapsed.has(key)) {
+          state.collapsed.delete(key);
+          if (box) box.classList.remove('closed');
+        } else {
+          state.collapsed.add(key);
+          if (box) box.classList.add('closed');
+        }
+      });
+      const moreBtn = document.getElementById('tgMoreBtn');
+      if (moreBtn) moreBtn.onclick = () => { state.renderCap += 80; redrawFn(); };
+      const allBtn = document.getElementById('tgShowAllBtn');
+      if (allBtn) allBtn.onclick = () => { state.renderCap = shown.length + 10; redrawFn(); };
+
+      bindPreviewCards(revBody, shownQs, { extraBadgeFn, allowRemove, onSaveToggle, onRemove });
+    }
 
     const tabsHtml = () => `
       <div class="chips" id="revSubTabs">
@@ -10033,6 +10268,13 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           const kpiNum = document.querySelector('#kpiSavedBtn b');
           if (kpiNum) kpiNum.textContent = String(savedIds.size);
         };
+        const clearAllBm = () => {
+          showConfirmDlg('Clear All Bookmarks?', `Remove all ${savedIds.size} saved bookmarks?`, 'Clear All', () => {
+            clearAllSaved();
+            syncSavedCountUi();
+            drawRevTab();
+          });
+        };
         if (!bmList.length) {
           revBody.innerHTML = `<div class="panel empty">
             <b>${savedIds.size} bookmarked question${savedIds.size > 1 ? 's' : ''} could not be displayed right now.</b>
@@ -10047,39 +10289,26 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
             try { await forceLoadAllSavedQuestionBanks(); } catch (_) {}
             drawRevTab();
           };
-          document.getElementById('bmClearBtn').onclick = () => {
-            showConfirmDlg('Clear All Bookmarks?', `Remove all ${savedIds.size} saved bookmarks?`, 'Clear All', () => {
-              clearAllSaved();
-              syncSavedCountUi();
-              drawRevTab();
-            });
-          };
+          document.getElementById('bmClearBtn').onclick = clearAllBm;
           return;
         }
-        const bmNote = [
-          missingCnt > 0 ? `${missingCnt} in uncached offline pack` : '',
-          bmList.length > 80 ? `showing first 80 of ${bmList.length}` : '',
-        ].filter(Boolean).join(' · ');
-        revBody.innerHTML = `
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
-            <span style="font-size:13px;font-weight:700">${bmList.length} Saved Questions${bmNote ? ` <small class="mut" style="font-weight:600">(${esc(bmNote)})</small>` : ''}</span>
-            <button type="button" class="btn-blue" id="bmPracticeBtn" style="margin-left:auto">🚀 Practice All ${bmList.length}</button>
-            <button type="button" class="btn-ghost" id="bmClearBtn">Clear All</button>
-          </div>
-          <div id="bmCards">${previewCardsHtml(bmList, 80, null, false)}</div>
-        `;
-        document.getElementById('bmPracticeBtn').onclick = () => {
-          promptStartTest('rev:saved', 'Saved Bookmarks', `Saved Bookmarks (${bmList.length} Qs)`, bmList, backHere('bookmarks'), { kind: 'saved' });
-        };
-        document.getElementById('bmClearBtn').onclick = () => {
-          showConfirmDlg('Clear All Bookmarks?', `Remove all ${savedIds.size} saved bookmarks?`, 'Clear All', () => {
-            clearAllSaved();
-            syncSavedCountUi();
-            drawRevTab();
-          });
-        };
-        bindPreviewCards(document.getElementById('bmCards'), bmList, {
+        renderTopicGroupedList({
+          revBody,
+          items: bmList.map(q => ({ q })),
+          state: bmFilter,
+          noun: 'Saved Question',
+          missingCnt,
+          practiceLabel: n => `🚀 Practice ${n}`,
+          allowRemove: false,
           onSaveToggle: syncSavedCountUi,
+          onClearAll: clearAllBm,
+          onPractice: (qs, sb, cat) => {
+            const scopeLbl = [sb, cat].filter(Boolean).join(' · ');
+            const attKey = (sb || cat) ? `rev:saved:${sb || ''}|${cat || ''}` : 'rev:saved';
+            const ttl = scopeLbl ? `Saved Bookmarks · ${scopeLbl} (${qs.length} Qs)` : `Saved Bookmarks (${qs.length} Qs)`;
+            promptStartTest(attKey, 'Saved Bookmarks', ttl, qs, backHere('bookmarks'), { kind: 'saved', sb: sb || '', cat: cat || '' });
+          },
+          redrawFn: drawRevTab,
         });
         return;
       }
@@ -10127,48 +10356,20 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           return;
         }
         const missingCnt = freshEntries.length - allItems.length;
-        const cats = Array.from(new Set(allItems.map(x => parseTopicCat(x.q.tp || x.rec.tp)))).sort((a, b) => a.localeCompare(b));
-        if (mistCat && !cats.includes(mistCat)) mistCat = '';
-        const shown = allItems.filter(x => !mistCat || parseTopicCat(x.q.tp || x.rec.tp) === mistCat);
-        const shownQs = shown.map(x => x.q);
-
         const mistBadgeFn = q => {
           const rec = freshMap[q.qid];
           if (!rec) return '';
           return `<span class="badge" style="background:var(--bad-bg);color:var(--bad)">✗ Wrong ${rec.w}×</span>` +
             (rec.s ? `<span class="badge" style="background:var(--ok-bg);color:var(--ok)">✓ ${rec.s}/2 to clear</span>` : '');
         };
-        const mNote = [
-          missingCnt > 0 ? `${missingCnt} in uncached offline pack` : '',
-          shown.length > 80 ? `showing first 80 of ${shown.length}` : '',
-        ].filter(Boolean).join(' · ');
-        revBody.innerHTML = `
-          <p style="font-size:12.5px;color:var(--muted);margin:0 0 8px">Questions answered wrong are added automatically and clear once answered <b>right 2 times</b>.</p>
-          <div class="chips" id="mCatChips">
-            <button class="chip ${mistCat===''?'active':''}" data-mc="">All Topics (${allItems.length})</button>
-            ${cats.map(c => `<button class="chip ${mistCat===c?'active':''}" data-mc="${esc(c)}">${esc(c)}</button>`).join('')}
-          </div>
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
-            <span style="font-size:13px;font-weight:700">${shown.length} Active Mistakes${mNote ? ` <small class="mut" style="font-weight:600">(${esc(mNote)})</small>` : ''}</span>
-            <button type="button" class="btn-blue" id="mStartBtn" style="margin-left:auto">🔥 Practice ${shown.length} Mistakes</button>
-            <button type="button" class="btn-ghost" id="mClearBtn">Clear All</button>
-          </div>
-          <div id="mCards">${previewCardsHtml(shownQs, 80, mistBadgeFn, true)}</div>
-        `;
-        document.querySelectorAll('#mCatChips .chip').forEach(b => b.onclick = () => { mistCat = b.dataset.mc; drawRevTab(); });
-        document.getElementById('mStartBtn').onclick = () => {
-          const td = { kind: 'mistakes', cat: mistCat };
-          const ttl = mistCat ? `Mistake Bank · ${mistCat} (${shownQs.length} Qs)` : `Mistake Bank (${shownQs.length} Qs)`;
-          promptStartTest(`rev:mistakes:${mistCat || 'all'}`, 'Mistake Bank', ttl, shownQs, backHere('mistakes'), td);
-        };
-        document.getElementById('mClearBtn').onclick = () => {
-          showConfirmDlg('Reset Mistake Bank?', 'Clear all tracked wrong questions?', 'Clear All', () => {
-            saveMistakeMap({});
-            body.querySelector('[data-rt="mistakes"]').textContent = '✗ Mistakes (0)';
-            drawRevTab();
-          });
-        };
-        bindPreviewCards(document.getElementById('mCards'), shownQs, {
+        renderTopicGroupedList({
+          revBody,
+          items: allItems,
+          state: mistFilter,
+          introHtml: '<p style="font-size:12.5px;color:var(--muted);margin:0 0 8px">Questions answered wrong are added automatically and clear once answered <b>right 2 times</b>.</p>',
+          noun: 'Active Mistake',
+          missingCnt,
+          practiceLabel: n => `🔥 Practice ${n} Mistakes`,
           extraBadgeFn: mistBadgeFn,
           allowRemove: true,
           onRemove: q => {
@@ -10176,6 +10377,21 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
             body.querySelector('[data-rt="mistakes"]').textContent = `✗ Mistakes (${Object.keys(getMistakeMap()).length})`;
             drawRevTab();
           },
+          onClearAll: () => {
+            showConfirmDlg('Reset Mistake Bank?', 'Clear all tracked wrong questions?', 'Clear All', () => {
+              saveMistakeMap({});
+              body.querySelector('[data-rt="mistakes"]').textContent = '✗ Mistakes (0)';
+              drawRevTab();
+            });
+          },
+          onPractice: (qs, sb, cat) => {
+            const scopeLbl = [sb, cat].filter(Boolean).join(' · ');
+            const td = { kind: 'mistakes', sb: sb || '', cat: cat || '' };
+            const ttl = scopeLbl ? `Mistake Bank · ${scopeLbl} (${qs.length} Qs)` : `Mistake Bank (${qs.length} Qs)`;
+            const ak = sb ? `rev:mistakes:${sb}|${cat || ''}` : `rev:mistakes:${cat || 'all'}`;
+            promptStartTest(ak, 'Mistake Bank', ttl, qs, backHere('mistakes'), td);
+          },
+          redrawFn: drawRevTab,
         });
         return;
       }
@@ -12827,12 +13043,20 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     if (desc.kind === 'saved') {
       await ensureUsedBoards();
       const corpus = getGlobalCorpus('both');
-      const qs = Array.from(savedIds).map(id => resolveQuestionByQid(id, corpus)).filter(Boolean);
+      const qs = Array.from(savedIds)
+        .map(id => resolveQuestionByQid(id, corpus))
+        .filter(q => {
+          if (!q) return false;
+          if (!desc.sb && !desc.cat) return true;
+          const meta = questionSubjectAndTopic(q);
+          return (!desc.sb || meta.sb === desc.sb) && (!desc.cat || meta.cat === desc.cat);
+        });
       if (!qs.length) return null;
+      const scopeLbl = [desc.sb, desc.cat].filter(Boolean).join(' · ');
       return {
-        attKey: 'rev:saved',
+        attKey: (desc.sb || desc.cat) ? `rev:saved:${desc.sb || ''}|${desc.cat || ''}` : 'rev:saved',
         testId: 'Saved Bookmarks',
-        title: `Saved Bookmarks (${qs.length} Qs)`,
+        title: scopeLbl ? `Saved Bookmarks · ${scopeLbl} (${qs.length} Qs)` : `Saved Bookmarks (${qs.length} Qs)`,
         questions: qs,
         backFn: () => openSavedQuestionsPage(),
       };
@@ -12843,14 +13067,20 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       const mmap = getMistakeMap();
       const qs = Object.values(mmap)
         .map(rec => ({ rec, q: resolveQuestionByQid(rec.qid, corpus) }))
-        .filter(x => x.q && (!desc.cat || parseTopicCat(x.q.tp || x.rec.tp) === desc.cat))
+        .filter(x => {
+          if (!x.q) return false;
+          if (!desc.sb && !desc.cat) return true;
+          const meta = questionSubjectAndTopic(x.q, x.rec);
+          return (!desc.sb || meta.sb === desc.sb) && (!desc.cat || meta.cat === desc.cat);
+        })
         .sort((a, b) => (b.rec.w - a.rec.w) || ((b.rec.at || 0) - (a.rec.at || 0)))
         .map(x => x.q);
       if (!qs.length) return null;
+      const scopeLbl = [desc.sb, desc.cat].filter(Boolean).join(' · ');
       return {
-        attKey: `rev:mistakes:${desc.cat || 'all'}`,
+        attKey: desc.sb ? `rev:mistakes:${desc.sb}|${desc.cat || ''}` : `rev:mistakes:${desc.cat || 'all'}`,
         testId: 'Mistake Bank',
-        title: desc.cat ? `Mistake Bank · ${desc.cat} (${qs.length} Qs)` : `Mistake Bank (${qs.length} Qs)`,
+        title: scopeLbl ? `Mistake Bank · ${scopeLbl} (${qs.length} Qs)` : `Mistake Bank (${qs.length} Qs)`,
         questions: qs,
         backFn: () => { activeMode = 'revision'; activeRevTab = 'mistakes'; renderHome(); },
       };
