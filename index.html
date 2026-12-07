@@ -736,7 +736,8 @@
 </style>
 <style id="sp-home-skin">
 body.sp-ui{background:#f5f6fa!important;color:#111827!important;font-family:system-ui,-apple-system,"Segoe UI",sans-serif!important}
-body.sp-ui .wrap{position:relative;z-index:1;margin-left:236px;max-width:1360px;padding:24px 30px 60px}
+body.sp-ui .wrap{position:relative;z-index:1;margin-left:236px;max-width:1360px;padding:24px 30px 60px;transition:margin-left .2s ease}
+body.sp-ui.sp-side-collapsed .wrap{margin-left:0}
 body.sp-ui .browse-hdr{background:transparent!important;border:0!important;padding:0 0 22px!important;box-shadow:none!important;margin-bottom:0!important;gap:14px}
 body.sp-ui .browse-hdr .logo{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,#6366f1,#a855f7);display:grid!important;place-items:center;color:#fff;font-weight:900;font-size:12px}
 body.sp-ui .browse-hdr h1{font-size:18px!important;letter-spacing:-.3px;color:#111827!important}
@@ -745,16 +746,26 @@ body.sp-ui .browse-hdr .sub{color:#6b7280!important;font-size:11px!important}
 body.sp-ui .lang-seg,body.sp-ui .icon-btn,body.sp-ui .upd-bell-btn{background:#fff!important;border:1px solid #e6e9f0!important;color:#374151!important;border-radius:10px!important}
 body.sp-ui .lang-seg button{color:#6b7280!important}
 body.sp-ui .lang-seg button.active{background:#4f46e5!important;color:#fff!important}
-.sp-side{position:fixed;left:0;top:0;bottom:0;width:236px;z-index:2;padding:20px 13px;color:#cbd5e1;display:flex;flex-direction:column;background:linear-gradient(180deg,#0d1526,#111b32)}
-.sp-side .brand{display:flex;align-items:center;gap:10px;padding:2px 7px 18px;border-bottom:1px solid rgba(255,255,255,.09);margin-bottom:14px}
-.sp-side .brand .mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#6366f1,#a855f7);display:grid;place-items:center;font-weight:900;font-size:12px;color:#fff}
+.sp-side{position:fixed;left:0;top:0;bottom:0;width:236px;z-index:2;padding:20px 13px;color:#cbd5e1;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:rgba(148,163,184,.35) transparent;transition:transform .2s ease;background:linear-gradient(180deg,#0d1526,#111b32)}
+.sp-side::-webkit-scrollbar{width:5px}.sp-side::-webkit-scrollbar-thumb{background:rgba(148,163,184,.35);border-radius:99px}
+body.sp-ui.sp-side-collapsed .sp-side{transform:translateX(-100%);pointer-events:none}
+.sp-side-open{display:none;width:36px;height:36px;font-size:17px;cursor:pointer;place-items:center;flex:0 0 36px}
+body.sp-ui.sp-side-collapsed .sp-side-open{display:grid!important}
+.sp-side .brand{display:flex;align-items:center;gap:10px;padding:2px 7px 18px;border-bottom:1px solid rgba(255,255,255,.09);margin-bottom:14px;flex-shrink:0}
+.sp-side .brand .mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#6366f1,#a855f7);display:grid;place-items:center;font-weight:900;font-size:12px;color:#fff;flex:0 0 38px}
 .sp-side .brand b{color:#fff;font-size:13px;letter-spacing:.4px;display:block}.sp-side .brand b span:last-child{color:#34d399}
 .sp-side .brand small{font-size:9.5px;color:#7f8ca8}
-.sp-side .lab{font-size:9px;letter-spacing:1.4px;text-transform:uppercase;color:#64748b;font-weight:800;padding:0 10px;margin:12px 0 5px}
-.sp-side button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:transparent;color:#cbd5e1;padding:9px 11px;border-radius:10px;font:600 12px system-ui,sans-serif;cursor:pointer}
+.sp-side .brand .sp-side-col{margin-left:auto;width:28px;height:28px;padding:0;display:grid;place-items:center;border-radius:8px;background:rgba(255,255,255,.08);color:#cbd5e1;font-size:16px;line-height:1;flex:0 0 28px}
+.sp-side .lab{font-size:9px;letter-spacing:1.4px;text-transform:uppercase;color:#64748b;font-weight:800;padding:0 10px;margin:12px 0 5px;flex-shrink:0}
+.sp-side button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:transparent;color:#cbd5e1;padding:9px 11px;border-radius:10px;font:600 12px system-ui,sans-serif;cursor:pointer;flex-shrink:0}
 .sp-side button:hover{background:rgba(255,255,255,.07);color:#fff}
 .sp-side button.on{background:linear-gradient(135deg,rgba(99,102,241,.38),rgba(168,85,247,.22));color:#fff;box-shadow:inset 2px 0 0 #818cf8}
-.sp-side .foot{margin-top:auto;border-top:1px solid rgba(255,255,255,.08);padding-top:12px;font-size:9.5px;color:#64748b}
+.sp-side .sp-grp{display:flex;flex-direction:column;flex-shrink:0}
+.sp-side .sp-grp-hd{justify-content:space-between;font-size:9px;letter-spacing:1.4px;text-transform:uppercase;color:#64748b;font-weight:800;padding:6px 10px;margin:10px 0 3px;border-radius:8px}
+.sp-side .sp-grp-hd:hover{background:rgba(255,255,255,.05);color:#cbd5e1}
+.sp-side .sp-grp-body{display:flex;flex-direction:column}
+.sp-side .sp-grp.closed .sp-grp-body{display:none}
+.sp-side .foot{margin-top:auto;border-top:1px solid rgba(255,255,255,.08);padding:12px 0 4px;font-size:9.5px;color:#64748b;flex-shrink:0}
 body.sp-ui .board-bar{background:#fff!important;border:1px solid #e6e9f0!important;border-radius:12px!important;padding:5px!important;gap:6px!important;flex-wrap:wrap!important;margin-bottom:12px!important}
 body.sp-ui .board-bar button{border:0!important;background:transparent!important;color:#6b7280!important;border-radius:9px!important;font-weight:800!important;font-size:11.5px!important;padding:8px 13px!important}
 body.sp-ui .board-bar button.active{background:linear-gradient(135deg,#4f46e5,#7c3aed)!important;color:#fff!important;box-shadow:0 5px 14px rgba(79,70,229,.25)!important}
@@ -825,7 +836,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   .cs-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.cs-item{display:flex;align-items:center;gap:10px;border:1px solid var(--line-soft);border-radius:12px;padding:11px 13px;background:var(--bg);cursor:pointer;text-align:left}.cs-item:hover{border-color:#a5b4fc}.cs-item b{font-size:12px}.cs-item small{display:block;color:var(--muted);font-size:9.5px;margin-top:2px}.cs-n{margin-left:auto;font-size:10px;font-weight:800;color:#059669;background:#d1fae5;border-radius:99px;padding:4px 8px}
   @media(max-width:720px){.cs-grid{grid-template-columns:1fr}}
   @media(max-width:720px){.eh-grid{grid-template-columns:1fr}.eh-card{padding:13px}.eh-card p{white-space:normal}}
-@media(max-width:1100px){.sp-side{display:flex!important;position:relative!important;top:auto!important;left:auto!important;bottom:auto!important;width:100%!important;height:auto!important;min-height:52px;margin:0 0 14px;background:#0d1526;border-radius:14px;flex-direction:row;align-items:center;overflow-x:auto;white-space:nowrap;padding:8px;gap:4px;z-index:5}.sp-side .brand,.sp-side .lab,.sp-side .foot{display:none!important}.sp-side button{display:flex!important;width:auto!important;flex:0 0 auto;padding:9px 11px;color:#e2e8f0!important}.sp-side button.on{background:rgba(99,102,241,.35)!important;box-shadow:inset 0 -2px 0 #818cf8}}
+@media(max-width:1100px){body.sp-ui.sp-side-collapsed .sp-side{transform:none!important;pointer-events:auto!important}body.sp-ui.sp-side-collapsed .wrap{margin-left:0}.sp-side-open,.sp-side .sp-side-col,.sp-side .sp-grp-hd{display:none!important}.sp-side .sp-grp,.sp-side .sp-grp-body,.sp-side .sp-grp.closed .sp-grp-body{display:contents!important}.sp-side{display:flex!important;position:relative!important;top:auto!important;left:auto!important;bottom:auto!important;width:100%!important;height:auto!important;min-height:52px;margin:0 0 14px;background:#0d1526;border-radius:14px;flex-direction:row;align-items:center;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:8px;gap:4px;z-index:5}.sp-side .brand,.sp-side .lab,.sp-side .foot{display:none!important}.sp-side button{display:flex!important;width:auto!important;flex:0 0 auto;padding:9px 11px;color:#e2e8f0!important}.sp-side button.on{background:rgba(99,102,241,.35)!important;box-shadow:inset 0 -2px 0 #818cf8}}
   /* Subject-wise Unique vs Same-Type Repeats & Collapsible Chapters */
   .st-sum{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line-soft);border-radius:14px;padding:11px 14px;margin:0 0 14px;box-shadow:var(--shadow)}
   .st-pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:4px 9px;border-radius:99px;background:var(--bg);color:var(--ink);border:1px solid var(--line-soft)}
@@ -5583,41 +5594,95 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     document.documentElement.classList.toggle('ui-tcs', iface === 'tcs');
   }
 
+  let spSideCollapsed = (() => { try { return localStorage.getItem('mmh_sp_side_col') === '1'; } catch (e) { return false; } })();
+  const spSideClosedGrps = (() => {
+    try {
+      const raw = JSON.parse(localStorage.getItem('mmh_sp_closed_grps') || '[]');
+      return new Set(Array.isArray(raw) ? raw : []);
+    } catch (e) { return new Set(); }
+  })();
+  const SP_SIDE_SECTIONS = [
+    {
+      id: 'workspace',
+      label: 'Workspace',
+      items: [
+        { key: 'tabExamwise', icon: '📝', label: 'Home', home: true },
+        { key: 'tabExamwise', match: 'examwise', icon: '▤', label: 'Exam-wise Mocks' },
+        { key: 'tabChapterwise', icon: '▦', label: 'Chapter-wise PYQ' },
+        { key: 'tabMerged', icon: '⤳', label: 'Merged Topics' },
+      ],
+    },
+    {
+      id: 'maths',
+      label: 'Maths practice',
+      items: [
+        { key: 'tabMathsRailway', icon: '🚂', label: 'Railway Maths' },
+        { key: 'tabMathsSsc', icon: '🏛', label: 'SSC Maths' },
+        { key: 'tabMathsCombined', icon: '◎', label: 'Combined Maths' },
+      ],
+    },
+    {
+      id: 'reasoning',
+      label: 'Reasoning practice',
+      items: [
+        { key: 'tabReasoningRailway', icon: '🧠', label: 'Railway Reasoning' },
+        { key: 'tabReasoningSsc', icon: '💡', label: 'SSC Reasoning' },
+        { key: 'tabReasoningCombined', icon: '🌐', label: 'Combined Reasoning' },
+      ],
+    },
+    {
+      id: 'english',
+      label: 'English practice',
+      items: [
+        { key: 'tabEnglishRailway', icon: '🚂', label: 'Railway English' },
+        { key: 'tabEnglishSsc', icon: '🏛', label: 'SSC English' },
+        { key: 'tabEnglishCombined', icon: '🌐', label: 'Combined English' },
+      ],
+    },
+    {
+      id: 'personal',
+      label: 'Personal',
+      items: [
+        { key: 'tabRevision', icon: '◎', label: 'Revision & Insights' },
+        { key: 'tabCustom', icon: '✦', label: 'Custom Mix' },
+      ],
+    },
+  ];
+  function saveSidePrefs() {
+    try { localStorage.setItem('mmh_sp_side_col', spSideCollapsed ? '1' : '0'); } catch (e) {}
+    try { localStorage.setItem('mmh_sp_closed_grps', JSON.stringify([...spSideClosedGrps])); } catch (e) {}
+  }
+
   function browseShell(innerHtml) {
     setUiIface('ediquity');
     document.body.classList.remove('pal-collapsed');
+    const prevSideEl = document.querySelector('.sp-side');
+    const prevSideScroll = prevSideEl ? prevSideEl.scrollTop : 0;
     const b = boardCfg();
     const unsyncedCnt = getUnsyncedHiEntries().length;
+    const sideHtml = SP_SIDE_SECTIONS.map(sec => {
+      const closed = spSideClosedGrps.has(sec.id);
+      const btns = sec.items.map(it => {
+        const activeKey = it.match || it.key;
+        return `<button class="${spNavKey === activeKey ? 'on' : ''}" data-sp="${esc(it.key)}"${it.home ? ' data-sp-home="1"' : ''}>${it.icon} ${esc(it.label)}</button>`;
+      }).join('');
+      return `<div class="sp-grp${closed ? ' closed' : ''}" data-grp-wrap="${esc(sec.id)}">
+        <button type="button" class="sp-grp-hd" data-sp-grp="${esc(sec.id)}" aria-expanded="${!closed}"><span>${esc(sec.label)}</span><span>${closed ? '▸' : '▾'}</span></button>
+        <div class="sp-grp-body">${btns}</div>
+      </div>`;
+    }).join('');
     root.innerHTML = `<div class="wrap">
       <aside class="sp-side">
-        <div class="brand"><div class="mark">SP</div><div><b><span>STUDY</span><span>PLANNER</span></b><small>Practice to Perfection</small></div></div>
-        <button type="button" id="spAccountBtn" style="display:flex;align-items:center;gap:10px;width:100%;margin:0 0 8px;padding:10px;border:1px solid rgba(255,255,255,.1);border-radius:11px;background:rgba(255,255,255,.06);color:#e2e8f0;text-align:left;cursor:pointer">
+        <div class="brand"><div class="mark">SP</div><div><b><span>STUDY</span><span>PLANNER</span></b><small>Practice to Perfection</small></div><button type="button" class="sp-side-col" id="spSideCloseBtn" title="Collapse side panel" aria-label="Collapse side panel">‹</button></div>
+        <button type="button" id="spAccountBtn" style="display:flex;align-items:center;gap:10px;width:100%;margin:0 0 8px;padding:10px;border:1px solid rgba(255,255,255,.1);border-radius:11px;background:rgba(255,255,255,.06);color:#e2e8f0;text-align:left;cursor:pointer;flex-shrink:0">
           <span style="width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#6366f1,#a855f7);display:grid;place-items:center;font-size:12px;font-weight:900;color:#fff">${sbUserEmail() ? esc((sbUserEmail() || '').split('@')[0].slice(0, 2).toUpperCase()) : '👤'}</span>
           <span style="min-width:0"><b style="display:block;font-size:11.5px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(sbUserEmail() ? (sbUserEmail() || '').split('@')[0] : 'Aspirant')}</b><small style="font-size:9px;color:#94a3b8">${sbUserEmail() ? 'Cross-device sync on' : 'Login to continue ›'}</small></span>
         </button>
-        <div class="lab">Workspace</div>
-        <button class="${spNavKey==='tabExamwise'?'on':''}" data-sp="tabExamwise" data-sp-home="1">📝 Home</button>
-        <button class="${spNavKey==='examwise'?'on':''}" data-sp="tabExamwise">▤ Exam-wise Mocks</button>
-        <button class="${spNavKey==='tabChapterwise'?'on':''}" data-sp="tabChapterwise">▦ Chapter-wise PYQ</button>
-        <button class="${spNavKey==='tabMerged'?'on':''}" data-sp="tabMerged">⤳ Merged Topics</button>
-        <div class="lab">Maths practice</div>
-        <button class="${spNavKey==='tabMathsRailway'?'on':''}" data-sp="tabMathsRailway">🚂 Railway Maths</button>
-        <button class="${spNavKey==='tabMathsSsc'?'on':''}" data-sp="tabMathsSsc">🏛 SSC Maths</button>
-        <button class="${spNavKey==='tabMathsCombined'?'on':''}" data-sp="tabMathsCombined">◎ Combined Maths</button>
-        <div class="lab">Reasoning practice</div>
-        <button class="${spNavKey==='tabReasoningRailway'?'on':''}" data-sp="tabReasoningRailway">🧠 Railway Reasoning</button>
-        <button class="${spNavKey==='tabReasoningSsc'?'on':''}" data-sp="tabReasoningSsc">💡 SSC Reasoning</button>
-        <button class="${spNavKey==='tabReasoningCombined'?'on':''}" data-sp="tabReasoningCombined">🌐 Combined Reasoning</button>
-        <div class="lab">English practice</div>
-        <button class="${spNavKey==='tabEnglishRailway'?'on':''}" data-sp="tabEnglishRailway">🚂 Railway English</button>
-        <button class="${spNavKey==='tabEnglishSsc'?'on':''}" data-sp="tabEnglishSsc">🏛 SSC English</button>
-        <button class="${spNavKey==='tabEnglishCombined'?'on':''}" data-sp="tabEnglishCombined">🌐 Combined English</button>
-        <div class="lab">Personal</div>
-        <button class="${spNavKey==='tabRevision'?'on':''}" data-sp="tabRevision">◎ Revision &amp; Insights</button>
-        <button class="${spNavKey==='tabCustom'?'on':''}" data-sp="tabCustom">✦ Custom Mix</button>
+        ${sideHtml}
         <div class="foot">EDIQUITY · TCS · Bilingual<br>Offline-ready PWA</div>
       </aside>
       <header class="browse-hdr">
+        <button type="button" class="icon-btn sp-side-open" id="spSideOpenBtn" title="Open side panel" aria-label="Open side panel">☰</button>
         <div class="logo">MMH</div>
         <div>
           <h1>${esc(b.title)}</h1>
@@ -5640,7 +5705,34 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       <div id="browseBody">${innerHtml}</div>
     </div>`;
     document.body.classList.toggle('sp-focused-view', spCompactView);
+    document.body.classList.toggle('sp-side-collapsed', spSideCollapsed);
     document.body.classList.add('sp-ui');
+    const spSideEl = document.querySelector('.sp-side');
+    if (spSideEl && prevSideScroll) spSideEl.scrollTop = prevSideScroll;
+    const spCloseBtn = document.getElementById('spSideCloseBtn');
+    const spOpenBtn = document.getElementById('spSideOpenBtn');
+    if (spCloseBtn) spCloseBtn.onclick = () => {
+      spSideCollapsed = true;
+      document.body.classList.add('sp-side-collapsed');
+      saveSidePrefs();
+    };
+    if (spOpenBtn) spOpenBtn.onclick = () => {
+      spSideCollapsed = false;
+      document.body.classList.remove('sp-side-collapsed');
+      saveSidePrefs();
+    };
+    if (spSideEl) {
+      spSideEl.querySelectorAll('[data-sp-grp]').forEach(btn => btn.onclick = () => {
+        const id = btn.dataset.spGrp;
+        const closed = spSideClosedGrps.has(id);
+        if (closed) spSideClosedGrps.delete(id); else spSideClosedGrps.add(id);
+        saveSidePrefs();
+        const wrap = spSideEl.querySelector(`[data-grp-wrap="${id}"]`);
+        if (wrap) wrap.classList.toggle('closed', !closed);
+        btn.setAttribute('aria-expanded', String(closed));
+        if (btn.lastElementChild) btn.lastElementChild.textContent = !closed ? '▸' : '▾';
+      });
+    }
     const spLogo = document.querySelector('.browse-hdr .logo');
     if (spLogo) spLogo.textContent = 'SP';
     const spTitle = document.querySelector('.browse-hdr h1');
