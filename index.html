@@ -783,7 +783,12 @@ body.sp-ui .btn-blue{background:linear-gradient(135deg,#4f46e5,#7c3aed)!importan
 .sp-hero .bar i{display:block;height:100%;width:34%;background:linear-gradient(90deg,#34d399,#818cf8);border-radius:99px}
 .sp-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
 .sp-kpi{background:#fff;border:1px solid #e6e9f0;border-radius:14px;padding:15px 17px;box-shadow:0 4px 14px rgba(15,23,42,.03)}
+.sp-kpi-link{display:block;width:100%;text-align:left;font:inherit;cursor:pointer;transition:transform .16s,border-color .16s,box-shadow .16s}
+.sp-kpi-link:hover{transform:translateY(-2px);border-color:#c7d2fe;box-shadow:0 10px 24px rgba(15,23,42,.08)}
+.sp-kpi-link:focus-visible{outline:2px solid #4f46e5;outline-offset:2px}
 .sp-kpi span{font-size:9.5px;letter-spacing:.8px;text-transform:uppercase;color:#6b7280;font-weight:800}
+.sp-kpi-link span{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.sp-kpi-link span::after{content:'↗';font-size:11px;color:#6366f1;font-weight:900}
 .sp-kpi b{display:block;font-size:21px;margin-top:4px;letter-spacing:-.4px;color:#111827}
 body.sp-ui .mode-tabs{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:13px!important;margin-bottom:24px!important}
 body.sp-ui .mode-card{background:#fff!important;border:1px solid #e6e9f0!important;border-radius:16px!important;padding:18px!important;box-shadow:0 4px 16px rgba(15,23,42,.03)!important;transition:.2s!important;min-height:148px!important}
@@ -6010,6 +6015,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       label: 'Personal',
       items: [
         { key: 'tabAttempted', icon: '✅', label: 'Attempted Tests' },
+        { key: 'tabSaved', icon: '🔖', label: 'Saved Questions' },
         { key: 'tabRevision', icon: '◎', label: 'Revision & Insights' },
         { key: 'tabCustom', icon: '✦', label: 'Custom Mix' },
       ],
@@ -6126,6 +6132,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         e.preventDefault();
         const key = el.dataset.sp;
         if (el.dataset.spHome) { goHomeHub(); return; }
+        const prevNavKey = spNavKey;
         spCompactView = true;
         homeView = 'workspace';
         spNavKey = key === 'tabExamwise' ? 'examwise' : key;
@@ -6144,6 +6151,8 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           return;
         }
         if (key === 'tabAttempted') { openAttemptedTestsPage(); return; }
+        if (key === 'tabSaved') { openSavedQuestionsPage(); return; }
+        if (key === 'tabRevision' && prevNavKey === 'tabSaved') activeRevTab = 'overview';
         activeMode = key === 'tabChapterwise' ? 'chapterwise' : key === 'tabMerged' ? 'merged' : key === 'tabRevision' ? 'revision' : key === 'tabCustom' ? 'custom' : 'examwise';
         if (activeMode === 'chapterwise' || activeMode === 'merged') showSectionLoading(activeMode === 'merged' ? 'merged topics' : 'chapter-wise banks');
         renderHome(); window.scrollTo(0, 0);
@@ -8156,7 +8165,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         <div class="sp-kpi"><span>Active exams</span><b>15</b></div>
         <div class="sp-kpi"><span>Mocks</span><b>699</b></div>
         <div class="sp-kpi"><span>Mistakes to fix</span><b>${mistCnt}</b></div>
-        <div class="sp-kpi"><span>Saved questions</span><b>${savedIds.size}</b></div>
+        <button type="button" class="sp-kpi sp-kpi-link" id="kpiSavedBtn" title="Open Saved Questions (Bookmarks)"><span>Saved questions</span><b>${savedIds.size}</b></button>
       </div>
       <div class="mode-tabs">
         <button class="mode-card ${activeMode==='examwise'?'active':''}" id="tabExamwise">
@@ -8252,7 +8261,9 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     document.getElementById('tabChapterwise').onclick = () => { spNavKey = 'tabChapterwise'; spCompactView = true; activeMode = 'chapterwise'; renderHome(); window.scrollTo(0, 0); };
     document.getElementById('tabMerged').onclick = () => { spNavKey = 'tabMerged'; spCompactView = true; activeMode = 'merged'; renderHome(); window.scrollTo(0, 0); };
     document.getElementById('tabAttempted').onclick = () => openAttemptedTestsPage();
-    document.getElementById('tabRevision').onclick = () => { spNavKey = 'tabRevision'; spCompactView = true; activeMode = 'revision'; renderHome(); window.scrollTo(0, 0); };
+    document.getElementById('tabRevision').onclick = () => { if (spNavKey === 'tabSaved') activeRevTab = 'overview'; spNavKey = 'tabRevision'; spCompactView = true; activeMode = 'revision'; renderHome(); window.scrollTo(0, 0); };
+    const kpiSavedBtn = document.getElementById('kpiSavedBtn');
+    if (kpiSavedBtn) kpiSavedBtn.onclick = () => openSavedQuestionsPage();
     document.getElementById('tabCustom').onclick = () => { spNavKey = 'tabCustom'; spCompactView = true; activeMode = 'custom'; renderHome(); window.scrollTo(0, 0); };
     document.getElementById('tabReasoningRailway').onclick = () => { spNavKey = 'tabReasoningRailway'; spCompactView = true; activeMode = 'reasoningpriority'; openReasoningPriority('railway'); };
     document.getElementById('tabReasoningSsc').onclick = () => { spNavKey = 'tabReasoningSsc'; spCompactView = true; activeMode = 'reasoningpriority'; openReasoningPriority('ssc'); };
@@ -9385,6 +9396,16 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     renderHome();
     window.scrollTo(0, 0);
   }
+  /** Open Revision & Insights directly on the Bookmarks (Saved Questions) tab. */
+  function openSavedQuestionsPage() {
+    spCompactView = true;
+    homeView = 'workspace';
+    spNavKey = 'tabSaved';
+    activeMode = 'revision';
+    activeRevTab = 'bookmarks';
+    renderHome();
+    window.scrollTo(0, 0);
+  }
   function renderAttemptedHome() {
     const body = document.getElementById('modeBody');
     if (!body) return;
@@ -9623,6 +9644,13 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     async function drawRevTab() {
       activeRevTab = tab;
       saveHomeNav();
+      const nextNavKey = tab === 'bookmarks' ? 'tabSaved' : 'tabRevision';
+      if (spNavKey !== nextNavKey) {
+        spNavKey = nextNavKey;
+        document.querySelectorAll('.sp-side [data-sp]').forEach(btn => {
+          btn.classList.toggle('on', btn.dataset.sp === nextNavKey);
+        });
+      }
       body.querySelectorAll('#revSubTabs .chip').forEach(b => b.classList.toggle('active', b.dataset.rt === tab));
       const revBody = document.getElementById('revBody');
       if (!revBody) return;
@@ -9735,15 +9763,21 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         document.getElementById('bmPracticeBtn').onclick = () => {
           promptStartTest('rev:saved', 'Saved Bookmarks', `Saved Bookmarks (${bmList.length} Qs)`, bmList, backHere('bookmarks'), { kind: 'saved' });
         };
+        const syncSavedCountUi = () => {
+          const bmChip = body.querySelector('[data-rt="bookmarks"]');
+          if (bmChip) bmChip.textContent = `🔖 Bookmarks (${savedIds.size})`;
+          const kpiNum = document.querySelector('#kpiSavedBtn b');
+          if (kpiNum) kpiNum.textContent = String(savedIds.size);
+        };
         document.getElementById('bmClearBtn').onclick = () => {
           showConfirmDlg('Clear All Bookmarks?', `Remove all ${bmList.length} saved bookmarks?`, 'Clear All', () => {
             clearAllSaved();
-            body.querySelector('[data-rt="bookmarks"]').textContent = '🔖 Bookmarks (0)';
+            syncSavedCountUi();
             drawRevTab();
           });
         };
         bindPreviewCards(document.getElementById('bmCards'), bmList, {
-          onSaveToggle: () => { body.querySelector('[data-rt="bookmarks"]').textContent = `🔖 Bookmarks (${savedIds.size})`; },
+          onSaveToggle: syncSavedCountUi,
         });
         return;
       }
@@ -12465,7 +12499,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         testId: 'Saved Bookmarks',
         title: `Saved Bookmarks (${qs.length} Qs)`,
         questions: qs,
-        backFn: () => { activeMode = 'revision'; activeRevTab = 'bookmarks'; renderHome(); },
+        backFn: () => openSavedQuestionsPage(),
       };
     }
     if (desc.kind === 'mistakes') {
