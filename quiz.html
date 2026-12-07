@@ -1399,6 +1399,16 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   const idbPendingDels = new Set();
   let idbFlushTimer = null;
   let idbFlushPromise = null;
+  let localStorageWriteSeq = 0;
+  const XTAB_CH_NAME = 'mmh_rrb_xtab_v1';
+  const XTAB_LS_PING = 'mmh_rrb_xtab_ping_v1';
+  let xtabBc = null;
+  try { if (typeof BroadcastChannel === 'function') xtabBc = new BroadcastChannel(XTAB_CH_NAME); } catch (_) {}
+  function notifyCrossTab(keys) {
+    const payload = { keys: Array.isArray(keys) ? keys : [], ts: Date.now() };
+    try { if (xtabBc) xtabBc.postMessage(payload); } catch (_) {}
+    try { localStorage.setItem(XTAB_LS_PING, JSON.stringify(payload)); } catch (_) {}
+  }
 
   function openProgressDb() {
     if (typeof indexedDB === 'undefined') return Promise.resolve(null);
@@ -1431,6 +1441,22 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       } catch (_) { res([]); }
     });
   }
+  function readKeysFromProgressDb(db, keys) {
+    if (!db || !keys || !keys.length) return Promise.resolve({});
+    return new Promise(res => {
+      try {
+        const out = {};
+        const tx = db.transaction(PROG_STORE, 'readonly');
+        const store = tx.objectStore(PROG_STORE);
+        let left = keys.length;
+        for (const k of keys) {
+          const req = store.get(k);
+          req.onsuccess = () => { if (req.result !== undefined) out[k] = req.result; if (--left === 0) res(out); };
+          req.onerror = () => { if (--left === 0) res(out); };
+        }
+      } catch (_) { res({}); }
+    });
+  }
   function writeProgressDbBatch(db, entries, delKeys) {
     if (!db || ((!entries || !entries.length) && (!delKeys || !delKeys.length))) return Promise.resolve(true);
     return new Promise(res => {
@@ -1451,6 +1477,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     if (idbFlushTimer) { clearTimeout(idbFlushTimer); idbFlushTimer = null; }
     const puts = Array.from(idbPendingPuts.entries());
     const dels = Array.from(idbPendingDels);
+    const changedKeys = puts.map(([k]) => k).concat(dels);
     idbPendingPuts.clear();
     idbPendingDels.clear();
     const run = async () => {
@@ -1459,12 +1486,14 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         try { localStorage.removeItem(PENDING_ATT_CHK_KEY); } catch (_) {}
         try { sessionStorage.removeItem(PENDING_ATT_CHK_KEY); } catch (_) {}
       }
+      if (ok && changedKeys.length) notifyCrossTab(changedKeys);
       return ok;
     };
     idbFlushPromise = (idbFlushPromise || Promise.resolve()).then(run, run);
     return idbFlushPromise;
   }
   function queueIdbPut(key, val, immediate) {
+    localStorageWriteSeq++;
     idbPendingDels.delete(key);
     idbPendingPuts.set(key, val);
     if (!idbReady) return;
@@ -1474,6 +1503,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     }
   }
   function queueIdbDel(key) {
+    localStorageWriteSeq++;
     idbPendingPuts.delete(key);
     idbPendingDels.add(key);
     if (!idbReady) return;
@@ -1481,6 +1511,115 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       idbFlushTimer = setTimeout(() => { idbFlushTimer = null; flushIdbWrites(); }, 120);
     }
   }
+  let sharedRefreshPromise = null;
+  /** Re-read shared saved/mistakes/attempt state from IndexedDB/localStorage to stay in sync across tabs. */
+  async function refreshSharedProgressFromStorage(hintKeys) {
+    if (!storageBooted) return { changed: false, savedChanged: false, mistakesChanged: false, attChanged: false };
+    if (sharedRefreshPromise) return sharedRefreshPromise;
+    sharedRefreshPromise = (async () => {
+      let savedChanged = false, mistakesChanged = false, attChanged = false;
+      try {
+        if (idbReady && progressDb && (idbPendingPuts.size || idbPendingDels.size || idbFlushPromise)) {
+          await flushIdbWrites().catch(() => {});
+        }
+        const seqStart = localStorageWriteSeq;
+        if (idbReady && progressDb) {
+          const baseKeys = ['saved_ids', 'flagged_ids', 'mistakes', 'att_idx'];
+          const hintExtra = Array.isArray(hintKeys)
+            ? hintKeys.filter(k => typeof k === 'string' && (k.startsWith('att:') || k.startsWith('hist:')))
+            : [];
+          const rows = await readKeysFromProgressDb(progressDb, [...new Set([...baseKeys, ...hintExtra])]);
+          if (localStorageWriteSeq !== seqStart) return { changed: false, savedChanged: false, mistakesChanged: false, attChanged: false };
+          if (Array.isArray(rows.saved_ids) && JSON.stringify(rows.saved_ids) !== JSON.stringify(memStore.savedList)) {
+            memStore.savedList = rows.saved_ids;
+            savedIds = new Set(rows.saved_ids);
+            savedChanged = true;
+          }
+          if (Array.isArray(rows.flagged_ids) && JSON.stringify(rows.flagged_ids) !== JSON.stringify(memStore.flaggedList)) {
+            memStore.flaggedList = rows.flagged_ids;
+            flaggedIds = new Set(rows.flagged_ids);
+          }
+          if (rows.mistakes && typeof rows.mistakes === 'object' && JSON.stringify(rows.mistakes) !== JSON.stringify(memStore.mistakes || {})) {
+            memStore.mistakes = rows.mistakes;
+            mistakesChanged = true;
+          }
+          if (rows.att_idx && typeof rows.att_idx === 'object' && JSON.stringify(rows.att_idx) !== JSON.stringify(memStore.attIdx || {})) {
+            const staleAttKeys = [];
+            for (const [ak, rec] of Object.entries(rows.att_idx)) {
+              const cur = memStore.attIdx[ak];
+              if (!cur || Number(rec?.updatedAt || 0) !== Number(cur?.updatedAt || 0) || rec?.status !== cur?.status) {
+                staleAttKeys.push('att:' + ak, 'hist:' + ak);
+              }
+            }
+            for (const ak of Object.keys(memStore.attIdx || {})) {
+              if (!rows.att_idx[ak]) { memStore.attMap.delete(ak); memStore.histMap.delete(ak); }
+            }
+            memStore.attIdx = rows.att_idx;
+            attChanged = true;
+            if (staleAttKeys.length) {
+              const extraRows = await readKeysFromProgressDb(progressDb, [...new Set(staleAttKeys)]);
+              Object.assign(rows, extraRows);
+            }
+          }
+          for (const [rk, rv] of Object.entries(rows)) {
+            if (rk.startsWith('att:') && rv && typeof rv === 'object') memStore.attMap.set(rk.slice(4), rv);
+            else if (rk.startsWith('hist:') && Array.isArray(rv)) memStore.histMap.set(rk.slice(5), rv);
+          }
+        } else {
+          const parseLs = (k, def) => {
+            try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return (v != null && typeof v === 'object') ? v : def; } catch (_) { return def; }
+          };
+          const lsSaved = parseLs(SAVED_LS_KEY, null);
+          if (Array.isArray(lsSaved) && JSON.stringify(lsSaved) !== JSON.stringify(memStore.savedList)) {
+            memStore.savedList = lsSaved; savedIds = new Set(lsSaved); savedChanged = true;
+          }
+          const lsFlag = parseLs(FLAGGED_LS_KEY, null);
+          if (Array.isArray(lsFlag) && JSON.stringify(lsFlag) !== JSON.stringify(memStore.flaggedList)) {
+            memStore.flaggedList = lsFlag; flaggedIds = new Set(lsFlag);
+          }
+          const lsMis = parseLs(MISTAKES_KEY, null);
+          if (lsMis && typeof lsMis === 'object' && JSON.stringify(lsMis) !== JSON.stringify(memStore.mistakes || {})) {
+            memStore.mistakes = lsMis; mistakesChanged = true;
+          }
+          const lsIdx = parseLs(ATT_IDX_KEY, null);
+          if (lsIdx && typeof lsIdx === 'object' && JSON.stringify(lsIdx) !== JSON.stringify(memStore.attIdx || {})) {
+            for (const ak of Object.keys(lsIdx)) {
+              const raw = parseLs(ATT_PREFIX + ak, null);
+              if (raw) memStore.attMap.set(ak, raw);
+              const hArr = parseLs(ATT_HIST_PREFIX + ak, null);
+              if (Array.isArray(hArr)) memStore.histMap.set(ak, hArr);
+            }
+            memStore.attIdx = lsIdx;
+            attChanged = true;
+          }
+        }
+      } catch (_) {}
+      return { changed: savedChanged || mistakesChanged || attChanged, savedChanged, mistakesChanged, attChanged };
+    })().finally(() => { sharedRefreshPromise = null; });
+    return sharedRefreshPromise;
+  }
+  async function syncFromStorageAndPaint(hintKeys) {
+    if (!storageBooted) return;
+    const res = await refreshSharedProgressFromStorage(hintKeys);
+    if (!res.changed) return;
+    const kpiNum = document.querySelector('#kpiSavedBtn b');
+    if (kpiNum) kpiNum.textContent = String(savedIds.size);
+    const bmChip = document.querySelector('#revSubTabs [data-rt="bookmarks"]');
+    if (bmChip) bmChip.textContent = `🔖 Bookmarks (${savedIds.size})`;
+    const msChip = document.querySelector('#revSubTabs [data-rt="mistakes"]');
+    if (msChip) msChip.textContent = `✗ Mistakes (${Object.keys(getMistakeMap()).length})`;
+    if (!document.getElementById('cbtMain') && !document.querySelector('.ws-wrap,.res-wrap,.mip-ov,.dlg-ov,.ai-pop-ov,.vm-ov') && currentBrowseRender) {
+      currentBrowseRender();
+    }
+  }
+  if (xtabBc) xtabBc.onmessage = ev => { syncFromStorageAndPaint(ev && ev.data && ev.data.keys); };
+  window.addEventListener('storage', ev => {
+    if (ev.key === XTAB_LS_PING && ev.newValue) {
+      try { const d = JSON.parse(ev.newValue); syncFromStorageAndPaint(d && d.keys); } catch (_) { syncFromStorageAndPaint(); }
+    }
+  });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncFromStorageAndPaint(); });
+  window.addEventListener('focus', () => { syncFromStorageAndPaint(); });
   function writePendingAttCheckpoint(attKey, stateObj, summaryObj) {
     if (!attKey || !stateObj) return;
     const snap = JSON.stringify({ attKey, stateObj, summaryObj, ts: Date.now() });
@@ -1769,13 +1908,21 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     const arr = Array.from(savedIds);
     memStore.savedList = arr;
     if (idbReady) queueIdbPut('saved_ids', arr, true);
-    else { try { localStorage.setItem(SAVED_LS_KEY, JSON.stringify(arr)); } catch (_) {} }
+    else {
+      localStorageWriteSeq++;
+      try { localStorage.setItem(SAVED_LS_KEY, JSON.stringify(arr)); } catch (_) {}
+      notifyCrossTab(['saved_ids']);
+    }
   }
   function persistFlaggedIds() {
     const arr = Array.from(flaggedIds);
     memStore.flaggedList = arr;
     if (idbReady) queueIdbPut('flagged_ids', arr);
-    else { try { localStorage.setItem(FLAGGED_LS_KEY, JSON.stringify(arr)); } catch (_) {} }
+    else {
+      localStorageWriteSeq++;
+      try { localStorage.setItem(FLAGGED_LS_KEY, JSON.stringify(arr)); } catch (_) {}
+      notifyCrossTab(['flagged_ids']);
+    }
   }
   function clearAllSaved() {
     savedIds.clear();
@@ -1815,10 +1962,12 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       queueIdbPut('att:' + attKey, stateObj, isUrgent);
       queueIdbPut('att_idx', memStore.attIdx, isUrgent);
     } else {
+      localStorageWriteSeq++;
       try {
         localStorage.setItem(ATT_PREFIX + attKey, JSON.stringify(stateObj));
         localStorage.setItem(ATT_IDX_KEY, JSON.stringify(memStore.attIdx));
       } catch (e) {}
+      notifyCrossTab(['att:' + attKey, 'att_idx']);
     }
   }
   function clearAttempt(attKey, includeHistory) {
@@ -1832,11 +1981,13 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       if (includeHistory) queueIdbDel('hist:' + attKey);
       if (hadIdx) queueIdbPut('att_idx', memStore.attIdx, true);
     } else {
+      localStorageWriteSeq++;
       try {
         localStorage.removeItem(ATT_PREFIX + attKey);
         if (includeHistory) localStorage.removeItem(ATT_HIST_PREFIX + attKey);
         if (hadIdx) localStorage.setItem(ATT_IDX_KEY, JSON.stringify(memStore.attIdx));
       } catch (e) {}
+      notifyCrossTab(['att:' + attKey, 'att_idx']);
     }
   }
 
@@ -2812,7 +2963,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v79';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v80';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -2833,7 +2984,11 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   function saveMistakeMap(m) {
     memStore.mistakes = m || {};
     if (idbReady) queueIdbPut('mistakes', memStore.mistakes, true);
-    else { try { localStorage.setItem(MISTAKES_KEY, JSON.stringify(memStore.mistakes)); } catch (e) {} }
+    else {
+      localStorageWriteSeq++;
+      try { localStorage.setItem(MISTAKES_KEY, JSON.stringify(memStore.mistakes)); } catch (e) {}
+      notifyCrossTab(['mistakes']);
+    }
   }
   function recordMistakeBatch(entries) {
     if (!Array.isArray(entries) || !entries.length) return;
@@ -9493,6 +9648,9 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     if (initFilter) activeAttemptFilter = initFilter;
     renderHome();
     window.scrollTo(0, 0);
+    refreshSharedProgressFromStorage(['att_idx']).then(r => {
+      if (r.attChanged && activeMode === 'attempted' && document.getElementById('attListWrap')) renderAttemptedHome();
+    }).catch(() => {});
   }
   /** Open Revision & Insights directly on the Bookmarks (Saved Questions) tab. */
   function openSavedQuestionsPage() {
@@ -9740,8 +9898,13 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     }
 
     async function drawRevTab() {
+      try { await refreshSharedProgressFromStorage(); } catch (_) {}
       activeRevTab = tab;
       saveHomeNav();
+      const bmChip = body.querySelector('[data-rt="bookmarks"]');
+      if (bmChip) bmChip.textContent = `🔖 Bookmarks (${savedIds.size})`;
+      const msChip = body.querySelector('[data-rt="mistakes"]');
+      if (msChip) msChip.textContent = `✗ Mistakes (${Object.keys(getMistakeMap()).length})`;
       const nextNavKey = tab === 'bookmarks' ? 'tabSaved' : 'tabRevision';
       if (spNavKey !== nextNavKey) {
         spNavKey = nextNavKey;
