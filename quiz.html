@@ -976,6 +976,27 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   .vm-pyq-opt.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
   .vm-az-hd{display:flex;align-items:center;gap:8px;margin:12px 0 7px;padding-bottom:4px;border-bottom:1px solid var(--line-soft);font-size:12px;font-weight:900;color:#4f46e5;letter-spacing:.4px}
   body.dark .vm-az-hd{color:#a5b4fc}
+  .vm-act.ai{background:linear-gradient(135deg,#4f46e5,#7c3aed);border-color:transparent;color:#fff}
+  .vm-ai-note{background:linear-gradient(135deg,rgba(79,70,229,.07),rgba(124,58,237,.05));border:1px solid rgba(99,102,241,.3);border-radius:12px;padding:11px 13px;display:flex;flex-direction:column;gap:6px}
+  .vm-ai-note-body{font-size:12.5px;line-height:1.55;color:var(--ink)}
+  .vm-ai-note-body p{margin:0 0 6px}
+  .vm-ai-note-body p:last-child{margin:0}
+  .vm-ai-note-body ul{margin:4px 0 6px;padding-left:18px}
+  .att-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 15px;display:flex;flex-direction:column;gap:9px;transition:border-color .15s,box-shadow .15s}
+  .att-card:hover{border-color:#6366f1}
+  .att-top{display:flex;align-items:flex-start;gap:10px}
+  .att-ico{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:18px;flex:0 0 38px;background:var(--bg);border:1px solid var(--line-soft)}
+  .att-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:11.5px;color:var(--muted)}
+  .att-score-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .att-chip{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--line-soft);color:var(--ink)}
+  .att-chip.ok{background:var(--ok-bg);border-color:rgba(5,150,105,.35);color:var(--ok)}
+  .att-chip.bad{background:var(--bad-bg);border-color:rgba(220,38,38,.35);color:var(--bad)}
+  .att-chip.warn{background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.35);color:#b45309}
+  body.dark .att-chip.warn{color:#fcd34d}
+  .att-hist-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding-top:4px;border-top:1px dashed var(--line-soft)}
+  .att-hist-pill{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:4px 9px;font:700 11px inherit;cursor:pointer}
+  .att-hist-pill:hover{border-color:#4f46e5;color:#4f46e5}
+  .att-acts{display:flex;flex-wrap:wrap;gap:7px;align-items:center;padding-top:4px}
   @media(max-width:720px){.vm-grid{grid-template-columns:1fr}.vm-fc{padding:18px 14px;min-height:190px}.vm-pyq-opts{grid-template-columns:1fr}}
   @media(max-width:520px){.vm-modal{border-radius:20px 20px 0 0;max-height:90vh;max-width:none}.vm-wgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media(max-width:640px){.st-head .st-row{padding:10px 11px}.st-badges{max-width:48%}}
@@ -5671,6 +5692,18 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         }
       }
     }
+    if (attKey.startsWith('vocabquiz:')) {
+      const rest = attKey.slice('vocabquiz:'.length);
+      const sep = rest.indexOf(':');
+      if (sep > 0) return { kind: 'vocabquiz', secKey: rest.slice(0, sep), chunkKey: rest.slice(sep + 1), label: (summary && summary.title) || '' };
+    }
+    if (attKey.startsWith('vocabword:')) {
+      return { kind: 'vocabword', wordKey: attKey.slice('vocabword:'.length), label: (summary && summary.title) || '' };
+    }
+    const prioMatch = attKey.match(/^(mathspriority|reasoningpriority|englishpriority):([^:]+):(.+):([^:]+)$/);
+    if (prioMatch) {
+      return { kind: prioMatch[1], board: prioMatch[2], topic: prioMatch[3].replace(/_/g, ' '), setMode: prioMatch[4] };
+    }
     return null;
   }
 
@@ -5707,7 +5740,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     };
   }
   let homeView = 'hub';
-  let activeMode = 'examwise', spCompactView = false, spNavKey = 'tabExamwise', activeChSubj = 'GK', activeChYr = '', activeChFolder = '', activeChQ = '', activeMergedOverlap = true, activeMergedSubj = 'GK', activeMergedChap = '', activeMergedQ = '', activeRevTab = 'overview', activeCustomMix = cloneDefaultCustomMix(), currentBrowseRender = null;
+  let activeMode = 'examwise', spCompactView = false, spNavKey = 'tabExamwise', activeChSubj = 'GK', activeChYr = '', activeChFolder = '', activeChQ = '', activeMergedOverlap = true, activeMergedSubj = 'GK', activeMergedChap = '', activeMergedQ = '', activeRevTab = 'overview', activeAttemptFilter = 'all', activeCustomMix = cloneDefaultCustomMix(), currentBrowseRender = null;
   function saveHomeNav() {
     saveNav({ v: homeView === 'hub' ? 'home' : 'workspace', board: activeBoard, activeMode, homeView, activeChSubj, activeChYr, activeChFolder, activeChQ, activeMergedOverlap, activeMergedSubj, activeMergedChap, activeMergedQ, activeRevTab, activeCustomMix });
   }
@@ -5792,6 +5825,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       id: 'personal',
       label: 'Personal',
       items: [
+        { key: 'tabAttempted', icon: '✅', label: 'Attempted Tests' },
         { key: 'tabRevision', icon: '◎', label: 'Revision & Insights' },
         { key: 'tabCustom', icon: '✦', label: 'Custom Mix' },
       ],
@@ -5925,6 +5959,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           openVocabHub(key === 'tabVocabAz' ? 'az' : key === 'tabVocabStar' ? 'star' : key === 'tabVocabFlash' ? 'flash' : key === 'tabVocabQuiz' ? 'quiz' : 'hub');
           return;
         }
+        if (key === 'tabAttempted') { openAttemptedTestsPage(); return; }
         activeMode = key === 'tabChapterwise' ? 'chapterwise' : key === 'tabMerged' ? 'merged' : key === 'tabRevision' ? 'revision' : key === 'tabCustom' ? 'custom' : 'examwise';
         if (activeMode === 'chapterwise' || activeMode === 'merged') showSectionLoading(activeMode === 'merged' ? 'merged topics' : 'chapter-wise banks');
         renderHome(); window.scrollTo(0, 0);
@@ -6436,6 +6471,74 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       </div>`;
     }).join('');
   }
+  function buildVocabWordAiContext(entry) {
+    const qbank = (window.MMH_VOCAB_QUIZ && window.MMH_VOCAB_QUIZ.qbank) || {};
+    const recLines = (entry.records || []).map(r => {
+      const it = r.item || {};
+      const parts = [`Topic: ${r.topicName} (#${it.no})`];
+      if (it.em) parts.push(`Meaning: ${it.em}`);
+      if (it.hm) parts.push(`Hindi: ${it.hm}`);
+      if (Array.isArray(it.senses) && it.senses.length) parts.push(`Senses: ${it.senses.map(([e, h]) => h ? `${e} (${h})` : e).join(' | ')}`);
+      if (Array.isArray(it.items) && it.items.length) parts.push(`Pairs: ${it.items.map(([w, e, h]) => `${w}: ${e}${h ? ' / ' + h : ''}`).join(' | ')}`);
+      if (Array.isArray(it.sw) && it.sw.length) parts.push(`Related: ${it.sw.slice(0, 10).map(([w]) => w).join(', ')}`);
+      if (Array.isArray(it.inc) && it.inc.length) parts.push(`Misspellings: ${it.inc.join(', ')}`);
+      return '- ' + parts.join(' · ');
+    });
+    const pyqLines = (entry.quizIds || []).slice(0, 3).map((qid, i) => {
+      const q = qbank[qid];
+      if (!q || !q.q) return '';
+      const stem = String(q.q).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+      const ans = Array.isArray(q.o) && typeof q.a === 'number' ? q.o[q.a] : '';
+      return `PYQ ${i + 1}: ${stem}${ans ? ` [Ans: ${ans}]` : ''}`;
+    }).filter(Boolean);
+    const contextDigest = [
+      `Target Word / Entry: ${entry.w}`,
+      entry.st ? 'Exam Priority: High-Frequency (4x+ repeated in SSC)' : '',
+      entry.r > 0 ? `Asked Count: ${entry.r}x` : '',
+      ...recLines,
+      ...pyqLines,
+    ].filter(Boolean).join('\n');
+    const topicSummary = (entry.records || []).map(r => r.topicName).filter(Boolean).join(' · ') || 'SSC Vocab Matrix';
+    const replyLang = typeof lang !== 'undefined' && lang === 'hi' ? 'Hindi + English keywords' : 'clear English with Hindi meanings/hinglish memory hooks';
+    const sysPrompt = `You are an expert SSC (CGL, CHSL, CPO, MTS, Steno) English Vocabulary Tutor helping a student master "${entry.w}". Respond concisely in ${replyLang}. Use clean Markdown headings (##), crisp '-' bullets, and **bold** terms so revision is fast on mobile.`;
+    const pills = [
+      { label: '🧠 Memory Trick & Root', task: `Give a vivid memory trick/mnemonic for "${entry.w}", explain its root word/prefix/suffix etymology if applicable, and list 4-6 SSC-useful derivative or root-related words.` },
+      { label: '📌 Collocations & Grammar', task: `Show the part of speech forms of "${entry.w}", key fixed prepositions/collocations tested in SSC Cloze & Error Spotting, and common grammar traps.` },
+      { label: '🆚 Confusing Words & Traps', task: `Contrast "${entry.w}" with easily confused lookalikes/homophones and highlight common SSC synonym-antonym distractor traps.` },
+      { label: '📝 3 Sentences + Hindi', task: `Give 3 concise SSC-exam style example sentences using "${entry.w}" with simple Hindi translations.` },
+      { label: '🎯 3 Mini Drills', task: `Create 3 quick SSC practice mini-questions (1 synonym/antonym, 1 fill-in-the-blank/cloze, 1 usage/spelling check) for "${entry.w}" with a brief Answer Key at the bottom.` },
+    ];
+    const externalPrompt = `${sysPrompt}\n\n${contextDigest}\n\n${pills[0].task}`;
+    return {
+      title: `✨ ${entry.w} — Vocab AI Tutor`,
+      subtitle: `${topicSummary}${entry.st ? ' · ★ High-Freq' : ''}`,
+      contextChip: `${entry.w}${entry.em ? ' — ' + entry.em : ''}${entry.hm ? ' (' + entry.hm + ')' : ''}`,
+      reportKey: `vocabai:${entry.key}`,
+      reportMeta: { word: entry.w, key: entry.key },
+      sysPrompt,
+      contextDigest,
+      externalPrompt,
+      pills,
+    };
+  }
+  function openVocabWordAiModal(entry, onAiSaved) {
+    const ctx = buildVocabWordAiContext(entry);
+    const savedRec = typeof loadAiReport === 'function' ? loadAiReport(ctx.reportKey) : null;
+    const hasHist = !!(savedRec && Array.isArray(savedRec.history) && savedRec.history.length);
+    openAiCoachModal({
+      modalTitle: ctx.title,
+      subtitle: ctx.subtitle,
+      contextChip: ctx.contextChip,
+      pills: ctx.pills,
+      reportKey: ctx.reportKey,
+      reportMeta: ctx.reportMeta,
+      sysPrompt: ctx.sysPrompt,
+      contextDigest: ctx.contextDigest,
+      externalPrompt: ctx.externalPrompt,
+      autoRunTask: hasHist ? null : ctx.pills[0],
+      onUpdate: () => { if (onAiSaved) onAiSaved(); },
+    });
+  }
   function openVocabWordPopup(wordKeyOrItem, opts) {
     const { navList = null, navIdx = -1, onUpdate = null, stack = [] } = opts || {};
     const idxObj = getVocabMasterIndex();
@@ -6511,6 +6614,17 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         `).join('')}
       </div>` : '';
 
+      const savedAiRec = typeof loadAiReport === 'function' ? loadAiReport(`vocabai:${entry.key}`) : null;
+      const savedAiHist = (savedAiRec && Array.isArray(savedAiRec.history)) ? savedAiRec.history : [];
+      const lastAiMsg = [...savedAiHist].reverse().find(m => m && m.role !== 'user' && m.content);
+      const aiPreviewHtml = lastAiMsg ? `<div class="vm-ai-note">
+        <div class="vm-msec-hd">
+          <span>✨ Saved AI Memory Trick &amp; Notes</span>
+          <button type="button" class="vm-act" id="vmPopAiChatLnk" style="padding:3px 9px;font-size:11px">💬 Open Chat</button>
+        </div>
+        <div class="vm-ai-note-body">${typeof fmtAiMarkdown === 'function' ? fmtAiMarkdown(lastAiMsg.content) : esc(lastAiMsg.content)}</div>
+      </div>` : '';
+
       ov.innerHTML = `<div class="vm-modal" role="dialog" aria-modal="true" aria-label="Word Details">
         <div class="vm-mhead">
           <div style="min-width:0;flex:1">
@@ -6527,6 +6641,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         <div class="vm-mbody">
           ${sectionsHtml}
           ${pyqHtml}
+          ${aiPreviewHtml}
         </div>
         <div class="vm-mfoot">
           <div style="display:flex;gap:6px">
@@ -6534,6 +6649,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
             <button type="button" class="vm-act" id="vmPopNext" ${hasNext ? '' : 'disabled'}>Next →</button>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="vm-act ai" id="vmPopAiBtn">${lastAiMsg ? '✨ AI Tutor' : '✨ Ask AI'}</button>
             <button type="button" class="vm-stbtn rv${st === 'revise' ? ' on' : ''}" id="vmPopRev" style="padding:7px 11px;font-size:12px">↺ Revise</button>
             <button type="button" class="vm-stbtn ok${st === 'known' ? ' on' : ''}" id="vmPopKnown" style="padding:7px 12px;font-size:12px">✓ Known</button>
           </div>
@@ -6576,12 +6692,16 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           if (sol) sol.style.display = 'block';
         });
       });
+      const aiBtn = ov.querySelector('#vmPopAiBtn');
+      const aiChatLnk = ov.querySelector('#vmPopAiChatLnk');
+      if (aiBtn) aiBtn.onclick = () => openVocabWordAiModal(entry, paint);
+      if (aiChatLnk) aiChatLnk.onclick = () => openVocabWordAiModal(entry, paint);
       const cbtBtn = ov.querySelector('#vmPopCbtBtn');
       if (cbtBtn) cbtBtn.onclick = () => {
         const qs = pyqList.map(({ qid, q }) => ({ ...q, qid, __ctx: `Vocab · ${entry.w}` }));
         close();
         promptStartTest(`vocabword:${entry.key}`, `VM_W_${entry.key.replace(/\s+/g, '_')}`, `${entry.w} · PYQs`, qs, () => openVocabHub('az'), {
-          kind: 'vocabquiz', label: `${entry.w} · PYQs`,
+          kind: 'vocabword', wordKey: entry.key, label: `${entry.w} · PYQs`,
         });
       };
     };
@@ -6591,6 +6711,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     if (!window.__vmPopKeyBound) {
       window.__vmPopKeyBound = true;
       document.addEventListener('keydown', e => {
+        if (document.querySelector('.ai-pop-ov,.dlg-ov')) return;
         const modal = document.querySelector('.vm-pop-ov');
         if (!modal) return;
         if (e.key === 'Escape') modal.remove();
@@ -7731,6 +7852,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   function examHubHtml() {
+    const attCnt = Object.keys(getAttemptIdx()).length;
     return `
       <div class="eh-search"><span>⌕</span><input id="hubSearchInp" type="search" placeholder="Search boards or exams..." aria-label="Search boards or exams"></div>
       <div class="eh-grid" id="examHub">
@@ -7741,6 +7863,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         <button type="button" class="eh-card" data-hub="soon"><span class="eh-ico" style="background:#fff7ed">🗺️</span><span><h3>STATE EXAMS <span class="eh-badge soon">COMING SOON</span></h3><p>PCS, Police, Patwari &amp; State Govt...</p></span><span class="eh-chev">›</span></button>
         <button type="button" class="eh-card" data-hub="both"><span class="eh-ico" style="background:#f5f3ff">🌐</span><span><h3>ALL COMBINED <span class="eh-badge">POPULAR</span></h3><p>RRB + SSC merged · All boards, all PYQs</p></span><span class="eh-chev">›</span></button>
         <button type="button" class="eh-card" data-hub="vocab"><span class="eh-ico" style="background:#eef2ff">📖</span><span><h3>VOCAB MATRIX (2025–26) <span class="eh-badge">NEW</span></h3><p>5,445 Words · Flashcards · 2,903 SSC PYQs</p></span><span class="eh-chev">›</span></button>
+        <button type="button" class="eh-card" data-hub="attempted"><span class="eh-ico" style="background:#ecfdf5">✅</span><span><h3>ATTEMPTED TESTS <span class="eh-badge">${attCnt}</span></h3><p>All completed &amp; paused tests · Results · Reattempt</p></span><span class="eh-chev">›</span></button>
       </div>
       <button type="button" class="eh-workspace" id="hubWorkspaceBtn">Open full workspace →</button>`;
   }
@@ -7751,6 +7874,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       if (!card) return;
       const k = card.dataset.hub;
       if (k === 'vocab') { openVocabHub('hub'); window.scrollTo(0, 0); return; }
+      if (k === 'attempted') { openAttemptedTestsPage(); return; }
       if (k === 'soon') {
         showConfirmDlg('State Exams', 'State exam question banks are being prepared. Coming soon!', 'OK', () => {});
         return;
@@ -7802,7 +7926,9 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     saveHomeNav();
     const b = boardCfg();
     const mistCnt = Object.keys(getMistakeMap()).length;
-    const pausedCnt = Object.values(getAttemptIdx()).filter(a => a && a.status === 'in_progress').length;
+    const attVals = Object.values(getAttemptIdx());
+    const pausedCnt = attVals.filter(a => a && a.status === 'in_progress').length;
+    const doneAttCnt = attVals.filter(a => a && a.status === 'completed').length;
     const revSub = `${savedIds.size} Saved · ${mistCnt} Mistakes${pausedCnt ? ` · ${pausedCnt} Paused` : ''}`;
     const singleBtnsHtml = getSingleBoardIds().map(id => {
       const cfg = boardCfg(id);
@@ -7844,6 +7970,10 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         <button class="mode-card ${activeMode==='merged'?'active':''}" id="tabMerged">
           <div class="ic">🔗</div>
           <div><h2>${esc(b.mgHeading)}</h2><p>${esc(b.mgDesc)}</p></div>
+        </button>
+        <button class="mode-card ${activeMode==='attempted'?'active':''}" id="tabAttempted">
+          <div class="ic">✅</div>
+          <div><h2>Attempted Tests</h2><p>${doneAttCnt} Completed · ${pausedCnt} Paused · All History</p></div>
         </button>
         <button class="mode-card ${activeMode==='revision'?'active':''}" id="tabRevision">
           <div class="ic">🎯</div>
@@ -7906,7 +8036,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       const spSub = document.querySelector('.browse-hdr .sub');
       if (spSub) spSub.textContent = 'EDIQUITY & TCS CBT Engines · Practice to Perfection';
       const spBtn = document.getElementById('spResumeBtn');
-      if (spBtn) spBtn.onclick = () => { const t = document.getElementById('tabRevision'); if (t) t.click(); };
+      if (spBtn) spBtn.onclick = () => openAttemptedTestsPage(pausedCnt ? 'paused' : 'all');
     } catch (_) {}
     bindExamHub();
     document.getElementById('boardBar').onclick = e => {
@@ -7921,6 +8051,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     document.getElementById('tabExamwise').onclick = () => { spNavKey = 'examwise'; spCompactView = true; activeMode = 'examwise'; renderHome(); window.scrollTo(0, 0); };
     document.getElementById('tabChapterwise').onclick = () => { spNavKey = 'tabChapterwise'; spCompactView = true; activeMode = 'chapterwise'; renderHome(); window.scrollTo(0, 0); };
     document.getElementById('tabMerged').onclick = () => { spNavKey = 'tabMerged'; spCompactView = true; activeMode = 'merged'; renderHome(); window.scrollTo(0, 0); };
+    document.getElementById('tabAttempted').onclick = () => openAttemptedTestsPage();
     document.getElementById('tabRevision').onclick = () => { spNavKey = 'tabRevision'; spCompactView = true; activeMode = 'revision'; renderHome(); window.scrollTo(0, 0); };
     document.getElementById('tabCustom').onclick = () => { spNavKey = 'tabCustom'; spCompactView = true; activeMode = 'custom'; renderHome(); window.scrollTo(0, 0); };
     document.getElementById('tabReasoningRailway').onclick = () => { spNavKey = 'tabReasoningRailway'; spCompactView = true; activeMode = 'reasoningpriority'; openReasoningPriority('railway'); };
@@ -7941,6 +8072,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     else if (activeMode === 'reasoningpriority') openReasoningPriority();
     else if (activeMode === 'englishpriority') openEnglishPriority();
     else if (activeMode === 'vocab') openVocabHub('hub');
+    else if (activeMode === 'attempted') renderAttemptedHome();
     else renderRevisionHome();
   }
 
@@ -8969,6 +9101,263 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     if (!qStr) gsInp.focus();
   }
 
+  const ATT_CAT_META = {
+    exam: { icon: '📝', label: 'Exam Mocks' },
+    ch: { icon: '📚', label: 'Chapter PYQs' },
+    merged: { icon: '🔗', label: 'Merged Topics' },
+    priority: { icon: '⚡', label: 'Maths / Reas / Eng' },
+    vocab: { icon: '📖', label: 'Vocab PYQs' },
+    custom: { icon: '🎯', label: 'Revision / Mix' },
+  };
+  function categorizeAttempt(ak, s) {
+    const k = String(ak || ''), kind = (s && s.td && s.td.kind) || '';
+    if (kind === 'vocabquiz' || kind === 'vocabword' || k.startsWith('vocabquiz:') || k.startsWith('vocabword:')) return 'vocab';
+    if (kind === 'mathspriority' || kind === 'reasoningpriority' || kind === 'englishpriority' || /^(?:maths|reasoning|english)priority:/.test(k)) return 'priority';
+    if (kind === 'merged' || k.startsWith('merged:')) return 'merged';
+    if (kind === 'ch' || k.startsWith('ch:')) return 'ch';
+    if (kind === 'mock' || kind === 'topic' || k.startsWith('mock:') || k.startsWith('topic:')) return 'exam';
+    return 'custom';
+  }
+  function formatAttemptTitle(ak, s) {
+    if (s && s.title && s.title !== ak) return s.title;
+    const raw = String(ak || '');
+    if (raw.startsWith('vocabword:')) return `${raw.slice(10).replace(/[_-]+/g, ' ')} · PYQs`;
+    if (raw.startsWith('vocabquiz:')) return `Vocab · ${raw.slice(10).replace(/:/g, ' · ')}`;
+    return raw.replace(/^(mock|topic|ch|merged|rev|custom|mathspriority|reasoningpriority|englishpriority):/, '').replace(/[:_]+/g, ' · ').trim() || 'Saved Test';
+  }
+  function fmtAttemptDate(ts) {
+    if (!ts) return '';
+    const d = new Date(Number(ts));
+    if (isNaN(d.getTime())) return '';
+    const mos = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const hh = String(d.getHours()).padStart(2, '0'), mm = String(d.getMinutes()).padStart(2, '0');
+    return `${String(d.getDate()).padStart(2, '0')} ${mos[d.getMonth()]} ${d.getFullYear()} · ${hh}:${mm}`;
+  }
+  async function resolveAndOpenAttempt(ak, s, openMode, backFn, histIdx, loadingEl) {
+    if (loadingEl) loadingEl.innerHTML = '<div class="panel loading">Opening saved test…</div>';
+    const td = testDescFromAttKey(ak, s);
+    const selfLoadingKinds = new Set(['vocabquiz', 'vocabword', 'mathspriority', 'reasoningpriority', 'englishpriority', 'custom']);
+    if (!td || !selfLoadingKinds.has(td.kind)) {
+      const openBoard = boardForAttKey(ak, s);
+      const openSubjs = detectBankSubjectsForDesc(ak, s);
+      await ensureAllBanks(openBoard, openSubjs.size ? openSubjs : false);
+    }
+    const resolved = td ? await resolveTestDesc(td) : null;
+    if (!resolved) {
+      showConfirmDlg('Test Not Available', 'Could not rebuild questions for this saved test entry.', 'OK', () => { if (backFn) backFn(); });
+      return false;
+    }
+    if (openMode === 'results' || openMode === 'solution') {
+      const saved = resolved.attKey ? loadAttempt(resolved.attKey) : null;
+      const ifaceUse = (saved && saved.iface) || (s && s.iface) || savedIface;
+      const resume = {
+        ...(saved || {}),
+        _startView: openMode === 'solution' ? 'solution' : 'results',
+        _histIdx: typeof histIdx === 'number' ? histIdx : undefined,
+      };
+      try { sessionStorage.removeItem(SOL_UI_KEY); } catch (_) {}
+      launchTestEngine(resolved.attKey, resolved.testId, resolved.title, resolved.questions, ifaceUse, 'solution', backFn, resume, td);
+      return true;
+    }
+    promptStartTest(resolved.attKey, resolved.testId, resolved.title, resolved.questions, backFn, td);
+    return true;
+  }
+  function deleteAttemptEntry(ak, onDone) {
+    showConfirmDlg('Delete Saved Attempt?', 'This removes saved answers & score for this test from your browser.', 'Delete', () => {
+      clearAttempt(ak);
+      const pf = getPerfMap();
+      if (pf[ak]) { delete pf[ak]; savePerfMap(pf); }
+      if (onDone) onDone();
+    });
+  }
+  function openAttemptedTestsPage(initFilter) {
+    spCompactView = true;
+    homeView = 'workspace';
+    spNavKey = 'tabAttempted';
+    activeMode = 'attempted';
+    if (initFilter) activeAttemptFilter = initFilter;
+    renderHome();
+    window.scrollTo(0, 0);
+  }
+  function renderAttemptedHome() {
+    const body = document.getElementById('modeBody');
+    if (!body) return;
+    currentBrowseRender = () => renderAttemptedHome();
+    spNavKey = 'tabAttempted';
+    let stFilter = ['all', 'completed', 'paused'].includes(activeAttemptFilter) ? activeAttemptFilter : 'all';
+    let catFilter = 'all';
+    let sortMode = 'recent';
+    let qStr = '';
+    let pageLim = 40;
+    const backHere = () => () => openAttemptedTestsPage(stFilter);
+    const idxMap = getAttemptIdx();
+    const allRows = Object.entries(idxMap).map(([ak, s]) => {
+      const rec = s || {};
+      const isPaused = rec.status !== 'completed';
+      const right = Number(rec.right || 0), wrong = Number(rec.wrong || 0), skip = Number(rec.skip || 0);
+      const attQ = right + wrong;
+      const total = Number(rec.total || (right + wrong + skip) || 0);
+      const answered = isPaused ? Number(rec.answered || 0) : attQ;
+      const accPct = attQ > 0 ? Math.round((right / attQ) * 100) : 0;
+      const maxScore = Number(rec.maxScore || total || 0);
+      const score = Number(rec.score != null ? rec.score : right);
+      const scorePct = maxScore > 0 ? Math.max(0, Math.round((score / maxScore) * 100)) : 0;
+      const histList = getAttemptHistory(ak);
+      const cat = categorizeAttempt(ak, rec);
+      const title = formatAttemptTitle(ak, rec);
+      return {
+        ak, s: rec, isPaused, right, wrong, skip, attQ, total, answered,
+        accPct, maxScore, score, scorePct, histList,
+        runs: Math.max(histList.length, 1),
+        cat, catMeta: ATT_CAT_META[cat] || ATT_CAT_META.custom,
+        title, updatedAt: Number(rec.updatedAt || 0),
+        _search: `${title} ${ak} ${(ATT_CAT_META[cat] || {}).label || ''}`.toLowerCase(),
+      };
+    });
+    const doneRows = allRows.filter(r => !r.isPaused);
+    const pausedRows = allRows.filter(r => r.isPaused);
+    const avgAcc = doneRows.length ? Math.round(doneRows.reduce((acc, r) => acc + r.accPct, 0) / doneRows.length) : 0;
+    const totalRuns = allRows.reduce((acc, r) => acc + r.runs, 0);
+
+    body.innerHTML = `
+      <div class="toprow" style="margin-bottom:10px">
+        <button type="button" class="back" id="attHomeBack">← Home</button>
+        <div class="where">✅ All Attempted Tests (${allRows.length})</div>
+      </div>
+      <div class="stat-grid-4" style="margin-bottom:12px">
+        <div class="stat-mini"><small>Total Tests</small><strong>${allRows.length}</strong></div>
+        <div class="stat-mini"><small>Completed</small><strong style="color:var(--ok)">${doneRows.length}</strong></div>
+        <div class="stat-mini"><small>Paused</small><strong style="color:#d97706">${pausedRows.length}</strong></div>
+        <div class="stat-mini"><small>Avg Accuracy (${totalRuns} runs)</small><strong style="color:var(--accent-dark)">${avgAcc}%</strong></div>
+      </div>
+      <div class="eh-search" style="margin-bottom:10px;padding:9px 14px">
+        <span>⌕</span>
+        <input id="attSearchInp" type="search" placeholder="Search all attempted tests by exam, topic, chapter, or vocab…">
+        <select id="attSortSel" style="border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:5px 8px;font:700 11.5px inherit">
+          <option value="recent">Latest First</option>
+          <option value="high">Highest Score %</option>
+          <option value="low">Lowest Score %</option>
+          <option value="runs">Most Attempted</option>
+        </select>
+      </div>
+      <div id="attFilterWrap"></div>
+      <div id="attListWrap"></div>
+    `;
+
+    const drawList = () => {
+      activeAttemptFilter = stFilter;
+      saveNav({ v: 'attempted', filter: stFilter }, { replace: true });
+      const ql = qStr.trim().toLowerCase();
+      const catCounts = {};
+      allRows.forEach(r => { catCounts[r.cat] = (catCounts[r.cat] || 0) + 1; });
+
+      const catBtns = ['exam', 'ch', 'merged', 'priority', 'vocab', 'custom']
+        .filter(c => catCounts[c] > 0)
+        .map(c => `<button type="button" class="chip ${catFilter === c ? 'active' : ''}" data-ac="${c}">${ATT_CAT_META[c].icon} ${esc(ATT_CAT_META[c].label)} (${catCounts[c]})</button>`)
+        .join('');
+
+      document.getElementById('attFilterWrap').innerHTML = `
+        <div class="chips" id="attStChips" style="margin-bottom:6px">
+          <button type="button" class="chip ${stFilter === 'all' ? 'active' : ''}" data-as="all">All (${allRows.length})</button>
+          <button type="button" class="chip ${stFilter === 'completed' ? 'active' : ''}" data-as="completed">✅ Completed (${doneRows.length})</button>
+          <button type="button" class="chip ${stFilter === 'paused' ? 'active' : ''}" data-as="paused">⏸ Paused (${pausedRows.length})</button>
+        </div>
+        ${catBtns ? `<div class="chips" id="attCatChips"><button type="button" class="chip ${catFilter === 'all' ? 'active' : ''}" data-ac="all">All Types</button>${catBtns}</div>` : ''}
+      `;
+
+      let filtered = allRows.filter(r => {
+        if (stFilter === 'completed' && r.isPaused) return false;
+        if (stFilter === 'paused' && !r.isPaused) return false;
+        if (catFilter !== 'all' && r.cat !== catFilter) return false;
+        if (ql && !r._search.includes(ql)) return false;
+        return true;
+      });
+      filtered.sort((a, b) => {
+        if (sortMode === 'high') return (b.scorePct - a.scorePct) || (b.updatedAt - a.updatedAt);
+        if (sortMode === 'low') return (a.scorePct - b.scorePct) || (b.updatedAt - a.updatedAt);
+        if (sortMode === 'runs') return (b.runs - a.runs) || (b.updatedAt - a.updatedAt);
+        return b.updatedAt - a.updatedAt;
+      });
+
+      const shown = filtered.slice(0, pageLim);
+      const wrap = document.getElementById('attListWrap');
+      if (!shown.length) {
+        wrap.innerHTML = `<div class="panel empty">${allRows.length ? 'No attempted tests match your search/filter.' : 'You have not attempted any tests yet. Start any Exam Mock, Chapter Quiz, Priority Set, or Vocab PYQ to track your history here!'}</div>`;
+      } else {
+        const cardsHtml = shown.map(r => {
+          const s = r.s;
+          const modeLbl = s.runMode === 'practice' ? 'Practice' : (s.runMode === 'practice_notimer' ? 'No Timer' : 'Timed CBT');
+          const dtStr = fmtAttemptDate(r.updatedAt);
+          const tmInfo = r.isPaused
+            ? (s.timeLeft ? `${fmtTimerCompact(s.timeLeft)} left` : '')
+            : (s.elapsed ? `⏱ ${fmtTimerCompact(s.elapsed)}` : '');
+          const accCls = r.accPct >= 75 ? 'ok' : (r.accPct >= 50 ? 'warn' : 'bad');
+          const scoreChips = r.isPaused
+            ? `<span class="att-chip warn">⏸ Paused at Q${(s.qIdx || 0) + 1} · ${r.answered}/${r.total || '?'} answered</span>`
+            : `<span class="att-chip ok">Score ${r.score}/${r.maxScore || r.total} (${r.scorePct}%)</span>
+               <span class="att-chip ${accCls}">Acc ${r.accPct}%</span>
+               <span class="att-chip">✓ ${r.right} · ✗ ${r.wrong} · – ${r.skip}</span>`;
+          const histHtml = r.histList.length > 1 ? `<div class="att-hist-row">
+            <span class="mut" style="font-size:11px;font-weight:700">Past runs (${r.histList.length}):</span>
+            ${r.histList.map((h, hi) => `<button type="button" class="att-hist-pill" data-att-open="${esc(r.ak)}" data-att-mode="results" data-att-h="${hi}">#${hi + 1}: ${h.score}/${h.maxScore || h.total}</button>`).join('')}
+          </div>` : '';
+          const actsHtml = r.isPaused
+            ? `<button type="button" class="vm-act pri" data-att-open="${esc(r.ak)}" data-att-mode="prompt">▶ Resume ›</button>`
+            : `<button type="button" class="vm-act pri" data-att-open="${esc(r.ak)}" data-att-mode="results">📊 Result &amp; Analysis ›</button>
+               <button type="button" class="vm-act" data-att-open="${esc(r.ak)}" data-att-mode="solution">📝 Solutions</button>
+               <button type="button" class="vm-act" data-att-open="${esc(r.ak)}" data-att-mode="prompt">↺ Reattempt</button>`;
+          return `<div class="att-card" data-ak="${esc(r.ak)}">
+            <div class="att-top">
+              <div class="att-ico">${r.catMeta.icon}</div>
+              <div style="min-width:0;flex:1">
+                <div style="font-size:14.5px;font-weight:800;color:var(--ink);line-height:1.3">${esc(r.title)}</div>
+                <div class="att-meta" style="margin-top:3px">
+                  <span>${esc(r.catMeta.label)}</span>
+                  <span>· ${esc(String(s.iface || 'ediquity').toUpperCase())} ${esc(modeLbl)}</span>
+                  ${tmInfo ? `<span>· ${esc(tmInfo)}</span>` : ''}
+                  ${dtStr ? `<span>· ${esc(dtStr)}</span>` : ''}
+                </div>
+              </div>
+              <button type="button" class="ai-sm-btn" data-att-del="${esc(r.ak)}" title="Remove saved attempt">🗑</button>
+            </div>
+            <div class="att-score-bar">${scoreChips}</div>
+            ${histHtml}
+            <div class="att-acts">${actsHtml}</div>
+          </div>`;
+        }).join('');
+        wrap.innerHTML = `
+          <div class="mut" style="font-size:11.5px;margin-bottom:8px">Showing <b>${shown.length}</b> of <b>${filtered.length}</b> attempted test${filtered.length === 1 ? '' : 's'}</div>
+          <div class="list">${cardsHtml}</div>
+          ${shown.length < filtered.length ? `<div style="display:flex;gap:8px;justify-content:center;margin-top:12px">
+            <button type="button" class="btn-blue" id="attMoreBtn">Show Next 40 (${filtered.length - shown.length} left)</button>
+            <button type="button" class="vm-act" id="attAllBtn">Show All ${filtered.length}</button>
+          </div>` : ''}
+        `;
+      }
+
+      document.querySelectorAll('#attStChips [data-as]').forEach(b => b.onclick = () => { stFilter = b.dataset.as; pageLim = 40; drawList(); });
+      document.querySelectorAll('#attCatChips [data-ac]').forEach(b => b.onclick = () => { catFilter = b.dataset.ac; pageLim = 40; drawList(); });
+      wrap.querySelectorAll('[data-att-open]').forEach(b => b.onclick = () => {
+        const ak = b.dataset.attOpen;
+        const openMode = b.dataset.attMode || 'prompt';
+        const hIdx = b.dataset.attH !== undefined ? Number(b.dataset.attH) : undefined;
+        resolveAndOpenAttempt(ak, idxMap[ak], openMode, backHere(), hIdx, wrap);
+      });
+      wrap.querySelectorAll('[data-att-del]').forEach(b => b.onclick = () => {
+        deleteAttemptEntry(b.dataset.attDel, () => renderAttemptedHome());
+      });
+      const mb = document.getElementById('attMoreBtn');
+      if (mb) mb.onclick = () => { pageLim += 40; drawList(); };
+      const ab = document.getElementById('attAllBtn');
+      if (ab) ab.onclick = () => { pageLim = filtered.length + 10; drawList(); };
+    };
+
+    document.getElementById('attHomeBack').onclick = () => goHomeHub();
+    document.getElementById('attSearchInp').oninput = e => { qStr = e.target.value; pageLim = 40; drawList(); };
+    document.getElementById('attSortSel').onchange = e => { sortMode = e.target.value; drawList(); };
+    drawList();
+  }
+
   async function renderRevisionHome() {
     const body = document.getElementById('modeBody');
     let tab = activeRevTab || 'overview';
@@ -9039,7 +9428,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         const completed = entries.filter(([, s]) => s && s.status === 'completed');
         const mistCnt = Object.keys(getMistakeMap()).length;
         const revRows = (arr, isPaused) => arr.map(([ak, s], idx) => {
-          const ttl = s.title || ak.replace(/^(mock|topic|ch|merged):/, '').replace(/::/g, ' · ');
+          const ttl = formatAttemptTitle(ak, s);
           const badge = isPaused
             ? `<span class="badge badge-resume">▶ Q${(s.qIdx || 0) + 1} (${s.answered || 0}/${s.total || '?'})</span>`
             : `<span class="badge badge-done">✓ ${s.score}/${s.maxScore || s.total}</span>`;
@@ -9061,7 +9450,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           <div class="stat-grid-4">
             <div class="stat-mini" style="cursor:pointer" id="stBm"><small>Bookmarks</small><strong style="color:var(--accent-dark)">${savedIds.size}</strong></div>
             <div class="stat-mini" style="cursor:pointer" id="stMs"><small>Mistake Bank</small><strong style="color:var(--bad)">${mistCnt}</strong></div>
-            <div class="stat-mini"><small>Paused Tests</small><strong style="color:#d97706">${paused.length}</strong></div>
+            <div class="stat-mini" style="cursor:pointer" id="stPaused"><small>Paused Tests</small><strong style="color:#d97706">${paused.length}</strong></div>
             <div class="stat-mini" style="cursor:pointer" id="stHm"><small>Completed</small><strong style="color:var(--ok)">${completed.length}</strong></div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center">
@@ -9069,20 +9458,25 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
             <button type="button" class="ai-sm-btn" id="ovGhSyncBtn">☁ Hindi Cache: ${hiRepoCnt} GitHub${unsyncedHi ? ` · ${unsyncedHi} unsynced` : (hiDeviceCnt ? ` · ${hiDeviceCnt} device` : '')}</button>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+            <button type="button" class="btn-ghost" id="ovViewAllAttBtn">✅ All Attempted Tests (${entries.length})</button>
             ${(completed.length || mistCnt) ? `<button type="button" class="btn-blue" id="ovAiAuditBtn" style="background:linear-gradient(135deg,#4f46e5,#7c3aed)">🤖 AI Overall Prep Audit</button>` : ''}
             ${savedIds.size ? `<button type="button" class="btn-blue" id="ovStartSaved">🔖 Practice ${savedIds.size} Saved Qs</button>` : ''}
             ${mistCnt ? `<button type="button" class="btn-ghost" id="ovStartMist">✗ Drill ${mistCnt} Mistakes</button>` : ''}
             <button type="button" class="btn-ghost" id="ovHeatBtn">📊 Topic Accuracy Heatmap</button>
           </div>
           ${paused.length ? `<div class="section-title">Continue Paused Tests (${paused.length})</div><div class="list">${revRows(paused, true)}</div>` : ''}
-          <div class="section-title">Completed History (${completed.length})</div>
-          ${completed.length ? `<div class="list">${revRows(completed.slice(0, 30), false)}</div>` : '<div class="empty">Complete any mock or topic quiz to see your history and accuracy analytics here.</div>'}
+          <div class="section-title">Recent Completed (${completed.length})</div>
+          ${completed.length ? `<div class="list">${revRows(completed.slice(0, 15), false)}</div>` : '<div class="empty">Complete any mock or topic quiz to see your history and accuracy analytics here.</div>'}
+          ${completed.length > 15 ? `<div style="text-align:center;margin-top:10px"><button type="button" class="btn-ghost" id="ovMoreAttBtn">View All ${entries.length} Attempted Tests →</button></div>` : ''}
         `;
 
         document.getElementById('stBm').onclick = () => { tab = 'bookmarks'; drawRevTab(); };
         document.getElementById('stMs').onclick = () => { tab = 'mistakes'; drawRevTab(); };
+        document.getElementById('stPaused').onclick = () => openAttemptedTestsPage('paused');
         document.getElementById('stHm').onclick = () => { tab = 'heatmap'; drawRevTab(); };
         document.getElementById('ovHeatBtn').onclick = () => { tab = 'heatmap'; drawRevTab(); };
+        document.getElementById('ovViewAllAttBtn').onclick = () => openAttemptedTestsPage('all');
+        if (document.getElementById('ovMoreAttBtn')) document.getElementById('ovMoreAttBtn').onclick = () => openAttemptedTestsPage('completed');
         if (document.getElementById('ovGhSyncBtn')) {
           document.getElementById('ovGhSyncBtn').onclick = () => openGitHubHiSyncModal(() => drawRevTab());
         }
@@ -9105,25 +9499,12 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
             else drawRevTab();
           };
         }
-        revBody.querySelectorAll('[data-openak]').forEach(el => el.onclick = async () => {
+        revBody.querySelectorAll('[data-openak]').forEach(el => el.onclick = () => {
           const ak = el.dataset.openak;
-          const s = idxMap[ak];
-          revBody.innerHTML = '<div class="panel loading">Opening saved test…</div>';
-          const openBoard = boardForAttKey(ak, s);
-          const openSubjs = detectBankSubjectsForDesc(ak, s);
-          await ensureAllBanks(openBoard, openSubjs.size ? openSubjs : false);
-          const td = testDescFromAttKey(ak, s);
-          const resolved = td ? await resolveTestDesc(td) : null;
-          if (!resolved) { drawRevTab(); return; }
-          promptStartTest(resolved.attKey, resolved.testId, resolved.title, resolved.questions, backHere('overview'), td);
+          resolveAndOpenAttempt(ak, idxMap[ak], 'prompt', backHere('overview'), undefined, revBody);
         });
         revBody.querySelectorAll('[data-delak]').forEach(el => el.onclick = () => {
-          const ak = el.dataset.delak;
-          showConfirmDlg('Delete Saved Attempt?', 'This removes saved answers & score for this test from your browser.', 'Delete', () => {
-            clearAttempt(ak);
-            const pf = getPerfMap(); if (pf[ak]) { delete pf[ak]; savePerfMap(pf); }
-            drawRevTab();
-          });
+          deleteAttemptEntry(el.dataset.delak, () => drawRevTab());
         });
         return;
       }
@@ -11594,8 +11975,13 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     }
 
     if (mode === 'solution') {
-      if (resumeState && resumeState._startView === 'solution') renderTestShell();
-      else showResults();
+      if (resumeState && resumeState._startView === 'solution') {
+        if (typeof resumeState._histIdx === 'number') {
+          const hl = attKey ? getAttemptHistory(attKey) : [];
+          if (hl[resumeState._histIdx]) { selectedHistIdx = resumeState._histIdx; applySnapToAnswers(hl[selectedHistIdx]); }
+        }
+        renderTestShell();
+      } else showResults(typeof resumeState?._histIdx === 'number' ? resumeState._histIdx : undefined);
     } else {
       renderTestShell();
       startTicker();
@@ -11623,7 +12009,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       } else {
         rows = ((D[scope] && D[scope].topics) || []).map(t => Object.assign({}, t, { mode: scope }));
       }
-      const t = rows.find(x => x && x.name === name);
+      const t = rows.find(x => x && (x.name === name || x.name.replace(/\s+/g, '_') === name.replace(/\s+/g, '_')));
       if (!t) return null;
       const qs = t[setMode] || t.all || [];
       if (!qs.length) return null;
@@ -11645,7 +12031,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       } else {
         rows = ((D[scope] && D[scope].topics) || []).map(t => Object.assign({}, t, { mode: scope }));
       }
-      const t = rows.find(x => x && x.name === name);
+      const t = rows.find(x => x && (x.name === name || x.name.replace(/\s+/g, '_') === name.replace(/\s+/g, '_')));
       if (!t) return null;
       const qs = (t[setMode] || []).map(id => QB[id]).filter(Boolean);
       if (!qs.length) return null;
@@ -11667,7 +12053,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       };
       total.n = total.all.length; total.u = total.unique.length; total.x = total.collapsed.length;
       rows.unshift(total);
-      const t = rows.find(x => x && x.name === name);
+      const t = rows.find(x => x && (x.name === name || x.name.replace(/\s+/g, '_') === name.replace(/\s+/g, '_')));
       if (!t) return null;
       const qs = (t[setMode] || []).map(id => bank[id]).filter(Boolean);
       if (!qs.length) return null;
@@ -11680,6 +12066,22 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     if (!desc || !desc.kind) return null;
     if (desc.kind === 'mathspriority' || desc.kind === 'reasoningpriority' || desc.kind === 'englishpriority') {
       return resolvePriorityTestDesc(desc);
+    }
+    if (desc.kind === 'vocabword') {
+      await loadScript('data-vocab-words.js', () => !!window.MMH_VOCAB_WORDS);
+      await loadScript('data-vocab-quiz.js', () => !!window.MMH_VOCAB_QUIZ);
+      const idxObj = getVocabMasterIndex();
+      const entry = idxObj.byKey.get(normVocabKey(desc.wordKey || ''));
+      const qbank = (window.MMH_VOCAB_QUIZ && window.MMH_VOCAB_QUIZ.qbank) || {};
+      const qs = entry ? (entry.quizIds || []).map(qid => qbank[qid] ? { ...qbank[qid], qid, __ctx: `Vocab · ${entry.w}` } : null).filter(Boolean) : [];
+      if (!qs.length) return null;
+      return {
+        attKey: `vocabword:${entry.key}`,
+        testId: `VM_W_${entry.key.replace(/\s+/g, '_')}`,
+        title: desc.label || `${entry.w} · PYQs`,
+        questions: qs,
+        backFn: () => openVocabHub('az'),
+      };
     }
     if (desc.kind === 'vocabquiz') {
       await loadScript('data-vocab-quiz.js', () => !!window.MMH_VOCAB_QUIZ);
@@ -11943,6 +12345,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       if (nav.v === 'subject') { renderSubjectTopicsPage(nav.subject); return; }
       if (nav.v === 'vocab') { openVocabHub(nav.mode || 'hub'); return; }
       if (nav.v === 'vocabTopic' && nav.topic) { openVocabTopic(nav.topic, nav.subTab || 'list'); return; }
+      if (nav.v === 'attempted') { openAttemptedTestsPage(nav.filter); return; }
       if (nav.v === 'home' || nav.v === 'workspace') {
         renderHome({
           board: (nav.board && BOARDS[nav.board]) ? nav.board : activeBoard,
@@ -12629,7 +13032,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         <div><h4>${esc(email || 'Guest learner')}</h4><span class="pf-badge ${signedIn ? '' : 'guest'}">${signedIn ? '✓ VERIFIED ACCOUNT' : 'GUEST · THIS DEVICE ONLY'}</span></div>
       </div>
       <div class="pf-stats">
-        <div class="pf-stat"><small>Attempts</small><b>${attCount}</b></div>
+        <div class="pf-stat" id="pfAttStat" style="cursor:pointer" title="View all attempted tests"><small>Attempts ↗</small><b>${attCount}</b></div>
         <div class="pf-stat"><small>Last sync</small><b style="font-size:11px">${esc(last)}</b></div>
         <div class="pf-stat"><small>Mode</small><b style="font-size:11px">${signedIn ? 'Cross-device' : 'Local'}</b></div>
       </div>
@@ -12647,6 +13050,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         <h4>Account &amp; security</h4>
         <div class="pf-row"><span class="grow">${signedIn ? 'Email' : 'Cloud account'}</span><b style="font-size:11px">${esc(email || 'Not connected')}</b></div>
         <div class="pf-row"><span class="grow">Background sync</span><b style="font-size:11px;color:#059669">${sbCfg().auto ? 'ON · every 15s' : 'OFF'}</b></div>
+        <div class="pf-row"><span class="grow">All attempted tests &amp; results</span><button type="button" class="pf-btn pri" id="pfViewAtt">View All (${attCount})</button></div>
         <div class="pf-row"><span class="grow">Cloud settings</span><button type="button" class="pf-btn" id="pfCloud">Open</button></div>
         <div class="pf-row"><span class="grow">${signedIn ? 'Sign out of this account' : 'Sign in or create an account'}</span><button type="button" class="pf-btn pri" id="pfAuth">${signedIn ? 'Sign out' : 'Continue'}</button></div>
         <div class="pf-row"><span class="grow">Sync attempts now</span><button type="button" class="pf-btn" id="pfSync">Sync now</button></div>
@@ -12685,6 +13089,8 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     }
     ov.querySelector('#pfX').onclick = close;
     ov.onclick = e => { if (e.target === ov) close(); };
+    if (ov.querySelector('#pfViewAtt')) ov.querySelector('#pfViewAtt').onclick = () => { close(); openAttemptedTestsPage(); };
+    if (ov.querySelector('#pfAttStat')) ov.querySelector('#pfAttStat').onclick = () => { close(); openAttemptedTestsPage(); };
     ov.querySelector('#pfCloud').onclick = () => { close(); openCloudSyncModal(); };
     ov.querySelector('#pfAuth').onclick = async () => {
       if (signedIn) { await sbSignOut(); close(); openProfilePage(); }
