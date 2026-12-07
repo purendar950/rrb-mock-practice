@@ -997,7 +997,25 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   .att-hist-pill{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:4px 9px;font:700 11px inherit;cursor:pointer}
   .att-hist-pill:hover{border-color:#4f46e5;color:#4f46e5}
   .att-acts{display:flex;flex-wrap:wrap;gap:7px;align-items:center;padding-top:4px}
+  .mock-tcard{display:flex;align-items:center;gap:12px;justify-content:space-between;cursor:pointer}
+  .tc-col{display:flex;flex-direction:column;align-items:stretch;gap:6px;width:154px;flex:0 0 154px}
+  .tc-btn{width:100%;border:0;border-radius:999px;padding:7px 12px;font:800 11px inherit;letter-spacing:.4px;text-transform:uppercase;cursor:pointer;text-align:center;transition:transform .12s,box-shadow .12s,border-color .12s}
+  .tc-btn:active{transform:scale(.98)}
+  .tc-btn.analysis{background:linear-gradient(135deg,#5b21b6,#4f46e5);color:#fff;box-shadow:0 4px 12px rgba(79,70,229,.22)}
+  .tc-btn.reattempt{background:var(--card);border:1.5px solid #c7d2fe;color:#4f46e5}
+  body.dark .tc-btn.reattempt{border-color:rgba(129,140,248,.45);color:#c7d2fe}
+  .tc-btn.start{background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;box-shadow:0 4px 12px rgba(37,99,235,.22)}
+  .tc-btn.resume{background:linear-gradient(135deg,#d97706,#ea580c);color:#fff;box-shadow:0 4px 10px rgba(217,119,6,.2)}
+  .tc-score-row{display:flex;align-items:center;gap:7px;margin-top:1px}
+  .tc-bar{flex:1;height:5px;border-radius:999px;background:var(--line-soft);overflow:hidden;min-width:34px}
+  .tc-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#6366f1,#10b981)}
+  .tc-score{font-size:11px;font-weight:800;color:var(--ink);white-space:nowrap}
+  .tc-share{display:inline-flex;align-items:center;justify-content:center;gap:4px;border:0;background:transparent;color:#2563eb;font:800 10.5px inherit;cursor:pointer;padding:2px 4px;letter-spacing:.35px}
+  body.dark .tc-share{color:#93c5fd}
+  .sp-top-btn{position:fixed;right:18px;bottom:22px;z-index:1100;width:42px;height:42px;border-radius:12px;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 10px 26px rgba(15,23,42,.18);display:none;align-items:center;justify-content:center;font-size:18px;font-weight:900;cursor:pointer}
+  .sp-top-btn.show{display:flex}
   @media(max-width:720px){.vm-grid{grid-template-columns:1fr}.vm-fc{padding:18px 14px;min-height:190px}.vm-pyq-opts{grid-template-columns:1fr}}
+  @media(max-width:560px){.mock-tcard{flex-direction:column;align-items:stretch}.tc-col{width:100%;flex:none;flex-direction:row;flex-wrap:wrap;align-items:center}.tc-col .tc-btn{flex:1;min-width:112px}.tc-score-row{width:100%}.tc-share{margin-left:auto}}
   @media(max-width:520px){.vm-modal{border-radius:20px 20px 0 0;max-height:90vh;max-width:none}.vm-wgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media(max-width:640px){.st-head .st-row{padding:10px 11px}.st-badges{max-width:48%}}
 </style>
@@ -1459,7 +1477,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     }
   }
   function writePendingAttCheckpoint(attKey, stateObj, summaryObj) {
-    if (!idbReady || !attKey || !stateObj) return;
+    if (!attKey || !stateObj) return;
     const snap = JSON.stringify({ attKey, stateObj, summaryObj, ts: Date.now() });
     try { sessionStorage.setItem(PENDING_ATT_CHK_KEY, snap); } catch (_) {}
     try { localStorage.setItem(PENDING_ATT_CHK_KEY, snap); } catch (_) {}
@@ -1501,9 +1519,39 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
   loadInitialMemFromLocalStorage();
 
+  function recoverPendingCheckpoints(dirtyMap, persistLs) {
+    for (const storeObj of [sessionStorage, localStorage]) {
+      try {
+        const rawChk = storeObj.getItem(PENDING_ATT_CHK_KEY);
+        if (!rawChk) continue;
+        const chk = JSON.parse(rawChk);
+        if (chk && chk.attKey && chk.stateObj) {
+          const dv = memStore.attMap.get(chk.attKey);
+          const dvTs = Number(dv?.updatedAt || 0);
+          const ckTs = Number(chk.stateObj.updatedAt || 0);
+          const upgradeToDone = dv && dv.status !== 'completed' && chk.stateObj.status === 'completed';
+          if (!dv || upgradeToDone || ckTs >= dvTs) {
+            memStore.attMap.set(chk.attKey, chk.stateObj);
+            if (dirtyMap) dirtyMap.set('att:' + chk.attKey, chk.stateObj);
+            if (persistLs) { try { localStorage.setItem(ATT_PREFIX + chk.attKey, JSON.stringify(chk.stateObj)); } catch (_) {} }
+            if (chk.summaryObj) {
+              memStore.attIdx[chk.attKey] = chk.summaryObj;
+              if (dirtyMap) dirtyMap.set('att_idx', memStore.attIdx);
+              if (persistLs) { try { localStorage.setItem(ATT_IDX_KEY, JSON.stringify(memStore.attIdx)); } catch (_) {} }
+            }
+          }
+        }
+      } catch (_) {}
+    }
+  }
   async function initAppStorage() {
     progressDb = await openProgressDb();
-    if (!progressDb) { idbReady = false; return; }
+    if (!progressDb) {
+      idbReady = false;
+      recoverPendingCheckpoints(null, true);
+      recoverAttIdxFromHistory();
+      return;
+    }
     idbReady = true;
     const rows = await readAllFromProgressDb(progressDb);
     const idbMem = {
@@ -1643,25 +1691,11 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     memStore.attMap = idbMem.attMap;
     memStore.histMap = idbMem.histMap;
 
-    // Recover any interrupted pagehide checkpoint written right before tab exit
-    for (const storeObj of [sessionStorage, localStorage]) {
-      try {
-        const rawChk = storeObj.getItem(PENDING_ATT_CHK_KEY);
-        if (!rawChk) continue;
-        const chk = JSON.parse(rawChk);
-        if (chk && chk.attKey && chk.stateObj) {
-          const dv = memStore.attMap.get(chk.attKey);
-          if (!dv || Number(chk.stateObj.updatedAt || 0) >= Number(dv.updatedAt || 0)) {
-            memStore.attMap.set(chk.attKey, chk.stateObj);
-            dirty.set('att:' + chk.attKey, chk.stateObj);
-            if (chk.summaryObj) {
-              memStore.attIdx[chk.attKey] = chk.summaryObj;
-              dirty.set('att_idx', memStore.attIdx);
-            }
-          }
-        }
-      } catch (_) {}
-    }
+    // Recover any interrupted pagehide/submit checkpoint written right before tab exit
+    recoverPendingCheckpoints(dirty, false);
+
+    // Recover any completed tests whose attIdx entry was cleared prematurely while history snapshots exist
+    recoverAttIdxFromHistory(dirty);
 
     if (dirty.size) {
       const ok = await writeProgressDbBatch(progressDb, Array.from(dirty.entries()), []);
@@ -1676,6 +1710,54 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     try { localStorage.removeItem('mmh_rrb_qans_idx_v1'); } catch (_) {}
     try { localStorage.removeItem(PENDING_ATT_CHK_KEY); } catch (_) {}
     try { sessionStorage.removeItem(PENDING_ATT_CHK_KEY); } catch (_) {}
+  }
+  function recoverAttIdxFromHistory(dirtyMap) {
+    let changed = false;
+    for (const [ak, st] of memStore.attMap.entries()) {
+      if (!st || memStore.attIdx[ak]) continue;
+      if (st.status === 'completed' || (st.status === 'in_progress' && Object.keys(st.answers || {}).length > 0)) {
+        const td = typeof testDescFromAttKey === 'function' ? testDescFromAttKey(ak, null) : null;
+        memStore.attIdx[ak] = {
+          status: st.status, title: ak, td, iface: st.iface || 'ediquity', runMode: st.runMode || 'cbt',
+          secIdx: st.secIdx || 0, qIdx: st.qIdx || 0, answered: Object.keys(st.answers || {}).length,
+          total: st.total || 0, maxScore: st.maxScore || st.total || 0, scheme: st.scheme || null,
+          timeLeft: st.timeLeft || 0, score: st.score || 0, right: st.right || 0, wrong: st.wrong || 0, skip: st.skip || 0,
+          updatedAt: st.updatedAt || Date.now(),
+        };
+        if (dirtyMap) dirtyMap.set('att_idx', memStore.attIdx);
+        changed = true;
+      }
+    }
+    for (const [ak, hList] of memStore.histMap.entries()) {
+      if (!Array.isArray(hList) || !hList.length) continue;
+      const curIdx = memStore.attIdx[ak];
+      const curSt = memStore.attMap.get(ak);
+      const curHasWork = curSt && (curSt.status === 'completed' || Object.keys(curSt.answers || {}).length > 0);
+      if (curIdx && curIdx.status === 'completed' && curHasWork) continue;
+      if (curIdx && curIdx.status === 'in_progress' && (curIdx.answered || 0) > 0 && curHasWork) continue;
+      const last = hList[hList.length - 1];
+      if (!last) continue;
+      const td = (curIdx && curIdx.td) || (typeof testDescFromAttKey === 'function' ? testDescFromAttKey(ak, curIdx) : null);
+      const st = {
+        status: 'completed', iface: last.iface || 'ediquity', runMode: last.runMode || 'cbt',
+        secIdx: 0, qIdx: 0, answers: last.answers || {}, marked: {}, visited: {}, checked: {}, solRevealed: {},
+        qTime: last.qTime || {}, timeLeft: 0, elapsed: last.elapsed || 0, scheme: last.scheme || null,
+        right: Number(last.right || 0), wrong: Number(last.wrong || 0), skip: Number(last.skip || 0),
+        total: Number(last.total || 0), maxScore: Number(last.maxScore || last.total || 0), score: Number(last.score || 0),
+        updatedAt: Number(last.ts || Date.now()),
+      };
+      const sum = {
+        status: 'completed', title: (curIdx && curIdx.title) || (td && td.label) || ak,
+        td, iface: st.iface, runMode: st.runMode, secIdx: 0, qIdx: 0, answered: st.right + st.wrong,
+        total: st.total, maxScore: st.maxScore, scheme: st.scheme, timeLeft: 0,
+        score: st.score, right: st.right, wrong: st.wrong, skip: st.skip, updatedAt: st.updatedAt,
+      };
+      memStore.attMap.set(ak, st);
+      memStore.attIdx[ak] = sum;
+      if (dirtyMap) { dirtyMap.set('att:' + ak, st); dirtyMap.set('att_idx', memStore.attIdx); }
+      changed = true;
+    }
+    return changed;
   }
 
   function persistSavedIds() {
@@ -1716,13 +1798,17 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       return raw;
     } catch (e) { return null; }
   }
-  function saveAttempt(attKey, stateObj, summaryObj) {
+  function saveAttempt(attKey, stateObj, summaryObj, immediate) {
     if (!attKey) return;
     memStore.attMap.set(attKey, stateObj);
     memStore.attIdx[attKey] = summaryObj;
+    const isUrgent = !!immediate || (stateObj && stateObj.status === 'completed');
+    if (isUrgent) {
+      try { localStorage.setItem(ATT_IDX_KEY, JSON.stringify(memStore.attIdx)); } catch (e) {}
+    }
     if (idbReady) {
-      queueIdbPut('att:' + attKey, stateObj);
-      queueIdbPut('att_idx', memStore.attIdx);
+      queueIdbPut('att:' + attKey, stateObj, isUrgent);
+      queueIdbPut('att_idx', memStore.attIdx, isUrgent);
     } else {
       try {
         localStorage.setItem(ATT_PREFIX + attKey, JSON.stringify(stateObj));
@@ -1730,17 +1816,20 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       } catch (e) {}
     }
   }
-  function clearAttempt(attKey) {
+  function clearAttempt(attKey, includeHistory) {
     if (!attKey) return;
     memStore.attMap.delete(attKey);
     const hadIdx = !!memStore.attIdx[attKey];
     if (hadIdx) delete memStore.attIdx[attKey];
+    if (includeHistory) memStore.histMap.delete(attKey);
     if (idbReady) {
       queueIdbDel('att:' + attKey);
-      if (hadIdx) queueIdbPut('att_idx', memStore.attIdx);
+      if (includeHistory) queueIdbDel('hist:' + attKey);
+      if (hadIdx) queueIdbPut('att_idx', memStore.attIdx, true);
     } else {
       try {
         localStorage.removeItem(ATT_PREFIX + attKey);
+        if (includeHistory) localStorage.removeItem(ATT_HIST_PREFIX + attKey);
         if (hadIdx) localStorage.setItem(ATT_IDX_KEY, JSON.stringify(memStore.attIdx));
       } catch (e) {}
     }
@@ -1756,11 +1845,11 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       return Array.isArray(arr) ? arr : [];
     } catch (e) { return []; }
   }
-  function saveAttemptHistory(attKey, list) {
+  function saveAttemptHistory(attKey, list, immediate) {
     if (!attKey) return;
     const clean = Array.isArray(list) ? list : [];
     memStore.histMap.set(attKey, clean);
-    if (idbReady) queueIdbPut('hist:' + attKey, clean);
+    if (idbReady) queueIdbPut('hist:' + attKey, clean, !!immediate);
     else { try { localStorage.setItem(ATT_HIST_PREFIX + attKey, JSON.stringify(clean)); } catch (e) {} }
   }
   function ensureHistorySeeded(attKey) {
@@ -1790,14 +1879,14 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       });
     }
   }
-  function appendAttemptHistory(attKey, snap) {
+  function appendAttemptHistory(attKey, snap, immediate) {
     if (!attKey || !snap) return;
     let hist = getAttemptHistory(attKey).slice();
     if (hist.some(h => h.ts === snap.ts)) return;
     hist.push({ ...snap, num: hist.length + 1 });
     if (idbReady) {
       if (hist.length > 20) hist = [hist[0], ...hist.slice(-19)];
-      saveAttemptHistory(attKey, hist);
+      saveAttemptHistory(attKey, hist, !!immediate);
     } else {
       if (hist.length > 10) hist = [hist[0], ...hist.slice(-9)];
       try {
@@ -2516,6 +2605,101 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         : `<span class="badge badge-resume">▶ RESUME (${p.done}/${p.total})</span>`;
     }
     return fallbackHtml || '';
+  }
+  function shareTestInfo(title, scoreStr, btnEl) {
+    const shareText = scoreStr
+      ? `I scored ${scoreStr} in "${title}" on StudyPlanner! Practice here: ${location.href}`
+      : `Practice "${title}" on StudyPlanner: ${location.href}`;
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      navigator.share({ title: title || 'StudyPlanner Mock', text: shareText, url: location.href }).catch(() => {});
+      return;
+    }
+    copyTextWithFeedback(shareText, btnEl, '↥ SHARE');
+  }
+  function renderTestCardActionCol(attKey, qids, idxAttrName, idxVal) {
+    const idxMap = getAttemptIdx();
+    const direct = attKey ? idxMap[attKey] : null;
+    const hist = attKey ? getAttemptHistory(attKey) : [];
+    const lastHist = hist.length ? hist[hist.length - 1] : null;
+    const doneRec = (direct && direct.status === 'completed') ? direct : (lastHist ? { ...lastHist, status: 'completed' } : null);
+    const attrStr = `${idxAttrName}="${esc(idxVal)}"`;
+    if (doneRec) {
+      const sc = Number(doneRec.score || 0);
+      const maxSc = Number(doneRec.maxScore || doneRec.total || qids.length || 0);
+      const pct = maxSc > 0 ? Math.max(4, Math.min(100, Math.round((sc / maxSc) * 100))) : 0;
+      const scLabel = `${sc} / ${maxSc}`;
+      return `<div class="tc-col">
+        <button type="button" class="tc-btn analysis" data-tact="analysis" data-ak="${esc(attKey)}" ${attrStr}>ANALYSIS</button>
+        <button type="button" class="tc-btn reattempt" data-tact="reattempt" data-ak="${esc(attKey)}" ${attrStr}>REATTEMPT</button>
+        <div class="tc-score-row" title="Saved score"><div class="tc-bar"><i style="width:${pct}%"></i></div><span class="tc-score">${esc(scLabel)}</span></div>
+        <button type="button" class="tc-share" data-tact="share" data-sc="${esc(scLabel)}" ${attrStr}>↥ SHARE</button>
+      </div>`;
+    }
+    if (direct && direct.status === 'in_progress' && (direct.answered || 0) > 0) {
+      const ans = Number(direct.answered || 0);
+      const tot = Number(direct.total || qids.length || 0);
+      const pct = tot > 0 ? Math.max(4, Math.min(100, Math.round((ans / tot) * 100))) : 0;
+      return `<div class="tc-col">
+        <button type="button" class="tc-btn resume" data-tact="open" data-ak="${esc(attKey)}" ${attrStr}>RESUME Q${(direct.qIdx || 0) + 1}</button>
+        <div class="tc-score-row"><div class="tc-bar"><i style="width:${pct}%;background:#f59e0b"></i></div><span class="tc-score">${ans}/${tot}</span></div>
+        <button type="button" class="tc-share" data-tact="share" ${attrStr}>↥ SHARE</button>
+      </div>`;
+    }
+    return `<div class="tc-col">
+      <button type="button" class="tc-btn start" data-tact="open" ${attrStr}>START TEST</button>
+      <button type="button" class="tc-share" data-tact="share" ${attrStr}>↥ SHARE</button>
+    </div>`;
+  }
+  function bindTestActionCards(listEl, idxAttrName, resolveEntry) {
+    if (!listEl) return;
+    const dsKey = idxAttrName.replace(/^data-/, '').replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+    listEl.querySelectorAll('.mock-tcard').forEach(card => {
+      card.onclick = e => {
+        if (e.target && e.target.closest && e.target.closest('[data-tact]')) return;
+        const entry = resolveEntry(card.dataset[dsKey]);
+        if (entry && entry.onOpen) entry.onOpen();
+      };
+    });
+    listEl.querySelectorAll('[data-tact]').forEach(btn => {
+      btn.onclick = e => {
+        if (e && e.stopPropagation) e.stopPropagation();
+        const act = btn.dataset.tact;
+        const rawKey = btn.dataset[dsKey] !== undefined ? btn.dataset[dsKey] : (btn.closest('.mock-tcard') && btn.closest('.mock-tcard').dataset[dsKey]);
+        const entry = resolveEntry(rawKey);
+        if (!entry) return;
+        if (act === 'share') { shareTestInfo(entry.title, btn.dataset.sc || '', btn); return; }
+        if (act === 'analysis' && entry.ak) {
+          resolveAndOpenAttempt(entry.ak, getAttemptIdx()[entry.ak] || { status: 'completed', title: entry.title, td: entry.td }, 'results', entry.backFn, undefined, listEl);
+          return;
+        }
+        if (entry.onOpen) entry.onOpen();
+      };
+    });
+  }
+  function ensureBackToTopBtn() {
+    let btn = document.getElementById('spTopBtn');
+    if (!btn && document.body && document.body.appendChild) {
+      btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'sp-top-btn';
+      btn.id = 'spTopBtn';
+      btn.title = 'Back to top';
+      btn.setAttribute('aria-label', 'Back to top');
+      btn.textContent = '↑';
+      btn.onclick = () => { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) { window.scrollTo(0, 0); } };
+      document.body.appendChild(btn);
+    }
+    if (!window.__spTopBound) {
+      window.__spTopBound = true;
+      const syncTopBtn = () => {
+        const b = document.getElementById('spTopBtn');
+        if (!b) return;
+        const hide = !!document.getElementById('cbtMain') || (window.scrollY || 0) < 320;
+        b.classList.toggle('show', !hide);
+      };
+      window.addEventListener('scroll', syncTopBtn, { passive: true });
+      syncTopBtn();
+    }
   }
   function calcProgressFill(qids, attKey) {
     const list = Array.isArray(qids) ? qids : [];
@@ -5637,7 +5821,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   function testDescFromAttKey(attKey, summary) {
-    if (summary && summary.td) return summary.td;
+    if (summary && summary.td && summary.td.kind) return summary.td;
     if (!attKey) return null;
     if (attKey === 'rev:saved') return { kind: 'saved' };
     if (attKey.startsWith('rev:mistakes:')) return { kind: 'mistakes', cat: attKey.slice('rev:mistakes:'.length) };
@@ -5996,6 +6180,9 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       try { localStorage.setItem('mmh_rrb_lang', lang); } catch (er) {}
       if (currentBrowseRender) currentBrowseRender();
     };
+    ensureBackToTopBtn();
+    const topBtn = document.getElementById('spTopBtn');
+    if (topBtn) topBtn.classList.toggle('show', (window.scrollY || 0) >= 320);
   }
 
   /* ── Maths Priority Sets: reuse the EDIQUITY / TCS engines ─────────────── */
@@ -8276,19 +8463,21 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
               .map(sb => `${shortNames[sb]} ${cntMap[sb]}`);
             const secSummary = (!hasDedicatedSec && secParts.length === 1 && cntMap.GK) ? `GK section (${cntMap.GK} Qs)` : (secParts.join(' · ') || `${qs.length} Qs`);
             const ak = `mock:${m.z}:${subj || 'all'}`;
-            const ab = progressBadgeHtml(ak, qs.map(x => x.qid), `<span class="badge ${m.ty==='free'?'badge-free':'badge-paid'}">${esc(m.ty.toUpperCase())}</span>`);
-            return `<button class="row-card" data-mid="${esc(m.z)}">
-              <span class="txt"><h3>${esc(m.t)}</h3><p>${esc(m.y)} · ${esc(String(m.tr || '').toUpperCase())} · ${secSummary}</p></span>
-              ${ab}
-              <span class="count">${qs.length} Qs</span><span class="chev">›</span></button>`;
+            const acCol = renderTestCardActionCol(ak, qs.map(x => x.qid), 'data-mid', m.z);
+            return `<div class="row-card mock-tcard" data-mid="${esc(m.z)}" role="button" tabindex="0">
+              <span class="txt"><h3>${esc(m.t)}</h3><p>${esc(m.y)} · ${esc(String(m.tr || '').toUpperCase())} · ${secSummary} · <span class="badge ${m.ty==='free'?'badge-free':'badge-paid'}">${esc(m.ty.toUpperCase())}</span></p></span>
+              ${acCol}
+            </div>`;
           }).join('') : `<div class="empty">${LAZY_SUBJ_SET.has(subj) ? `${esc(subj)} bundle has no questions for this filter yet (or sync is in progress).` : 'No matching mocks.'}</div>`;
-          listEl.querySelectorAll('.row-card').forEach(b => b.onclick = () => {
-            const found = shown.find(it => it.m.z === b.dataset.mid);
-            if (found) {
-              const ak = `mock:${found.m.z}:${subj || 'all'}`;
-              const td = { kind: 'mock', board, eid, mockId: found.m.z, subj, year, tier };
-              promptStartTest(ak, found.m.z, found.m.t, found.qs.map(x => ({ ...x, __ctx: meta.name + ' · ' + found.m.y })), exBack, td);
-            }
+          bindTestActionCards(listEl, 'data-mid', mid => {
+            const found = shown.find(it => it.m.z === mid);
+            if (!found) return null;
+            const ak = `mock:${found.m.z}:${subj || 'all'}`;
+            const td = { kind: 'mock', board, eid, mockId: found.m.z, subj, year, tier };
+            return {
+              ak, title: found.m.t, td, backFn: exBack,
+              onOpen: () => promptStartTest(ak, found.m.z, found.m.t, found.qs.map(x => ({ ...x, __ctx: meta.name + ' · ' + found.m.y })), exBack, td),
+            };
           });
         } else {
           const byTopic = new Map();
@@ -8343,20 +8532,23 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
               const sbText = sbList.join(' + ');
               const sbBadge = sbList.length > 1 ? sbList.map(s => s === 'Science' ? 'Sci' : (s === 'Computer' ? 'Comp' : s)).join('+') : t.sb;
               const badgeCls = sbList.length > 1 ? 'badge-gk' : sbBadgeCls(t.sb);
-              const ab = progressBadgeHtml(ak, t.qs.map(x => x.qid), `<span class="badge ${badgeCls}">${esc(sbBadge)}</span>`);
-              htmlParts.push(`<button class="row-card" data-ti="${idx}">
-                <span class="txt"><h3>${esc(t.tp)}</h3><p>${esc(sbText)} · ${t.qs.length} questions</p></span>
-                ${ab}
-                <span class="count">${t.qs.length}</span><span class="chev">›</span></button>`);
+              const acCol = renderTestCardActionCol(ak, t.qs.map(x => x.qid), 'data-ti', idx);
+              htmlParts.push(`<div class="row-card mock-tcard" data-ti="${idx}" role="button" tabindex="0">
+                <span class="txt"><h3>${esc(t.tp)}</h3><p>${esc(sbText)} · ${t.qs.length} questions · <span class="badge ${badgeCls}">${esc(sbBadge)}</span></p></span>
+                ${acCol}
+              </div>`);
             }
           }
           listEl.innerHTML = orderedTopics.length ? htmlParts.join('') : '<div class="empty">No topics found.</div>';
-          listEl.querySelectorAll('.row-card').forEach(b => b.onclick = () => {
-            const t = orderedTopics[Number(b.dataset.ti)];
-            if (t) {
-              const td = { kind: 'topic', board, eid, subj, year, tier, topicCat, tp: t.tp };
-              promptStartTest(`topic:${eid}:${subj || 'all'}:${t.tp}`, t.tp, `${meta.name} · ${t.tp}`, t.qs, exBack, td);
-            }
+          bindTestActionCards(listEl, 'data-ti', rawIdx => {
+            const t = orderedTopics[Number(rawIdx)];
+            if (!t) return null;
+            const ak = `topic:${eid}:${subj || 'all'}:${t.tp}`;
+            const td = { kind: 'topic', board, eid, subj, year, tier, topicCat, tp: t.tp };
+            return {
+              ak, title: `${meta.name} · ${t.tp}`, td, backFn: exBack,
+              onOpen: () => promptStartTest(ak, t.tp, `${meta.name} · ${t.tp}`, t.qs, exBack, td),
+            };
           });
         }
       }
@@ -8741,33 +8933,34 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
               : ` · Done: ${totDoneCnt}/${it.entries.length}`)
             : '';
           const badgeCls = (isBoth && it.hasBoth) ? 'badge-ok' : sbBadgeCls(it.sb);
-          const badge = progressBadgeHtml(ak, qidsList, `<span class="badge ${badgeCls}">${esc(yrLabel)}</span>`);
+          const acCol = renderTestCardActionCol(ak, qidsList, 'data-mi', idx);
           const topicKeyNorm = `${String(it.c || '').trim().toLowerCase()}::${String(it.st || '').trim().toLowerCase()}`;
           const newTopicAdd = !it.am ? (latestUpdTopicMap.get(topicKeyNorm) || 0) : 0;
           const newTopicPill = newTopicAdd > 0 ? `<span class="upd-card-pill">🆕 +${newTopicAdd}</span>` : '';
           const { yrTag: bothTag } = formatMergedYearInfo(it);
           const titleTxt = it.am ? `ALL MIXED · Full Chapter (${isBoth ? (bothTag || 'All Boards') : yrLabel})` : `${it.st}${isBoth ? '' : ` (${yrLabel})`}`;
-          htmlParts.push(`<button class="row-card" data-mi="${idx}">
+          htmlParts.push(`<div class="row-card mock-tcard" data-mi="${idx}" role="button" tabindex="0">
             <span class="emoji">${it.am ? '📦' : '🔗'}</span>
-            <span class="txt"><h3>${esc(titleTxt)}</h3><p>${esc(it.sb)} · ${esc(it.c)} · ${esc(splitDesc)}${esc(doneTxt)}</p></span>
-            ${newTopicPill}${badge}
-            <span class="count">${it.entries.length} Qs</span><span class="chev">›</span></button>`);
+            <span class="txt"><h3>${esc(titleTxt)}</h3><p>${esc(it.sb)} · ${esc(it.c)} · ${esc(splitDesc)}${esc(doneTxt)} · <span class="badge ${badgeCls}">${esc(yrLabel)}</span> · ${it.entries.length} Qs</p></span>
+            ${newTopicPill}${acCol}
+          </div>`);
         }
       }
 
       const listEl = document.getElementById('mgList');
       listEl.innerHTML = orderedItems.length ? htmlParts.join('') : '<div class="empty">No matching merged topics.</div>';
-      listEl.querySelectorAll('.row-card').forEach(b => b.onclick = () => {
-        const it = orderedItems[Number(b.dataset.mi)];
-        if (!it) return;
-        const qs = buildMergedTestQs(it);
+      bindTestActionCards(listEl, 'data-mi', rawIdx => {
+        const it = orderedItems[Number(rawIdx)];
+        if (!it) return null;
         const { yrTag } = formatMergedYearInfo(it);
         const label = it.am ? `${it.c} · Full Chapter (${yrTag})` : `${it.c}: ${it.st} (${yrTag})`;
         const ak = mergedAttKey(mgScope, it.key);
-        promptStartTest(ak, label, label, qs, () => {
-          activeMode = 'merged';
-          renderHome();
-        }, { kind: 'merged', board: mgScope, key: it.key });
+        const td = { kind: 'merged', board: mgScope, key: it.key };
+        return {
+          ak, title: label, td,
+          backFn: () => { activeMode = 'merged'; renderHome(); },
+          onOpen: () => promptStartTest(ak, label, label, buildMergedTestQs(it), () => { activeMode = 'merged'; renderHome(); }, td),
+        };
       });
     }
 
@@ -9164,7 +9357,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
   function deleteAttemptEntry(ak, onDone) {
     showConfirmDlg('Delete Saved Attempt?', 'This removes saved answers & score for this test from your browser.', 'Delete', () => {
-      clearAttempt(ak);
+      clearAttempt(ak, true);
       const pf = getPerfMap();
       if (pf[ak]) { delete pf[ak]; savePerfMap(pf); }
       if (onDone) onDone();
@@ -10228,21 +10421,31 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         const allIds = qz.parts.flatMap(p => p.qids);
         const tot = allIds.length;
         const singleAk = qz.parts.length === 1 ? `ch:${qz.id}:${qz.parts[0].p}` : `ch:${qz.id}:ALL`;
-        const hasProg = Object.keys(idxMap).some(k => k.startsWith(`ch:${qz.id}:`) && idxMap[k].status === 'in_progress' && (idxMap[k].answered || 0) > 0);
-        const badge = hasProg
-          ? progressBadgeHtml(Object.keys(idxMap).find(k => k.startsWith(`ch:${qz.id}:`) && idxMap[k].status === 'in_progress' && (idxMap[k].answered || 0) > 0), allIds, '')
-          : progressBadgeHtml(singleAk, allIds, `<span class="badge ${qz.ty==='free'?'badge-free':'badge-paid'}">${esc(qz.ty.toUpperCase())}</span>`);
-        return `<button class="row-card" data-qi="${idx}">
+        const progAk = Object.keys(idxMap).find(k => k.startsWith(`ch:${qz.id}:`) && idxMap[k].status === 'in_progress' && (idxMap[k].answered || 0) > 0);
+        const cardAk = progAk || singleAk;
+        const acCol = renderTestCardActionCol(cardAk, allIds, 'data-qi', idx);
+        return `<div class="row-card mock-tcard" data-qi="${idx}" role="button" tabindex="0">
           <span class="emoji">${qz.am ? '📦' : '🔖'}</span>
-          <span class="txt"><h3>${esc(qz.st)} (${esc(qz.y)})</h3><p>${esc(qz.t)} · ${qz.parts.length} part(s)${esc(qzFolderTag(qz))}</p></span>
-          ${badge}
-          <span class="count">${tot} Qs</span><span class="chev">›</span></button>`;
+          <span class="txt"><h3>${esc(qz.st)} (${esc(qz.y)})</h3><p>${esc(qz.t)} · ${qz.parts.length} part(s)${esc(qzFolderTag(qz))} · <span class="badge ${qz.ty==='free'?'badge-free':'badge-paid'}">${esc(qz.ty.toUpperCase())}</span> · ${tot} Qs</p></span>
+          ${acCol}
+        </div>`;
       }).join('') : '<div class="empty">No subtopics match.</div>';
-      listEl.querySelectorAll('.row-card').forEach(b => b.onclick = () => {
-        const qz = shown[Number(b.dataset.qi)];
+      bindTestActionCards(listEl, 'data-qi', rawIdx => {
+        const qz = shown[Number(rawIdx)];
+        if (!qz) return null;
         const qb = quizBoardOf(qz);
         const qbank = (getChapterQbank(qb, qz.sb, qz.id) || {}).qbank || {};
-        openQuizParts(qz, qbank, () => openChapter(chRec, { q: searchQ }), qb);
+        const openParts = () => openQuizParts(qz, qbank, () => openChapter(chRec, { q: searchQ }), qb);
+        const singleAk = qz.parts.length === 1 ? `ch:${qz.id}:${qz.parts[0].p}` : `ch:${qz.id}:ALL`;
+        const progAk = Object.keys(idxMap).find(k => k.startsWith(`ch:${qz.id}:`) && idxMap[k].status === 'in_progress' && (idxMap[k].answered || 0) > 0);
+        const cardAk = progAk || singleAk;
+        return {
+          ak: cardAk,
+          title: `${qz.st} (${qz.y})`,
+          td: { kind: 'ch', board: qb, sb: qz.sb, c: qz.c, qzId: qz.id, part: qz.parts.length === 1 ? qz.parts[0].p : 'ALL', chYr: activeChYr, chFolder: activeChFolder },
+          backFn: () => openChapter(chRec, { q: searchQ }),
+          onOpen: openParts,
+        };
       });
     }
     document.getElementById('stSearch').oninput = paint;
@@ -10273,18 +10476,16 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     browseShell(`
       <div class="toprow"><button class="back" id="backBtn">← Back</button><div class="where">${esc(qz.st)} (${esc(qz.y)})</div></div>
       ${batchBarHtml}
-      <div class="list">
-        <button class="row-card" id="allPartsBtn">
+      <div class="list" id="partsList">
+        <div class="row-card mock-tcard" id="allPartsBtn" data-pi="all" role="button" tabindex="0">
           <span class="emoji">🚀</span><span class="txt"><h3>All Parts Combined</h3><p>${qz.parts.length} parts · ${allQids.length} questions</p></span>
-          ${partBadge(`ch:${qz.id}:ALL`, allQids)}
-          <span class="count">${allQids.length} Qs</span><span class="chev">›</span>
-        </button>
+          ${renderTestCardActionCol(`ch:${qz.id}:ALL`, allQids, 'data-pi', 'all')}
+        </div>
         ${qz.parts.map((p, idx) => `
-          <button class="row-card" data-pi="${idx}">
+          <div class="row-card mock-tcard" data-pi="${idx}" role="button" tabindex="0">
             <span class="emoji">📄</span><span class="txt"><h3>${esc(p.p)}</h3><p>${p.qids.length} questions</p></span>
-            ${partBadge(`ch:${qz.id}:${p.p}`, p.qids)}
-            <span class="count">${p.qids.length}</span><span class="chev">›</span>
-          </button>`).join('')}
+            ${renderTestCardActionCol(`ch:${qz.id}:${p.p}`, p.qids, 'data-pi', idx)}
+          </div>`).join('')}
       </div>
     `);
     document.getElementById('backBtn').onclick = () => goBackOr(backFn);
@@ -10311,14 +10512,23 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         if (btn.isConnected) openQuizParts(qz, qbank, backFn, board);
       };
     }
-    document.getElementById('allPartsBtn').onclick = () => {
-      const td = { kind: 'ch', board, sb: qz.sb, c: qz.c, qzId: qz.id, part: 'ALL', chYr: activeChYr, chFolder: activeChFolder };
-      promptStartTest(`ch:${qz.id}:ALL`, qz.id, `${qz.st} (${qz.y}) · All Parts`, buildQs(allQids), () => openQuizParts(qz, qbank, backFn, board), td);
-    };
-    document.querySelectorAll('.row-card[data-pi]').forEach(b => b.onclick = () => {
-      const p = qz.parts[Number(b.dataset.pi)];
+    bindTestActionCards(document.getElementById('partsList'), 'data-pi', rawIdx => {
+      if (rawIdx === 'all') {
+        const td = { kind: 'ch', board, sb: qz.sb, c: qz.c, qzId: qz.id, part: 'ALL', chYr: activeChYr, chFolder: activeChFolder };
+        return {
+          ak: `ch:${qz.id}:ALL`, title: `${qz.st} (${qz.y}) · All Parts`, td,
+          backFn: () => openQuizParts(qz, qbank, backFn, board),
+          onOpen: () => promptStartTest(`ch:${qz.id}:ALL`, qz.id, `${qz.st} (${qz.y}) · All Parts`, allBuiltQs, () => openQuizParts(qz, qbank, backFn, board), td),
+        };
+      }
+      const p = qz.parts[Number(rawIdx)];
+      if (!p) return null;
       const td = { kind: 'ch', board, sb: qz.sb, c: qz.c, qzId: qz.id, part: p.p, chYr: activeChYr, chFolder: activeChFolder };
-      promptStartTest(`ch:${qz.id}:${p.p}`, `${qz.id}-${p.p}`, `${qz.st} (${qz.y}) · ${p.p}`, buildQs(p.qids), () => openQuizParts(qz, qbank, backFn, board), td);
+      return {
+        ak: `ch:${qz.id}:${p.p}`, title: `${qz.st} (${qz.y}) · ${p.p}`, td,
+        backFn: () => openQuizParts(qz, qbank, backFn, board),
+        onOpen: () => promptStartTest(`ch:${qz.id}:${p.p}`, `${qz.id}-${p.p}`, `${qz.st} (${qz.y}) · ${p.p}`, buildQs(p.qids), () => openQuizParts(qz, qbank, backFn, board), td),
+      };
     });
   }
 
@@ -10486,13 +10696,13 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
 
     function startFresh(markFreshFlag) {
       savePref();
-      if (attKey) { ensureHistorySeeded(attKey); clearAttempt(attKey); }
+      if (attKey) ensureHistorySeeded(attKey);
       else try { sessionStorage.removeItem(RETRY_STATE_KEY); } catch (_) {}
       try { sessionStorage.removeItem(SOL_UI_KEY); } catch (_) {}
       const useTd = tdWithScheme(false);
       close();
-      const freshResume = markFreshFlag ? { _freshNoSync: true, scheme: useTd.scheme } : { scheme: useTd.scheme };
-      if (savedMode === 'cbt') showWelcome(attKey, testId, title, questions, savedIface, backFn, useTd, 1, !!markFreshFlag);
+      const freshResume = { _freshNoSync: !!markFreshFlag, _keepCompletedUntilAns: isDone, scheme: useTd.scheme };
+      if (savedMode === 'cbt') showWelcome(attKey, testId, title, questions, savedIface, backFn, useTd, 1, freshResume);
       else launchTestEngine(attKey, testId, title, questions, savedIface, savedMode, backFn, freshResume, useTd);
     }
 
@@ -10710,7 +10920,8 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           document.getElementById('wsAgreeLbl').classList.add('err');
           return;
         }
-        launchTestEngine(attKey, testId, title, questions, iface, 'cbt', backFn, isFreshStart ? { _freshNoSync: true } : null, testDesc);
+        const freshResume = (isFreshStart && typeof isFreshStart === 'object') ? isFreshStart : (isFreshStart ? { _freshNoSync: true } : null);
+        launchTestEngine(attKey, testId, title, questions, iface, 'cbt', backFn, freshResume, testDesc);
       };
     }
 
@@ -10726,6 +10937,8 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   function launchTestEngine(attKey, testId, title, rawQuestions, iface, runMode, backFn, resumeState, testDesc) {
     stopTimer();
     setUiIface(iface);
+    const spTopEl = document.getElementById('spTopBtn');
+    if (spTopEl) spTopEl.classList.remove('show');
     const sections = buildSections(rawQuestions);
     let secIdx = 0, qIdx = 0;
     const answers = {}, marked = {}, visited = {}, checked = {}, solRevealed = {}, qTime = {};
@@ -10807,6 +11020,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     }
 
     const freshNoSync = !!(resumeState && resumeState._freshNoSync);
+    let freshBackedUp = false;
 
     function persistProgress(statusOverride, writeCheckpoint) {
       if (mode === 'solution' && statusOverride !== 'completed') return;
@@ -10815,9 +11029,14 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       const ansCnt = countAllAnswered();
       const mkCnt = Object.keys(marked).length;
       if (status === 'in_progress' && ansCnt === 0 && mkCnt === 0) {
+        if (resumeState && resumeState._keepCompletedUntilAns) return;
         const cur = attKey ? loadAttempt(attKey) : null;
         if (cur && cur.status === 'in_progress') clearAttempt(attKey);
         return;
+      }
+      if (attKey && status === 'in_progress' && (ansCnt > 0 || mkCnt > 0) && resumeState && resumeState._keepCompletedUntilAns && !freshBackedUp) {
+        ensureHistorySeeded(attKey);
+        freshBackedUp = true;
       }
       const stateObj = {
         status,
@@ -11370,7 +11589,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       stopTimer();
       cleanupListeners();
       ensureHistorySeeded(attKey);
-      persistProgress('completed');
+      persistProgress('completed', true);
       const tots = computeTotals();
       const snapTs = Date.now();
       if (attKey) {
@@ -11383,7 +11602,8 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           ...tots,
           answers: { ...answers },
           qTime: { ...qTime },
-        });
+        }, true);
+        writePendingAttCheckpoint(attKey, loadAttempt(attKey), getAttemptIdx()[attKey]);
       }
       const batch = [];
       sections.forEach((sec, sI) => sec.qs.forEach((q, i) => {
@@ -11841,7 +12061,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       document.getElementById('reattemptBtn').onclick = () => {
         stopResAi();
         cleanupListeners();
-        if (attKey) { ensureHistorySeeded(attKey); clearAttempt(attKey); }
+        if (attKey) ensureHistorySeeded(attKey);
         promptStartTest(attKey, testId, title, rawQuestions, backFn, testDesc);
       };
       document.getElementById('openTopicModalBtn').onclick = () => openTopicAnalysisModal(m, 'all', startWeakDrill, jumpToSolutionAt);
@@ -12459,10 +12679,15 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
 
   async function bootApp() {
     await initAppStorage();
+    storageBooted = true;
     if (await sbHandleOAuthCallback()) {
       try { localStorage.setItem('mmh_auth_seen_v1', '1'); } catch (e) {}
     }
-    if (sbCfg().url && sbCfg().key && sbCfg().auto) sbSyncAll().catch(() => {});
+    if (sbCfg().url && sbCfg().key && sbCfg().auto) {
+      sbSyncAll().then(() => {
+        if (!document.getElementById('cbtMain') && currentBrowseRender) currentBrowseRender();
+      }).catch(() => {});
+    }
     // First-visit welcome: offer sign-in / sign-up once, never block the app.
     if (!sbUserEmail()) {
       try {
@@ -12549,7 +12774,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     'create policy "own profile delete" on public.profiles for delete using (auth.uid() = id);',
     '-- Enable anonymous sign-ins in Supabase Auth > Providers > Anonymous Sign-Ins.',
   ].join('\n');
-  let sbBusy = false, sbTimer = null, sbPulling = false, sbLastSync = 0;
+  let sbBusy = false, sbTimer = null, sbPulling = false, sbLastSync = 0, storageBooted = false;
   function sbCfg() {
     let local = { url: '', key: '', auto: true };
     try {
@@ -12686,14 +12911,18 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       answers: st.answers || {}, marked: st.marked || {}, checked: st.checked || {}, q_time: st.qTime || {},
       sec_idx: Number(st.secIdx || 0), q_idx: Number(st.qIdx || 0),
       iface: st.iface || '', run_mode: st.runMode || 'cbt', no_timer: !!st.noTimer,
-      test_desc: sum.td || null, scheme: st.scheme || null,
+      test_desc: sum.td ? { ...sum.td, ...(sum.title ? { title: sum.title } : {}) } : (sum.title ? { title: sum.title } : null),
+      scheme: st.scheme || null,
       updated_ms: Number(st.updatedAt || Date.now()),
     };
   }
   function sbApplyRow(row) {
     if (!row || !row.att_key) return;
     const local = loadAttempt(row.att_key);
-    if (local && Number(local.updatedAt || 0) >= Number(row.updated_ms || 0)) return;
+    const localTs = Number(local?.updatedAt || 0);
+    const remTs = Number(row.updated_ms || 0);
+    if (local && local.status === 'completed' && row.status !== 'completed' && localTs + 5000 >= remTs) return;
+    if (local && localTs >= remTs) return;
     const st = {
       status: row.status || 'in_progress',
       iface: row.iface || 'ediquity', runMode: row.run_mode || 'cbt', noTimer: !!row.no_timer,
@@ -12707,7 +12936,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     };
     const sum = {
       status: st.status, title: (row.test_desc && row.test_desc.title) || row.att_key,
-      td: row.test_desc || null, iface: st.iface, runMode: st.runMode,
+      td: (row.test_desc && row.test_desc.kind) ? row.test_desc : null, iface: st.iface, runMode: st.runMode,
       secIdx: st.secIdx, qIdx: st.qIdx, answered: Object.keys(st.answers).filter(k => st.answers[k] != null).length,
       total: st.total, maxScore: st.maxScore, timeLeft: 0, score: st.score,
       right: st.right, wrong: st.wrong, skip: st.skip, scheme: st.scheme, updatedAt: st.updatedAt,
@@ -12716,7 +12945,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     try { saveAttempt(row.att_key, st, sum); } finally { sbPulling = false; }
   }
   function sbSchedule() {
-    if (!sbCfg().auto || sbBusy) return;
+    if (!storageBooted || !sbCfg().auto || sbBusy) return;
     clearTimeout(sbTimer);
     sbTimer = setTimeout(() => { sbSyncAll().catch(() => {}); }, 400);
   }
@@ -12725,12 +12954,25 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     const s = sbDirty(); s.add(attKey); sbSetDirty(s); sbSchedule();
   }
   const _sbSaveAttempt = saveAttempt;
-  saveAttempt = function (attKey, stateObj, summaryObj) {
-    _sbSaveAttempt(attKey, stateObj, summaryObj);
+  saveAttempt = function (attKey, stateObj, summaryObj, immediate) {
+    _sbSaveAttempt(attKey, stateObj, summaryObj, immediate);
     if (!sbPulling) sbMarkDirty(attKey);
   };
+  const _sbClearAttempt = clearAttempt;
+  clearAttempt = function (attKey, includeHistory) {
+    _sbClearAttempt(attKey, includeHistory);
+    if (includeHistory && attKey) {
+      const s = sbDirty();
+      if (s.delete(attKey)) sbSetDirty(s);
+      const cfg = sbCfg(), sess = sbSession();
+      const uid = sess ? sbUid(sess) : '';
+      if (cfg.url && cfg.key && sess && uid) {
+        sbReq('/rest/v1/attempts?user_id=eq.' + encodeURIComponent(uid) + '&att_key=eq.' + encodeURIComponent(attKey), { method: 'DELETE' }, true).catch(() => {});
+      }
+    }
+  };
   async function sbSyncAll() {
-    if (sbBusy) return;
+    if (!storageBooted || sbBusy) return 0;
     const cfg = sbCfg();
     if (!cfg.url || !cfg.key) throw new Error('Supabase is not configured');
     sbBusy = true;
@@ -12754,18 +12996,31 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           localStorage.setItem('mmh_sb_seeded_v1', '1');
         }
       } catch (e) {}
-      const rows = [...dirty].map(k => sbRow(k, uid)).filter(Boolean);
+      const snapTsMap = new Map();
+      const rows = [...dirty].map(k => {
+        const row = sbRow(k, uid);
+        if (row) snapTsMap.set(k, row.updated_ms);
+        return row;
+      }).filter(Boolean);
       if (rows.length) {
         await sbReq('/rest/v1/attempts?on_conflict=user_id,att_key', {
           method: 'POST', body: JSON.stringify(rows), keepalive: true,
         }, true, { Prefer: 'resolution=merge-duplicates,return=minimal' });
-        dirty.clear(); sbSetDirty(dirty);
+        const liveDirty = sbDirty();
+        for (const [k, pushedTs] of snapTsMap.entries()) {
+          const curTs = Number(loadAttempt(k)?.updatedAt || 0);
+          if (curTs <= pushedTs) liveDirty.delete(k);
+        }
+        sbSetDirty(liveDirty);
       }
       const remote = await sbReq('/rest/v1/attempts?user_id=eq.' + encodeURIComponent(uid) + '&select=*', { method: 'GET' }, true) || [];
       remote.forEach(sbApplyRow);
       sbLastSync = Date.now();
       return rows.length;
-    } finally { sbBusy = false; }
+    } finally {
+      sbBusy = false;
+      if (storageBooted && sbCfg().auto && sbDirty().size) sbSchedule();
+    }
   }
   function openAuthPage(initialMode) {
     let mode = initialMode || (sbUserEmail() ? 'signin' : 'signup');
