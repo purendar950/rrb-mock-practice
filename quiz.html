@@ -5660,10 +5660,12 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     const safe = String(eid || '').replace(/[^A-Za-z0-9_]/g, '_');
     return `${c.examChunkPrefix || c.examGlobal + '_'}${safe}`;
   }
-  function ensureExamChunk(b, eid) {
+  function ensureExamChunk(b, eid, mockId) {
     const c = boardCfg(b);
     if (!c.examChunkPath || !eid) return Promise.resolve();
-    const globalKey = examChunkGlobal(c, eid);
+    const safeEid = String(eid).replace(/[^A-Za-z0-9_]/g, '_');
+    const safeMock = mockId ? String(mockId).replace(/[^A-Za-z0-9_]/g, '_') : '';
+    const globalKey = mockId ? `${c.examChunkPrefix || c.examGlobal + '_'}${safeEid}_${safeMock}` : examChunkGlobal(c, eid);
     const merge = () => {
       const main = Array.isArray(window[c.examGlobal]) ? window[c.examGlobal] : [];
       const byId = new Map(main.map((x, i) => [x && x.z, i]));
@@ -5677,7 +5679,10 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       invalidateCorpusCaches();
     };
     if (Array.isArray(window[globalKey])) { merge(); return Promise.resolve(); }
-    return loadScript(`${c.examChunkPath}${encodeURIComponent(eid)}.js`, () => Array.isArray(window[globalKey])).then(merge);
+    const file = mockId
+      ? `${c.examChunkPath}${encodeURIComponent(eid)}/${encodeURIComponent(mockId)}.js`
+      : `${c.examChunkPath}${encodeURIComponent(eid)}.js`;
+    return loadScript(file, () => Array.isArray(window[globalKey])).then(merge);
   }
   function ensureExamChunks(b = activeBoard) {
     const c = boardCfg(b);
@@ -8882,8 +8887,9 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       ? applicableExtras.map(ex => ex.sb)
       : [...new Set([...(subj && LAZY_SUBJ_SET.has(subj) ? [subj] : []), ...defaultExtraSubjs])];
     try {
-      if (bCfg.examChunkPath) await ensureExamChunk(examBoard, eid);
-      else await ensureExamwise(examBoard);
+      if (bCfg.examChunkPath) {
+        if (topicMode) await ensureExamChunks(examBoard);
+      } else await ensureExamwise(examBoard);
       if (wantInitialSubjs.length) await ensureExamExtra(examBoard, wantInitialSubjs, true);
       await ensurePendingLedgerBanks();
     } catch (e) {
@@ -8996,7 +9002,11 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
             const td = { kind: 'mock', board, eid, mockId: found.m.z, subj, year, tier };
             return {
               ak, title: found.m.t, td, backFn: exBack,
-              onOpen: () => promptStartTest(ak, found.m.z, found.m.t, found.qs.map(x => ({ ...x, __ctx: meta.name + ' · ' + found.m.y })), exBack, td),
+              onOpen: async () => {
+                if (bCfg.examChunkPath) await ensureExamChunk(examBoard, eid, found.m.z);
+                const full = getCombinedExamMocks(examBoard).find(x => x.z === found.m.z && x.eid === eid) || found.m;
+                promptStartTest(ak, full.z, full.t, filterMockQsBySubj(full.qs || [], subj, eid).map(x => ({ ...x, __ctx: meta.name + ' · ' + full.y })), exBack, td);
+              },
             };
           });
         } else {

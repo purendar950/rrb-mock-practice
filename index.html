@@ -5658,19 +5658,28 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     const safe = String(eid || '').replace(/[^A-Za-z0-9_]/g, '_');
     return `${c.examChunkPrefix || c.examGlobal + '_'}${safe}`;
   }
-  function ensureExamChunk(b, eid) {
+  function ensureExamChunk(b, eid, mockId) {
     const c = boardCfg(b);
     if (!c.examChunkPath || !eid) return Promise.resolve();
-    const globalKey = examChunkGlobal(c, eid);
+    const safeEid = String(eid).replace(/[^A-Za-z0-9_]/g, '_');
+    const safeMock = mockId ? String(mockId).replace(/[^A-Za-z0-9_]/g, '_') : '';
+    const globalKey = mockId ? `${c.examChunkPrefix || c.examGlobal + '_'}${safeEid}_${safeMock}` : examChunkGlobal(c, eid);
     if (Array.isArray(window[globalKey])) {
       const main = Array.isArray(window[c.examGlobal]) ? window[c.examGlobal] : [];
-      const byId = new Set(main.map(x => x && x.z));
-      for (const mock of window[globalKey]) if (mock && !byId.has(mock.z)) main.push(mock);
+      const byId = new Map(main.map((x, i) => [x && x.z, i]));
+      for (const mock of window[globalKey]) {
+        if (!mock) continue;
+        const at = byId.get(mock.z);
+        if (at === undefined) { byId.set(mock.z, main.length); main.push(mock); }
+        else main[at] = mock;
+      }
       window[c.examGlobal] = main;
       invalidateCorpusCaches();
       return Promise.resolve();
     }
-    const file = `${c.examChunkPath}${encodeURIComponent(eid)}.js`;
+    const file = mockId
+      ? `${c.examChunkPath}${encodeURIComponent(eid)}/${encodeURIComponent(mockId)}.js`
+      : `${c.examChunkPath}${encodeURIComponent(eid)}.js`;
     return loadScript(file, () => Array.isArray(window[globalKey])).then(() => {
       const main = Array.isArray(window[c.examGlobal]) ? window[c.examGlobal] : [];
       const byId = new Map(main.map((x, i) => [x && x.z, i]));
@@ -8888,7 +8897,9 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       : [...new Set([...(subj && LAZY_SUBJ_SET.has(subj) ? [subj] : []), ...defaultExtraSubjs])];
     try {
       if (bCfg.examChunkPath) {
-        await ensureExamChunk(examBoard, eid);
+        // The catalog index is enough to render the mock list. Load full data
+        // only for topic browsing; an individual test loads its own chunk.
+        if (topicMode) await ensureExamChunks(examBoard);
       } else {
         await ensureExamwise(examBoard);
       }
@@ -9004,7 +9015,11 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
             const td = { kind: 'mock', board, eid, mockId: found.m.z, subj, year, tier };
             return {
               ak, title: found.m.t, td, backFn: exBack,
-              onOpen: () => promptStartTest(ak, found.m.z, found.m.t, found.qs.map(x => ({ ...x, __ctx: meta.name + ' · ' + found.m.y })), exBack, td),
+              onOpen: async () => {
+               if (bCfg.examChunkPath) await ensureExamChunk(examBoard, eid, found.m.z);
+               const full = getCombinedExamMocks(examBoard).find(x => x.z === found.m.z && x.eid === eid) || found.m;
+               promptStartTest(ak, full.z, full.t, filterMockQsBySubj(full.qs || [], subj, eid).map(x => ({ ...x, __ctx: meta.name + ' · ' + full.y })), exBack, td);
+             },
             };
           });
         } else {
@@ -13172,7 +13187,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     if (desc.kind === 'mock') {
       const board = boardForTestDesc(desc);
       const bCfg = boardCfg(board);
-      if (bCfg.examChunkPath && desc.eid) await ensureExamChunk(board, desc.eid);
+      if (bCfg.examChunkPath && desc.eid) await ensureExamChunk(board, desc.eid, desc.mockId);
       else await ensureExamwise(board);
       if (wantSet.size) await ensureExamExtra(board, wantSet, true);
       let m = getCombinedExamMocks(board).find(x => x.z === desc.mockId && x.eid === desc.eid);
@@ -13195,7 +13210,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     if (desc.kind === 'topic') {
       const board = boardForTestDesc(desc);
       const bCfg = boardCfg(board);
-      if (bCfg.examChunkPath && desc.eid) await ensureExamChunk(board, desc.eid);
+      if (bCfg.examChunkPath && desc.eid) await ensureExamChunk(board, desc.eid, desc.mockId);
       else await ensureExamwise(board);
       if (wantSet.size) await ensureExamExtra(board, wantSet, true);
       const meta = bCfg.exams.find(x => x.eid === desc.eid) || { name: desc.eid };
