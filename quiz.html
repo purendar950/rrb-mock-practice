@@ -651,16 +651,22 @@
   .ai-test-out{font-size:12px;padding:8px 10px;border-radius:8px;margin:8px 0;background:var(--bg);border:1px solid var(--line-soft);display:none}
   .ai-test-out.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ok);display:block}
   .ai-test-out.err{background:var(--bad-bg);border-color:var(--bad);color:var(--bad);display:block}
-  .ai-prov-list{display:grid;gap:7px;margin-bottom:10px;max-height:230px;overflow-y:auto}
-  .ai-prov-row{display:flex;align-items:center;gap:9px;padding:9px 11px;border:1.5px solid var(--line-soft);border-radius:11px;background:var(--bg);cursor:pointer;text-align:left;color:var(--ink)}
+  .ai-prov-list{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-bottom:10px;max-height:260px;overflow-y:auto;padding-right:2px}
+  .ai-prov-row{display:flex;flex-direction:column;gap:7px;min-width:0;width:100%;padding:9px 11px;border:1.5px solid var(--line-soft);border-radius:11px;background:var(--bg);cursor:pointer;text-align:left;color:var(--ink)}
   .ai-prov-row.on{border-color:#4f46e5;background:var(--accent-soft)}
+  .ai-prov-top{display:flex;align-items:center;gap:9px;min-width:0;width:100%}
   .ai-prov-dot{width:17px;height:17px;border-radius:50%;border:2px solid var(--line);flex:0 0 17px;display:grid;place-items:center;font-size:10px;font-weight:800}
   .ai-prov-row.on .ai-prov-dot{border-color:#4f46e5;background:#4f46e5;color:#fff}
   .ai-prov-info{min-width:0;flex:1}
   .ai-prov-info strong{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ai-prov-info span{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .ai-prov-acts{display:flex;gap:4px;flex:0 0 auto}
-  .ai-pop-switch{display:flex;gap:5px;flex-wrap:wrap;padding:6px 14px;background:var(--bg);border-bottom:1px solid var(--line-soft);align-items:center}
+  .ai-prov-acts{display:flex;gap:5px;flex:0 0 auto;align-items:center}
+  .ai-prov-acts .ai-sm-btn{background:var(--card);color:var(--ink)}
+  .ai-prov-modbar{display:flex;align-items:center;gap:6px;min-width:0;width:100%;padding-left:26px}
+  .ai-prov-msel,.ai-sw-sel{min-width:0;flex:1;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:12px;outline:none;cursor:pointer;max-width:100%}
+  .ai-prov-msel:focus,.ai-sw-sel:focus{border-color:#4f46e5}
+  .ai-pop-switch{display:flex;gap:6px;flex-wrap:wrap;padding:7px 14px;background:var(--bg);border-bottom:1px solid var(--line-soft);align-items:center}
+  .ai-sw-sel{flex:1 1 130px}
   .ai-sw-chip{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:99px;padding:3px 9px;font:700 11px inherit;cursor:pointer}
   .ai-sw-chip.on{background:#4f46e5;border-color:#4f46e5;color:#fff}
 
@@ -3057,7 +3063,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v87';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v88';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -3267,6 +3273,49 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   function aiHostOf(u) {
     try { return new URL(u).host; } catch (_) { return String(u || 'Custom').slice(0, 28); }
   }
+  function normalizeModelList(arr) {
+    const out = [];
+    const seen = new Set();
+    if (!Array.isArray(arr)) return out;
+    for (const item of arr) {
+      const id = String(typeof item === 'string' ? item : (item && item.id) || '').trim();
+      if (!id || seen.has(id)) continue;
+      seen.add(id);
+      out.push(id);
+    }
+    return out;
+  }
+  function getProviderModelLists(prov, timedWorking) {
+    const workArr = Array.isArray(timedWorking)
+      ? timedWorking.map(w => ({ id: String((w && w.id) || '').trim(), ms: w ? w.ms : null })).filter(w => w.id)
+      : normalizeModelList(prov && prov.workingModels).map(id => ({ id, ms: null }));
+    const workSet = new Set(workArr.map(w => w.id));
+    const catArr = normalizeModelList(prov && prov.catalogModels).filter(id => !workSet.has(id));
+    const curModel = String((prov && prov.model) || '').trim();
+    const allIds = [...workArr.map(w => w.id), ...catArr];
+    if (curModel && !allIds.includes(curModel)) catArr.unshift(curModel);
+    return { working: workArr, catalogOnly: catArr, all: [...workArr.map(w => w.id), ...catArr] };
+  }
+  function buildModelOptionsHtml(prov, selectedModel, emptyText, timedWorking) {
+    const lists = getProviderModelLists(prov, timedWorking);
+    const want = String(selectedModel ?? (prov && prov.model) ?? '').trim();
+    if (!lists.all.length) {
+      return {
+        html: `<option value="">${esc(emptyText || 'No models fetched — tap 🔍')}</option>`,
+        selected: '',
+        lists,
+      };
+    }
+    const workOpts = lists.working.map(w =>
+      `<option value="${esc(w.id)}">✓ ${esc(w.id)}${w.ms != null ? ` (${(w.ms / 1000).toFixed(1)}s)` : ''}</option>`
+    ).join('');
+    const catOpts = lists.catalogOnly.map(id => `<option value="${esc(id)}">${esc(id)}</option>`).join('');
+    const html = [
+      workOpts ? `<optgroup label="✓ Verified Working (${lists.working.length})">${workOpts}</optgroup>` : '',
+      catOpts ? `<optgroup label="📋 All /models (${lists.catalogOnly.length})">${catOpts}</optgroup>` : '',
+    ].join('');
+    return { html, selected: lists.all.includes(want) ? want : lists.all[0], lists };
+  }
   function getAiCfg() {
     const def = { activeId: 'pollinations', autoFallback: true, providers: [] };
     try {
@@ -3283,7 +3332,8 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
             apiKey: String(x.apiKey || ''),
             model: String(x.model || ''),
             appendChat: x.appendChat !== false,
-            workingModels: Array.isArray(x.workingModels) ? x.workingModels : [],
+            workingModels: normalizeModelList(x.workingModels),
+            catalogModels: normalizeModelList(x.catalogModels),
           })),
         };
       }
@@ -3296,7 +3346,8 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           apiKey: String(p.apiKey || ''),
           model: String(p.model || ''),
           appendChat: p.appendChat !== false,
-          workingModels: Array.isArray(p.workingModels) ? p.workingModels : [],
+          workingModels: normalizeModelList(p.workingModels),
+          catalogModels: normalizeModelList(p.catalogModels),
         };
         return {
           activeId: p.mode === 'custom' ? leg.id : 'pollinations',
@@ -3309,6 +3360,8 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
   function saveAiCfg(store) {
     try { localStorage.setItem(AI_CFG_KEY, JSON.stringify(store)); } catch (e) {}
+    const hb = document.getElementById('aiCfgBtn');
+    if (hb) hb.title = aiProviderLabel(store);
   }
   function getActiveAiProvider(store) {
     store = store || getAiCfg();
@@ -3542,7 +3595,12 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       if (allowPersistModel) {
         const store = getAiCfg();
         const target = store.providers.find(x => x.id === prov.id);
-        if (target) { target.model = tryList[0]; target.workingModels = tryList.slice(); saveAiCfg(store); }
+        if (target) {
+          target.model = tryList[0];
+          target.workingModels = tryList.slice();
+          if (Array.isArray(found.catalog) && found.catalog.length) target.catalogModels = normalizeModelList(found.catalog);
+          saveAiCfg(store);
+        }
       }
     }
 
@@ -3685,15 +3743,75 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     if (inUl) out += '</ul>';
     return out;
   }
-  function openAiSettingsModal(onSave) {
+  function buildAiSwitchBarHtml(prefix, store) {
+    store = store || getAiCfg();
+    const active = getActiveAiProvider(store);
+    const provOpts = [
+      `<option value="pollinations" ${!active ? 'selected' : ''}>✨ Pollinations · Free</option>`,
+      ...store.providers.map(p => {
+        const lists = getProviderModelLists(p);
+        const cntTxt = lists.working.length
+          ? ` (${lists.working.length} working${lists.all.length > lists.working.length ? ` / ${lists.all.length}` : ''})`
+          : (lists.all.length ? ` (${lists.all.length} models)` : '');
+        return `<option value="${esc(p.id)}" ${active && active.id === p.id ? 'selected' : ''}>⚡ ${esc((p.name || aiHostOf(p.baseUrl)) + cntTxt)}</option>`;
+      }),
+    ].join('');
+    let modelSelHtml = '';
+    if (active) {
+      const built = buildModelOptionsHtml(active, active.model, 'No models fetched — tap ✎ Edit');
+      modelSelHtml = `<select class="ai-sw-sel" id="${prefix}_m" aria-label="Active AI Model" data-sel="${esc(built.selected)}">${built.html}</select>`;
+    } else {
+      modelSelHtml = `<select class="ai-sw-sel" id="${prefix}_m" disabled aria-label="Active AI Model"><option>✨ Free Built-in (openai)</option></select>`;
+    }
+    return `
+      <select class="ai-sw-sel" id="${prefix}_p" aria-label="Active AI Provider">${provOpts}</select>
+      ${modelSelHtml}
+      <button type="button" class="ai-sm-btn" id="${prefix}_ed" title="${active ? 'Edit provider, API key &amp; fetch models' : 'Manage AI providers'}">${active ? '✎ Edit' : '⚙ Providers'}</button>
+    `;
+  }
+  function wireAiSwitchBar(rootEl, prefix, onUpdated) {
+    if (!rootEl) return;
+    const pSel = rootEl.querySelector(`#${prefix}_p`);
+    const mSel = rootEl.querySelector(`#${prefix}_m`);
+    const edBtn = rootEl.querySelector(`#${prefix}_ed`);
+    if (mSel && mSel.dataset.sel) mSel.value = mSel.dataset.sel;
+    if (pSel) {
+      pSel.onchange = () => {
+        const s = getAiCfg();
+        s.activeId = pSel.value;
+        saveAiCfg(s);
+        if (onUpdated) onUpdated();
+      };
+    }
+    if (mSel) {
+      mSel.onchange = () => {
+        const s = getAiCfg();
+        const target = getActiveAiProvider(s);
+        if (target && mSel.value) {
+          target.model = mSel.value;
+          saveAiCfg(s);
+          if (onUpdated) onUpdated();
+        }
+      };
+    }
+    if (edBtn) {
+      edBtn.onclick = () => {
+        const cur = getActiveAiProvider(getAiCfg());
+        openAiSettingsModal(() => { if (onUpdated) onUpdated(); }, cur ? { editId: cur.id } : undefined);
+      };
+    }
+  }
+  function openAiSettingsModal(onSave, opts) {
     let store = getAiCfg();
     const ov = document.createElement('div');
     ov.className = 'dlg-ov';
-    ov.innerHTML = `<div class="dlg-box" style="max-width:480px;max-height:92vh;overflow-y:auto" role="dialog" aria-modal="true" aria-label="AI Provider Settings"></div>`;
+    ov.innerHTML = `<div class="dlg-box" style="max-width:500px;max-height:92vh;overflow-y:auto" role="dialog" aria-modal="true" aria-label="AI Provider Settings"></div>`;
     document.body.appendChild(ov);
 
-    let editingId = null; // null = list view, '__new__' = adding, or existing prov.id
+    const initEditId = opts && opts.editId && store.providers.some(p => p.id === opts.editId) ? opts.editId : null;
+    let editingId = initEditId; // null = list view, '__new__' = adding, or existing prov.id
     let probeAc = null, autoTimer = null, probing = false;
+    const listStatusMap = new Map();
     function stopProbe() {
       if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
       if (probeAc) { try { probeAc.abort(); } catch (_) {} probeAc = null; }
@@ -3706,27 +3824,43 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       stopProbe();
       store = getAiCfg();
       const box = ov.firstElementChild;
+      const prevScroll = box.querySelector('.ai-prov-list')?.scrollTop || 0;
       const cardsHtml = store.providers.map(p => {
         const on = store.activeId === p.id;
-        const wmCnt = Array.isArray(p.workingModels) ? p.workingModels.length : 0;
-        const sub = `${aiHostOf(p.baseUrl)}${p.model ? ' · ' + p.model : ''}${wmCnt ? ` · ${wmCnt} working` : ''}`;
+        const built = buildModelOptionsHtml(p, p.model, 'No models fetched — tap 🔍');
+        const wmCnt = built.lists.working.length;
+        const totalCnt = built.lists.all.length;
+        const countBits = [
+          wmCnt ? `${wmCnt} working` : '',
+          totalCnt > wmCnt ? `${totalCnt} total` : (!wmCnt && totalCnt ? `${totalCnt} listed` : ''),
+        ].filter(Boolean).join(' · ');
+        const note = listStatusMap.get(p.id);
+        const sub = note ? note : `${aiHostOf(p.baseUrl)}${p.model ? ' · ' + p.model : ''}${countBits ? ' · ' + countBits : ''}`;
         return `<div class="ai-prov-row ${on?'on':''}" data-pick="${esc(p.id)}">
-          <span class="ai-prov-dot">${on?'✓':''}</span>
-          <span class="ai-prov-info"><strong>🔌 ${esc(p.name || aiHostOf(p.baseUrl))}</strong><span>${esc(sub)}</span></span>
-          <span class="ai-prov-acts">
-            <button type="button" class="ai-sm-btn" data-ed="${esc(p.id)}" title="Edit">✎</button>
-            <button type="button" class="ai-sm-btn" data-del="${esc(p.id)}" title="Remove">🗑</button>
-          </span>
+          <div class="ai-prov-top">
+            <span class="ai-prov-dot">${on?'✓':''}</span>
+            <span class="ai-prov-info"><strong>🔌 ${esc(p.name || aiHostOf(p.baseUrl))}</strong><span data-sub="${esc(p.id)}">${esc(sub)}</span></span>
+            <span class="ai-prov-acts">
+              <button type="button" class="ai-sm-btn" data-ed="${esc(p.id)}" title="Edit provider">✎ Edit</button>
+              <button type="button" class="ai-sm-btn" data-del="${esc(p.id)}" title="Remove provider">🗑</button>
+            </span>
+          </div>
+          <div class="ai-prov-modbar">
+            <select class="ai-prov-msel" data-msel="${esc(p.id)}" data-sel="${esc(built.selected)}" aria-label="Model for ${esc(p.name || aiHostOf(p.baseUrl))}">${built.html}</select>
+            <button type="button" class="ai-sm-btn" data-fetch="${esc(p.id)}" title="Fetch &amp; verify working models">🔍</button>
+          </div>
         </div>`;
       }).join('');
 
       box.innerHTML = `
         <h3>🤖 AI Providers (${store.providers.length} Custom + Free)</h3>
-        <p style="margin-bottom:10px">Built-in <b>Pollinations</b> needs zero account. Add as many OpenAI-compatible <b>Custom Providers</b> (Groq, OpenRouter, Cerebras, OpenCode Zen, Workers, Ollama) as you want — saved only in your browser.</p>
+        <p style="margin-bottom:10px">Built-in <b>Pollinations</b> needs zero account. Select any provider, switch its model directly in the dropdown, or tap <b>✎ Edit</b> / <b>🔍</b> to update keys &amp; models.</p>
         <div class="ai-prov-list">
           <div class="ai-prov-row ${!getActiveAiProvider(store)?'on':''}" data-pick="pollinations">
-            <span class="ai-prov-dot">${!getActiveAiProvider(store)?'✓':''}</span>
-            <span class="ai-prov-info"><strong>✨ Pollinations · Free (Built-in)</strong><span>0 setup · No account or API key required</span></span>
+            <div class="ai-prov-top">
+              <span class="ai-prov-dot">${!getActiveAiProvider(store)?'✓':''}</span>
+              <span class="ai-prov-info"><strong>✨ Pollinations · Free (Built-in)</strong><span>0 setup · No account or API key required</span></span>
+            </div>
           </div>
           ${cardsHtml}
         </div>
@@ -3749,8 +3883,71 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         </div>
       `;
 
+      const listEl = box.querySelector('.ai-prov-list');
+      if (listEl && prevScroll) listEl.scrollTop = prevScroll;
+
+      box.querySelectorAll('[data-msel]').forEach(sel => {
+        if (sel.dataset.sel) sel.value = sel.dataset.sel;
+        sel.onclick = e => e.stopPropagation();
+        sel.onchange = e => {
+          e.stopPropagation();
+          const id = sel.dataset.msel;
+          if (!sel.value) return;
+          store = getAiCfg();
+          const target = store.providers.find(x => x.id === id);
+          if (target) {
+            target.model = sel.value;
+            listStatusMap.delete(id);
+            saveAiCfg(store);
+            renderListView();
+          }
+        };
+      });
+      box.querySelectorAll('[data-fetch]').forEach(b => b.onclick = async e => {
+        e.stopPropagation();
+        const id = b.dataset.fetch;
+        store = getAiCfg();
+        const target = store.providers.find(x => x.id === id);
+        if (!target) return;
+        stopProbe();
+        probeAc = new AbortController();
+        b.disabled = true;
+        b.textContent = '⏳';
+        const subEl = Array.from(box.querySelectorAll('[data-sub]')).find(x => x.dataset.sub === id);
+        if (subEl) subEl.textContent = 'Fetching & testing models…';
+        try {
+          const res = await probeWorkingModels(target, prog => {
+            if (subEl && ov.isConnected) {
+              subEl.textContent = `Checked ${prog.done}/${prog.total} (${prog.catalog.length} in /models) · ${prog.working.length} working ✓`;
+            }
+          }, probeAc.signal, false);
+          if (!ov.isConnected || (probeAc && probeAc.signal.aborted)) return;
+          const freshStore = getAiCfg();
+          const freshTarget = freshStore.providers.find(x => x.id === id);
+          if (freshTarget) {
+            freshTarget.workingModels = res.working.map(w => w.id);
+            freshTarget.catalogModels = normalizeModelList(res.catalog);
+            const allAvail = getProviderModelLists(freshTarget).all;
+            if (!freshTarget.model || !allAvail.includes(freshTarget.model)) {
+              freshTarget.model = res.working[0]?.id || res.catalog[0] || freshTarget.model;
+            }
+            saveAiCfg(freshStore);
+            if (res.allAuthFail) listStatusMap.set(id, `✗ ${res.authErr} — tap ✎ Edit`);
+            else if (res.working.length) listStatusMap.set(id, `✓ ${res.working.length} working · ${res.catalog.length} /models`);
+            else if (res.catalog.length) listStatusMap.set(id, `Listed ${res.catalog.length} /models (0 passed quick probe)`);
+            else if (res.noCatalog) listStatusMap.set(id, 'No /models endpoint — use ✎ Edit > Manual');
+            else listStatusMap.set(id, '0 working models found — check key/server');
+          }
+        } catch (err) {
+          if (!ov.isConnected || (err && err.name === 'AbortError')) return;
+          listStatusMap.set(id, `✗ ${err.message || String(err)}`);
+        } finally {
+          probeAc = null;
+          if (ov.isConnected && editingId === null) renderListView();
+        }
+      });
       box.querySelectorAll('[data-pick]').forEach(el => el.onclick = e => {
-        if (e.target.closest('[data-ed]') || e.target.closest('[data-del]')) return;
+        if (e.target.closest('[data-ed]') || e.target.closest('[data-del]') || e.target.closest('[data-msel]') || e.target.closest('[data-fetch]')) return;
         store.activeId = el.dataset.pick;
         saveAiCfg(store);
         renderListView();
@@ -3764,6 +3961,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         e.stopPropagation();
         const id = b.dataset.del;
         store.providers = store.providers.filter(x => x.id !== id);
+        listStatusMap.delete(id);
         if (store.activeId === id) store.activeId = store.providers[0]?.id || 'pollinations';
         saveAiCfg(store);
         renderListView();
@@ -3789,7 +3987,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       stopProbe();
       store = getAiCfg();
       const existing = editingId !== '__new__' ? store.providers.find(x => x.id === editingId) : null;
-      const cur = existing || { id: 'prov_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6), name: '', baseUrl: '', apiKey: '', model: '', appendChat: true, workingModels: [] };
+      const cur = existing || { id: 'prov_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6), name: '', baseUrl: '', apiKey: '', model: '', appendChat: true, workingModels: [], catalogModels: [] };
       const box = ov.firstElementChild;
       box.innerHTML = `
         <h3>${existing ? `✎ Edit: ${esc(cur.name || aiHostOf(cur.baseUrl))}` : '➕ Add Custom Provider'}</h3>
@@ -3848,31 +4046,22 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       const testOut = document.getElementById('aiTestOut');
 
       let workingList = (cur.workingModels || []).map(id => ({ id, ms: null }));
-      let catalogList = [];
+      let catalogList = normalizeModelList(cur.catalogModels);
       const origBase = (cur.baseUrl || '').trim();
       let manualMode = false;
 
       function syncModelSelect(placeholderTxt) {
         const want = (modelSel.value || modelInp.value || cur.model || '').trim();
-        const workIds = new Set(workingList.map(w => w.id));
-        const otherIds = catalogList.filter(id => !workIds.has(id));
-        if (workingList.length || otherIds.length) {
-          const workOpts = workingList.map(w =>
-            `<option value="${esc(w.id)}">✓ ${esc(w.id)}${w.ms != null ? ` (${(w.ms / 1000).toFixed(1)}s)` : ''}</option>`
-          ).join('');
-          const catOpts = otherIds.map(id => `<option value="${esc(id)}">${esc(id)}</option>`).join('');
-          modelSel.innerHTML = [
-            workOpts ? `<optgroup label="✓ Verified Working (${workingList.length})">${workOpts}</optgroup>` : '',
-            catOpts ? `<optgroup label="📋 All Fetched /models (${otherIds.length})">${catOpts}</optgroup>` : '',
-          ].join('');
-          const allIds = [...workingList.map(w => w.id), ...otherIds];
-          modelSel.value = allIds.includes(want) ? want : allIds[0];
+        if (workingList.length || catalogList.length) {
+          const built = buildModelOptionsHtml({ model: want, catalogModels: catalogList }, want, '', workingList);
+          modelSel.innerHTML = built.html;
+          modelSel.value = built.selected;
           if (!manualMode) modelInp.value = modelSel.value;
         } else {
           modelSel.innerHTML = `<option value="">${esc(placeholderTxt || (probing ? '⏳ Checking working models…' : 'Enter Base URL & API key to fetch working models'))}</option>`;
         }
       }
-      syncModelSelect(workingList.length ? '' : (cur.model ? `Saved: ${cur.model} (click Fetch Working to verify)` : ''));
+      syncModelSelect((workingList.length || catalogList.length) ? '' : (cur.model ? `Saved: ${cur.model} (click Fetch Working to verify)` : ''));
 
       async function runFetchWorking() {
         const urlVal = baseInp.value.trim();
@@ -3990,6 +4179,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           model: ((manualMode && modelInp.value.trim()) ? modelInp.value.trim() : (modelSel.value || modelInp.value.trim() || (bu === origBase ? cur.model : '') || '')).trim(),
           appendChat: appendChk.checked,
           workingModels: workingList.map(w => w.id),
+          catalogModels: normalizeModelList(catalogList.length ? catalogList : (bu === origBase ? cur.catalogModels : [])),
         };
       };
       document.getElementById('aiTestBtn').onclick = async () => {
@@ -4018,14 +4208,16 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         if (idx >= 0) store.providers[idx] = p;
         else store.providers.push(p);
         store.activeId = p.id;
+        listStatusMap.delete(p.id);
         saveAiCfg(store);
         editingId = null;
         renderListView();
       };
-      if (baseInp.value.trim() && !workingList.length) runFetchWorking();
+      if (baseInp.value.trim() && !workingList.length && !catalogList.length) runFetchWorking();
     }
 
-    renderListView();
+    if (editingId) renderEditorView();
+    else renderListView();
   }
 
   function openAiQuestionModal({ q, qNum, showCheck, mode, cacheId, onReveal }) {
@@ -4084,12 +4276,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
 
       const prevInp = ov.querySelector('#aiPopInp')?.value || '';
       const store = getAiCfg();
-      const switchHtml = store.providers.length
-        ? `<div class="ai-pop-switch">
-            <button type="button" class="ai-sw-chip ${!getActiveAiProvider(store)?'on':''}" data-sw="pollinations">✨ Pollinations</button>
-            ${store.providers.map(p => `<button type="button" class="ai-sw-chip ${store.activeId===p.id?'on':''}" data-sw="${esc(p.id)}">⚡ ${esc(p.name || aiHostOf(p.baseUrl))}</button>`).join('')}
-           </div>`
-        : '';
+      const switchHtml = `<div class="ai-pop-switch" id="aiPopSwBox">${buildAiSwitchBarHtml('aiPopSw', store)}</div>`;
       ov.innerHTML = `<div class="ai-pop-card" role="dialog" aria-modal="true" aria-label="AI Solution & Fact Tutor">
         <div class="ai-pop-head">
           <div class="ai-pop-ic">✨</div>
@@ -4123,12 +4310,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
 
       const box = ov.querySelector('#aiPopMsgs');
       if (box) box.scrollTop = box.scrollHeight;
-      ov.querySelectorAll('[data-sw]').forEach(b => b.onclick = () => {
-        const s = getAiCfg();
-        s.activeId = b.dataset.sw;
-        saveAiCfg(s);
-        renderPop();
-      });
+      wireAiSwitchBar(ov, 'aiPopSw', () => renderPop());
       ov.querySelector('#aiPopClose').onclick = closePop;
       const openCfg = () => openAiSettingsModal(() => renderPop());
       ov.querySelector('#aiPopProvBtn').onclick = openCfg;
@@ -4564,12 +4746,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     function renderPop(errTxt) {
       const prevInp = ov.querySelector('#aiCoachInp')?.value || '';
       const store = getAiCfg();
-      const switchHtml = store.providers.length
-        ? `<div class="ai-pop-switch">
-            <button type="button" class="ai-sw-chip ${!getActiveAiProvider(store)?'on':''}" data-sw="pollinations">✨ Pollinations</button>
-            ${store.providers.map(p => `<button type="button" class="ai-sw-chip ${store.activeId===p.id?'on':''}" data-sw="${esc(p.id)}">⚡ ${esc(p.name || aiHostOf(p.baseUrl))}</button>`).join('')}
-           </div>`
-        : '';
+      const switchHtml = `<div class="ai-pop-switch" id="aiCoachSwBox">${buildAiSwitchBarHtml('aiCoachSw', store)}</div>`;
 
       let msgsHtml = '';
       if (!hist.length && !aiBusy && !errTxt) {
@@ -4618,9 +4795,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
 
       const box = ov.querySelector('#aiCoachMsgs');
       if (box) box.scrollTop = box.scrollHeight;
-      ov.querySelectorAll('[data-sw]').forEach(b => b.onclick = () => {
-        const s = getAiCfg(); s.activeId = b.dataset.sw; saveAiCfg(s); renderPop();
-      });
+      wireAiSwitchBar(ov, 'aiCoachSw', () => renderPop());
       ov.querySelector('#aiCoachClose').onclick = closePop;
       const openCfg = () => openAiSettingsModal(() => renderPop());
       ov.querySelector('#aiCoachProvBtn').onclick = openCfg;
@@ -12763,6 +12938,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
             <button type="button" class="ai-prov-chip" id="resAiProvBtn" title="Switch or Configure AI Provider">${esc(aiProviderLabel())}</button>
             <button type="button" class="ai-prov-chip" id="resAiExpandBtn">⤢ Chat</button>
           </div>
+          <div class="ai-pop-switch" id="resAiSwitch"></div>
           <div class="res-ai-body">
             <div class="ai-pop-pills" style="padding:0 0 10px;background:transparent;border-bottom:1px solid var(--line-soft);margin-bottom:10px" id="resAiPills">
               ${coachCtx.pills.map((p, idx) => `<button type="button" class="ai-pill-btn" data-raip="${idx}">${esc(p.label)}</button>`).join('')}
@@ -12936,6 +13112,11 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       function paintResAi() {
         const provBtn = document.getElementById('resAiProvBtn');
         if (provBtn) provBtn.textContent = aiProviderLabel();
+        const swEl = document.getElementById('resAiSwitch');
+        if (swEl) {
+          swEl.innerHTML = buildAiSwitchBarHtml('resAiSw');
+          wireAiSwitchBar(swEl, 'resAiSw', paintResAi);
+        }
         root.querySelectorAll('[data-raip]').forEach(b => { b.disabled = aiBusy; });
         const box = document.getElementById('resAiContent');
         if (!box) return;
