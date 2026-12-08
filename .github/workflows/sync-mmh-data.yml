@@ -47,7 +47,7 @@ jobs:
           HEADLINE=$(python3 -c "import json; d=json.load(open('updates.json')); print(d.get('latest',{}).get('title','Catalog sync'))")
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data-*.js updates.json catalog-snapshot.json *-summary.json 2>/dev/null || git add -A
+          git add data-*.js chunks updates.json catalog-snapshot.json *-summary.json 2>/dev/null || git add -A
           git commit -m "Auto-sync: $HEADLINE"
           git pull --rebase --autostash origin main
           git push origin HEAD:main

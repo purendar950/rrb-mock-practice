@@ -1463,6 +1463,13 @@ def run_sync(repo_dir: str, email: str, password: str, seed_snapshot: bool = Fal
     except Exception as exc:
         print(f"WARN SSC-ai-quiz sync failed: {exc}", flush=True)
 
+    try:
+        from build_chapter_chunks import build_chapter_chunks
+        ch_targets = {fn for fn in dirty_files if "chapter" in fn} | {"data-ssc-ai-quiz.js"}
+        build_chapter_chunks(repo_dir, ch_targets)
+    except Exception as exc:
+        print(f"WARN chapter chunk build failed: {exc}", flush=True)
+
     # Refresh flags after writing bundles; keep errored mocks out of saved snapshot so next run retries cleanly
     for b in ("rrb", "ssc"):
         for fmid in failed_mocks.get(b, ()):

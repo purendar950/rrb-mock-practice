@@ -1,4 +1,5 @@
-const CACHE_NAME = 'mmh-rrb-cache-v89';
+const CACHE_NAME = 'mmh-rrb-cache-v90';
+const DATA_CACHE_NAME = 'mmh-rrb-data-v1';
 const RUNTIME_ASSET_CACHE = 'mmh-runtime-assets-v1';
 const CORE_SHELL = [
   './',
@@ -37,7 +38,7 @@ self.addEventListener('activate', event => {
     caches.keys().then(keys =>
       Promise.all(
         keys
-          .filter(k => k.startsWith('mmh-rrb-cache-') && k !== CACHE_NAME && k !== RUNTIME_ASSET_CACHE)
+          .filter(k => k.startsWith('mmh-rrb-cache-') && k !== CACHE_NAME && k !== DATA_CACHE_NAME && k !== RUNTIME_ASSET_CACHE)
           .map(k => caches.delete(k))
       )
     ).then(() => self.clients.claim())
@@ -85,26 +86,38 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Versioned data-*.js bundles & static assets: exact search match for ?v= cache-busting, pruning stale ?v= entries
+  // Versioned data-*.js bundles & chunks (kept in permanent DATA_CACHE_NAME across app updates)
   const isDataBundle = /\/data-[^/]+\.js$/i.test(url.pathname);
-  const isExamChunk = /\/chunks\/examwise\/(rrb|ssc)\/(?:[^/]+\/)?[^/]+\.js$/i.test(url.pathname);
+  const isChunkAsset = /\/chunks\/(?:examwise|chapterwise)\/.+\.js$/i.test(url.pathname);
   const isStaticAsset = /\/icon-|\.(png|svg|webmanifest)$/i.test(url.pathname);
-  if (isDataBundle || isExamChunk || isStaticAsset) {
+  if (isDataBundle || isChunkAsset) {
     event.respondWith(
-      caches.open(CACHE_NAME).then(async cache => {
-        const hit = await cache.match(req, { ignoreSearch: !isDataBundle });
+      caches.open(DATA_CACHE_NAME).then(async cache => {
+        const hit = await cache.match(req);
         if (hit) return hit;
         const resp = await fetch(req);
         if (resp && resp.ok && resp.status === 200) {
-          if (isDataBundle) {
-            const existing = await cache.keys();
-            for (const prevReq of existing) {
-              const pu = new URL(prevReq.url);
-              if (pu.pathname === url.pathname && prevReq.url !== req.url) {
-                cache.delete(prevReq).catch(() => {});
-              }
+          const existing = await cache.keys();
+          for (const prevReq of existing) {
+            const pu = new URL(prevReq.url);
+            if (pu.pathname === url.pathname && prevReq.url !== req.url) {
+              cache.delete(prevReq).catch(() => {});
             }
           }
+          cache.put(req, resp.clone()).catch(() => {});
+        }
+        return resp;
+      })
+    );
+    return;
+  }
+  if (isStaticAsset) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then(async cache => {
+        const hit = await cache.match(req, { ignoreSearch: true });
+        if (hit) return hit;
+        const resp = await fetch(req);
+        if (resp && resp.ok && resp.status === 200) {
           cache.put(req, resp.clone()).catch(() => {});
         }
         return resp;

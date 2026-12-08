@@ -1124,11 +1124,11 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         { sb: 'English', label: 'English', file: 'data-examwise-english.js', globalKey: 'MMH_EXAMWISE_ENGLISH', eids: ['rrb-section-controller'] },
       ],
       chBanks: [
-        { sb: 'GK', label: 'General Knowledge (GK)', short: 'GK', file: 'data-chapter-gk.js', globalKey: 'MMH_CHAPTER_GK' },
-        { sb: 'Science', label: 'Science', short: 'Science', file: 'data-chapter-sci.js', globalKey: 'MMH_CHAPTER_SCI' },
-        { sb: 'Math', label: 'Mathematics', short: 'Math', file: 'data-chapter-math.js', globalKey: 'MMH_CHAPTER_MATH', lazy: true },
-        { sb: 'Reasoning', label: 'Reasoning', short: 'Reasoning', file: 'data-chapter-reasoning.js', globalKey: 'MMH_CHAPTER_REASONING', lazy: true },
-        { sb: 'Computer', label: 'Computer', short: 'Computer', file: 'data-chapter-comp.js', globalKey: 'MMH_CHAPTER_COMP', lazy: true },
+        { sb: 'GK', label: 'General Knowledge (GK)', short: 'GK', file: 'data-chapter-gk.js', chunkIndex: 'chunks/chapterwise/rrb/gk/index.js', globalKey: 'MMH_CHAPTER_GK' },
+        { sb: 'Science', label: 'Science', short: 'Science', file: 'data-chapter-sci.js', chunkIndex: 'chunks/chapterwise/rrb/sci/index.js', globalKey: 'MMH_CHAPTER_SCI' },
+        { sb: 'Math', label: 'Mathematics', short: 'Math', file: 'data-chapter-math.js', chunkIndex: 'chunks/chapterwise/rrb/math/index.js', globalKey: 'MMH_CHAPTER_MATH', lazy: true },
+        { sb: 'Reasoning', label: 'Reasoning', short: 'Reasoning', file: 'data-chapter-reasoning.js', chunkIndex: 'chunks/chapterwise/rrb/reasoning/index.js', globalKey: 'MMH_CHAPTER_REASONING', lazy: true },
+        { sb: 'Computer', label: 'Computer', short: 'Computer', file: 'data-chapter-comp.js', chunkIndex: 'chunks/chapterwise/rrb/comp/index.js', globalKey: 'MMH_CHAPTER_COMP', lazy: true },
       ],
       offlineGroupLabel: 'Railway Pack (~71 MB · 12,603 Qs)',
       offlineBundles: [
@@ -1197,11 +1197,11 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         { sb: 'Hindi', label: 'Hindi', file: 'data-ssc-examwise-hindi.js', globalKey: 'MMH_SSC_EXAMWISE_HINDI', eids: ['gd'] },
       ],
       chBanks: [
-        { sb: 'GK', label: 'General Awareness (GK)', short: 'GK', file: 'data-ssc-chapter-gk.js', globalKey: 'MMH_SSC_CHAPTER_GK' },
-        { sb: 'Computer', label: 'Computer Knowledge', short: 'Computer', file: 'data-ssc-chapter-comp.js', globalKey: 'MMH_SSC_CHAPTER_COMP' },
-        { sb: 'Math', label: 'Mathematics', short: 'Math', file: 'data-ssc-chapter-math.js', globalKey: 'MMH_SSC_CHAPTER_MATH', lazy: true },
-        { sb: 'Reasoning', label: 'Reasoning', short: 'Reasoning', file: 'data-ssc-chapter-reasoning.js', globalKey: 'MMH_SSC_CHAPTER_REASONING', lazy: true },
-        { sb: 'English', label: 'English', short: 'English', file: 'data-ssc-chapter-english.js', globalKey: 'MMH_SSC_CHAPTER_ENGLISH', lazy: true },
+        { sb: 'GK', label: 'General Awareness (GK)', short: 'GK', file: 'data-ssc-chapter-gk.js', chunkIndex: 'chunks/chapterwise/ssc/gk/index.js', globalKey: 'MMH_SSC_CHAPTER_GK' },
+        { sb: 'Computer', label: 'Computer Knowledge', short: 'Computer', file: 'data-ssc-chapter-comp.js', chunkIndex: 'chunks/chapterwise/ssc/comp/index.js', globalKey: 'MMH_SSC_CHAPTER_COMP' },
+        { sb: 'Math', label: 'Mathematics', short: 'Math', file: 'data-ssc-chapter-math.js', chunkIndex: 'chunks/chapterwise/ssc/math/index.js', globalKey: 'MMH_SSC_CHAPTER_MATH', lazy: true },
+        { sb: 'Reasoning', label: 'Reasoning', short: 'Reasoning', file: 'data-ssc-chapter-reasoning.js', chunkIndex: 'chunks/chapterwise/ssc/reasoning/index.js', globalKey: 'MMH_SSC_CHAPTER_REASONING', lazy: true },
+        { sb: 'English', label: 'English', short: 'English', file: 'data-ssc-chapter-english.js', chunkIndex: 'chunks/chapterwise/ssc/english/index.js', globalKey: 'MMH_SSC_CHAPTER_ENGLISH', lazy: true },
       ],
       offlineGroupLabel: 'SSC Pack (~73 MB · 13,684 Qs)',
       offlineBundles: [
@@ -1254,7 +1254,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       secSbBadgeCls: 'badge-gk',
       secSbEmoji: '📚',
       chBanks: [
-        { sb: 'GK', label: 'All Chapters (GK & Science)', short: 'GK', file: 'data-ssc-ai-quiz.js', globalKey: 'MMH_SSC_AI_QUIZ' },
+        { sb: 'GK', label: 'All Chapters (GK & Science)', short: 'GK', file: 'data-ssc-ai-quiz.js', chunkIndex: 'chunks/chapterwise/sscai/gk/index.js', globalKey: 'MMH_SSC_AI_QUIZ' },
       ],
       offlineGroupLabel: 'All PYQs till 2024 (~3.6 MB · 16,915 Qs)',
       offlineBundles: [
@@ -2662,7 +2662,8 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         const qz = bank.quizzes.find(x => x.id === desc.qzId);
         if (qz) {
           const qids = desc.part === 'ALL' ? qz.parts.flatMap(p => p.qids) : ((qz.parts.find(p => String(p.p) === String(desc.part)) || qz.parts[0])?.qids || []);
-          return qids.map(id => bank.qbank[id] ? { ...bank.qbank[id], qid: id } : null).filter(Boolean);
+          if (qids.length && bank.chunkFiles && qids.some(id => !(bank.qbank && bank.qbank[id]))) return null;
+          return qids.map(id => (bank.qbank && bank.qbank[id]) ? { ...bank.qbank[id], qid: id } : null).filter(Boolean);
         }
       }
       const reqCh = chList.filter(bk => !bk.lazy || needSubjs.has(bk.sb) || (anyExtraEnabled && desc.sb === bk.sb));
@@ -2763,11 +2764,13 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   async function ensurePendingLedgerBanks() {
     const idx = getAttemptIdx();
     const meta = getQidLedgerMeta();
-    const need = new Map();
+    const chDescs = [];
+    const exDescs = [];
+    const needCustom = new Map();
     const addNeed = (key, subjs) => {
-      if (!need.has(key)) need.set(key, new Set());
-      if (subjs === 'all') { need.set(key, 'all'); return; }
-      const cur = need.get(key);
+      if (!needCustom.has(key)) needCustom.set(key, new Set());
+      if (subjs === 'all') { needCustom.set(key, 'all'); return; }
+      const cur = needCustom.get(key);
       if (cur !== 'all' && subjs) for (const sb of subjs) cur.add(sb);
     };
     const anyExtra = isMathRepoEnabled() || areExtraSubjectsEnabled();
@@ -2776,22 +2779,49 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       if (s.status === 'in_progress' && (!s.answered || s.answered === 0)) continue;
       const b = boardForAttKey(ak, s);
       const wantSubjs = detectBankSubjectsForDesc(ak, s);
+      const desc = testDescFromAttKey(ak, s);
       if (ak.startsWith('mock:') || ak.startsWith('topic:') || (s.td && (s.td.kind === 'mock' || s.td.kind === 'topic'))) {
-        if (b === 'both') for (const sb of getSingleBoardIds()) addNeed('ex:' + sb, wantSubjs);
+        if (desc) exDescs.push({ b, desc, wantSubjs });
+        else if (b === 'both') for (const sb of getSingleBoardIds()) addNeed('ex:' + sb, wantSubjs);
         else addNeed('ex:' + b, wantSubjs);
       } else if (ak.startsWith('ch:') || ak.startsWith('merged:') || (s.td && (s.td.kind === 'ch' || s.td.kind === 'merged'))) {
-        const chSubjs = (ak.startsWith('merged:both:') && anyExtra) ? 'all' : wantSubjs;
-        if (b === 'both') for (const sb of getSingleBoardIds()) addNeed('ch:' + sb, chSubjs);
-        else addNeed('ch:' + b, chSubjs);
+        if (desc) chDescs.push({ ak, b, desc, wantSubjs });
+        else {
+          const chSubjs = (ak.startsWith('merged:both:') && anyExtra) ? 'all' : wantSubjs;
+          if (b === 'both') for (const sb of getSingleBoardIds()) addNeed('ch:' + sb, chSubjs);
+          else addNeed('ch:' + b, chSubjs);
+        }
       } else if (ak.startsWith('custom:') || (s.td && s.td.kind === 'custom')) {
         const cSubjs = wantSubjs.size ? wantSubjs : 'all';
         if (b === 'both') for (const sb of getSingleBoardIds()) { addNeed('ex:' + sb, cSubjs); addNeed('ch:' + sb, cSubjs); }
         else { addNeed('ex:' + b, cSubjs); addNeed('ch:' + b, cSubjs); }
       }
     }
-    if (!need.size) return;
+    if (!needCustom.size && !chDescs.length && !exDescs.length) return;
     const jobs = [];
-    for (const [item, subjs] of need.entries()) {
+    for (const { b, desc, wantSubjs } of exDescs) {
+      const targetBoard = b === 'both' ? boardForTestDesc(desc) : b;
+      const cfg = boardCfg(targetBoard);
+      if (cfg.examChunkPath && desc.eid) jobs.push(ensureExamChunk(targetBoard, desc.eid, desc.mockId).catch(() => {}));
+      else jobs.push(ensureExamwise(targetBoard).catch(() => {}));
+      if (wantSubjs && wantSubjs.size) jobs.push(ensureExamExtra(targetBoard, wantSubjs, true).catch(() => {}));
+    }
+    for (const { b, desc, wantSubjs } of chDescs) {
+      if (desc.kind === 'ch') {
+        const targetBoard = b === 'both' ? quizBoardOf({ id: desc.qzId || '', sb: desc.sb }) : b;
+        jobs.push(ensureChapterChunk(targetBoard, desc.sb, desc.c, desc.qzId).catch(() => {}));
+      } else if (desc.kind === 'merged') {
+        const scope = b;
+        jobs.push((async () => {
+          await ensureChapterIndexes(scope, wantSubjs.size ? wantSubjs : false);
+          const all = getMergedTopicIndex(scope);
+          const norm = String(desc.key || '').replace(/^(?:GK|Science|Computer|Math|Reasoning|English|Hindi)::/i, '').toLowerCase();
+          const it = all.find(x => x.key === desc.key || x.key === norm || x.key.toLowerCase() === String(desc.key || '').toLowerCase());
+          if (it) await ensureMergedTopicChunks(it);
+        })().catch(() => {}));
+      }
+    }
+    for (const [item, subjs] of needCustom.entries()) {
       const bId = item.slice(3);
       if (item.startsWith('ex:')) {
         jobs.push(ensureExamwise(bId).catch(() => {}));
@@ -3063,7 +3093,8 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v89';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v90';
+  const PWA_DATA_CACHE_NAME = 'mmh-rrb-data-v1';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -5430,8 +5461,10 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   const UPD_SEEN_KEY = 'mmh_seen_update_ver';
+  const UPDATES_LS_KEY = 'mmh_updates_cache_v1';
   let appUpdates = null;
   let updatesLoadPromise = null;
+  let updatesBgPromise = null;
   let latestNewQidSet = new Set();
   let latestUpdExamSet = new Set();
   let latestUpdTopicMap = new Map();
@@ -5575,24 +5608,62 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       latestUpdTopicMap.set(k, (latestUpdTopicMap.get(k) || 0) + Number(tp.addedQs || 0));
     }
   }
+  function hydrateUpdatesFromCache() {
+    if (appUpdates) return appUpdates;
+    try {
+      const rec = JSON.parse(localStorage.getItem(UPDATES_LS_KEY) || 'null');
+      if (rec && rec.data && typeof rec.data === 'object') {
+        applyUpdatesManifest(rec.data);
+        return appUpdates;
+      }
+    } catch (_) {}
+    return null;
+  }
+  hydrateUpdatesFromCache();
+  async function fetchFreshUpdatesManifest(timeoutMs) {
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    const tid = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs || 1800) : null;
+    try {
+      const res = await fetch(`./updates.json?t=${Date.now()}`, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
+      if (tid) clearTimeout(tid);
+      if (res && res.ok) {
+        const data = await res.json();
+        if (data && typeof data === 'object') {
+          try { localStorage.setItem(UPDATES_LS_KEY, JSON.stringify({ fetchedAt: Date.now(), data })); } catch (_) {}
+          return data;
+        }
+      }
+    } catch (_) {
+      if (tid) clearTimeout(tid);
+    }
+    return null;
+  }
   async function ensureUpdatesLoaded() {
+    if (appUpdates) return appUpdates;
+    hydrateUpdatesFromCache();
     if (appUpdates) return appUpdates;
     if (updatesLoadPromise) return updatesLoadPromise;
     if (typeof fetch !== 'function') return null;
     updatesLoadPromise = (async () => {
-      try {
-        const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
-        const tid = ctrl ? setTimeout(() => ctrl.abort(), 2500) : null;
-        const res = await fetch(`./updates.json?t=${Date.now()}`, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
-        if (tid) clearTimeout(tid);
-        if (res && res.ok) {
-          const data = await res.json();
-          applyUpdatesManifest(data);
-        }
-      } catch (_) {}
+      const data = await fetchFreshUpdatesManifest(1600);
+      if (data) applyUpdatesManifest(data);
       return appUpdates;
     })();
     return updatesLoadPromise;
+  }
+  async function refreshUpdatesInBackground() {
+    if (typeof fetch !== 'function' || !/^https?:$/i.test(location.protocol)) return { data: appUpdates, changed: false };
+    if (updatesBgPromise) return updatesBgPromise;
+    updatesBgPromise = (async () => {
+      const prevVer = Number((appUpdates && appUpdates.version) || 0);
+      const prevUpd = String((appUpdates && appUpdates.updatedAt) || '');
+      const data = await fetchFreshUpdatesManifest(2500);
+      if (!data) return { data: appUpdates, changed: false };
+      const changed = Number(data.version || 0) !== prevVer || String(data.updatedAt || '') !== prevUpd;
+      if (changed || !appUpdates) applyUpdatesManifest(data);
+      return { data: appUpdates, changed };
+    })();
+    return updatesBgPromise;
   }
   async function practiceNewQuestionsFromUpdate(ovEl) {
     const l = appUpdates && appUpdates.latest;
@@ -5723,6 +5794,9 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   let extraQidIndexCache = null;
   function invalidateCorpusCaches() {
     for (const k of Object.keys(globalCorpusCache)) delete globalCorpusCache[k];
+    if (typeof mergedTopicsCache === 'object' && mergedTopicsCache) {
+      for (const k of Object.keys(mergedTopicsCache)) delete mergedTopicsCache[k];
+    }
     extraQidIndexCache = null;
   }
   // Bump a file's revision when its data changes without an updates.json version change.
@@ -5751,7 +5825,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     const ids = activeBoard === 'both' ? getSingleBoardIds() : [activeBoard];
     const files = [];
     const addExam = id => { const c = boardCfg(id); if (c && c.examFile) files.push(c.examFile); };
-    const addNonLazyCh = id => { const c = boardCfg(id); (c.chBanks || []).forEach(bk => { if (!bk.lazy && bk.file) files.push(bk.file); }); };
+    const addNonLazyCh = id => { const c = boardCfg(id); (c.chBanks || []).forEach(bk => { if (!bk.lazy && (bk.chunkIndex || bk.file)) files.push(bk.chunkIndex || bk.file); }); };
     if (key === 'tabExamwise' || key === 'examwise') ids.forEach(addExam);
     else if (key === 'tabChapterwise' || key === 'tabMerged') ids.forEach(addNonLazyCh);
     else if (key && key.startsWith('tabMaths')) files.push('data-maths-priority.js');
@@ -5765,13 +5839,11 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
       if (conn && conn.saveData) return;
       if (conn && /2g|slow-2g/.test(String(conn.effectiveType || ''))) return;
-      const files = [];
-      const ids = activeBoard === 'both' ? getSingleBoardIds() : [activeBoard, 'rrb', 'ssc'];
-      for (const id of [...new Set(ids.filter(x => x && x !== 'both'))]) {
-        const c = boardCfg(id);
-        if (c && c.examFile) files.push(c.examFile); // most-used section
-      }
-      prefetchScriptFiles(files.slice(0, 2)); // budgeted: at most 2 large bundles
+      // Never prefetch another board's multi-megabyte bundle. A homepage visit
+      // should not download data the user has not selected.
+      const board = activeBoard === 'both' ? 'rrb' : activeBoard;
+      const c = boardCfg(board);
+      if (c && c.examFile) prefetchScriptFiles([c.examFile]);
     } catch (_) {}
   }
   function scheduleIdlePrefetch() {
@@ -5825,10 +5897,162 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     }
     return out;
   }
+  const CATALOG_IDB_NAME = 'mmh_catalog_db_v1';
+  const CATALOG_IDB_STORE = 'idx';
+  const catalogMemPreload = new Map();
+  let catalogIdbDb = null;
+  function openCatalogIdb() {
+    if (catalogIdbDb) return Promise.resolve(catalogIdbDb);
+    if (typeof indexedDB === 'undefined') return Promise.resolve(null);
+    return new Promise(res => {
+      try {
+        const req = indexedDB.open(CATALOG_IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(CATALOG_IDB_STORE)) db.createObjectStore(CATALOG_IDB_STORE);
+        };
+        req.onsuccess = () => { catalogIdbDb = req.result; res(catalogIdbDb); };
+        req.onerror = () => res(null);
+      } catch (_) { res(null); }
+    });
+  }
+  async function readCatalogIdb(key) {
+    if (catalogMemPreload.has(key)) return catalogMemPreload.get(key);
+    const db = await openCatalogIdb();
+    if (!db) return null;
+    return new Promise(res => {
+      try {
+        const tx = db.transaction(CATALOG_IDB_STORE, 'readonly');
+        const req = tx.objectStore(CATALOG_IDB_STORE).get(key);
+        req.onsuccess = () => res(req.result || null);
+        req.onerror = () => res(null);
+      } catch (_) { res(null); }
+    });
+  }
+  async function writeCatalogIdb(key, val) {
+    catalogMemPreload.set(key, val);
+    const db = await openCatalogIdb();
+    if (!db) return;
+    return new Promise(res => {
+      try {
+        const tx = db.transaction(CATALOG_IDB_STORE, 'readwrite');
+        tx.objectStore(CATALOG_IDB_STORE).put(val, key);
+        tx.oncomplete = () => res();
+        tx.onerror = () => res();
+      } catch (_) { res(); }
+    });
+  }
+  function snapshotIndexForIdb(val) {
+    if (Array.isArray(val)) return val;
+    if (!val || typeof val !== 'object' || !Array.isArray(val.quizzes)) return null;
+    return {
+      quizzes: val.quizzes,
+      qCount: val.qCount || Object.keys(val.qbank || {}).length,
+      qhashes: val.qhashes || null,
+      chunkBase: val.chunkBase || '',
+      chunkFiles: val.chunkFiles || null,
+    };
+  }
+  function hydrateBankFromCatalog(globalKey, data) {
+    if (!data) return false;
+    if (Array.isArray(data)) {
+      if (!Array.isArray(window[globalKey])) {
+        window[globalKey] = data;
+        invalidateCorpusCaches();
+      }
+      return true;
+    }
+    if (typeof data === 'object' && Array.isArray(data.quizzes)) {
+      const cur = window[globalKey];
+      const d = {
+        quizzes: data.quizzes,
+        qCount: data.qCount || 0,
+        qhashes: data.qhashes || null,
+        chunkBase: data.chunkBase || '',
+        chunkFiles: data.chunkFiles || null,
+        qbank: (cur && cur.qbank) ? cur.qbank : {},
+      };
+      if (cur && cur._loadedChunks) d._loadedChunks = cur._loadedChunks;
+      if (cur && cur._fullLoaded) d._fullLoaded = true;
+      window[globalKey] = d;
+      invalidateCorpusCaches();
+      return true;
+    }
+    return false;
+  }
+  async function preloadCachedIndexesFromIdb(isTestRoute) {
+    if (isTestRoute || typeof indexedDB === 'undefined') return;
+    await ensureUpdatesLoaded().catch(() => {});
+    const db = await openCatalogIdb();
+    if (!db) return;
+    const all = await new Promise(res => {
+      try {
+        const tx = db.transaction(CATALOG_IDB_STORE, 'readonly');
+        const store = tx.objectStore(CATALOG_IDB_STORE);
+        const rows = {};
+        if (typeof store.getAll === 'function' && typeof store.getAllKeys === 'function') {
+          let keys = null, vals = null;
+          const rk = store.getAllKeys(), rv = store.getAll();
+          rk.onsuccess = () => { keys = rk.result; if (vals) done(); };
+          rv.onsuccess = () => { vals = rv.result; if (keys) done(); };
+          rk.onerror = rv.onerror = () => res({});
+          function done() {
+            for (let i = 0; i < (keys || []).length; i++) rows[keys[i]] = vals[i];
+            res(rows);
+          }
+        } else {
+          const cur = store.openCursor();
+          cur.onsuccess = () => {
+            const c = cur.result;
+            if (c) { rows[c.key] = c.value; c.continue(); }
+            else res(rows);
+          };
+          cur.onerror = () => res({});
+        }
+      } catch (_) { res({}); }
+    });
+    for (const [k, rec] of Object.entries(all)) {
+      if (!rec || !rec.ver || !rec.data) continue;
+      catalogMemPreload.set(k, rec);
+    }
+    for (const bId of getSingleBoardIds()) {
+      const cfg = boardCfg(bId);
+      if (cfg.examFile && cfg.examGlobal && !Array.isArray(window[cfg.examGlobal])) {
+        const rec = catalogMemPreload.get(cfg.examGlobal);
+        if (rec && rec.ver === versionedFileUrl(cfg.examFile)) hydrateBankFromCatalog(cfg.examGlobal, rec.data);
+      }
+      for (const bk of (cfg.chBanks || [])) {
+        const idxFile = bk.chunkIndex || bk.file;
+        if (bk.lazy || !idxFile || isBankIndexLoaded(bk)) continue;
+        const rec = catalogMemPreload.get(bk.globalKey);
+        if (rec && rec.ver === versionedFileUrl(idxFile)) hydrateBankFromCatalog(bk.globalKey, rec.data);
+      }
+    }
+    if (window.MMH_SSC_AI_QUIZ && typeof updateSscAiBoardMeta === 'function') {
+      updateSscAiBoardMeta(window.MMH_SSC_AI_QUIZ);
+    }
+  }
+  async function loadCatalogIndexCached(indexFile, globalKey, checkFn, postHook) {
+    if (checkFn()) return;
+    await ensureUpdatesLoaded().catch(() => {});
+    const wantVer = versionedFileUrl(indexFile);
+    const rec = await readCatalogIdb(globalKey);
+    if (rec && rec.ver === wantVer && rec.data && hydrateBankFromCatalog(globalKey, rec.data)) {
+      if (postHook) postHook(window[globalKey]);
+      return;
+    }
+    await loadScript(indexFile, checkFn);
+    if (window[globalKey]) {
+      if (postHook) postHook(window[globalKey]);
+      const snap = snapshotIndexForIdb(window[globalKey]);
+      if (snap) writeCatalogIdb(globalKey, { ver: wantVer, data: snap }).catch(() => {});
+    }
+  }
   const ensureExamwise = (b = activeBoard) => {
     if (b === 'both') return Promise.all(getSingleBoardIds().map(id => ensureExamwise(id)));
     const c = boardCfg(b);
     if (!c.examFile || !c.examGlobal) return Promise.resolve();
+    if (c.examChunkPath) return loadCatalogIndexCached(c.examFile, c.examGlobal, () => Array.isArray(window[c.examGlobal]));
     return loadScript(c.examFile, () => Array.isArray(window[c.examGlobal]));
   };
   function examChunkGlobal(c, eid) {
@@ -5841,7 +6065,23 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     const safeEid = String(eid).replace(/[^A-Za-z0-9_]/g, '_');
     const safeMock = mockId ? String(mockId).replace(/[^A-Za-z0-9_]/g, '_') : '';
     const globalKey = mockId ? `${c.examChunkPrefix || c.examGlobal + '_'}${safeEid}_${safeMock}` : examChunkGlobal(c, eid);
-    const merge = () => {
+    if (Array.isArray(window[globalKey])) {
+      const main = Array.isArray(window[c.examGlobal]) ? window[c.examGlobal] : [];
+      const byId = new Map(main.map((x, i) => [x && x.z, i]));
+      for (const mock of window[globalKey]) {
+        if (!mock) continue;
+        const at = byId.get(mock.z);
+        if (at === undefined) { byId.set(mock.z, main.length); main.push(mock); }
+        else main[at] = mock;
+      }
+      window[c.examGlobal] = main;
+      invalidateCorpusCaches();
+      return Promise.resolve();
+    }
+    const file = mockId
+      ? `${c.examChunkPath}${encodeURIComponent(eid)}/${encodeURIComponent(mockId)}.js`
+      : `${c.examChunkPath}${encodeURIComponent(eid)}.js`;
+    return loadScript(file, () => Array.isArray(window[globalKey])).then(() => {
       const main = Array.isArray(window[c.examGlobal]) ? window[c.examGlobal] : [];
       const byId = new Map(main.map((x, i) => [x && x.z, i]));
       for (const mock of (window[globalKey] || [])) {
@@ -5852,12 +6092,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       }
       window[c.examGlobal] = main;
       invalidateCorpusCaches();
-    };
-    if (Array.isArray(window[globalKey])) { merge(); return Promise.resolve(); }
-    const file = mockId
-      ? `${c.examChunkPath}${encodeURIComponent(eid)}/${encodeURIComponent(mockId)}.js`
-      : `${c.examChunkPath}${encodeURIComponent(eid)}.js`;
-    return loadScript(file, () => Array.isArray(window[globalKey])).then(merge);
+    });
   }
   function ensureExamChunks(b = activeBoard) {
     const c = boardCfg(b);
@@ -6127,8 +6362,9 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     return { quizzes, qbank };
   }
   function updateSscAiBoardMeta(bank) {
-    if (!bank || !bank.qbank) return;
-    const qCnt = Object.keys(bank.qbank).length;
+    if (!bank) return;
+    const qCnt = bank.qCount || Object.keys(bank.qbank || {}).length;
+    if (!qCnt) return;
     const tCnt = (bank.quizzes || []).length;
     const cCnt = new Set((bank.quizzes || []).map(q => q.c)).size;
     BOARDS.sscai.sub = `EDIQUITY & TCS CBT Engines · ${qCnt.toLocaleString()} Unique GK & Science Qs (${tCnt} Topics)`;
@@ -6178,10 +6414,50 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       } catch (_) { res(); }
     });
   }
-  async function ensureSscAiLive(forceRefresh = false) {
-    if (window.MMH_SSC_AI_QUIZ && !forceRefresh && (sscAiLiveStatus === 'live' || sscAiLiveStatus === 'cached')) return;
+  let sscAiBgPromise = null;
+  function refreshSscAiLiveInBg() {
+    if (sscAiBgPromise || typeof fetch !== 'function' || !/^https?:$/i.test(location.protocol)) return sscAiBgPromise;
+    sscAiBgPromise = (async () => {
+      try {
+        const cached = await readSscAiIdb();
+        if (cached && cached.bank && Date.now() - (cached.fetchedAt || 0) < 30 * 60 * 1000) return;
+        const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+        const tid = ctrl ? setTimeout(() => ctrl.abort(), 9000) : null;
+        const res = await fetch(SSC_AI_QUIZ_LIVE_URL, { cache: 'no-cache', signal: ctrl ? ctrl.signal : undefined });
+        if (tid) clearTimeout(tid);
+        if (res && res.ok) {
+          const etag = res.headers.get('etag') || res.headers.get('last-modified') || '';
+          if (cached && cached.bank && etag && cached.etag === etag) {
+            writeSscAiIdb({ ...cached, fetchedAt: Date.now() }).catch(() => {});
+            return;
+          }
+          const html = await res.text();
+          const qd = extractQuizDataFromHtml(html);
+          const bank = parseSscAiQuizData(qd);
+          if (bank && bank.quizzes && bank.quizzes.length) {
+            const now = Date.now();
+            bank._fullLoaded = true;
+            window.MMH_SSC_AI_QUIZ = bank;
+            sscAiLiveStatus = 'live';
+            sscAiLiveFetchedAt = now;
+            updateSscAiBoardMeta(bank);
+            invalidateCorpusCaches();
+            applyHiCacheToLoadedBanks();
+            writeSscAiIdb({ etag, fetchedAt: now, bank }).catch(() => {});
+          }
+        }
+      } catch (_) {}
+    })().finally(() => { sscAiBgPromise = null; });
+    return sscAiBgPromise;
+  }
+  async function ensureSscAiLive(forceRefresh = false, needFull = true) {
+    const sscAiBk = (BOARDS.sscai.chBanks && BOARDS.sscai.chBanks[0]) || { file: 'data-ssc-ai-quiz.js', chunkIndex: 'chunks/chapterwise/sscai/gk/index.js', globalKey: 'MMH_SSC_AI_QUIZ' };
+    if (window.MMH_SSC_AI_QUIZ && !forceRefresh) {
+      if (!needFull || isBankFullLoaded(sscAiBk)) return;
+    }
     if (sscAiLivePromise && !forceRefresh) return sscAiLivePromise;
     const setSscAiBank = (bank, status, fetchedAt) => {
+      if (bank && bank.qbank && Object.keys(bank.qbank).length) bank._fullLoaded = true;
       window.MMH_SSC_AI_QUIZ = bank;
       sscAiLiveStatus = status;
       sscAiLiveFetchedAt = fetchedAt || 0;
@@ -6192,26 +6468,27 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     };
     sscAiLivePromise = (async () => {
       const cached = await readSscAiIdb();
-      const freshIdb = cached && cached.bank && (Date.now() - (cached.fetchedAt || 0) < 10 * 60 * 1000);
-      if (!forceRefresh && freshIdb) {
-        setSscAiBank(cached.bank, 'live', cached.fetchedAt || Date.now());
+      const freshIdb = cached && cached.bank && (Date.now() - (cached.fetchedAt || 0) < 30 * 60 * 1000);
+      if (!forceRefresh && cached && cached.bank && cached.bank.qbank && Object.keys(cached.bank.qbank).length) {
+        setSscAiBank(cached.bank, freshIdb ? 'live' : 'cached', cached.fetchedAt || 0);
+        if (!freshIdb) refreshSscAiLiveInBg();
         return;
       }
-      if (typeof fetch === 'function' && /^https?:$/i.test(location.protocol)) {
+      if (!forceRefresh && !needFull && sscAiBk.chunkIndex) {
+        await loadCatalogIndexCached(sscAiBk.chunkIndex, sscAiBk.globalKey, () => isBankIndexLoaded(sscAiBk), updateSscAiBoardMeta);
+        sscAiLiveStatus = 'cached';
+        refreshSscAiLiveInBg();
+        return;
+      }
+      if (forceRefresh && typeof fetch === 'function' && /^https?:$/i.test(location.protocol)) {
         try {
           const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
           const tid = ctrl ? setTimeout(() => ctrl.abort(), 9000) : null;
-          const url = forceRefresh ? `${SSC_AI_QUIZ_LIVE_URL}?t=${Date.now()}` : SSC_AI_QUIZ_LIVE_URL;
-          const res = await fetch(url, { cache: forceRefresh ? 'no-store' : 'no-cache', signal: ctrl ? ctrl.signal : undefined });
+          const url = `${SSC_AI_QUIZ_LIVE_URL}?t=${Date.now()}`;
+          const res = await fetch(url, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
           if (tid) clearTimeout(tid);
           if (res && res.ok) {
             const etag = res.headers.get('etag') || res.headers.get('last-modified') || '';
-            if (!forceRefresh && cached && cached.bank && etag && cached.etag === etag) {
-              const now = Date.now();
-              setSscAiBank(cached.bank, 'live', now);
-              writeSscAiIdb({ ...cached, fetchedAt: now }).catch(() => {});
-              return;
-            }
             const html = await res.text();
             const qd = extractQuizDataFromHtml(html);
             const bank = parseSscAiQuizData(qd);
@@ -6224,31 +6501,146 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           }
         } catch (_) {}
       }
-      if (cached && cached.bank) {
-        setSscAiBank(cached.bank, 'cached', cached.fetchedAt || 0);
-        return;
-      }
-      await loadScript('data-ssc-ai-quiz.js', () => !!window.MMH_SSC_AI_QUIZ);
+      await loadChapterFull(sscAiBk, false);
       sscAiLiveStatus = 'fallback';
       if (window.MMH_SSC_AI_QUIZ) {
         updateSscAiBoardMeta(window.MMH_SSC_AI_QUIZ);
         invalidateCorpusCaches();
       }
+      if (!forceRefresh) refreshSscAiLiveInBg();
     })().finally(() => { sscAiLivePromise = null; applyHiCacheToLoadedBanks(); });
     return sscAiLivePromise;
   }
 
-  const ensureChapters = (b = activeBoard, subjsArg = false) => {
-    if (b === 'both') return Promise.all(getSingleBoardIds().map(id => ensureChapters(id, subjsArg)));
-    if (b === 'sscai') return ensureSscAiLive(false);
+  function isBankIndexLoaded(bk) {
+    const b = bk && window[bk.globalKey];
+    return !!(b && Array.isArray(b.quizzes));
+  }
+  function isBankFullLoaded(bk) {
+    const b = bk && window[bk.globalKey];
+    if (!b || !Array.isArray(b.quizzes)) return false;
+    if (b._fullLoaded || !b.chunkFiles) return true;
+    const keys = Object.keys(b.chunkFiles);
+    return !!(keys.length > 0 && b._loadedChunks && keys.every(k => b._loadedChunks[k]));
+  }
+  function resolveChapterChunkKey(bank, sb, chapName, qzId) {
+    if (!bank || !bank.chunkFiles) return '';
+    const exact = `${sb || ''}::${chapName || ''}`;
+    if (bank.chunkFiles[exact]) return exact;
+    if (qzId && Array.isArray(bank.quizzes)) {
+      const qz = bank.quizzes.find(x => x.id === qzId);
+      if (qz) {
+        const k2 = `${qz.sb || sb || ''}::${qz.c || ''}`;
+        if (bank.chunkFiles[k2]) return k2;
+      }
+    }
+    const wantChap = String(chapName || '').trim().toLowerCase();
+    const wantSb = String(sb || '').trim().toLowerCase();
+    for (const k of Object.keys(bank.chunkFiles)) {
+      const sep = k.indexOf('::');
+      const kSb = k.slice(0, sep).trim().toLowerCase();
+      const kCh = k.slice(sep + 2).trim().toLowerCase();
+      if (kCh === wantChap && (!wantSb || kSb === wantSb)) return k;
+    }
+    return '';
+  }
+  function loadChapterFull(bk, optional) {
+    if (!bk || !bk.file) return Promise.resolve();
+    const p = loadScript(bk.file, () => isBankFullLoaded(bk)).then(() => {
+      const b = window[bk.globalKey];
+      if (b) {
+        b._fullLoaded = true;
+        applyHiCacheToLoadedBanks();
+      }
+    });
+    return optional ? p.catch(() => {}) : p;
+  }
+  function areChapterIndexesReady(b = activeBoard, subjsArg = false) {
+    if (b === 'both') return getSingleBoardIds().every(id => areChapterIndexesReady(id, subjsArg));
+    const c = boardCfg(b);
+    if (!c.chBanks || !c.chBanks.length) return true;
+    const want = normalizeWantSubjs(subjsArg);
+    return c.chBanks
+      .filter(bk => !bk.lazy || want.has(bk.sb) || isBankIndexLoaded(bk))
+      .every(bk => isBankIndexLoaded(bk));
+  }
+  const ensureChapterIndexes = (b = activeBoard, subjsArg = false) => {
+    if (b === 'both') return Promise.all(getSingleBoardIds().map(id => ensureChapterIndexes(id, subjsArg)));
+    if (b === 'sscai') return ensureSscAiLive(false, false);
     const c = boardCfg(b);
     if (!c.chBanks || !c.chBanks.length) return Promise.resolve();
     const want = normalizeWantSubjs(subjsArg);
-    const targetBanks = c.chBanks.filter(bk => !bk.lazy || want.has(bk.sb) || !!window[bk.globalKey]);
+    const targetBanks = c.chBanks.filter(bk => !bk.lazy || want.has(bk.sb) || isBankIndexLoaded(bk));
     return Promise.all(targetBanks.map(bk => {
-      const p = loadScript(bk.file, () => !!window[bk.globalKey]);
+      if (isBankIndexLoaded(bk)) return Promise.resolve();
+      const p = bk.chunkIndex
+        ? loadCatalogIndexCached(bk.chunkIndex, bk.globalKey, () => isBankIndexLoaded(bk))
+        : loadChapterFull(bk, !!bk.lazy);
       return bk.lazy ? p.catch(() => {}) : p;
     }));
+  };
+  async function ensureChapterChunk(board, sb, chapName, qzId) {
+    if (board === 'both') board = quizBoardOf({ id: qzId || '', sb });
+    await ensureChapterIndexes(board, sb || false);
+    const list = boardCfg(board).chBanks || [];
+    let bk = null;
+    if (qzId) {
+      bk = list.find(x => {
+        const b = window[x.globalKey];
+        return b && Array.isArray(b.quizzes) && b.quizzes.some(q => q.id === qzId);
+      }) || null;
+    }
+    if (!bk) bk = list.find(x => !sb || x.sb === sb) || list[0];
+    if (!bk) return;
+    if (isBankFullLoaded(bk)) return;
+    const bank = window[bk.globalKey];
+    const ck = resolveChapterChunkKey(bank, sb || bk.sb, chapName, qzId);
+    if (!ck || !bank.chunkBase || !bank.chunkFiles[ck]) {
+      await loadChapterFull(bk, false);
+      return;
+    }
+    if (bank._loadedChunks && bank._loadedChunks[ck]) return;
+    const file = bank.chunkBase + bank.chunkFiles[ck];
+    await loadScript(file, () => !!(bank._fullLoaded || (bank._loadedChunks && bank._loadedChunks[ck])));
+    applyHiCacheToLoadedBanks();
+  }
+  function prefetchChapterChunk(board, sb, chapName, qzId) {
+    const bId = board === 'both' ? quizBoardOf({ id: qzId || '', sb }) : board;
+    const list = boardCfg(bId).chBanks || [];
+    const bk = list.find(x => !sb || x.sb === sb) || list[0];
+    const bank = bk && window[bk.globalKey];
+    if (!bank || bank._fullLoaded || !bank.chunkBase || !bank.chunkFiles) return;
+    const ck = resolveChapterChunkKey(bank, sb || bk.sb, chapName, qzId);
+    if (ck && !(bank._loadedChunks && bank._loadedChunks[ck])) {
+      prefetchScriptFile(bank.chunkBase + bank.chunkFiles[ck]);
+    }
+  }
+  async function ensureMergedTopicChunks(it) {
+    if (!it || !Array.isArray(it.quizzes) || !it.quizzes.length) return;
+    const seen = new Set();
+    const jobs = [];
+    for (const qItem of it.quizzes) {
+      const qz = qItem && qItem.qz;
+      const bId = qItem && qItem.bId;
+      if (!qz || !bId || !qz.c) continue;
+      const cfg = boardCfg(bId);
+      if (!(cfg.chBanks && cfg.chBanks.length)) continue;
+      const sb = qz.sb || 'GK';
+      const k = `${bId}::${sb}::${qz.c}`;
+      if (seen.has(k)) continue;
+      seen.add(k);
+      jobs.push(ensureChapterChunk(bId, sb, qz.c, qz.id));
+    }
+    if (jobs.length) await Promise.all(jobs);
+  }
+  const ensureChapters = (b = activeBoard, subjsArg = false) => {
+    if (b === 'both') return Promise.all(getSingleBoardIds().map(id => ensureChapters(id, subjsArg)));
+    if (b === 'sscai') return ensureSscAiLive(false, true);
+    const c = boardCfg(b);
+    if (!c.chBanks || !c.chBanks.length) return Promise.resolve();
+    const want = normalizeWantSubjs(subjsArg);
+    const targetBanks = c.chBanks.filter(bk => !bk.lazy || want.has(bk.sb) || isBankIndexLoaded(bk));
+    return Promise.all(targetBanks.map(bk => loadChapterFull(bk, !!bk.lazy)));
   };
   const ensureAllBanks = (b = activeBoard, subjsArg = false) => {
     if (b === 'both') return Promise.all(getSingleBoardIds().map(id => ensureAllBanks(id, subjsArg)));
@@ -6326,12 +6718,12 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
   const ensureChaptersSoft = (b = activeBoard, subjsArg = false) => {
     if (b === 'both') return Promise.all(getSingleBoardIds().map(id => ensureChaptersSoft(id, subjsArg)));
-    if (b === 'sscai') return ensureSscAiLive(false).catch(() => {});
+    if (b === 'sscai') return ensureSscAiLive(false, true).catch(() => {});
     const c = boardCfg(b);
     if (!c.chBanks || !c.chBanks.length) return Promise.resolve();
     const want = normalizeWantSubjs(subjsArg);
-    const targetBanks = c.chBanks.filter(bk => !bk.lazy || want.has(bk.sb) || !!window[bk.globalKey]);
-    return Promise.all(targetBanks.map(bk => loadScript(bk.file, () => !!window[bk.globalKey]).catch(() => {})));
+    const targetBanks = c.chBanks.filter(bk => !bk.lazy || want.has(bk.sb) || isBankIndexLoaded(bk));
+    return Promise.all(targetBanks.map(bk => loadChapterFull(bk, true)));
   };
   const ensureAllBanksSoft = (b = activeBoard, subjsArg = false) => {
     if (b === 'both') return Promise.all(getSingleBoardIds().map(id => ensureAllBanksSoft(id, subjsArg)));
@@ -6921,13 +7313,14 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     });
   }
 
-  function preparePriorityView(navPrefix, modeName, scope, label, navV) {
+  function preparePriorityView(navPrefix, modeName, scope, label, navV, isReady) {
     const scopeKey = scope === 'combined' ? 'Combined' : scope === 'ssc' ? 'Ssc' : 'Railway';
     homeView = 'workspace';
     activeMode = modeName;
     spCompactView = true;
     spNavKey = navPrefix + scopeKey;
     saveNav({ v: navV, scope });
+    if (isReady) return;
     const loadingHtml = `<div class="panel loading">Loading ${esc(label)}…<div style="margin-top:8px;font-size:12px;color:var(--muted);font-weight:500">First load may take a few seconds for large question banks. Next opens are instant.</div></div>`;
     const _bb = document.getElementById('browseBody');
     if (_bb) _bb.innerHTML = loadingHtml;
@@ -6936,7 +7329,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
 
   function openMathsPriority(scope) {
     scope = scope || (spNavKey === 'tabMathsSsc' ? 'ssc' : spNavKey === 'tabMathsCombined' ? 'combined' : (activeBoard === 'ssc' ? 'ssc' : 'railway'));
-    preparePriorityView('tabMaths', 'mathspriority', scope, 'Maths question bank', 'mathspriority');
+    preparePriorityView('tabMaths', 'mathspriority', scope, 'Maths question bank', 'mathspriority', !!window.MMH_MATHS_PRIORITY);
     prefetchScriptFiles(['data-maths-priority.js']);
     loadScript('data-maths-priority.js', () => !!window.MMH_MATHS_PRIORITY).then(() => {
       const D = window.MMH_MATHS_PRIORITY;
@@ -6975,7 +7368,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   /* ── Reasoning Priority Sets: same 3 modes, same EDIQUITY / TCS engines ── */
   function openReasoningPriority(scope) {
     scope = scope || (spNavKey === 'tabReasoningSsc' ? 'ssc' : spNavKey === 'tabReasoningCombined' ? 'combined' : (activeBoard === 'ssc' ? 'ssc' : 'railway'));
-    preparePriorityView('tabReasoning', 'reasoningpriority', scope, 'Reasoning question bank', 'reasoningpriority');
+    preparePriorityView('tabReasoning', 'reasoningpriority', scope, 'Reasoning question bank', 'reasoningpriority', !!window.MMH_REASONING_PRIORITY);
     prefetchScriptFiles(['data-reasoning-priority.js']);
     loadScript('data-reasoning-priority.js', () => !!window.MMH_REASONING_PRIORITY).then(() => {
       const D = window.MMH_REASONING_PRIORITY, QB = D.qbank || {};
@@ -7021,7 +7414,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   /* ── English PYQs from the original Railway + SSC question banks ── */
   function openEnglishPriority(scope) {
     scope = scope || (spNavKey === 'tabEnglishSsc' ? 'ssc' : spNavKey === 'tabEnglishCombined' ? 'combined' : (activeBoard === 'ssc' ? 'ssc' : 'railway'));
-    preparePriorityView('tabEnglish', 'englishpriority', scope, 'English question bank', 'englishpriority');
+    preparePriorityView('tabEnglish', 'englishpriority', scope, 'English question bank', 'englishpriority', !!window.MMH_ENGLISH_PRIORITY);
     prefetchScriptFiles(['data-english-priority.js']);
     loadScript('data-english-priority.js', () => !!window.MMH_ENGLISH_PRIORITY).then(() => {
       const D = window.MMH_ENGLISH_PRIORITY;
@@ -8203,7 +8596,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       const cfg = boardCfg(id);
       (cfg.chBanks || []).forEach(bk => {
         if (String(bk.sb || '').toLowerCase() === want) {
-          chJobs.push(loadScript(bk.file, () => !!window[bk.globalKey]).catch(() => {}));
+          chJobs.push(loadChapterFull(bk, true));
         }
       });
       (cfg.examExtra || []).forEach(ex => {
@@ -9055,16 +9448,20 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     const saveExamNav = () => saveNav({ v: 'exam', board: activeBoard, eid, year, subj, tier, topicMode, topicCat, q: searchQ });
     currentBrowseRender = () => openExam(eid, { board: examBoard, year, subj, tier, topicMode, topicCat, q: searchQ });
     saveExamNav();
-    browseShell('<div class="panel loading">Loading exam-wise question bank…</div>');
     const applicableExtras = (bCfg.examExtra || []).filter(ex => (!ex.eids || ex.eids.includes(eid)) && (!ex.skipEids || !ex.skipEids.includes(eid)));
     const defaultExtraSubjs = eid === 'rrb-section-controller' ? ['Math', 'Reasoning', 'English'] : (eid === 'cpo' ? ['English'] : []);
     const wantInitialSubjs = (subj === '__ALL__' || subj === 'all')
       ? applicableExtras.map(ex => ex.sb)
       : [...new Set([...(subj && LAZY_SUBJ_SET.has(subj) ? [subj] : []), ...defaultExtraSubjs])];
+    const needExIdx = !Array.isArray(window[bCfg.examGlobal]);
+    const needChunks = !!(bCfg.examChunkPath && topicMode);
+    const needExtraLoad = wantInitialSubjs.some(sb => (bCfg.examExtra || []).some(ex => ex.sb === sb && !Array.isArray(window[ex.globalKey])));
+    if (needExIdx || needChunks || needExtraLoad) {
+      browseShell('<div class="panel loading">Loading exam-wise question bank…</div>');
+    }
     try {
-      if (bCfg.examChunkPath) {
-        if (topicMode) await ensureExamChunks(examBoard);
-      } else await ensureExamwise(examBoard);
+      await ensureExamwise(examBoard);
+      if (needChunks) await ensureExamChunks(examBoard);
       if (wantInitialSubjs.length) await ensureExamExtra(examBoard, wantInitialSubjs, true);
       await ensurePendingLedgerBanks();
     } catch (e) {
@@ -9178,10 +9575,10 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
             return {
               ak, title: found.m.t, td, backFn: exBack,
               onOpen: async () => {
-                if (bCfg.examChunkPath) await ensureExamChunk(examBoard, eid, found.m.z);
-                const full = getCombinedExamMocks(examBoard).find(x => x.z === found.m.z && x.eid === eid) || found.m;
-                promptStartTest(ak, full.z, full.t, filterMockQsBySubj(full.qs || [], subj, eid).map(x => ({ ...x, __ctx: meta.name + ' · ' + full.y })), exBack, td);
-              },
+               if (bCfg.examChunkPath) await ensureExamChunk(examBoard, eid, found.m.z);
+               const full = getCombinedExamMocks(examBoard).find(x => x.z === found.m.z && x.eid === eid) || found.m;
+               promptStartTest(ak, full.z, full.t, filterMockQsBySubj(full.qs || [], subj, eid).map(x => ({ ...x, __ctx: meta.name + ' · ' + full.y })), exBack, td);
+             },
             };
           });
         } else {
@@ -9275,8 +9672,14 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     let yearFilter = activeChYr || '';
     let folderFilter = activeChFolder || '';
     const needsLazyCh = sb => LAZY_SUBJ_SET.has(sb) || (sb === 'Computer' && board !== 'ssc');
-    body.innerHTML = `<div class="panel loading">Loading ${esc(bCfg.short)} chapter-wise banks…</div>`;
-    try { await ensureChapters(board, needsLazyCh(subjFilter) ? subjFilter : false); await ensurePendingLedgerBanks(); } catch (e) {
+    const wantLazyCh = needsLazyCh(subjFilter) ? subjFilter : false;
+    if (!areChapterIndexesReady(board, wantLazyCh)) {
+      body.innerHTML = `<div class="panel loading">Loading ${esc(bCfg.short)} chapter-wise banks…</div>`;
+    }
+    try {
+      await ensureChapterIndexes(board, wantLazyCh);
+      await ensurePendingLedgerBanks();
+    } catch (e) {
       body.innerHTML = `<div class="panel">Failed to load chapter bundles: ${esc(e.message)}</div>`;
       return;
     }
@@ -9350,9 +9753,11 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       subjFilter = b.dataset.s; activeChSubj = subjFilter;
       document.querySelectorAll('#chSubjChips .chip').forEach(x => x.classList.toggle('active', x.dataset.s === subjFilter));
       if (needsLazyCh(subjFilter)) {
-        const listEl = document.getElementById('chList');
-        if (listEl) listEl.innerHTML = `<div class="panel loading">Loading ${esc(subjFilter)} chapter bank…</div>`;
-        await ensureChapters(board, subjFilter);
+        if (!areChapterIndexesReady(board, subjFilter)) {
+          const listEl = document.getElementById('chList');
+          if (listEl) listEl.innerHTML = `<div class="panel loading">Loading ${esc(subjFilter)} chapter bank…</div>`;
+        }
+        await ensureChapterIndexes(board, subjFilter);
         mergedTopicsCache[board] = null;
       }
       paintChapters();
@@ -9404,7 +9809,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           }
           const rec = map.get(key);
           rec.sbs.add(sb);
-          rec.quizzes.push({ qz, bId, qbank: bank.qbank });
+          rec.quizzes.push({ qz, bId, bkKey: bk.globalKey, qbank: bank.qbank, bank });
         }
       }
       // For extra unlocked boards without dedicated chapter banks (e.g. IB, DSSSB, State), group topic-tagged exam Qs into merged topics cleanly
@@ -9448,18 +9853,20 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       const yrCounts = {};
       const bCounts = {};
       for (const bId of boardsToScan) bCounts[bId] = 0;
-      for (const { qz, bId, qbank } of rec.quizzes) {
+      for (const { qz, bId, bkKey, qbank, bank } of rec.quizzes) {
+        const curQb = (bkKey && window[bkKey] && window[bkKey].qbank) ? window[bkKey].qbank : (qbank || {});
         for (const p of qz.parts) {
           for (const id of p.qids) {
             const uid = `${bId}:${id}`;
             if (seenId.has(uid)) continue;
-            const q = qbank[id];
-            if (!q) continue;
-            const txt = normStem(q);
-            if (txt && seenTxt.has(txt)) continue;
+            const q = curQb[id];
+            const hashHit = bank && bank.qhashes && bank.qhashes[id];
+            if (!q && !hashHit) continue;
+            const dedupKey = hashHit || (q ? fnv64Hex(normStem(q)) : '');
+            if (dedupKey && seenTxt.has(dedupKey)) continue;
             seenId.add(uid);
-            if (txt) seenTxt.add(txt);
-            entries.push({ id, y: qz.y, b: bId, qb: qbank });
+            if (dedupKey) seenTxt.add(dedupKey);
+            entries.push({ id, y: qz.y, b: bId, bkKey, qb: curQb });
             yrCounts[qz.y] = (yrCounts[qz.y] || 0) + 1;
             bCounts[bId] = (bCounts[bId] || 0) + 1;
           }
@@ -9478,7 +9885,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         }
       }
       const activeBoardsInTopic = Object.values(bCounts).filter(n => n > 0).length;
-      items.push({ key: rec.key, scope, sb: dispSb, c: rec.c, st: rec.st, am: rec.am, entries, yrCounts, yrs, bCounts, hasBoth: activeBoardsInTopic >= 2, qidsSet: seenId });
+      items.push({ key: rec.key, scope, sb: dispSb, c: rec.c, st: rec.st, am: rec.am, quizzes: rec.quizzes, entries, yrCounts, yrs, bCounts, hasBoth: activeBoardsInTopic >= 2, qidsSet: seenId });
     }
     mergedTopicsCache[scope] = items;
     return items;
@@ -9516,25 +9923,32 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   function buildMergedTestQs(it) {
+    const getQ = e => (e.bkKey && window[e.bkKey] && window[e.bkKey].qbank && window[e.bkKey].qbank[e.id]) || (e.qb && e.qb[e.id]) || null;
     if (it.scope === 'both') {
       return it.entries.map(e => {
+        const raw = getQ(e);
+        if (!raw) return null;
         const bTag = (boardCfg(e.b).short || e.b.toUpperCase());
         return {
-          ...e.qb[e.id],
+          ...raw,
           qid: e.id,
           _board: e.b,
           sc: it.st,
           __tag: `${bTag} · ${e.y}`,
           __ctx: `${bTag} · ${it.c} · ${e.y}`,
         };
-      });
+      }).filter(Boolean);
     }
-    return it.entries.map(e => ({
-      ...e.qb[e.id],
-      qid: e.id,
-      _board: e.b,
-      __ctx: `${it.c} · ${e.y}`,
-    }));
+    return it.entries.map(e => {
+      const raw = getQ(e);
+      if (!raw) return null;
+      return {
+        ...raw,
+        qid: e.id,
+        _board: e.b,
+        __ctx: `${it.c} · ${e.y}`,
+      };
+    }).filter(Boolean);
   }
 
   function mergedAttKey(scope, key) {
@@ -9551,12 +9965,16 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     let subjFilter = activeMergedSubj !== undefined ? activeMergedSubj : (isBoth ? '' : 'GK');
     let chapFilter = activeMergedChap || '';
     const needsLazyMg = sb => LAZY_SUBJ_SET.has(sb) || (sb === 'Computer' && mgScope !== 'ssc');
-    body.innerHTML = `<div class="panel loading">${isBoth ? 'Merging topic banks across all active boards…' : `Merging ${esc(bCfg.short)} topic banks…`}</div>`;
+    const wantLazyMg = needsLazyMg(subjFilter) ? subjFilter : false;
+    const extraBoardsToLoad = isBoth
+      ? getSingleBoardIds().filter(id => !(boardCfg(id).chBanks || []).length && boardCfg(id).examGlobal)
+      : ((!(bCfg.chBanks || []).length && bCfg.examGlobal) ? [mgScope] : []);
+    const needExtraEx = extraBoardsToLoad.some(id => !Array.isArray(window[boardCfg(id).examGlobal]));
+    if (!areChapterIndexesReady(mgScope, wantLazyMg) || needExtraEx) {
+      body.innerHTML = `<div class="panel loading">${isBoth ? 'Merging topic banks across all active boards…' : `Merging ${esc(bCfg.short)} topic banks…`}</div>`;
+    }
     try {
-      await ensureChapters(mgScope, needsLazyMg(subjFilter) ? subjFilter : false);
-      const extraBoardsToLoad = isBoth
-        ? getSingleBoardIds().filter(id => !(boardCfg(id).chBanks || []).length && boardCfg(id).examGlobal)
-        : ((!(bCfg.chBanks || []).length && bCfg.examGlobal) ? [mgScope] : []);
+      await ensureChapterIndexes(mgScope, wantLazyMg);
       if (extraBoardsToLoad.length) {
         await Promise.all(extraBoardsToLoad.map(id => ensureExamwise(id).catch(() => {})));
       }
@@ -9664,7 +10082,10 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         return {
           ak, title: label, td,
           backFn: () => { activeMode = 'merged'; renderHome(); },
-          onOpen: () => promptStartTest(ak, label, label, buildMergedTestQs(it), () => { activeMode = 'merged'; renderHome(); }, td),
+          onOpen: async () => {
+            await ensureMergedTopicChunks(it);
+            promptStartTest(ak, label, label, buildMergedTestQs(it), () => { activeMode = 'merged'; renderHome(); }, td);
+          },
         };
       });
     }
@@ -9708,9 +10129,11 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       subjFilter = b.dataset.s; activeMergedSubj = subjFilter;
       document.querySelectorAll('#mgSubjChips .chip').forEach(x => x.classList.toggle('active', x.dataset.s === subjFilter));
       if (needsLazyMg(subjFilter)) {
-        const listEl = document.getElementById('mgList');
-        if (listEl) listEl.innerHTML = `<div class="panel loading">Merging ${esc(subjFilter)} topics across boards…</div>`;
-        await ensureChapters(mgScope, subjFilter);
+        if (!areChapterIndexesReady(mgScope, subjFilter)) {
+          const listEl = document.getElementById('mgList');
+          if (listEl) listEl.innerHTML = `<div class="panel loading">Merging ${esc(subjFilter)} topics across boards…</div>`;
+        }
+        await ensureChapterIndexes(mgScope, subjFilter);
         mergedTopicsCache[mgScope] = null;
         allMerged = getMergedTopicIndex(mgScope);
         sharedCount = isBoth ? allMerged.filter(it => it.hasBoth).length : 0;
@@ -9924,7 +10347,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       <div class="chips" id="gsBoard">
         <button class="chip ${boardScope==='rrb'?'active':''}" data-b="rrb">🚂 Railway (12,603 Qs)</button>
         <button class="chip ${boardScope==='ssc'?'active':''}" data-b="ssc">🏛️ SSC (13,684 Qs)</button>
-        <button class="chip ${boardScope==='sscai'?'active':''}" data-b="sscai">📚 All PYQs till 2024 (${(window.MMH_SSC_AI_QUIZ && window.MMH_SSC_AI_QUIZ.qbank ? Object.keys(window.MMH_SSC_AI_QUIZ.qbank).length : SSC_AI_QUIZ_Q_COUNT).toLocaleString()} Qs)</button>
+        <button class="chip ${boardScope==='sscai'?'active':''}" data-b="sscai">📚 All PYQs till 2024 (${((window.MMH_SSC_AI_QUIZ && (window.MMH_SSC_AI_QUIZ.qCount || (window.MMH_SSC_AI_QUIZ.qbank && Object.keys(window.MMH_SSC_AI_QUIZ.qbank).length))) || SSC_AI_QUIZ_Q_COUNT).toLocaleString()} Qs)</button>
         <button class="chip ${boardScope==='both'?'active':''}" data-b="both">🌐 All Boards</button>
       </div>
       <div class="chips" id="gsSubj">
@@ -10884,8 +11307,14 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         let cachedMap = {};
         if (hasCaches) {
           try {
-            const c = await caches.open(PWA_CACHE_NAME);
-            for (const b of bundles) cachedMap[b.file] = !!(await c.match('./' + b.file, { ignoreSearch: true }) || await c.match(b.file, { ignoreSearch: true }));
+            const dc = await caches.open(PWA_DATA_CACHE_NAME);
+            const sc = await caches.open(PWA_CACHE_NAME);
+            for (const b of bundles) {
+              cachedMap[b.file] = !!(
+                await dc.match('./' + b.file, { ignoreSearch: true }) || await dc.match(b.file, { ignoreSearch: true }) ||
+                await sc.match('./' + b.file, { ignoreSearch: true }) || await sc.match(b.file, { ignoreSearch: true })
+              );
+            }
           } catch (_) {}
         }
         const rrbReady = bundles.filter(b => b.board === 'rrb').every(b => cachedMap[b.file]);
@@ -10941,6 +11370,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
             : (targetBoard === 'ssc' ? bundles.filter(b => b.board === 'ssc' || b.board === 'sscai') : bundles.filter(b => b.board === targetBoard));
           try {
             const cache = await caches.open(PWA_CACHE_NAME);
+            const dCache = await caches.open(PWA_DATA_CACHE_NAME);
             for (const f of ['./', './index.html', './quiz.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './railway-summary.json', './ssc-summary.json', './data-hi-cache.json']) {
               try { const r = await fetch(f, { cache: 'reload' }); if (r.ok) await cache.put(f, r); } catch (_) {}
             }
@@ -10949,7 +11379,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
               pEl.textContent = `Downloading ${b.label} (${i + 1}/${list.length})…`;
               const r = await fetch('./' + b.file);
               if (!r.ok) throw new Error(`HTTP ${r.status} for ${b.file}`);
-              await cache.put('./' + b.file, r);
+              await dCache.put('./' + b.file, r);
             }
             pEl.textContent = '✓ Offline packs cached!';
             setTimeout(() => { if (revBody.isConnected) drawRevTab(); }, 500);
@@ -10965,6 +11395,8 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           document.getElementById('offClearBtn').onclick = () => {
             showConfirmDlg('Clear Offline Cache?', 'Remove downloaded question bundles from offline cache?', 'Clear Cache', async () => {
               await caches.delete(PWA_CACHE_NAME);
+              await caches.delete(PWA_DATA_CACHE_NAME);
+              try { catalogMemPreload.clear(); indexedDB.deleteDatabase(CATALOG_IDB_NAME); } catch (_) {}
               drawRevTab();
             });
           };
@@ -11372,6 +11804,9 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     currentBrowseRender = () => openChapter(chRec, { q: searchQ });
     saveChNav();
     const sorted = chRec.quizzes.slice().sort((a, b) => (b.am - a.am) || cmpYearDesc(a.y, b.y) || a.st.localeCompare(b.st));
+    for (const qb of new Set(sorted.map(qz => quizBoardOf(qz)))) {
+      prefetchChapterChunk(qb, chRec.sb, chRec.c);
+    }
     browseShell(`
       <div class="toprow"><button class="back" id="backBtn">← Back</button><div class="where">${esc(chRec.sb)} · ${esc(chRec.c)}</div></div>
       <input class="search" id="stSearch" placeholder="Search subtopics…" value="${esc(searchQ)}">
@@ -11403,8 +11838,6 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         const qz = shown[Number(rawIdx)];
         if (!qz) return null;
         const qb = quizBoardOf(qz);
-        const qbank = (getChapterQbank(qb, qz.sb, qz.id) || {}).qbank || {};
-        const openParts = () => openQuizParts(qz, qbank, () => openChapter(chRec, { q: searchQ }), qb);
         const singleAk = qz.parts.length === 1 ? `ch:${qz.id}:${qz.parts[0].p}` : `ch:${qz.id}:ALL`;
         const progAk = Object.keys(idxMap).find(k => k.startsWith(`ch:${qz.id}:`) && idxMap[k].status === 'in_progress' && (idxMap[k].answered || 0) > 0);
         const cardAk = progAk || singleAk;
@@ -11413,7 +11846,11 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           title: `${qz.st} (${qz.y})`,
           td: { kind: 'ch', board: qb, sb: qz.sb, c: qz.c, qzId: qz.id, part: qz.parts.length === 1 ? qz.parts[0].p : 'ALL', chYr: activeChYr, chFolder: activeChFolder },
           backFn: () => openChapter(chRec, { q: searchQ }),
-          onOpen: openParts,
+          onOpen: async () => {
+            await ensureChapterChunk(qb, qz.sb, qz.c, qz.id);
+            const qbank = (getChapterQbank(qb, qz.sb, qz.id) || {}).qbank || {};
+            openQuizParts(qz, qbank, () => openChapter(chRec, { q: searchQ }), qb);
+          },
         };
       });
     }
@@ -13363,7 +13800,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     if (desc.kind === 'mock') {
       const board = boardForTestDesc(desc);
       const bCfg = boardCfg(board);
-      if (bCfg.examChunkPath && desc.eid) await ensureExamChunk(board, desc.eid);
+      if (bCfg.examChunkPath && desc.eid) await ensureExamChunk(board, desc.eid, desc.mockId);
       else await ensureExamwise(board);
       if (wantSet.size) await ensureExamExtra(board, wantSet, true);
       let m = getCombinedExamMocks(board).find(x => x.z === desc.mockId && x.eid === desc.eid);
@@ -13386,7 +13823,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     if (desc.kind === 'topic') {
       const board = boardForTestDesc(desc);
       const bCfg = boardCfg(board);
-      if (bCfg.examChunkPath && desc.eid) await ensureExamChunk(board, desc.eid);
+      if (bCfg.examChunkPath && desc.eid) await ensureExamChunk(board, desc.eid, desc.mockId);
       else await ensureExamwise(board);
       if (wantSet.size) await ensureExamExtra(board, wantSet, true);
       const meta = bCfg.exams.find(x => x.eid === desc.eid) || { name: desc.eid };
@@ -13413,11 +13850,11 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     }
     if (desc.kind === 'ch') {
       const board = boardForTestDesc(desc);
-      await ensureChapters(board, wantSet.size ? wantSet : false);
+      await ensureChapterIndexes(board, wantSet.size ? wantSet : false);
       let bank = getChapterQbank(board, desc.sb, desc.qzId);
       let qz = bank && Array.isArray(bank.quizzes) ? bank.quizzes.find(x => x.id === desc.qzId) : null;
       if (!qz && anyExtra) {
-        await ensureChapters(board, 'all');
+        await ensureChapterIndexes(board, 'all');
         for (const bk of (boardCfg(board).chBanks || [])) {
           const bObj = window[bk.globalKey];
           const hit = bObj && Array.isArray(bObj.quizzes) ? bObj.quizzes.find(x => x.id === desc.qzId) : null;
@@ -13425,7 +13862,9 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         }
       }
       if (!qz) return null;
-      const buildQs = qids => qids.map(id => bank.qbank[id] ? { ...bank.qbank[id], qid: id, _board: board, __ctx: `${qz.c} · ${qz.y}` } : null).filter(Boolean);
+      await ensureChapterChunk(board, qz.sb, qz.c, qz.id);
+      bank = getChapterQbank(board, qz.sb, qz.id) || bank;
+      const buildQs = qids => qids.map(id => (bank.qbank && bank.qbank[id]) ? { ...bank.qbank[id], qid: id, _board: board, __ctx: `${qz.c} · ${qz.y}` } : null).filter(Boolean);
       const makeChBack = () => {
         const allQzs = (boardCfg(board).chBanks || [])
           .filter(bk => bk.sb === qz.sb)
@@ -13452,7 +13891,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     }
     if (desc.kind === 'merged') {
       const scope = boardForTestDesc(desc);
-      await ensureChapters(scope, wantSet.size ? wantSet : false);
+      await ensureChapterIndexes(scope, wantSet.size ? wantSet : false);
       mergedTopicsCache[scope] = null;
       let all = getMergedTopicIndex(scope);
       const findMerged = list => {
@@ -13465,11 +13904,12 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       };
       let it = findMerged(all);
       if (!it && anyExtra) {
-        await ensureChapters(scope, 'all');
+        await ensureChapterIndexes(scope, 'all');
         mergedTopicsCache[scope] = null;
         it = findMerged(getMergedTopicIndex(scope));
       }
       if (!it) return null;
+      await ensureMergedTopicChunks(it);
       const qs = buildMergedTestQs(it);
       const { yrTag } = formatMergedYearInfo(it);
       const label = it.am ? `${it.c} · Full Chapter (${yrTag})` : `${it.c}: ${it.st} (${yrTag})`;
@@ -13662,9 +14102,12 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         if (nav.chSubj !== undefined) activeChSubj = nav.chSubj;
         if (nav.chYr !== undefined) activeChYr = nav.chYr;
         if (nav.chFolder !== undefined) activeChFolder = nav.chFolder;
-        browseShell('<div class="panel loading">Restoring previous view…</div>');
         const chNeed = [nav.sb, nav.chSubj].filter(s => s && (LAZY_SUBJ_SET.has(s) || (s === 'Computer' && viewBoard !== 'ssc')));
-        await ensureChapters(viewBoard, chNeed.length ? chNeed : false);
+        const chNeedArg = chNeed.length ? chNeed : false;
+        if (!areChapterIndexesReady(viewBoard, chNeedArg)) {
+          browseShell('<div class="panel loading">Restoring previous view…</div>');
+        }
+        await ensureChapterIndexes(viewBoard, chNeedArg);
         const qzBoard = quizBoardOf({ id: nav.qzId || '', sb: nav.sb });
         const banks = viewBoard === 'both'
           ? BOARDS.both.chBanks.filter(bk => bk.sb === nav.sb).map(bk => window[bk.globalKey]).filter(Boolean)
@@ -13677,6 +14120,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           const qz = chRec.quizzes.find(x => x.id === nav.qzId) || allQzs.find(x => x.id === nav.qzId);
           if (qz) {
             const qb = quizBoardOf(qz);
+            await ensureChapterChunk(qb, qz.sb, qz.c, qz.id);
             const qbank = (getChapterQbank(qb, qz.sb, qz.id) || {}).qbank || {};
             openQuizParts(qz, qbank, () => openChapter(chRec), qb);
             return;
@@ -13753,26 +14197,29 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     }
     const nav = readSavedNav();
     const isTestRoute = nav && (nav.v === 'test' || nav.v === 'welcome');
+    await preloadCachedIndexesFromIdb(isTestRoute).catch(() => {});
     if (sbCfg().url && sbCfg().key && sbCfg().auto) {
       if (isTestRoute) {
-        await Promise.race([
-          sbSyncAll().catch(() => {}),
-          new Promise(r => setTimeout(r, 2000)),
-        ]);
+        // Test routes are local-first: never block the CBT engine on cloud sync.
+        sbSyncAll().catch(() => {});
       } else {
         sbSyncAll().then(() => {
-          if (!document.getElementById('cbtMain') && currentBrowseRender) currentBrowseRender();
+          if (window.__mmhLastSbPullChanged && !document.getElementById('cbtMain') && !document.querySelector('#modeBody .panel.loading') && currentBrowseRender) {
+            currentBrowseRender();
+          }
         }).catch(() => {});
       }
     }
-    ensureUpdatesLoaded().then(d => {
-      if (!d || isTestRoute) return;
+    refreshUpdatesInBackground().then(info => {
+      if (!info || !info.data || isTestRoute) return;
       const onBrowse = !document.getElementById('cbtMain') && !document.querySelector('.res-wrap,.ws-wrap');
       if (onBrowse) {
-        if (currentBrowseRender) currentBrowseRender();
+        if (info.changed && !document.querySelector('#modeBody .panel.loading') && currentBrowseRender) {
+          currentBrowseRender();
+        }
         maybeAutoShowUpdatesPopup();
       }
-    });
+    }).catch(() => {});
     if (!sbUserEmail()) {
       try {
         if (!localStorage.getItem('mmh_auth_seen_v1')) {
@@ -14126,6 +14573,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       if (msChip) msChip.textContent = `✗ Mistakes (${Object.keys(getMistakeMap()).length})`;
       if (savedChanged && typeof window.__mmhMergeCloudAttempt === 'function') window.__mmhMergeCloudAttempt(null, null);
     }
+    return !!(savedChanged || mChanged || lChanged || pChanged || hChanged);
   }
   function sbRow(attKey, uid) {
     if (attKey === SB_PREFS_ATT_KEY) return sbBuildPrefsRow(uid);
@@ -14153,13 +14601,13 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     };
   }
   function sbApplyRow(row) {
-    if (!row || !row.att_key) return;
-    if (row.att_key === SB_PREFS_ATT_KEY) { sbApplyPrefsRow(row); return; }
+    if (!row || !row.att_key) return false;
+    if (row.att_key === SB_PREFS_ATT_KEY) return !!sbApplyPrefsRow(row);
     const local = loadAttempt(row.att_key);
     const localTs = Number(local?.updatedAt || 0);
     const remTs = Number(row.updated_ms || 0);
-    if (local && local.status === 'completed' && row.status !== 'completed' && localTs + 5000 >= remTs) return;
-    if (local && localTs >= remTs) return;
+    if (local && local.status === 'completed' && row.status !== 'completed' && localTs + 5000 >= remTs) return false;
+    if (local && localTs >= remTs) return false;
     const rawTd = (row.test_desc && typeof row.test_desc === 'object') ? { ...row.test_desc } : null;
     const remVisited = (rawTd && rawTd._visited) || row.visited || {};
     const remSolRev = (rawTd && rawTd._solRevealed) || row.sol_revealed || {};
@@ -14193,6 +14641,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     sbPulling = true;
     try { saveAttempt(row.att_key, st, sum); } finally { sbPulling = false; }
     if (typeof window.__mmhMergeCloudAttempt === 'function') window.__mmhMergeCloudAttempt(row.att_key, st);
+    return true;
   }
   function sbSchedule() {
     if (!storageBooted || !sbCfg().auto || sbBusy) return;
@@ -14277,8 +14726,14 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         sbSetDirty(liveDirty);
       }
       const remote = await sbReq('/rest/v1/attempts?user_id=eq.' + encodeURIComponent(uid) + '&select=*', { method: 'GET' }, true) || [];
+      let pulledChanged = false;
       sbPulling = true;
-      try { remote.forEach(sbApplyRow); } finally { sbPulling = false; }
+      try {
+        for (const r of remote) {
+          if (sbApplyRow(r)) pulledChanged = true;
+        }
+      } finally { sbPulling = false; }
+      window.__mmhLastSbPullChanged = pulledChanged;
       sbLastSync = Date.now();
       return rows.length;
     } finally {
