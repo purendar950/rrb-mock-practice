@@ -5586,13 +5586,11 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
       if (conn && conn.saveData) return;
       if (conn && /2g|slow-2g/.test(String(conn.effectiveType || ''))) return;
-      const files = [];
-      const ids = activeBoard === 'both' ? getSingleBoardIds() : [activeBoard, 'rrb', 'ssc'];
-      for (const id of [...new Set(ids.filter(x => x && x !== 'both'))]) {
-        const c = boardCfg(id);
-        if (c && c.examFile) files.push(c.examFile); // most-used section
-      }
-      prefetchScriptFiles(files.slice(0, 2)); // budgeted: at most 2 large bundles
+      // Never prefetch another board's multi-megabyte bundle. A homepage visit
+      // should not download data the user has not selected.
+      const board = activeBoard === 'both' ? 'rrb' : activeBoard;
+      const c = boardCfg(board);
+      if (c && c.examFile) prefetchScriptFiles([c.examFile]);
     } catch (_) {}
   }
   function scheduleIdlePrefetch() {
@@ -13521,10 +13519,9 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     const isTestRoute = nav && (nav.v === 'test' || nav.v === 'welcome');
     if (sbCfg().url && sbCfg().key && sbCfg().auto) {
       if (isTestRoute) {
-        await Promise.race([
-          sbSyncAll().catch(() => {}),
-          new Promise(r => setTimeout(r, 2000)),
-        ]);
+        // Test routes are local-first: never block the CBT engine on cloud sync.
+        // Sync continues in the background and can be retried on the next boot.
+        sbSyncAll().catch(() => {});
       } else {
         sbSyncAll().then(() => {
           if (!document.getElementById('cbtMain') && currentBrowseRender) currentBrowseRender();
