@@ -3053,7 +3053,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v85';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v86';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -13633,7 +13633,10 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       const txt = await r.text().catch(() => '');
       throw new Error('Supabase ' + r.status + ': ' + txt.slice(0, 160));
     }
-    return r.status === 204 ? null : r.json();
+    if (r.status === 204 || r.status === 205) return null;
+    const bodyTxt = await r.text().catch(() => '');
+    if (!bodyTxt || !bodyTxt.trim()) return null;
+    return JSON.parse(bodyTxt);
   }
   function sbSaveSessWithExp(r, fallbackUser) {
     const expAt = Number(r.expires_at || 0)
