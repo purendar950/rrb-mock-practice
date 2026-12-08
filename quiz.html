@@ -5664,8 +5664,20 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     const c = boardCfg(b);
     if (!c.examChunkPath || !eid) return Promise.resolve();
     const globalKey = examChunkGlobal(c, eid);
-    if (Array.isArray(window[globalKey])) return Promise.resolve();
-    return loadScript(`${c.examChunkPath}${encodeURIComponent(eid)}.js`, () => Array.isArray(window[globalKey]));
+    const merge = () => {
+      const main = Array.isArray(window[c.examGlobal]) ? window[c.examGlobal] : [];
+      const byId = new Map(main.map((x, i) => [x && x.z, i]));
+      for (const mock of (window[globalKey] || [])) {
+        if (!mock) continue;
+        const at = byId.get(mock.z);
+        if (at === undefined) { byId.set(mock.z, main.length); main.push(mock); }
+        else main[at] = mock;
+      }
+      window[c.examGlobal] = main;
+      invalidateCorpusCaches();
+    };
+    if (Array.isArray(window[globalKey])) { merge(); return Promise.resolve(); }
+    return loadScript(`${c.examChunkPath}${encodeURIComponent(eid)}.js`, () => Array.isArray(window[globalKey])).then(merge);
   }
   function ensureExamChunks(b = activeBoard) {
     const c = boardCfg(b);
