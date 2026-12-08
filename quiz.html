@@ -1109,7 +1109,9 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       secSbBadgeCls: 'badge-sci',
       secSbEmoji: '🔬',
       examGlobal: 'MMH_EXAMWISE',
-      examFile: 'data-examwise.js',
+      examFile: 'chunks/examwise/rrb/index.js',
+      examChunkPath: 'chunks/examwise/rrb/',
+      examChunkPrefix: 'MMH_EXAMWISE_',
       examExtra: [
         { sb: 'Math', label: 'Maths', file: 'data-examwise-math.js', globalKey: 'MMH_EXAMWISE_MATH' },
         { sb: 'Reasoning', label: 'Reasoning', file: 'data-examwise-reasoning.js', globalKey: 'MMH_EXAMWISE_REASONING' },
@@ -1179,7 +1181,9 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       secSbBadgeCls: 'badge-comp',
       secSbEmoji: '💻',
       examGlobal: 'MMH_SSC_EXAMWISE',
-      examFile: 'data-ssc-examwise.js',
+      examFile: 'chunks/examwise/ssc/index.js',
+      examChunkPath: 'chunks/examwise/ssc/',
+      examChunkPrefix: 'MMH_SSC_EXAMWISE_',
       examExtra: [
         { sb: 'Math', label: 'Maths', file: 'data-ssc-examwise-math.js', globalKey: 'MMH_SSC_EXAMWISE_MATH', skipEids: ['steno'] },
         { sb: 'Reasoning', label: 'Reasoning', file: 'data-ssc-examwise-reasoning.js', globalKey: 'MMH_SSC_EXAMWISE_REASONING' },
@@ -5652,6 +5656,22 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     if (!c.examFile || !c.examGlobal) return Promise.resolve();
     return loadScript(c.examFile, () => Array.isArray(window[c.examGlobal]));
   };
+  function examChunkGlobal(c, eid) {
+    const safe = String(eid || '').replace(/[^A-Za-z0-9_]/g, '_');
+    return `${c.examChunkPrefix || c.examGlobal + '_'}${safe}`;
+  }
+  function ensureExamChunk(b, eid) {
+    const c = boardCfg(b);
+    if (!c.examChunkPath || !eid) return Promise.resolve();
+    const globalKey = examChunkGlobal(c, eid);
+    if (Array.isArray(window[globalKey])) return Promise.resolve();
+    return loadScript(`${c.examChunkPath}${encodeURIComponent(eid)}.js`, () => Array.isArray(window[globalKey]));
+  }
+  function ensureExamChunks(b = activeBoard) {
+    const c = boardCfg(b);
+    if (!c.examChunkPath) return ensureExamwise(b);
+    return Promise.all((c.exams || []).filter(ex => !ex.locked).map(ex => ensureExamChunk(b, ex.eid)));
+  }
   const ensureExamExtra = (b = activeBoard, subjsArg = 'all', optional = true) => {
     if (b === 'both') return Promise.all(getSingleBoardIds().map(id => ensureExamExtra(id, subjsArg, optional)));
     const c = boardCfg(b);
@@ -6042,7 +6062,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     if (b === 'both') return Promise.all(getSingleBoardIds().map(id => ensureAllBanks(id, subjsArg)));
     const want = normalizeWantSubjs(subjsArg);
     return Promise.all([
-      ensureExamwise(b),
+      ensureExamChunks(b),
       ensureChapters(b, want),
       want.size ? ensureExamExtra(b, want, true) : Promise.resolve(),
     ]);
@@ -8850,7 +8870,8 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       ? applicableExtras.map(ex => ex.sb)
       : [...new Set([...(subj && LAZY_SUBJ_SET.has(subj) ? [subj] : []), ...defaultExtraSubjs])];
     try {
-      await ensureExamwise(examBoard);
+      if (bCfg.examChunkPath) await ensureExamChunk(examBoard, eid);
+      else await ensureExamwise(examBoard);
       if (wantInitialSubjs.length) await ensureExamExtra(examBoard, wantInitialSubjs, true);
       await ensurePendingLedgerBanks();
     } catch (e) {
@@ -13131,7 +13152,8 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     if (desc.kind === 'mock') {
       const board = boardForTestDesc(desc);
       const bCfg = boardCfg(board);
-      await ensureExamwise(board);
+      if (bCfg.examChunkPath && desc.eid) await ensureExamChunk(board, desc.eid);
+      else await ensureExamwise(board);
       if (wantSet.size) await ensureExamExtra(board, wantSet, true);
       let m = getCombinedExamMocks(board).find(x => x.z === desc.mockId && x.eid === desc.eid);
       if (!m && !wantSet.size && anyExtra) {
@@ -13153,7 +13175,8 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     if (desc.kind === 'topic') {
       const board = boardForTestDesc(desc);
       const bCfg = boardCfg(board);
-      await ensureExamwise(board);
+      if (bCfg.examChunkPath && desc.eid) await ensureExamChunk(board, desc.eid);
+      else await ensureExamwise(board);
       if (wantSet.size) await ensureExamExtra(board, wantSet, true);
       const meta = bCfg.exams.find(x => x.eid === desc.eid) || { name: desc.eid };
       let mocks = getCombinedExamMocks(board).filter(m => m.eid === desc.eid && (!desc.year || m.y === desc.year) && (!desc.tier || m.tr === desc.tier));
