@@ -210,10 +210,26 @@ def build_ssc_examwise(cache_dir: str, out_dir: str, manifest: dict) -> dict:
                 json.dumps(q["question_table"], ensure_ascii=False) if q.get("question_table") else "",
             ])
 
-    viewer_js_path = os.path.join(out_dir, "data-ssc-examwise.js")
-    with open(viewer_js_path, "w", encoding="utf-8") as f:
+    # Keep only a lightweight catalog at startup; full questions are split by mock.
+    chunk_root = os.path.join(out_dir, "chunks", "examwise", "ssc")
+    os.makedirs(chunk_root, exist_ok=True)
+    catalog = []
+    for mock in mocks_viewer:
+        eid = re.sub(r"[^A-Za-z0-9_]", "_", str(mock.get("eid", "unknown")))
+        mid = re.sub(r"[^A-Za-z0-9_]", "_", str(mock.get("z", "mock")))
+        target = os.path.join(chunk_root, eid, mid + ".js")
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        key = f"MMH_SSC_EXAMWISE_{eid}_{mid}"
+        with open(target, "w", encoding="utf-8") as f:
+            f.write(f"window.{key}=")
+            json.dump([mock], f, ensure_ascii=False, separators=(",", ":"))
+            f.write(";")
+        stub = {k: v for k, v in mock.items() if k != "qs"}
+        stub["qs"] = [{k: q.get(k) for k in ("qid", "sb", "sc", "tp") if k in q} for q in mock.get("qs", [])]
+        catalog.append(stub)
+    with open(os.path.join(chunk_root, "index.js"), "w", encoding="utf-8") as f:
         f.write("window.MMH_SSC_EXAMWISE=")
-        json.dump(mocks_viewer, f, ensure_ascii=False, separators=(",", ":"))
+        json.dump(catalog, f, ensure_ascii=False, separators=(",", ":"))
         f.write(";")
 
     return {

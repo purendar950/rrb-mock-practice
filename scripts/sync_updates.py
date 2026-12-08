@@ -1070,8 +1070,8 @@ def run_sync(repo_dir: str, email: str, password: str, seed_snapshot: bool = Fal
     live_snap, raw_cat = fetch_public_snapshot()
 
     bundle_paths = {
-        "data-examwise.js": os.path.join(repo_dir, "data-examwise.js"),
-        "data-ssc-examwise.js": os.path.join(repo_dir, "data-ssc-examwise.js"),
+        "data-examwise.js": os.path.join(repo_dir, "chunks", "examwise", "rrb", "index.js"),
+        "data-ssc-examwise.js": os.path.join(repo_dir, "chunks", "examwise", "ssc", "index.js"),
     }
     ex_main_map = {
         "rrb": read_js_bundle(bundle_paths["data-examwise.js"], []),
@@ -1432,7 +1432,30 @@ def run_sync(repo_dir: str, email: str, password: str, seed_snapshot: bool = Fal
 
     for fname, (gname, obj) in dirty_files.items():
         print(f"Updating {fname}...", flush=True)
-        write_js_bundle(bundle_paths[fname], gname, obj)
+        if fname in ("data-examwise.js", "data-ssc-examwise.js"):
+            board = "rrb" if fname == "data-examwise.js" else "ssc"
+            root = os.path.join(repo_dir, "chunks", "examwise", board)
+            os.makedirs(root, exist_ok=True)
+            catalog = []
+            for mock in obj:
+                eid = re.sub(r"[^A-Za-z0-9_]", "_", str(mock.get("eid", "unknown")))
+                mid = re.sub(r"[^A-Za-z0-9_]", "_", str(mock.get("z", "mock")))
+                target = os.path.join(root, eid, mid + ".js")
+                os.makedirs(os.path.dirname(target), exist_ok=True)
+                prefix = "MMH_EXAMWISE" if board == "rrb" else "MMH_SSC_EXAMWISE"
+                with open(target, "w", encoding="utf-8") as out:
+                    out.write(f"window.{prefix}_{eid}_{mid}=")
+                    json.dump([mock], out, ensure_ascii=False, separators=(",", ":"))
+                    out.write(";")
+                stub = {k: v for k, v in mock.items() if k != "qs"}
+                stub["qs"] = [{k: q.get(k) for k in ("qid", "sb", "sc", "tp") if k in q} for q in mock.get("qs", [])]
+                catalog.append(stub)
+            with open(bundle_paths[fname], "w", encoding="utf-8") as out:
+                out.write(f"window.{gname}=")
+                json.dump(catalog, out, ensure_ascii=False, separators=(",", ":"))
+                out.write(";")
+        else:
+            write_js_bundle(bundle_paths[fname], gname, obj)
 
     try:
         from sync_ssc_ai_quiz import sync_ssc_ai_quiz
