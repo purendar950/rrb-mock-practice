@@ -11173,6 +11173,14 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     const bk = list.find(x => x.sb === sb) || list[0];
     return bk ? window[bk.globalKey] : null;
   }
+  function matchChapterFolder(qz, folderFilter) {
+    if (!folderFilter) return true;
+    if (folderFilter === 'ssc-sub') return qz.src === 'ssc-sub' || qz.src === 'exam-ssc-sub';
+    if (folderFilter === 'ssc' || folderFilter === 'sscai') return qz.src === 'ssc-ai';
+    if (folderFilter === 'rrb') return quizBoardOf(qz) === 'rrb';
+    return qz.ef === folderFilter;
+  }
+
   function qzFolderTag(qz) {
     if (qz.ef === 'cgl') return ' · SSC CGL 2026';
     if (qz.ef === 'selection-post') return ' · SSC Phase 2026';
