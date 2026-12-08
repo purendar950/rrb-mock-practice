@@ -3053,7 +3053,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v86';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v87';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -3397,13 +3397,14 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
   function rankAndFilterChatModels(items, preferredModel) {
     const BAD_RE = /(whisper|transcribe|tts|speech|audio|embed|dall-e|imagen|sora|veo|video|rerank|moderation|guard)/i;
+    const BAD_TYPE_RE = /^(embedding|embeddings|audio|tts|speech|whisper|image|video|moderation|rerank|transcribe)$/i;
     const FAST_RE = /(free|flash|mini|8b|7b|9b|instant|nano|lite|haiku|small|gemma)/i;
     const out = [];
     const seen = new Set();
     for (const m of items) {
       const id = String((typeof m === 'string' ? m : (m?.id || m?.name || m?.model)) || '').trim();
       if (!id || seen.has(id)) continue;
-      if (m && typeof m === 'object' && m.type && !['chat', 'text', 'completion'].includes(String(m.type).toLowerCase())) continue;
+      if (m && typeof m === 'object' && m.type && BAD_TYPE_RE.test(String(m.type).trim())) continue;
       if (BAD_RE.test(id)) continue;
       seen.add(id);
       const isFree = /:free$/i.test(id) || m?.cost?.text?.input?.price === 0 || String(m?.pricing?.prompt) === '0';
@@ -3467,6 +3468,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   async function probeWorkingModels(cfg, onProgress, signal, stopAtFirst) {
     const endpoint = resolveAiEndpoint(cfg.baseUrl, cfg.appendChat !== false);
     if (!/^https?:\/\//i.test(endpoint)) throw new Error('Invalid custom Base URL.');
+    const isLocalHost = /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])(?:[:/]|$)/i.test(endpoint);
     let candidates = [];
     let noCatalog = false;
     try {
@@ -3476,14 +3478,19 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       noCatalog = true;
       candidates = (cfg.model || '').trim() ? [cfg.model.trim()] : [];
     }
-    const shortlist = candidates.slice(0, 16);
-    if (!shortlist.length) return { working: [], total: 0, noCatalog, authErr: '' };
+    const maxProbe = isLocalHost ? 48 : 24;
+    const probeTimeoutMs = isLocalHost ? 12000 : 8500;
+    const shortlist = candidates.slice(0, maxProbe);
+    if (!shortlist.length) return { working: [], catalog: candidates, total: 0, noCatalog, authErr: '', allAuthFail: false };
 
     const working = [];
-    let done = 0, idx = 0, authErr = '', stopped = false;
+    let done = 0, idx = 0, authErr = '', authFailCount = 0, stopped = false;
+    if (onProgress && (!signal || !signal.aborted)) {
+      onProgress({ done: 0, total: shortlist.length, working: [], catalog: candidates.slice(), noCatalog, authErr: '' });
+    }
     const probeOne = async (modelId) => {
       const ac = new AbortController();
-      const tid = setTimeout(() => ac.abort(), 8500);
+      const tid = setTimeout(() => ac.abort(), probeTimeoutMs);
       const onOuter = () => ac.abort();
       if (signal) signal.addEventListener('abort', onOuter, { once: true });
       const t0 = Date.now();
@@ -3492,13 +3499,16 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         working.push({ id: modelId, ms: Date.now() - t0 });
         if (stopAtFirst) stopped = true;
       } catch (e) {
-        if (e && e.status === 401 && !authErr) { authErr = e.message; stopped = true; }
+        if (e && e.status === 401) {
+          authFailCount++;
+          if (!authErr) authErr = e.message;
+        }
       } finally {
         clearTimeout(tid);
         if (signal) signal.removeEventListener('abort', onOuter);
         done++;
         if (onProgress && (!signal || !signal.aborted)) {
-          onProgress({ done, total: shortlist.length, working: working.slice(), noCatalog, authErr });
+          onProgress({ done, total: shortlist.length, working: working.slice(), catalog: candidates.slice(), noCatalog, authErr });
         }
       }
     };
@@ -3509,7 +3519,8 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       }
     };
     await Promise.all(Array.from({ length: Math.min(4, shortlist.length) }, worker));
-    return { working, total: shortlist.length, noCatalog, authErr };
+    const allAuthFail = working.length === 0 && authFailCount > 0 && authFailCount >= shortlist.length;
+    return { working, catalog: candidates, total: shortlist.length, noCatalog, authErr, allAuthFail };
   }
   async function runSingleCustomProvider(prov, messages, outerSig, allowPersistModel) {
     const endpoint = resolveAiEndpoint(prov.baseUrl, prov.appendChat !== false);
@@ -3833,18 +3844,26 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       const testOut = document.getElementById('aiTestOut');
 
       let workingList = (cur.workingModels || []).map(id => ({ id, ms: null }));
+      let catalogList = [];
       const origBase = (cur.baseUrl || '').trim();
       let manualMode = false;
 
       function syncModelSelect(placeholderTxt) {
         const want = (modelSel.value || modelInp.value || cur.model || '').trim();
-        if (workingList.length) {
-          modelSel.innerHTML = workingList.map(w =>
+        const workIds = new Set(workingList.map(w => w.id));
+        const otherIds = catalogList.filter(id => !workIds.has(id));
+        if (workingList.length || otherIds.length) {
+          const workOpts = workingList.map(w =>
             `<option value="${esc(w.id)}">✓ ${esc(w.id)}${w.ms != null ? ` (${(w.ms / 1000).toFixed(1)}s)` : ''}</option>`
           ).join('');
-          const match = workingList.find(w => w.id === want);
-          modelSel.value = match ? match.id : workingList[0].id;
-          modelInp.value = modelSel.value;
+          const catOpts = otherIds.map(id => `<option value="${esc(id)}">${esc(id)}</option>`).join('');
+          modelSel.innerHTML = [
+            workOpts ? `<optgroup label="✓ Verified Working (${workingList.length})">${workOpts}</optgroup>` : '',
+            catOpts ? `<optgroup label="📋 All Fetched /models (${otherIds.length})">${catOpts}</optgroup>` : '',
+          ].join('');
+          const allIds = [...workingList.map(w => w.id), ...otherIds];
+          modelSel.value = allIds.includes(want) ? want : allIds[0];
+          if (!manualMode) modelInp.value = modelSel.value;
         } else {
           modelSel.innerHTML = `<option value="">${esc(placeholderTxt || (probing ? '⏳ Checking working models…' : 'Enter Base URL & API key to fetch working models'))}</option>`;
         }
@@ -3863,8 +3882,9 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         fetchBtn.disabled = true;
         fetchBtn.textContent = '⏳ Checking…';
         workingList = [];
+        catalogList = [];
         syncModelSelect('⏳ Fetching & testing models…');
-        fetchStatus.textContent = 'Fetching model list and testing which models work right now…';
+        fetchStatus.textContent = 'Fetching full /models catalog and verifying working models…';
         const probeCfg = {
           baseUrl: urlVal,
           apiKey: keyInp.value.trim(),
@@ -3874,17 +3894,24 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         try {
           const res = await probeWorkingModels(probeCfg, p => {
             workingList = p.working;
+            if (Array.isArray(p.catalog)) catalogList = p.catalog;
             syncModelSelect();
-            fetchStatus.textContent = `Checked ${p.done}/${p.total} · ${p.working.length} working ✓`;
+            fetchStatus.textContent = `Checked ${p.done}/${p.total} (${catalogList.length} in /models) · ${p.working.length} working ✓`;
           }, probeAc.signal, false);
           if (!ov.isConnected || (probeAc && probeAc.signal.aborted)) return;
           workingList = res.working;
-          if (res.authErr) {
+          if (Array.isArray(res.catalog)) catalogList = res.catalog;
+          if (res.allAuthFail) {
             syncModelSelect('Auth error — check API Key');
             fetchStatus.textContent = `✗ ${res.authErr}`;
           } else if (workingList.length) {
             syncModelSelect();
-            fetchStatus.textContent = `✓ Found ${workingList.length} working model${workingList.length === 1 ? '' : 's'} (auto-selected ${modelSel.value})`;
+            const extraCatalog = catalogList.length > workingList.length ? ` · ${catalogList.length} total in /models` : '';
+            const warnTxt = res.authErr ? ` · skipped 1 failing connection (${res.authErr})` : '';
+            fetchStatus.textContent = `✓ Found ${workingList.length} working model${workingList.length === 1 ? '' : 's'}${extraCatalog} (auto-selected ${modelSel.value})${warnTxt}`;
+          } else if (catalogList.length) {
+            syncModelSelect();
+            fetchStatus.textContent = `Listed all ${catalogList.length} /models (0 passed quick probe${res.authErr ? `: ${res.authErr}` : ''}) — select one or use Test.`;
           } else if (res.noCatalog) {
             manualMode = true; modelInp.style.display = 'block';
             syncModelSelect('No /models endpoint — use Manual Model ID');
@@ -3924,6 +3951,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       baseInp.oninput = () => {
         syncPreview();
         workingList = [];
+        catalogList = [];
         syncModelSelect('URL changed — fetching models…');
         scheduleAutoFetch(700);
       };
@@ -3941,7 +3969,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         if (!p) return;
         if (!nameInp.value.trim() || Object.values(AI_PRESETS).some(x => x.name === nameInp.value.trim())) nameInp.value = p.name;
         baseInp.value = p.baseUrl; appendChk.checked = true; modelInp.value = '';
-        workingList = []; testOut.className = 'ai-test-out'; testOut.textContent = '';
+        workingList = []; catalogList = []; testOut.className = 'ai-test-out'; testOut.textContent = '';
         syncPreview();
         runFetchWorking();
       });
@@ -3955,7 +3983,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           name: (nameInp.value.trim() || aiHostOf(bu)).trim(),
           baseUrl: bu,
           apiKey: keyInp.value.trim(),
-          model: (modelSel.value || (manualMode ? modelInp.value : '') || (bu === origBase ? cur.model : '') || '').trim(),
+          model: ((manualMode && modelInp.value.trim()) ? modelInp.value.trim() : (modelSel.value || modelInp.value.trim() || (bu === origBase ? cur.model : '') || '')).trim(),
           appendChat: appendChk.checked,
           workingModels: workingList.map(w => w.id),
         };
