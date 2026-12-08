@@ -1394,6 +1394,8 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   const SAVED_LS_KEY = 'mmh_rrb_saved';
   const FLAGGED_LS_KEY = 'mmh_rrb_flagged';
   const HI_CACHE_LS_KEY = 'mmh_rrb_hi_trans_v1';
+  const PREFS_META_KEY = 'mmh_rrb_prefs_meta_v1';
+  const SB_PREFS_ATT_KEY = '__mmh_user_prefs_v1__';
 
   const memStore = {
     attIdx: {},
@@ -1405,6 +1407,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     hiCache: {},
     savedList: [],
     flaggedList: [],
+    prefsMeta: { savedAt: 0, savedClearedAt: 0, savedDel: {}, mistAt: 0, mistakeDel: {}, flaggedAt: 0, prefsUpdatedAt: 0 },
     attMap: new Map(),
     histMap: new Map(),
   };
@@ -1426,19 +1429,26 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     try { localStorage.setItem(XTAB_LS_PING, JSON.stringify(payload)); } catch (_) {}
   }
 
-  function openProgressDb() {
+  function openProgressDb(retryLeft = 1) {
     if (typeof indexedDB === 'undefined') return Promise.resolve(null);
     return new Promise(res => {
+      let done = false;
+      const finish = v => { if (!done) { done = true; clearTimeout(tid); res(v); } };
+      const retryOrFail = () => {
+        if (retryLeft > 0) setTimeout(() => openProgressDb(retryLeft - 1).then(finish), 160);
+        else finish(null);
+      };
+      const tid = setTimeout(() => retryOrFail(), 1600);
       try {
         const req = indexedDB.open(PROG_DB_NAME, 1);
         req.onupgradeneeded = () => {
           const db = req.result;
           if (!db.objectStoreNames.contains(PROG_STORE)) db.createObjectStore(PROG_STORE);
         };
-        req.onsuccess = () => res(req.result);
-        req.onerror = () => res(null);
-        req.onblocked = () => res(null);
-      } catch (_) { res(null); }
+        req.onsuccess = () => finish(req.result);
+        req.onerror = () => retryOrFail();
+        req.onblocked = () => retryOrFail();
+      } catch (_) { retryOrFail(); }
     });
   }
   function readAllFromProgressDb(db) {
@@ -1661,6 +1671,8 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     memStore.mistakes = parseLs(MISTAKES_KEY, {});
     memStore.aiReports = parseLs(AI_REPORT_KEY, {});
     memStore.hiCache = parseLs(HI_CACHE_LS_KEY, {});
+    const pm = parseLs(PREFS_META_KEY, null);
+    if (pm && typeof pm === 'object') memStore.prefsMeta = { ...memStore.prefsMeta, ...pm };
     qidLedgerCache = memStore.qidLedger;
     qidLedgerMetaCache = memStore.qidMeta;
     try {
@@ -1705,6 +1717,11 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     }
   }
   async function initAppStorage() {
+    try {
+      if (navigator.storage && typeof navigator.storage.persist === 'function') {
+        navigator.storage.persist().catch(() => {});
+      }
+    } catch (_) {}
     progressDb = await openProgressDb();
     if (!progressDb) {
       idbReady = false;
@@ -1714,11 +1731,13 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     }
     idbReady = true;
     const rows = await readAllFromProgressDb(progressDb);
+    const idbKeys = new Set();
     const idbMem = {
       attIdx: {}, qidLedger: {}, qidMeta: {}, perf: {}, mistakes: {}, aiReports: {}, hiCache: {},
-      savedList: [], flaggedList: [], attMap: new Map(), histMap: new Map(),
+      savedList: [], flaggedList: [], prefsMeta: null, attMap: new Map(), histMap: new Map(),
     };
     for (const [k, v] of rows) {
+      idbKeys.add(k);
       if (k === 'att_idx' && v && typeof v === 'object') idbMem.attIdx = v;
       else if (k === 'qid_ledger' && v && typeof v === 'object') idbMem.qidLedger = v;
       else if (k === 'qid_meta' && v && typeof v === 'object') idbMem.qidMeta = v;
@@ -1728,11 +1747,12 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       else if (k === 'hi_cache' && v && typeof v === 'object') idbMem.hiCache = v;
       else if (k === 'saved_ids' && Array.isArray(v)) idbMem.savedList = v;
       else if (k === 'flagged_ids' && Array.isArray(v)) idbMem.flaggedList = v;
+      else if (k === 'prefs_meta' && v && typeof v === 'object') idbMem.prefsMeta = v;
       else if (typeof k === 'string' && k.startsWith('att:') && v && typeof v === 'object') idbMem.attMap.set(k.slice(4), v);
       else if (typeof k === 'string' && k.startsWith('hist:') && Array.isArray(v)) idbMem.histMap.set(k.slice(5), v);
     }
 
-    // Migrate & merge any legacy localStorage items into IndexedDB without data loss
+    // Migrate & merge any legacy/mirror localStorage items into IndexedDB without data loss
     const dirty = new Map();
     const lsKeysToClean = [];
     const mergeByTs = (dst, src, tsField) => {
@@ -1749,21 +1769,44 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     };
 
     const lsParse = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (_) { return null; } };
+    const lsMeta = lsParse(PREFS_META_KEY) || {};
+    const idbMeta = idbMem.prefsMeta || {};
+    memStore.prefsMeta = {
+      savedAt: Math.max(Number(idbMeta.savedAt || 0), Number(lsMeta.savedAt || 0)),
+      savedClearedAt: Math.max(Number(idbMeta.savedClearedAt || 0), Number(lsMeta.savedClearedAt || 0)),
+      savedDel: { ...(idbMeta.savedDel || {}), ...(lsMeta.savedDel || {}) },
+      mistAt: Math.max(Number(idbMeta.mistAt || 0), Number(lsMeta.mistAt || 0)),
+      mistakeDel: { ...(idbMeta.mistakeDel || {}), ...(lsMeta.mistakeDel || {}) },
+      flaggedAt: Math.max(Number(idbMeta.flaggedAt || 0), Number(lsMeta.flaggedAt || 0)),
+      prefsUpdatedAt: Math.max(Number(idbMeta.prefsUpdatedAt || 0), Number(lsMeta.prefsUpdatedAt || 0)),
+    };
+
     const lsSaved = lsParse(SAVED_LS_KEY);
-    const mergedSaved = Array.from(new Set([...(idbMem.savedList || []), ...(Array.isArray(lsSaved) ? lsSaved : [])]));
-    if (Array.isArray(lsSaved)) { lsKeysToClean.push(SAVED_LS_KEY); if (mergedSaved.length > (idbMem.savedList || []).length) dirty.set('saved_ids', mergedSaved); }
-    memStore.savedList = mergedSaved;
-    savedIds = new Set(mergedSaved);
+    const idbHasSaved = idbKeys.has('saved_ids');
+    let finalSaved = idbMem.savedList || [];
+    if (Array.isArray(lsSaved)) {
+      if (!idbHasSaved || Number(lsMeta.savedAt || 0) > Number(idbMeta.savedAt || 0)) {
+        finalSaved = lsSaved;
+        if (lsSaved.length || idbHasSaved) dirty.set('saved_ids', finalSaved);
+      } else if (finalSaved.length === 0 && lsSaved.length > 0 && Number(idbMeta.savedClearedAt || 0) === 0 && Number(idbMeta.savedAt || 0) === 0) {
+        finalSaved = lsSaved;
+        dirty.set('saved_ids', finalSaved);
+      }
+    }
+    memStore.savedList = finalSaved;
+    savedIds = new Set(finalSaved);
 
     const lsFlag = lsParse(FLAGGED_LS_KEY);
-    const mergedFlag = Array.from(new Set([...(idbMem.flaggedList || []), ...(Array.isArray(lsFlag) ? lsFlag : [])]));
-    if (Array.isArray(lsFlag)) { lsKeysToClean.push(FLAGGED_LS_KEY); if (mergedFlag.length > (idbMem.flaggedList || []).length) dirty.set('flagged_ids', mergedFlag); }
-    memStore.flaggedList = mergedFlag;
-    flaggedIds = new Set(mergedFlag);
+    let finalFlag = idbMem.flaggedList || [];
+    if (Array.isArray(lsFlag) && (!idbKeys.has('flagged_ids') || Number(lsMeta.flaggedAt || 0) > Number(idbMeta.flaggedAt || 0))) {
+      finalFlag = lsFlag;
+      dirty.set('flagged_ids', finalFlag);
+    }
+    memStore.flaggedList = finalFlag;
+    flaggedIds = new Set(finalFlag);
 
     const lsIdx = lsParse(ATT_IDX_KEY);
     if (lsIdx && typeof lsIdx === 'object') {
-      lsKeysToClean.push(ATT_IDX_KEY);
       if (mergeByTs(idbMem.attIdx, lsIdx, 'updatedAt')) dirty.set('att_idx', idbMem.attIdx);
     }
     memStore.attIdx = idbMem.attIdx;
@@ -1797,8 +1840,12 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
 
     const lsMis = lsParse(MISTAKES_KEY);
     if (lsMis && typeof lsMis === 'object') {
-      lsKeysToClean.push(MISTAKES_KEY);
-      if (mergeByTs(idbMem.mistakes, lsMis, 'at')) dirty.set('mistakes', idbMem.mistakes);
+      if (!idbKeys.has('mistakes') || Number(lsMeta.mistAt || 0) > Number(idbMeta.mistAt || 0)) {
+        idbMem.mistakes = lsMis;
+        dirty.set('mistakes', idbMem.mistakes);
+      } else if (mergeByTs(idbMem.mistakes, lsMis, 'at') && !idbHasSaved && !Object.keys(idbMem.mistakes).length) {
+        dirty.set('mistakes', idbMem.mistakes);
+      }
     }
     memStore.mistakes = idbMem.mistakes;
 
@@ -1856,6 +1903,13 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
 
     // Recover any completed tests whose attIdx entry was cleared prematurely while history snapshots exist
     recoverAttIdxFromHistory(dirty);
+
+    try { localStorage.setItem(SAVED_LS_KEY, JSON.stringify(memStore.savedList)); } catch (_) {}
+    try { localStorage.setItem(FLAGGED_LS_KEY, JSON.stringify(memStore.flaggedList)); } catch (_) {}
+    try { localStorage.setItem(MISTAKES_KEY, JSON.stringify(memStore.mistakes)); } catch (_) {}
+    try { localStorage.setItem(ATT_IDX_KEY, JSON.stringify(memStore.attIdx)); } catch (_) {}
+    try { localStorage.setItem(PREFS_META_KEY, JSON.stringify(memStore.prefsMeta)); } catch (_) {}
+    dirty.set('prefs_meta', memStore.prefsMeta);
 
     if (dirty.size) {
       const ok = await writeProgressDbBatch(progressDb, Array.from(dirty.entries()), []);
@@ -1920,32 +1974,53 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     return changed;
   }
 
-  function persistSavedIds() {
+  function savePrefsMeta(urgent) {
+    memStore.prefsMeta.prefsUpdatedAt = Date.now();
+    try { localStorage.setItem(PREFS_META_KEY, JSON.stringify(memStore.prefsMeta)); } catch (_) {}
+    if (idbReady) queueIdbPut('prefs_meta', memStore.prefsMeta, !!urgent);
+  }
+  function persistSavedIds(skipCloudSync) {
     const arr = Array.from(savedIds);
     memStore.savedList = arr;
+    memStore.prefsMeta.savedAt = Date.now();
+    try { localStorage.setItem(SAVED_LS_KEY, JSON.stringify(arr)); } catch (_) {}
+    savePrefsMeta(true);
     if (idbReady) queueIdbPut('saved_ids', arr, true);
     else {
       localStorageWriteSeq++;
-      try { localStorage.setItem(SAVED_LS_KEY, JSON.stringify(arr)); } catch (_) {}
       notifyCrossTab(['saved_ids']);
     }
+    if (!skipCloudSync && typeof sbMarkPrefsDirty === 'function') sbMarkPrefsDirty();
   }
-  function persistFlaggedIds() {
+  function persistFlaggedIds(skipCloudSync) {
     const arr = Array.from(flaggedIds);
     memStore.flaggedList = arr;
+    memStore.prefsMeta.flaggedAt = Date.now();
+    try { localStorage.setItem(FLAGGED_LS_KEY, JSON.stringify(arr)); } catch (_) {}
+    savePrefsMeta(false);
     if (idbReady) queueIdbPut('flagged_ids', arr);
     else {
       localStorageWriteSeq++;
-      try { localStorage.setItem(FLAGGED_LS_KEY, JSON.stringify(arr)); } catch (_) {}
       notifyCrossTab(['flagged_ids']);
     }
+    if (!skipCloudSync && typeof sbMarkPrefsDirty === 'function') sbMarkPrefsDirty();
   }
   function clearAllSaved() {
+    const now = Date.now();
+    memStore.prefsMeta.savedClearedAt = now;
+    for (const id of savedIds) memStore.prefsMeta.savedDel[id] = now;
     savedIds.clear();
     persistSavedIds();
   }
   function toggleSave(qid) {
-    if (savedIds.has(qid)) savedIds.delete(qid); else savedIds.add(qid);
+    if (!qid) return;
+    if (savedIds.has(qid)) {
+      savedIds.delete(qid);
+      memStore.prefsMeta.savedDel[qid] = Date.now();
+    } else {
+      savedIds.add(qid);
+      if (memStore.prefsMeta.savedDel) delete memStore.prefsMeta.savedDel[qid];
+    }
     persistSavedIds();
   }
   function toggleFlag(qid) {
@@ -1967,31 +2042,27 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     } catch (e) { return null; }
   }
   function saveAttempt(attKey, stateObj, summaryObj, immediate) {
-    if (!attKey) return;
+    if (!attKey || attKey === SB_PREFS_ATT_KEY) return;
     memStore.attMap.set(attKey, stateObj);
     memStore.attIdx[attKey] = summaryObj;
     const isUrgent = !!immediate || (stateObj && stateObj.status === 'completed');
-    if (isUrgent) {
-      try { localStorage.setItem(ATT_IDX_KEY, JSON.stringify(memStore.attIdx)); } catch (e) {}
-    }
+    try { localStorage.setItem(ATT_IDX_KEY, JSON.stringify(memStore.attIdx)); } catch (e) {}
     if (idbReady) {
       queueIdbPut('att:' + attKey, stateObj, isUrgent);
       queueIdbPut('att_idx', memStore.attIdx, isUrgent);
     } else {
       localStorageWriteSeq++;
-      try {
-        localStorage.setItem(ATT_PREFIX + attKey, JSON.stringify(stateObj));
-        localStorage.setItem(ATT_IDX_KEY, JSON.stringify(memStore.attIdx));
-      } catch (e) {}
+      try { localStorage.setItem(ATT_PREFIX + attKey, JSON.stringify(stateObj)); } catch (e) {}
       notifyCrossTab(['att:' + attKey, 'att_idx']);
     }
   }
   function clearAttempt(attKey, includeHistory) {
-    if (!attKey) return;
+    if (!attKey || attKey === SB_PREFS_ATT_KEY) return;
     memStore.attMap.delete(attKey);
     const hadIdx = !!memStore.attIdx[attKey];
     if (hadIdx) delete memStore.attIdx[attKey];
     if (includeHistory) memStore.histMap.delete(attKey);
+    if (hadIdx) { try { localStorage.setItem(ATT_IDX_KEY, JSON.stringify(memStore.attIdx)); } catch (e) {} }
     if (idbReady) {
       queueIdbDel('att:' + attKey);
       if (includeHistory) queueIdbDel('hist:' + attKey);
@@ -2001,7 +2072,6 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       try {
         localStorage.removeItem(ATT_PREFIX + attKey);
         if (includeHistory) localStorage.removeItem(ATT_HIST_PREFIX + attKey);
-        if (hadIdx) localStorage.setItem(ATT_IDX_KEY, JSON.stringify(memStore.attIdx));
       } catch (e) {}
       notifyCrossTab(['att:' + attKey, 'att_idx']);
     }
@@ -2443,11 +2513,12 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     qidLedgerCache = memStore.qidLedger || (memStore.qidLedger = {});
     return qidLedgerCache;
   }
-  function saveQidLedger() {
+  function saveQidLedger(skipCloudSync) {
     if (!qidLedgerCache) return;
     memStore.qidLedger = qidLedgerCache;
     if (idbReady) queueIdbPut('qid_ledger', memStore.qidLedger);
     else { try { localStorage.setItem(QID_ATT_KEY, JSON.stringify(memStore.qidLedger)); } catch (e) {} }
+    if (!skipCloudSync && typeof sbMarkPrefsDirty === 'function') sbMarkPrefsDirty();
   }
   function getQidLedgerMeta() {
     qidLedgerMetaCache = memStore.qidMeta || (memStore.qidMeta = {});
@@ -2644,10 +2715,10 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     const ledger = getQidLedger();
     let ledgerDirty = false, metaDirty = false;
     for (const [ak, s] of entries) {
-      if (!s) continue;
+      if (!s || ak === SB_PREFS_ATT_KEY) continue;
       if (s.status === 'in_progress' && (!s.answered || s.answered === 0)) {
         const st0 = loadAttempt(ak);
-        if (!st0 || (Object.keys(st0.answers || {}).length === 0 && Object.keys(st0.marked || {}).length === 0)) {
+        if (st0 && Object.keys(st0.answers || {}).length === 0 && Object.keys(st0.marked || {}).length === 0) {
           clearAttempt(ak);
           continue;
         }
@@ -2982,7 +3053,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v84';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v85';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
@@ -3000,19 +3071,23 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   function getMistakeMap() {
     return memStore.mistakes || (memStore.mistakes = {});
   }
-  function saveMistakeMap(m) {
+  function saveMistakeMap(m, skipCloudSync) {
     memStore.mistakes = m || {};
+    memStore.prefsMeta.mistAt = Date.now();
+    try { localStorage.setItem(MISTAKES_KEY, JSON.stringify(memStore.mistakes)); } catch (e) {}
+    savePrefsMeta(true);
     if (idbReady) queueIdbPut('mistakes', memStore.mistakes, true);
     else {
       localStorageWriteSeq++;
-      try { localStorage.setItem(MISTAKES_KEY, JSON.stringify(memStore.mistakes)); } catch (e) {}
       notifyCrossTab(['mistakes']);
     }
+    if (!skipCloudSync && typeof sbMarkPrefsDirty === 'function') sbMarkPrefsDirty();
   }
   function recordMistakeBatch(entries) {
     if (!Array.isArray(entries) || !entries.length) return;
     const m = getMistakeMap();
     let changed = false;
+    const now = Date.now();
     for (const { q, isCorrect } of entries) {
       if (!q || !q.qid) continue;
       if (!isCorrect) {
@@ -3023,13 +3098,18 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           s: 0,
           tp: q.tp || q.c || prev.tp || '',
           sb: q.sb || prev.sb || 'GK',
-          at: Date.now(),
+          at: now,
         };
+        if (memStore.prefsMeta.mistakeDel) delete memStore.prefsMeta.mistakeDel[q.qid];
         changed = true;
       } else if (m[q.qid]) {
         const ns = (m[q.qid].s || 0) + 1;
-        if (ns >= 2) delete m[q.qid];
-        else m[q.qid] = { ...m[q.qid], s: ns, at: Date.now() };
+        if (ns >= 2) {
+          delete m[q.qid];
+          memStore.prefsMeta.mistakeDel[q.qid] = now;
+        } else {
+          m[q.qid] = { ...m[q.qid], s: ns, at: now };
+        }
         changed = true;
       }
     }
@@ -3037,16 +3117,21 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
   function removeMistake(qid) {
     const m = getMistakeMap();
-    if (m[qid]) { delete m[qid]; saveMistakeMap(m); }
+    if (m[qid]) {
+      delete m[qid];
+      memStore.prefsMeta.mistakeDel[qid] = Date.now();
+      saveMistakeMap(m);
+    }
   }
 
   function getPerfMap() {
     return memStore.perf || (memStore.perf = {});
   }
-  function savePerfMap(m) {
+  function savePerfMap(m, skipCloudSync) {
     memStore.perf = m || {};
     if (idbReady) queueIdbPut('perf', memStore.perf);
     else { try { localStorage.setItem(PERF_KEY, JSON.stringify(memStore.perf)); } catch (e) {} }
+    if (!skipCloudSync && typeof sbMarkPrefsDirty === 'function') sbMarkPrefsDirty();
   }
   function recordPerfSnapshot(perfKey, title, attKey, sections, answers, qTime) {
     if (!perfKey) return;
@@ -4794,12 +4879,13 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     })().finally(() => { hiRepoLoadPromise = null; });
     return hiRepoLoadPromise;
   }
-  function saveHiCache() {
+  function saveHiCache(skipCloudSync) {
     if (!memStore.hiCache || typeof memStore.hiCache !== 'object') memStore.hiCache = {};
     rebuildHiTextIndexes();
     if (idbReady) queueIdbPut('hi_cache', memStore.hiCache);
     else { try { localStorage.setItem(HI_CACHE_LS_KEY, JSON.stringify(memStore.hiCache)); } catch (_) {} }
     refreshGhSyncIndicators();
+    if (!skipCloudSync && typeof sbMarkPrefsDirty === 'function') sbMarkPrefsDirty();
   }
   function getUnsyncedHiEntries() {
     const out = [];
@@ -11346,6 +11432,8 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       }
       const resumeObj = {
         answers: syncInfo.mergedAns,
+        marked: { ...(rawSaved?.marked || {}) },
+        visited: { ...(rawSaved?.visited || {}) },
         checked: preChecked,
         solRevealed: targetMode === 'solution' ? preChecked : {},
         secIdx: targetMode === 'solution' ? 0 : syncInfo.firstUnans.sI,
@@ -11650,6 +11738,14 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
 
     const freshNoSync = !!(resumeState && resumeState._freshNoSync);
     let freshBackedUp = false;
+    let hydratedAttempt = !!(resumeState && (
+      Object.keys(resumeState.answers || {}).length
+      || Object.keys(resumeState.marked || {}).length
+      || Object.keys(resumeState.visited || {}).length > 1
+      || resumeState.status === 'completed'
+    ));
+    let lastLocalSavedAt = Number(resumeState?.updatedAt || 0);
+    let dirtyUrgent = false;
 
     function persistProgress(statusOverride, writeCheckpoint) {
       if (mode === 'solution' && statusOverride !== 'completed') return;
@@ -11658,11 +11754,12 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       const ansCnt = countAllAnswered();
       const mkCnt = Object.keys(marked).length;
       if (status === 'in_progress' && ansCnt === 0 && mkCnt === 0) {
-        if (resumeState && resumeState._keepCompletedUntilAns) return;
+        if ((resumeState && resumeState._keepCompletedUntilAns) || !hydratedAttempt) return;
         const cur = attKey ? loadAttempt(attKey) : null;
-        if (cur && cur.status === 'in_progress') clearAttempt(attKey);
+        if (cur && cur.status === 'in_progress' && Number(cur.updatedAt || 0) <= lastLocalSavedAt) clearAttempt(attKey);
         return;
       }
+      if (ansCnt > 0 || mkCnt > 0) hydratedAttempt = true;
       if (attKey && status === 'in_progress' && (ansCnt > 0 || mkCnt > 0) && resumeState && resumeState._keepCompletedUntilAns && !freshBackedUp) {
         ensureHistorySeeded(attKey);
         freshBackedUp = true;
@@ -11711,8 +11808,10 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         skip: totals.skip,
         updatedAt: stateObj.updatedAt,
       };
-      saveAttempt(attKey, stateObj, summaryObj);
-      if (writeCheckpoint) writePendingAttCheckpoint(attKey, stateObj, summaryObj);
+      const isUrgentSave = !!writeCheckpoint || status === 'completed';
+      lastLocalSavedAt = stateObj.updatedAt;
+      saveAttempt(attKey, stateObj, summaryObj, isUrgentSave);
+      if (isUrgentSave) writePendingAttCheckpoint(attKey, stateObj, summaryObj);
     }
 
     const onPageHide = () => {
@@ -11737,6 +11836,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     function cleanupListeners() {
       if (prefetchTimer) { clearTimeout(prefetchTimer); prefetchTimer = null; }
       window.__mmhTestHiRefresh = null;
+      window.__mmhMergeCloudAttempt = null;
       window.removeEventListener('pagehide', onPageHide);
       window.removeEventListener('beforeunload', onPageHide);
       document.removeEventListener('visibilitychange', onVisChange);
@@ -11886,10 +11986,54 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       window.__mmhTestHiRefresh = () => {
         if (document.getElementById('cbtMain') && lang !== 'en') {
           const sy = window.scrollY;
-          paintAll();
+          paintAll({ skipPersist: true });
           window.scrollTo(0, sy);
         }
       };
+      window.__mmhMergeCloudAttempt = (ak, remoteSt) => {
+        if (mode === 'solution' || !document.getElementById('cbtMain')) return;
+        if (ak === null) {
+          if (savedIds.size !== prevCloudSavedCount) {
+            prevCloudSavedCount = savedIds.size;
+            const sbBtn = document.getElementById('cardSaveBtn');
+            const cq = curQ();
+            if (sbBtn && cq) {
+              const sv = savedIds.has(cq.qid);
+              sbBtn.className = 'btn-save-q' + (sv ? ' saved' : '');
+              sbBtn.textContent = sv ? '★ Saved' : '🔖 Save';
+            }
+          }
+          return;
+        }
+        if (!ak || ak !== attKey || !remoteSt) return;
+        const hadAnyLocal = countAllAnswered() > 0 || Object.keys(marked).length > 0;
+        let updated = false;
+        for (const [ak2, v] of Object.entries(remoteSt.answers || {})) {
+          if (answers[ak2] == null && v != null) { answers[ak2] = v; updated = true; }
+        }
+        for (const [mk2, v] of Object.entries(remoteSt.marked || {})) {
+          if (v && !marked[mk2]) { marked[mk2] = true; updated = true; }
+        }
+        for (const [vk2, v] of Object.entries(remoteSt.visited || {})) {
+          if (v && !visited[vk2]) { visited[vk2] = true; updated = true; }
+        }
+        for (const [ck2, v] of Object.entries(remoteSt.checked || {})) {
+          if (v && !checked[ck2]) { checked[ck2] = true; updated = true; }
+        }
+        for (const [qk2, v] of Object.entries(remoteSt.qTime || {})) {
+          if (!qTime[qk2] && v) qTime[qk2] = v;
+        }
+        if (!hadAnyLocal && typeof remoteSt.timeLeft === 'number' && remoteSt.timeLeft > 0) timeLeft = remoteSt.timeLeft;
+        lastLocalSavedAt = Math.max(lastLocalSavedAt, Number(remoteSt.updatedAt || 0));
+        if (countAllAnswered() > 0 || Object.keys(marked).length > 0) hydratedAttempt = true;
+        if (updated || savedIds.size !== prevCloudSavedCount) {
+          prevCloudSavedCount = savedIds.size;
+          const sy = window.scrollY;
+          paintAll({ skipPersist: true });
+          window.scrollTo(0, sy);
+        }
+      };
+      let prevCloudSavedCount = savedIds.size;
       paintAll();
     }
 
@@ -11926,12 +12070,14 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       });
     }
 
-    function paintAll() {
+    function paintAll(opts) {
       const s = curSec(), q = curQ(), k = keyOf(secIdx, qIdx);
       applyHiToQuestionObj(q);
       visited[k] = true;
-      if (mode !== 'solution') persistProgress('in_progress');
-      else saveSolUiState();
+      const shouldUrgent = !!(opts && opts.urgentSave) || dirtyUrgent || isPractice();
+      dirtyUrgent = false;
+      if (mode !== 'solution' && !(opts && opts.skipPersist)) persistProgress('in_progress', shouldUrgent);
+      else if (mode === 'solution') saveSolUiState();
       saveTestNav(mode === 'solution' ? 'solution' : 'test');
       const ac = document.getElementById('edAnsCount');
       if (ac) ac.textContent = countAllAnswered();
@@ -11949,7 +12095,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
             <button id="edNextBtn">${isPractice()?'Next':'Save &amp; Next'}</button>
             <button id="edSubmitBtn">${isPractice()?'Summary':'Submit Test'}</button>
           `;
-          document.getElementById('edMarkBtn').onclick = () => { if (marked[k]) delete marked[k]; else marked[k] = true; paintAll(); };
+          document.getElementById('edMarkBtn').onclick = () => { if (marked[k]) delete marked[k]; else marked[k] = true; dirtyUrgent = true; paintAll(); };
           document.getElementById('edSubmitBtn').onclick = confirmSubmitModal;
         }
         document.getElementById('edPrevBtn').onclick = movePrev;
@@ -12061,7 +12207,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       document.getElementById('cardSaveBtn').onclick = () => { toggleSave(q.qid); paintAll(); };
       document.getElementById('cardFlagBtn').onclick = () => { toggleFlag(q.qid); paintAll(); };
       if (document.getElementById('edClearBtn')) {
-        document.getElementById('edClearBtn').onclick = () => { delete answers[k]; delete checked[k]; recordQidAnswer(q.qid, null); paintAll(); };
+        document.getElementById('edClearBtn').onclick = () => { delete answers[k]; delete checked[k]; recordQidAnswer(q.qid, null); dirtyUrgent = true; paintAll(); };
       }
       if (document.getElementById('solReattempt')) {
         document.getElementById('solReattempt').onchange = e => {
@@ -12082,6 +12228,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           recordPerfSnapshot(attKey || ('prac_' + testId), title, attKey || '', sections, answers, qTime);
         }
         if (mode === 'solution' && reattemptInSol) solRevealed[k] = true;
+        dirtyUrgent = true;
         paintAll();
       });
 
@@ -12099,9 +12246,10 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         `;
         document.getElementById('fMarkBtn').onclick = () => {
           if (marked[k]) delete marked[k]; else marked[k] = true;
+          dirtyUrgent = true;
           if (iface === 'tcs') moveNext(); else paintAll();
         };
-        document.getElementById('fClearBtn').onclick = () => { delete answers[k]; delete checked[k]; recordQidAnswer(q.qid, null); paintAll(); };
+        document.getElementById('fClearBtn').onclick = () => { delete answers[k]; delete checked[k]; recordQidAnswer(q.qid, null); dirtyUrgent = true; paintAll(); };
       }
       document.getElementById('fPrevBtn').onclick = movePrev;
       document.getElementById('fNextBtn').onclick = moveNext;
@@ -13341,12 +13489,28 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     if (await sbHandleOAuthCallback()) {
       try { localStorage.setItem('mmh_auth_seen_v1', '1'); } catch (e) {}
     }
+    const nav = readSavedNav();
+    const isTestRoute = nav && (nav.v === 'test' || nav.v === 'welcome');
     if (sbCfg().url && sbCfg().key && sbCfg().auto) {
-      sbSyncAll().then(() => {
-        if (!document.getElementById('cbtMain') && currentBrowseRender) currentBrowseRender();
-      }).catch(() => {});
+      if (isTestRoute) {
+        await Promise.race([
+          sbSyncAll().catch(() => {}),
+          new Promise(r => setTimeout(r, 2000)),
+        ]);
+      } else {
+        sbSyncAll().then(() => {
+          if (!document.getElementById('cbtMain') && currentBrowseRender) currentBrowseRender();
+        }).catch(() => {});
+      }
     }
-    // First-visit welcome: offer sign-in / sign-up once, never block the app.
+    ensureUpdatesLoaded().then(d => {
+      if (!d || isTestRoute) return;
+      const onBrowse = !document.getElementById('cbtMain') && !document.querySelector('.res-wrap,.ws-wrap');
+      if (onBrowse) {
+        if (currentBrowseRender) currentBrowseRender();
+        maybeAutoShowUpdatesPopup();
+      }
+    });
     if (!sbUserEmail()) {
       try {
         if (!localStorage.getItem('mmh_auth_seen_v1')) {
@@ -13362,16 +13526,6 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         else if (document.querySelectorAll('.rev-card').length && currentBrowseRender) currentBrowseRender();
       }
     }).catch(() => {});
-    const nav = readSavedNav();
-    const isTestRoute = nav && (nav.v === 'test' || nav.v === 'welcome');
-    ensureUpdatesLoaded().then(d => {
-      if (!d || isTestRoute) return;
-      const onBrowse = !document.getElementById('cbtMain') && !document.querySelector('.res-wrap,.ws-wrap');
-      if (onBrowse) {
-        if (currentBrowseRender) currentBrowseRender();
-        maybeAutoShowUpdatesPopup();
-      }
-    });
     if (!nav || !nav.v || nav.v === 'ephemeral') { renderHome(); scheduleIdlePrefetch(); return; }
     if (nav.v !== 'home' && nav.v !== 'workspace' && nav.v !== 'board' && nav.v !== 'subject') {
       const bId = (nav.board && BOARDS[nav.board]) ? nav.board : (nav.testDesc ? boardForTestDesc(nav.testDesc) : activeBoard);
@@ -13449,7 +13603,16 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     return { url: local.url, key: local.key, googleClientId: '', auto: local.auto, injected: false };
   }
   function sbSession() { try { return JSON.parse(localStorage.getItem(SB_SESS_KEY) || 'null'); } catch (e) { return null; } }
-  function sbUid(sess) { try { return JSON.parse(atob((sess.access_token || '').split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub || ''; } catch (e) { return ''; } }
+  function sbJwtPayload(tok) {
+    try { return JSON.parse(atob(String(tok || '').split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); } catch (e) { return null; }
+  }
+  function sbUid(sess) { return (sbJwtPayload(sess && sess.access_token)?.sub) || ''; }
+  function sbSessionExpMs(sess) {
+    if (!sess) return 0;
+    if (Number(sess.expires_at) > 0) return Number(sess.expires_at) * 1000;
+    const p = sbJwtPayload(sess.access_token);
+    return (p && Number(p.exp) > 0) ? Number(p.exp) * 1000 : 0;
+  }
   function sbDirty() { try { return new Set(JSON.parse(localStorage.getItem(SB_DIRTY_KEY) || '[]')); } catch (e) { return new Set(); } }
   function sbSetDirty(s) { try { localStorage.setItem(SB_DIRTY_KEY, JSON.stringify([...s])); } catch (e) {} }
   async function sbReq(path, opts, auth, extra) {
@@ -13459,41 +13622,54 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     const headers = { apikey: cfg.key, 'Content-Type': 'application/json' };
     if (auth && sess && sess.access_token) headers.Authorization = 'Bearer ' + sess.access_token;
     if (extra) Object.assign(headers, extra);
-    const r = await fetch(cfg.url + path, Object.assign({}, opts, { headers }));
+    const fetchOpts = Object.assign({}, opts);
+    if (fetchOpts._retried) delete fetchOpts._retried;
+    const r = await fetch(cfg.url + path, Object.assign(fetchOpts, { headers }));
+    if (r.status === 401 && auth && !(opts && opts._retried) && sess && sess.refresh_token) {
+      await sbEnsureSession(true);
+      return sbReq(path, { ...(opts || {}), _retried: true }, auth, extra);
+    }
     if (!r.ok) {
       const txt = await r.text().catch(() => '');
       throw new Error('Supabase ' + r.status + ': ' + txt.slice(0, 160));
     }
     return r.status === 204 ? null : r.json();
   }
+  function sbSaveSessWithExp(r, fallbackUser) {
+    const expAt = Number(r.expires_at || 0)
+      || (sbJwtPayload(r.access_token)?.exp)
+      || (Math.floor(Date.now() / 1000) + Number(r.expires_in || 3600));
+    const next = {
+      access_token: r.access_token,
+      refresh_token: r.refresh_token,
+      expires_in: r.expires_in,
+      expires_at: expAt,
+      user: r.user || fallbackUser,
+    };
+    try { localStorage.setItem(SB_SESS_KEY, JSON.stringify(next)); } catch (e) {}
+    return next;
+  }
   async function sbEnsureSession(force) {
-    let s = sbSession();
-    const expMs = s && s.expires_at ? s.expires_at * 1000 : ((s && s.expires_in) ? Date.now() + (s.expires_in - 120) * 1000 : 0);
+    const s = sbSession();
+    const expMs = sbSessionExpMs(s);
     if (!force && s && s.access_token && expMs > Date.now() + 60000) return s;
-    if (!force && s && s.refresh_token) {
+    if (s && s.refresh_token) {
       try {
         const r = await sbReq('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: JSON.stringify({ refresh_token: s.refresh_token }) }, false);
-        if (r && r.access_token) {
-          const next = { access_token: r.access_token, refresh_token: r.refresh_token || s.refresh_token, expires_in: r.expires_in, user: r.user || s.user };
-          try { localStorage.setItem(SB_SESS_KEY, JSON.stringify(next)); } catch (e) {}
-          return next;
-        }
+        if (r && r.access_token) return sbSaveSessWithExp({ ...r, refresh_token: r.refresh_token || s.refresh_token }, s.user);
       } catch (e) {}
+    }
+    if (s && s.user && (s.user.email || s.user.is_anonymous === false)) {
+      throw new Error('Session expired — please sign in again');
     }
     const r = await sbReq('/auth/v1/signup', { method: 'POST', body: JSON.stringify({}) }, false);
     if (!r || !r.access_token) throw new Error('Anonymous sign-in failed. Enable Anonymous Sign-Ins in Supabase Auth settings.');
-    const next = { access_token: r.access_token, refresh_token: r.refresh_token, expires_in: r.expires_in, user: r.user };
-    try { localStorage.setItem(SB_SESS_KEY, JSON.stringify(next)); } catch (e) {}
-    return next;
+    return sbSaveSessWithExp(r);
   }
   function sbUserEmail() { const s = sbSession(); return (s && s.user && s.user.email) || ''; }
   function sbStoreSession(r) {
     if (!r || !r.access_token) return false;
-    try {
-      localStorage.setItem(SB_SESS_KEY, JSON.stringify({
-        access_token: r.access_token, refresh_token: r.refresh_token, expires_in: r.expires_in, user: r.user,
-      }));
-    } catch (e) {}
+    sbSaveSessWithExp(r);
     return true;
   }
   async function sbSignUp(email, password, fullName) {
@@ -13557,10 +13733,147 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     try { await sbReq('/auth/v1/logout', { method: 'POST' }, true); } catch (e) {}
     try { localStorage.removeItem(SB_SESS_KEY); } catch (e) {}
   }
+  function sbBuildPrefsRow(uid) {
+    const hiCompact = {};
+    const hiEntries = Object.entries(memStore.hiCache || {});
+    for (const [k, v] of hiEntries) {
+      if (v && (!v.synced || hiEntries.length < 500)) hiCompact[k] = v;
+    }
+    const pm = memStore.prefsMeta || {};
+    return {
+      user_id: uid,
+      att_key: SB_PREFS_ATT_KEY,
+      status: 'prefs',
+      score: 0, max_score: 0, total: 0, right_q: 0, wrong_q: 0, skip_q: 0,
+      sec_idx: 0, q_idx: 0, iface: '', run_mode: '', no_timer: false, scheme: null,
+      answers: {
+        saved: Array.from(savedIds),
+        savedDel: pm.savedDel || {},
+        flagged: Array.from(flaggedIds),
+        mistakes: getMistakeMap(),
+        mistakeDel: pm.mistakeDel || {},
+      },
+      marked: memStore.qidLedger || {},
+      checked: hiCompact,
+      q_time: memStore.perf || {},
+      test_desc: {
+        v: 1,
+        savedAt: Number(pm.savedAt || 0),
+        savedClearedAt: Number(pm.savedClearedAt || 0),
+        mistAt: Number(pm.mistAt || 0),
+        flaggedAt: Number(pm.flaggedAt || 0),
+      },
+      updated_ms: Number(pm.prefsUpdatedAt || Date.now()),
+    };
+  }
+  function sbApplyPrefsRow(row) {
+    if (!row || row.att_key !== SB_PREFS_ATT_KEY) return;
+    const ans = (row.answers && typeof row.answers === 'object') ? row.answers : {};
+    const meta = (row.test_desc && typeof row.test_desc === 'object') ? row.test_desc : {};
+    const pm = memStore.prefsMeta || (memStore.prefsMeta = { savedAt: 0, savedClearedAt: 0, savedDel: {}, mistAt: 0, mistakeDel: {}, flaggedAt: 0, prefsUpdatedAt: 0 });
+    const remSavedAt = Number(meta.savedAt || row.updated_ms || 0);
+    const locSavedAt = Number(pm.savedAt || 0);
+    const remClearedAt = Number(meta.savedClearedAt || 0);
+    const locClearedAt = Number(pm.savedClearedAt || 0);
+    const remDel = (ans.savedDel && typeof ans.savedDel === 'object') ? ans.savedDel : {};
+    const locDel = pm.savedDel || {};
+    const mergedDel = { ...locDel };
+    for (const [k, ts] of Object.entries(remDel)) mergedDel[k] = Math.max(Number(mergedDel[k] || 0), Number(ts || 0));
+
+    let savedChanged = false;
+    const nextSaved = new Set();
+    for (const id of savedIds) {
+      if (!id) continue;
+      if (Number(remDel[id] || 0) > locSavedAt || remClearedAt > locSavedAt) { savedChanged = true; continue; }
+      nextSaved.add(id);
+    }
+    for (const id of (Array.isArray(ans.saved) ? ans.saved : [])) {
+      if (!id) continue;
+      if (Number(locDel[id] || 0) >= remSavedAt || locClearedAt >= remSavedAt) continue;
+      if (!nextSaved.has(id)) { nextSaved.add(id); savedChanged = true; }
+    }
+    pm.savedClearedAt = Math.max(locClearedAt, remClearedAt);
+    pm.savedDel = mergedDel;
+    if (savedChanged) {
+      savedIds = nextSaved;
+      persistSavedIds(true);
+    } else if (remSavedAt > locSavedAt) {
+      pm.savedAt = remSavedAt;
+      savePrefsMeta(false);
+    }
+
+    const remFl = Array.isArray(ans.flagged) ? ans.flagged : [];
+    let flagChanged = false;
+    for (const id of remFl) { if (id && !flaggedIds.has(id)) { flaggedIds.add(id); flagChanged = true; } }
+    if (flagChanged) persistFlaggedIds(true);
+
+    const locM = { ...getMistakeMap() };
+    const remM = (ans.mistakes && typeof ans.mistakes === 'object') ? ans.mistakes : {};
+    const remMDel = (ans.mistakeDel && typeof ans.mistakeDel === 'object') ? ans.mistakeDel : {};
+    const locMDel = pm.mistakeDel || {};
+    let mChanged = false;
+    for (const [qid, delTs] of Object.entries(remMDel)) {
+      pm.mistakeDel[qid] = Math.max(Number(locMDel[qid] || 0), Number(delTs || 0));
+      if (locM[qid] && Number(delTs || 0) > Number(locM[qid].at || 0)) { delete locM[qid]; mChanged = true; }
+    }
+    for (const [qid, rec] of Object.entries(remM)) {
+      if (!rec || !qid) continue;
+      const delTs = Number(pm.mistakeDel[qid] || 0);
+      if (delTs > Number(rec.at || 0)) continue;
+      if (!locM[qid] || Number(rec.at || 0) > Number(locM[qid].at || 0)) {
+        locM[qid] = rec;
+        mChanged = true;
+      }
+    }
+    if (mChanged) saveMistakeMap(locM, true);
+
+    const ledger = getQidLedger();
+    let lChanged = false;
+    for (const [qid, v] of Object.entries(row.marked || {})) {
+      if (!v || !qid) continue;
+      if (!ledger[qid] || Number(v.at || 0) > Number(ledger[qid].at || 0)) { ledger[qid] = v; lChanged = true; }
+    }
+    if (lChanged) saveQidLedger(true);
+
+    const perf = getPerfMap();
+    let pChanged = false;
+    for (const [pk, pv] of Object.entries(row.q_time || {})) {
+      if (!pv || !pk) continue;
+      if (!perf[pk] || Number(pv.ts || 0) > Number(perf[pk].ts || 0)) { perf[pk] = pv; pChanged = true; }
+    }
+    if (pChanged) savePerfMap(perf, true);
+
+    if (!memStore.hiCache || typeof memStore.hiCache !== 'object') memStore.hiCache = {};
+    let hChanged = false;
+    for (const [hk, hv] of Object.entries(row.checked || {})) {
+      if (!hv || !hk || !hv.qh) continue;
+      const cur = memStore.hiCache[hk];
+      if (!cur || Number(hv.ts || 0) > Number(cur.ts || 0)) { memStore.hiCache[hk] = hv; hChanged = true; }
+    }
+    if (hChanged) saveHiCache(true);
+
+    if (savedChanged || mChanged) {
+      const kpiNum = document.querySelector('#kpiSavedBtn b');
+      if (kpiNum) kpiNum.textContent = String(savedIds.size);
+      const bmChip = document.querySelector('#revSubTabs [data-rt="bookmarks"]');
+      if (bmChip) bmChip.textContent = `🔖 Bookmarks (${savedIds.size})`;
+      const msChip = document.querySelector('#revSubTabs [data-rt="mistakes"]');
+      if (msChip) msChip.textContent = `✗ Mistakes (${Object.keys(getMistakeMap()).length})`;
+      if (savedChanged && typeof window.__mmhMergeCloudAttempt === 'function') window.__mmhMergeCloudAttempt(null, null);
+    }
+  }
   function sbRow(attKey, uid) {
+    if (attKey === SB_PREFS_ATT_KEY) return sbBuildPrefsRow(uid);
     const st = loadAttempt(attKey);
     if (!st) return null;
     const sum = getAttemptIdx()[attKey] || {};
+    const baseTd = sum.td ? { ...sum.td } : {};
+    if (sum.title) baseTd.title = sum.title;
+    if (st.visited && Object.keys(st.visited).length) baseTd._visited = st.visited;
+    if (st.solRevealed && Object.keys(st.solRevealed).length) baseTd._solRevealed = st.solRevealed;
+    if (typeof st.timeLeft === 'number' && st.timeLeft > 0) baseTd._timeLeft = st.timeLeft;
+    if (typeof st.elapsed === 'number' && st.elapsed > 0) baseTd._elapsed = st.elapsed;
+    if (st._freshNoSync) baseTd._freshNoSync = true;
     return {
       user_id: uid, att_key: attKey,
       status: st.status || 'in_progress',
@@ -13569,38 +13882,52 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       answers: st.answers || {}, marked: st.marked || {}, checked: st.checked || {}, q_time: st.qTime || {},
       sec_idx: Number(st.secIdx || 0), q_idx: Number(st.qIdx || 0),
       iface: st.iface || '', run_mode: st.runMode || 'cbt', no_timer: !!st.noTimer,
-      test_desc: sum.td ? { ...sum.td, ...(sum.title ? { title: sum.title } : {}) } : (sum.title ? { title: sum.title } : null),
+      test_desc: Object.keys(baseTd).length ? baseTd : null,
       scheme: st.scheme || null,
       updated_ms: Number(st.updatedAt || Date.now()),
     };
   }
   function sbApplyRow(row) {
     if (!row || !row.att_key) return;
+    if (row.att_key === SB_PREFS_ATT_KEY) { sbApplyPrefsRow(row); return; }
     const local = loadAttempt(row.att_key);
     const localTs = Number(local?.updatedAt || 0);
     const remTs = Number(row.updated_ms || 0);
     if (local && local.status === 'completed' && row.status !== 'completed' && localTs + 5000 >= remTs) return;
     if (local && localTs >= remTs) return;
+    const rawTd = (row.test_desc && typeof row.test_desc === 'object') ? { ...row.test_desc } : null;
+    const remVisited = (rawTd && rawTd._visited) || row.visited || {};
+    const remSolRev = (rawTd && rawTd._solRevealed) || row.sol_revealed || {};
+    const remTimeLeft = (rawTd && typeof rawTd._timeLeft === 'number') ? rawTd._timeLeft : 0;
+    const remElapsed = (rawTd && typeof rawTd._elapsed === 'number') ? rawTd._elapsed : 0;
+    const remFreshNoSync = !!(rawTd && rawTd._freshNoSync);
+    if (rawTd) { delete rawTd._visited; delete rawTd._solRevealed; delete rawTd._timeLeft; delete rawTd._elapsed; delete rawTd._freshNoSync; }
+    const mergedVisited = (local && local.status === 'in_progress' && row.status !== 'completed')
+      ? { ...(local.visited || {}), ...remVisited }
+      : remVisited;
     const st = {
       status: row.status || 'in_progress',
+      _freshNoSync: remFreshNoSync,
       iface: row.iface || 'ediquity', runMode: row.run_mode || 'cbt', noTimer: !!row.no_timer,
       secIdx: Number(row.sec_idx || 0), qIdx: Number(row.q_idx || 0),
-      answers: row.answers || {}, marked: row.marked || {}, checked: row.checked || {}, solRevealed: row.sol_revealed || {},
-      qTime: row.q_time || {}, visited: row.visited || {},
-      timeLeft: 0, elapsed: 0, scheme: row.scheme || null,
+      answers: row.answers || {}, marked: row.marked || {}, checked: row.checked || {}, solRevealed: remSolRev,
+      qTime: row.q_time || {}, visited: mergedVisited,
+      timeLeft: remTimeLeft, elapsed: remElapsed, scheme: row.scheme || null,
       right: Number(row.right_q || 0), wrong: Number(row.wrong_q || 0), skip: Number(row.skip_q || 0),
       total: Number(row.total || 0), score: Number(row.score || 0), maxScore: Number(row.max_score || 0),
       updatedAt: Number(row.updated_ms || Date.now()),
     };
+    const cleanTitle = (rawTd && rawTd.title) || row.att_key;
     const sum = {
-      status: st.status, title: (row.test_desc && row.test_desc.title) || row.att_key,
-      td: (row.test_desc && row.test_desc.kind) ? row.test_desc : null, iface: st.iface, runMode: st.runMode,
+      status: st.status, title: cleanTitle,
+      td: (rawTd && rawTd.kind) ? rawTd : null, iface: st.iface, runMode: st.runMode,
       secIdx: st.secIdx, qIdx: st.qIdx, answered: Object.keys(st.answers).filter(k => st.answers[k] != null).length,
-      total: st.total, maxScore: st.maxScore, timeLeft: 0, score: st.score,
+      total: st.total, maxScore: st.maxScore, timeLeft: remTimeLeft, score: st.score,
       right: st.right, wrong: st.wrong, skip: st.skip, scheme: st.scheme, updatedAt: st.updatedAt,
     };
     sbPulling = true;
     try { saveAttempt(row.att_key, st, sum); } finally { sbPulling = false; }
+    if (typeof window.__mmhMergeCloudAttempt === 'function') window.__mmhMergeCloudAttempt(row.att_key, st);
   }
   function sbSchedule() {
     if (!storageBooted || !sbCfg().auto || sbBusy) return;
@@ -13610,6 +13937,10 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   function sbMarkDirty(attKey) {
     if (!attKey) return;
     const s = sbDirty(); s.add(attKey); sbSetDirty(s); sbSchedule();
+  }
+  function sbMarkPrefsDirty() {
+    if (!storageBooted || sbPulling) return;
+    sbMarkDirty(SB_PREFS_ATT_KEY);
   }
   const _sbSaveAttempt = saveAttempt;
   saveAttempt = function (attKey, stateObj, summaryObj, immediate) {
@@ -13653,6 +13984,12 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           Object.keys(getAttemptIdx()).forEach(k => dirty.add(k));
           localStorage.setItem('mmh_sb_seeded_v1', '1');
         }
+        if (localStorage.getItem('mmh_sb_prefs_uid_v1') !== uid) {
+          if (savedIds.size || flaggedIds.size || Object.keys(getMistakeMap()).length || Object.keys(getQidLedger()).length || Object.keys(getPerfMap()).length || Object.keys(memStore.hiCache || {}).length) {
+            dirty.add(SB_PREFS_ATT_KEY);
+          }
+          localStorage.setItem('mmh_sb_prefs_uid_v1', uid);
+        }
       } catch (e) {}
       const snapTsMap = new Map();
       const rows = [...dirty].map(k => {
@@ -13661,18 +13998,22 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         return row;
       }).filter(Boolean);
       if (rows.length) {
+        const bodyStr = JSON.stringify(rows);
         await sbReq('/rest/v1/attempts?on_conflict=user_id,att_key', {
-          method: 'POST', body: JSON.stringify(rows), keepalive: true,
+          method: 'POST', body: bodyStr, keepalive: bodyStr.length < 60000,
         }, true, { Prefer: 'resolution=merge-duplicates,return=minimal' });
         const liveDirty = sbDirty();
         for (const [k, pushedTs] of snapTsMap.entries()) {
-          const curTs = Number(loadAttempt(k)?.updatedAt || 0);
+          const curTs = k === SB_PREFS_ATT_KEY
+            ? Number(memStore.prefsMeta?.prefsUpdatedAt || 0)
+            : Number(loadAttempt(k)?.updatedAt || 0);
           if (curTs <= pushedTs) liveDirty.delete(k);
         }
         sbSetDirty(liveDirty);
       }
       const remote = await sbReq('/rest/v1/attempts?user_id=eq.' + encodeURIComponent(uid) + '&select=*', { method: 'GET' }, true) || [];
-      remote.forEach(sbApplyRow);
+      sbPulling = true;
+      try { remote.forEach(sbApplyRow); } finally { sbPulling = false; }
       sbLastSync = Date.now();
       return rows.length;
     } finally {
@@ -14024,7 +14365,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     ov.className = 'dlg-ov';
     ov.innerHTML = `<div class="dlg-box" style="max-width:540px;max-height:92vh;overflow-y:auto" role="dialog" aria-modal="true" aria-label="Supabase Cloud Sync">
       <h3 style="margin:0 0 6px">☁️ Supabase Cloud Sync</h3>
-      <p style="margin:0 0 14px;color:var(--muted);font-size:12px">Backs up your <b>attempt status, answers and scores</b> to your own Supabase project. Local storage stays the source of truth offline. Question banks are not uploaded. Auto-sync runs almost instantly on changes and every 15 seconds while the app is open.</p>
+      <p style="margin:0 0 14px;color:var(--muted);font-size:12px">Automatically backs up your <b>in-progress answers, marked questions, visited status, bookmarks, mistakes, analytics and scores</b> to your Supabase project so progress is never lost on reload or across devices. Question banks are not uploaded.</p>
       <label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px">Project URL<input id="sbUrlInp" value="${esc(cfg.url)}" placeholder="https://YOURPROJECT.supabase.co" ${cfg.injected ? 'readonly' : ''} style="width:100%;margin-top:4px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)${cfg.injected ? ';opacity:.7' : ''}"></label>
       <label style="display:block;font-size:11px;font-weight:700;margin:10px 0 4px">Anon / public key<input id="sbKeyInp" value="${esc(cfg.key)}" placeholder="eyJhbGciOi..." ${cfg.injected ? 'readonly' : ''} style="width:100%;margin-top:4px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)${cfg.injected ? ';opacity:.7' : ''}"></label>
       ${cfg.injected ? '<div style="font-size:10px;color:#059669;margin-top:7px">🔒 Loaded from GitHub Secrets (read-only). Add or change secrets in your repository settings.</div>' : ''}
@@ -14093,7 +14434,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     };
   }
   window.addEventListener('online', () => { if (sbCfg().auto && sbCfg().url) sbSyncAll().catch(() => {}); });
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && sbCfg().auto && sbDirty().size) sbSchedule(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && sbCfg().auto && sbDirty().size) sbSyncAll().catch(() => {}); });
   if (sbCfg().url && sbCfg().key && sbCfg().auto && sbDirty().size) sbSchedule();
   // Always sync in the background while the app is open (push dirty + pull remote).
   setInterval(() => {
