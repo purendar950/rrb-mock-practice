@@ -87,7 +87,7 @@ self.addEventListener('fetch', event => {
 
   // Versioned data-*.js bundles & static assets: exact search match for ?v= cache-busting, pruning stale ?v= entries
   const isDataBundle = /\/data-[^/]+\.js$/i.test(url.pathname);
-  const isExamChunk = /\/chunks\/examwise\/(rrb|ssc)\/[^/]+\.js$/i.test(url.pathname);
+  const isExamChunk = /\/chunks\/examwise\/(rrb|ssc)\/(?:[^/]+\/)?[^/]+\.js$/i.test(url.pathname);
   const isStaticAsset = /\/icon-|\.(png|svg|webmanifest)$/i.test(url.pathname);
   if (isDataBundle || isExamChunk || isStaticAsset) {
     event.respondWith(
