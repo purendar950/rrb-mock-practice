@@ -6,13 +6,13 @@
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="PYQ Hub CBT">
+<meta name="apple-mobile-web-app-title" content="StudyPlanner">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <script src="./sb-config.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<title>Railway &amp; SSC GK, Science &amp; Computer — EDIQUITY &amp; TCS Test Engines | Mock Matrix Hub</title>
+<title>StudyPlanner — Railway &amp; SSC PYQ Practice | EDIQUITY &amp; TCS CBT Engines</title>
 <script>
   window.MathJax = { tex: { inlineMath: [['\\(','\\)'], ['$', '$']] }, svg: { fontCache: 'none' } };
 </script>
@@ -246,7 +246,7 @@
   }
   body.dark .ed-btn.mr::after,body.dark .ed-btn.amr::after{background:#fff}
 
-  /* ── TCS Status Shapes (exact mockmatrixhub.in SVG sprites) ── */
+  /* ── TCS Status Shapes (CBT SVG sprites) ── */
   .tcs-ico{position:relative;display:inline-flex;align-items:center;justify-content:center;width:48px;height:40px;border:0;background:transparent no-repeat center/100% 100%;font:400 16px/1 Arial,Helvetica,sans-serif;color:#fff;flex:0 0 auto;cursor:pointer}
   .tcs-ico.current{outline:2.5px solid #1a7cba;outline-offset:2px}
   .tcs-ico.s-ans{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 58 50' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23a6d83a'/%3E%3Cstop offset='.45' stop-color='%237cbf22'/%3E%3Cstop offset='1' stop-color='%234f9f17'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M16.24,.5 L41.76,.5 L57.5,19 L57.5,47 Q57.5,49.5 55,49.5 L3,49.5 Q.5,49.5 .5,47 L.5,19 Z' fill='url(%23g)' stroke='%234a9314'/%3E%3C/svg%3E");padding-top:4px}
@@ -3280,7 +3280,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v91';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v92';
   const PWA_DATA_CACHE_NAME = 'mmh-rrb-data-v1';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
@@ -5879,7 +5879,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       if (!d || !d.latest) {
         const ov = document.createElement('div');
         ov.className = 'dlg-ov';
-        ov.innerHTML = `<div class="dlg-box"><h3>Up to Date</h3><p>Auto-sync checks MockMatrixHub every 12 hours for new exams, shifts &amp; questions.</p><button class="btn-blue" id="updNoneOk" style="width:100%">Close</button></div>`;
+        ov.innerHTML = `<div class="dlg-box"><h3>Up to Date</h3><p>Auto-sync checks for new exams, shifts &amp; questions every 12 hours.</p><button class="btn-blue" id="updNoneOk" style="width:100%">Close</button></div>`;
         document.body.appendChild(ov);
         document.getElementById('updNoneOk').onclick = () => ov.remove();
         return;
@@ -7302,7 +7302,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       </aside>
       <header class="browse-hdr">
         <button type="button" class="icon-btn sp-side-open" id="spSideOpenBtn" title="Open side panel" aria-label="Open side panel">☰</button>
-        <div class="logo">MMH</div>
+        <div class="logo">SP</div>
         <div>
           <h1>${esc(b.title)}</h1>
           <div class="sub">${esc(b.sub)}</div>
@@ -9291,9 +9291,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       if (!card) return;
       if (card.dataset.soon === '1') { showConfirmDlg(card.dataset.name, 'This exam bank is being prepared. Coming soon!', 'OK', () => {}); return; }
       if (card.dataset.soonWeb === '1') {
-        showConfirmDlg(card.dataset.name, 'This exam is not bundled in the app yet. Opening the original website to fetch it.', 'Open original site', () => {
-          window.open('https://mockmatrixhub.in/exams/?b=railway', '_blank');
-        });
+        showConfirmDlg(card.dataset.name, 'This exam is not bundled yet. It will sync automatically once available.', 'OK', () => {});
         return;
       }
       if (card.dataset.subject) { renderSubjectTopicsPage(card.dataset.subject); return; }
@@ -9305,9 +9303,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         renderHome(); window.scrollTo(0, 0); return;
       }
       if (card.dataset.special === 'top') {
-        showConfirmDlg('SSC Top Questions', 'This set is not bundled in the app yet. Opening the original website to fetch it.', 'Open original site', () => {
-          window.open('https://mockmatrixhub.in/exams/?b=ssc', '_blank');
-        });
+        showConfirmDlg('SSC Top Questions', 'This set is not bundled yet. It will sync automatically once available.', 'OK', () => {});
         return;
       }
       const bk = card.dataset.board || boardKey;
@@ -9620,9 +9616,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     body.querySelectorAll('[data-eid]').forEach(el => el.onclick = () => openExam(el.dataset.eid, { board: el.dataset.board }));
     body.querySelectorAll('[data-chapter]').forEach(el => el.onclick = () => { activeMode = 'chapterwise'; renderHome(); window.scrollTo(0, 0); });
     body.querySelectorAll('[data-soon-web]').forEach(el => el.onclick = () => {
-      showConfirmDlg(el.dataset.name, 'This exam is not bundled in the app yet. Opening the original website to fetch it.', 'Open original site', () => {
-        window.open('https://mockmatrixhub.in/exams/?b=railway', '_blank');
-      });
+      showConfirmDlg(el.dataset.name, 'This exam is not bundled yet. It will sync automatically once available.', 'OK', () => {});
     });
     body.querySelectorAll('[data-scope]').forEach(el => el.onclick = () => {
       switchBoard(el.dataset.scope);
@@ -13500,7 +13494,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           <div class="pal-mob-head"><span>Question Palette</span><button class="icon-btn" id="palMobClose">×</button></div>
           <div class="pal-profile">
             <div class="av">P</div>
-            <div><strong style="display:block;font-size:13.5px">Aspirant</strong><span style="font-size:11px;opacity:.85">Test candidate · Mock Matrix Hub</span></div>
+            <div><strong style="display:block;font-size:13.5px">Aspirant</strong><span style="font-size:11px;opacity:.85">Test candidate · StudyPlanner</span></div>
             <span class="st">${mode==='solution'?'SOLUTION':'IN PROGRESS'}</span>
           </div>
           <div class="pal-legend" id="palLegend"></div>

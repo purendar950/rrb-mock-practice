@@ -1,4 +1,4 @@
--- Supabase schema for Mock Matrix Hub cloud attempt sync.
+-- Supabase schema for StudyPlanner cloud attempt sync.
 -- Safe to run multiple times. Run in Supabase SQL Editor.
 
 create table if not exists public.attempts (

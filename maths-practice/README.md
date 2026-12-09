@@ -1,6 +1,6 @@
 # Maths practice — All / Unique / Collapsed
 
-Topic-wise maths quizzes generated from Mock Matrix Hub chapter-wise PYQs.
+Topic-wise maths quizzes generated from StudyPlanner chapter-wise PYQs.
 
 - `maths/railway/` — RRB / NTPC maths, 30 topics × 3 modes
 - `maths/combined/` — SSC maths topics (30 × 3 modes) plus one **all maths combined** set (RRB + SSC)

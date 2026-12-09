@@ -1968,7 +1968,7 @@
       "newMocks": [],
       "updatedTopics": [],
       "appChanges": [
-        "24/7 Cloud Auto-Sync enabled (checks MockMatrixHub every 12 hours for new exams, shifts & PYQs)",
+        "24/7 Cloud Auto-Sync enabled (checks for new exams, shifts & PYQs every 12 hours)",
         "New SVG Donut Result & Analysis dashboard with Attempt History, Potential Score & Topic/Question drawers",
         "Railway + SSC Dual-Engine Unified Mode (14 active exams · 147 merged shared topics)"
       ],

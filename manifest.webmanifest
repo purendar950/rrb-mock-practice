@@ -1,6 +1,6 @@
 {
-  "name": "RRB & SSC PYQ CBT — Mock Matrix Hub",
-  "short_name": "PYQ Hub CBT",
+  "name": "StudyPlanner — RRB & SSC PYQ CBT",
+  "short_name": "StudyPlanner",
   "description": "Railway & SSC Exam-wise and Chapter-wise GK, Science & Computer PYQs with EDIQUITY & TCS CBT Engines and AI Tutor",
   "start_url": "./",
   "scope": "./",
