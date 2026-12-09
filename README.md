@@ -39,7 +39,7 @@ Bilingual (`EN` / `HI` / `EN+HI`) **Railway (RRB)** & **SSC** GK, Science & Comp
   - 01 Nov 2025 · 19 May 2016 Shift 1 · 19 May 2016 Shift 2 · Grade A 2013 · 21 Dec 2018 Shift 1
 - **Sectional tests:** `36` Computer sets under Chapter-wise → Computer:
   - `5` original PYP papers × `80` Qs (`400` Qs)
-  - `10` Computer Operator Full Tests (`47–63` computer Qs each)
+  - `10` Computer Operator Full Tests × `80` computer Qs
   - `6` ASI Previous Year Papers × `25` computer Qs
   - `15` ASI Full Tests × `25` computer Qs
 - Uses the same original EDIQUITY / TCS CBT engines, attempt history, saved questions, revision and offline PWA as all other boards.

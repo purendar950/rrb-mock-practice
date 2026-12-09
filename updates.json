@@ -1,5 +1,5 @@
 {
-  "version": 9,
+  "version": 10,
   "updatedAt": "2026-12-09T06:02:42.202Z",
   "totals": {
     "rrbExamMocks": 318,
@@ -237,7 +237,7 @@
         "comingSoon": false,
         "examCount": 1,
         "mockCount": 5,
-        "qCount": 2263,
+        "qCount": 2525,
         "subtitle": "UP Police Computer Operator · Full + Sectional",
         "upcomingExams": [],
         "examFile": "data-board-cop.js",
@@ -320,7 +320,7 @@
         ],
         "examCount": 1,
         "mockCount": 5,
-        "qCount": 2263,
+        "qCount": 2525,
         "examGlobal": "MMH_EXTRA_COP",
         "examFile": "data-board-cop.js",
         "chBanks": [

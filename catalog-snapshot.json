@@ -37852,106 +37852,6 @@
             "PART-1"
           ]
         },
-        "COP-SEC-COF-01": {
-          "subject": "Computer",
-          "year": "2025",
-          "group": "Computer Section",
-          "subtopic": "CO Full Test 1 · 63 Q",
-          "totalQs": 63,
-          "parts": [
-            "PART-1"
-          ]
-        },
-        "COP-SEC-COF-02": {
-          "subject": "Computer",
-          "year": "2025",
-          "group": "Computer Section",
-          "subtopic": "CO Full Test 2 · 58 Q",
-          "totalQs": 58,
-          "parts": [
-            "PART-1"
-          ]
-        },
-        "COP-SEC-COF-03": {
-          "subject": "Computer",
-          "year": "2025",
-          "group": "Computer Section",
-          "subtopic": "CO Full Test 3 · 51 Q",
-          "totalQs": 51,
-          "parts": [
-            "PART-1"
-          ]
-        },
-        "COP-SEC-COF-04": {
-          "subject": "Computer",
-          "year": "2025",
-          "group": "Computer Section",
-          "subtopic": "CO Full Test 4 · 48 Q",
-          "totalQs": 48,
-          "parts": [
-            "PART-1"
-          ]
-        },
-        "COP-SEC-COF-05": {
-          "subject": "Computer",
-          "year": "2025",
-          "group": "Computer Section",
-          "subtopic": "CO Full Test 5 · 50 Q",
-          "totalQs": 50,
-          "parts": [
-            "PART-1"
-          ]
-        },
-        "COP-SEC-COF-06": {
-          "subject": "Computer",
-          "year": "2025",
-          "group": "Computer Section",
-          "subtopic": "CO Full Test 6 · 55 Q",
-          "totalQs": 55,
-          "parts": [
-            "PART-1"
-          ]
-        },
-        "COP-SEC-COF-07": {
-          "subject": "Computer",
-          "year": "2025",
-          "group": "Computer Section",
-          "subtopic": "CO Full Test 7 · 46 Q",
-          "totalQs": 46,
-          "parts": [
-            "PART-1"
-          ]
-        },
-        "COP-SEC-COF-08": {
-          "subject": "Computer",
-          "year": "2025",
-          "group": "Computer Section",
-          "subtopic": "CO Full Test 8 · 49 Q",
-          "totalQs": 49,
-          "parts": [
-            "PART-1"
-          ]
-        },
-        "COP-SEC-COF-09": {
-          "subject": "Computer",
-          "year": "2025",
-          "group": "Computer Section",
-          "subtopic": "CO Full Test 9 · 59 Q",
-          "totalQs": 59,
-          "parts": [
-            "PART-1"
-          ]
-        },
-        "COP-SEC-COF-10": {
-          "subject": "Computer",
-          "year": "2025",
-          "group": "Computer Section",
-          "subtopic": "CO Full Test 10 · 59 Q",
-          "totalQs": 59,
-          "parts": [
-            "PART-1"
-          ]
-        },
         "COP-SEC-ASP-02": {
           "subject": "Computer",
           "year": "2025",
@@ -38158,6 +38058,106 @@
           "group": "Computer Section",
           "subtopic": "ASI Paper 1 · 25 Q",
           "totalQs": 25,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-SEC-COF-01": {
+          "subject": "Computer",
+          "year": "2025",
+          "group": "Computer Section",
+          "subtopic": "CO Full Test 1 · 80 Q",
+          "totalQs": 80,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-SEC-COF-02": {
+          "subject": "Computer",
+          "year": "2025",
+          "group": "Computer Section",
+          "subtopic": "CO Full Test 2 · 80 Q",
+          "totalQs": 80,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-SEC-COF-03": {
+          "subject": "Computer",
+          "year": "2025",
+          "group": "Computer Section",
+          "subtopic": "CO Full Test 3 · 80 Q",
+          "totalQs": 80,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-SEC-COF-04": {
+          "subject": "Computer",
+          "year": "2025",
+          "group": "Computer Section",
+          "subtopic": "CO Full Test 4 · 80 Q",
+          "totalQs": 80,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-SEC-COF-05": {
+          "subject": "Computer",
+          "year": "2025",
+          "group": "Computer Section",
+          "subtopic": "CO Full Test 5 · 80 Q",
+          "totalQs": 80,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-SEC-COF-06": {
+          "subject": "Computer",
+          "year": "2025",
+          "group": "Computer Section",
+          "subtopic": "CO Full Test 6 · 80 Q",
+          "totalQs": 80,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-SEC-COF-07": {
+          "subject": "Computer",
+          "year": "2025",
+          "group": "Computer Section",
+          "subtopic": "CO Full Test 7 · 80 Q",
+          "totalQs": 80,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-SEC-COF-08": {
+          "subject": "Computer",
+          "year": "2025",
+          "group": "Computer Section",
+          "subtopic": "CO Full Test 8 · 80 Q",
+          "totalQs": 80,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-SEC-COF-09": {
+          "subject": "Computer",
+          "year": "2025",
+          "group": "Computer Section",
+          "subtopic": "CO Full Test 9 · 80 Q",
+          "totalQs": 80,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-SEC-COF-10": {
+          "subject": "Computer",
+          "year": "2025",
+          "group": "Computer Section",
+          "subtopic": "CO Full Test 10 · 80 Q",
+          "totalQs": 80,
           "parts": [
             "PART-1"
           ]
