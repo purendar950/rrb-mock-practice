@@ -37,7 +37,8 @@ Bilingual (`EN` / `HI` / `EN+HI`) **Railway (RRB)** & **SSC** GK, Science & Comp
 - **Board:** `💻 Computer Operator` (UP Police Computer Operator)
 - **Full mocks:** `5` previous-year papers × `160` questions (`800` Qs), with English/Hindi text, options and detailed solutions
   - 01 Nov 2025 · 19 May 2016 Shift 1 · 19 May 2016 Shift 2 · Grade A 2013 · 21 Dec 2018 Shift 1
-- **Sectional tests:** `36` Computer sets under Chapter-wise → Computer:
+- **Sectional tests:** `84` Computer sets under Chapter-wise → organised by official syllabus section and subtopic, plus paper-wise sets:
+  - `48` subtopic-wise sets (Introduction to Computers, DBMS, Boolean Algebra, Networks, MS Office, Data Structures, …)
   - `5` original PYP papers × `80` Qs (`400` Qs)
   - `10` Computer Operator Full Tests × `80` computer Qs
   - `6` ASI Previous Year Papers × `25` computer Qs

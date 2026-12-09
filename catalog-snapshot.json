@@ -38161,6 +38161,486 @@
           "parts": [
             "PART-1"
           ]
+        },
+        "COP-TOP-computer-networks-risk-assessment-network-security": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "Computer Networks",
+          "subtopic": "Risk assessment & network security",
+          "totalQs": 1,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-internet-applications-internet-working-browsers-url": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "Internet & Applications",
+          "subtopic": "Internet working / browsers / URL",
+          "totalQs": 16,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-dbms-relational-models-er-keys-normalization": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "DBMS",
+          "subtopic": "Relational models / ER / keys / normalization",
+          "totalQs": 15,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-boolean-algebra-logic-gates-applications": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "Boolean Algebra",
+          "subtopic": "Logic gates & applications",
+          "totalQs": 10,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-emerging-technologies-web-publishing-ai-mobile-green-emerging-tech": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "Emerging Technologies & Web Publishing",
+          "subtopic": "AI / mobile / green / emerging tech",
+          "totalQs": 1,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-data-structures-queue": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "Data Structures",
+          "subtopic": "Queue",
+          "totalQs": 14,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-data-structures-two-dimensional-arrays": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "Data Structures",
+          "subtopic": "Two-dimensional arrays",
+          "totalQs": 1,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-boolean-algebra-sop-pos": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "Boolean Algebra",
+          "subtopic": "SOP / POS",
+          "totalQs": 4,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-dbms-sql-queries-oracle-foxpro": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "DBMS",
+          "subtopic": "SQL & queries / Oracle / FoxPro",
+          "totalQs": 15,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-emerging-technologies-web-publishing-html-javascript-web-publishing": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "Emerging Technologies & Web Publishing",
+          "subtopic": "HTML / JavaScript / web publishing",
+          "totalQs": 12,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-computer-networks-osi-model-protocols": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "Computer Networks",
+          "subtopic": "OSI model & protocols",
+          "totalQs": 10,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-computer-networks-topologies-devices": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "Computer Networks",
+          "subtopic": "Topologies & devices",
+          "totalQs": 25,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-introduction-to-computers-abbreviations-general-awareness": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "Introduction to Computers",
+          "subtopic": "Abbreviations & general awareness",
+          "totalQs": 9,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-data-structures-one-dimensional-arrays": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "Data Structures",
+          "subtopic": "One-dimensional arrays",
+          "totalQs": 6,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-pc-software-office-automation-office-systems-procedures": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "PC Software & Office Automation",
+          "subtopic": "Office systems & procedures",
+          "totalQs": 1,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-boolean-algebra-boolean-operators-laws": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "Boolean Algebra",
+          "subtopic": "Boolean operators & laws",
+          "totalQs": 5,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-data-structures-sorting-searching": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "Data Structures",
+          "subtopic": "Sorting & searching",
+          "totalQs": 1,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-pc-software-office-automation-graphics-gui": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "PC Software & Office Automation",
+          "subtopic": "Graphics & GUI",
+          "totalQs": 2,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-workplace-productivity-tools-shortcuts-icons-ui-file-exchange": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "Workplace Productivity Tools",
+          "subtopic": "Shortcuts, icons, UI & file exchange",
+          "totalQs": 3,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-workplace-productivity-tools-access-openoffice-file-formats-unicode": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "Workplace Productivity Tools",
+          "subtopic": "Access / OpenOffice / file formats / Unicode",
+          "totalQs": 2,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-workplace-productivity-tools-ms-powerpoint-presentations": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "Workplace Productivity Tools",
+          "subtopic": "MS PowerPoint / presentations",
+          "totalQs": 10,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-emerging-technologies-web-publishing-operating-systems-windows-unix-linux": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "Emerging Technologies & Web Publishing",
+          "subtopic": "Operating systems (Windows/Unix/Linux)",
+          "totalQs": 23,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-introduction-to-computers-computer-organization-hardware": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "Introduction to Computers",
+          "subtopic": "Computer organization & hardware",
+          "totalQs": 35,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-introduction-to-computers-history-generations": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "Introduction to Computers",
+          "subtopic": "History & generations",
+          "totalQs": 8,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-internet-applications-email": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "Internet & Applications",
+          "subtopic": "Email",
+          "totalQs": 4,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-introduction-to-computers-software": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "Introduction to Computers",
+          "subtopic": "Software",
+          "totalQs": 2,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-computer-networks-general-other": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "Computer Networks",
+          "subtopic": "General / Other",
+          "totalQs": 7,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-emerging-technologies-web-publishing-programming-application-software": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "Emerging Technologies & Web Publishing",
+          "subtopic": "Programming & application software",
+          "totalQs": 7,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-introduction-to-computers-number-systems-computer-arithmetic": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "Introduction to Computers",
+          "subtopic": "Number systems & computer arithmetic",
+          "totalQs": 25,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-data-structures-stack": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "Data Structures",
+          "subtopic": "Stack",
+          "totalQs": 15,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-workplace-productivity-tools-ms-excel-spreadsheets": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "Workplace Productivity Tools",
+          "subtopic": "MS Excel / spreadsheets",
+          "totalQs": 14,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-computer-networks-ip-addressing-ipv4-ipv6-dns": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "Computer Networks",
+          "subtopic": "IP addressing (IPv4/IPv6, DNS)",
+          "totalQs": 15,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-dbms-file-management-systems": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "DBMS",
+          "subtopic": "File management systems",
+          "totalQs": 4,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-workplace-productivity-tools-ms-word-word-processing": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "Workplace Productivity Tools",
+          "subtopic": "MS Word / word processing",
+          "totalQs": 9,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-emerging-technologies-web-publishing-it-acts-cyber-laws": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "Emerging Technologies & Web Publishing",
+          "subtopic": "IT acts & cyber laws",
+          "totalQs": 2,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-introduction-to-computers-algorithms-flowcharts": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "Introduction to Computers",
+          "subtopic": "Algorithms & flowcharts",
+          "totalQs": 2,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-cryptography-basics-of-cryptography": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "Cryptography",
+          "subtopic": "Basics of cryptography",
+          "totalQs": 1,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-boolean-algebra-truth-tables-k-maps": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "Boolean Algebra",
+          "subtopic": "Truth tables & K-maps",
+          "totalQs": 15,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-dbms-dbms-concepts-data-organization": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "DBMS",
+          "subtopic": "DBMS concepts & data organization",
+          "totalQs": 10,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-emerging-technologies-web-publishing-general-other": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "Emerging Technologies & Web Publishing",
+          "subtopic": "General / Other",
+          "totalQs": 4,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-dbms-general-other": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "DBMS",
+          "subtopic": "General / Other",
+          "totalQs": 10,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-data-structures-general-other": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "Data Structures",
+          "subtopic": "General / Other",
+          "totalQs": 3,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-workplace-productivity-tools-general-other": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "Workplace Productivity Tools",
+          "subtopic": "General / Other",
+          "totalQs": 4,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-introduction-to-computers-general-other": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "Introduction to Computers",
+          "subtopic": "General / Other",
+          "totalQs": 9,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-internet-applications-e-commerce-e-banking-e-learning": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "Internet & Applications",
+          "subtopic": "E-commerce / e-banking / e-learning",
+          "totalQs": 5,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-internet-applications-search-engines": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "Internet & Applications",
+          "subtopic": "Search engines",
+          "totalQs": 2,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-computer-networks-lan-man-wan": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "Computer Networks",
+          "subtopic": "LAN / MAN / WAN",
+          "totalQs": 1,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-TOP-boolean-algebra-general-other": {
+          "subject": "Computer",
+          "year": "PYP",
+          "group": "Boolean Algebra",
+          "subtopic": "General / Other",
+          "totalQs": 1,
+          "parts": [
+            "PART-1"
+          ]
         }
       }
     }
