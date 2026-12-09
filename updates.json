@@ -1,6 +1,6 @@
 {
-  "version": 6,
-  "updatedAt": "2026-12-07T10:51:33+05:30",
+  "version": 7,
+  "updatedAt": "2026-12-09T06:02:42.202Z",
   "totals": {
     "rrbExamMocks": 318,
     "rrbExamQs": 12603,
@@ -230,6 +230,20 @@
         ]
       },
       {
+        "id": "cop",
+        "label": "Computer Operator (UPP)",
+        "short": "COP",
+        "emoji": "💻",
+        "comingSoon": false,
+        "examCount": 1,
+        "mockCount": 5,
+        "qCount": 800,
+        "subtitle": "UP Police Computer Operator · Full + Sectional",
+        "upcomingExams": [],
+        "examFile": "data-board-cop.js",
+        "examGlobal": "MMH_EXTRA_COP"
+      },
+      {
         "id": "ib",
         "label": "IB Exams",
         "short": "IB",
@@ -286,7 +300,39 @@
         "examGlobal": "MMH_EXTRA_STATE"
       }
     ],
-    "extra": {}
+    "extra": {
+      "cop": {
+        "label": "Computer Operator",
+        "short": "COP",
+        "emoji": "💻",
+        "exams": [
+          {
+            "eid": "upp-cop",
+            "title": "UP Police Computer Operator",
+            "name": "UP Police Computer Operator",
+            "sub": "5 full 160-Q papers · 5 Computer sectionals (80 Q)",
+            "icon": "💻",
+            "badge": "NEW",
+            "locked": false,
+            "comingSoon": false
+          }
+        ],
+        "examCount": 1,
+        "mockCount": 5,
+        "qCount": 800,
+        "examGlobal": "MMH_EXTRA_COP",
+        "examFile": "data-board-cop.js",
+        "chBanks": [
+          {
+            "sb": "Computer",
+            "label": "Computer Section",
+            "short": "Computer",
+            "file": "data-board-cop-chapter.js",
+            "globalKey": "MMH_EXTRA_COP_CHAPTER"
+          }
+        ]
+      }
+    }
   },
   "latest": {
     "version": 6,

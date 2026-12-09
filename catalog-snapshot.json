@@ -4,6 +4,7 @@
   "boardsOrder": [
     "ssc",
     "rrb",
+    "cop",
     "ib",
     "dsssb",
     "state"
@@ -58,6 +59,16 @@
       "emoji": "🗺️",
       "subtitle": "PCS, Police, Patwari & State Govt...",
       "comingSoon": true
+    },
+    "cop": {
+      "id": "cop",
+      "rawId": "cop",
+      "title": "COMPUTER OPERATOR EXAMS",
+      "label": "Computer Operator (UPP)",
+      "short": "COP",
+      "emoji": "💻",
+      "subtitle": "UP Police Computer Operator · Full & Sectional",
+      "comingSoon": false
     }
   },
   "rrb": {
@@ -37739,6 +37750,109 @@
       "exams": {},
       "mocks": {},
       "chapters": {}
+    },
+    "cop": {
+      "exams": {
+        "upp-cop": {
+          "eid": "upp-cop",
+          "title": "UP Police Computer Operator",
+          "comingSoon": false
+        }
+      },
+      "mocks": {
+        "UPPCO-2025-01NOV": {
+          "eid": "upp-cop",
+          "title": "UPP Computer Operator Official Paper · 01 Nov 2025",
+          "qs": 160,
+          "release_date": "",
+          "tier": "cbt1",
+          "year": "2025"
+        },
+        "UPPCO-2016-19MAY-S1": {
+          "eid": "upp-cop",
+          "title": "UPP Computer Operator Official Paper · 19 May 2016 Shift 1",
+          "qs": 160,
+          "release_date": "",
+          "tier": "cbt1",
+          "year": "2016"
+        },
+        "UPPCO-2016-19MAY-S2": {
+          "eid": "upp-cop",
+          "title": "UPP Computer Operator Official Paper · 19 May 2016 Shift 2",
+          "qs": 160,
+          "release_date": "",
+          "tier": "cbt1",
+          "year": "2016"
+        },
+        "UPPCO-2013-OFFICIAL": {
+          "eid": "upp-cop",
+          "title": "UPP Computer Operator (Grade A) Official Paper 2013",
+          "qs": 160,
+          "release_date": "",
+          "tier": "cbt1",
+          "year": "2013"
+        },
+        "UPPCO-2018-21DEC-S1": {
+          "eid": "upp-cop",
+          "title": "UPP Computer Operator Official Paper · 21 Dec 2018 Shift 1",
+          "qs": 160,
+          "release_date": "",
+          "tier": "cbt1",
+          "year": "2018"
+        }
+      },
+      "chapters": {
+        "COP-SEC-UPPCO-2025-01NOV": {
+          "subject": "Computer",
+          "year": "2025",
+          "group": "Computer Section",
+          "subtopic": "Computer Section · 2025",
+          "totalQs": 80,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-SEC-UPPCO-2016-19MAY-S1": {
+          "subject": "Computer",
+          "year": "2016",
+          "group": "Computer Section",
+          "subtopic": "Computer Section · 2016",
+          "totalQs": 80,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-SEC-UPPCO-2016-19MAY-S2": {
+          "subject": "Computer",
+          "year": "2016",
+          "group": "Computer Section",
+          "subtopic": "Computer Section · 2016",
+          "totalQs": 80,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-SEC-UPPCO-2013-OFFICIAL": {
+          "subject": "Computer",
+          "year": "2013",
+          "group": "Computer Section",
+          "subtopic": "Computer Section · 2013",
+          "totalQs": 80,
+          "parts": [
+            "PART-1"
+          ]
+        },
+        "COP-SEC-UPPCO-2018-21DEC-S1": {
+          "subject": "Computer",
+          "year": "2018",
+          "group": "Computer Section",
+          "subtopic": "Computer Section · 2018",
+          "totalQs": 80,
+          "parts": [
+            "PART-1"
+          ]
+        }
+      }
     }
   },
   "allSubjectsEnabled": true

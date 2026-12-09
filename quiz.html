@@ -1184,7 +1184,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   let autoHiTranslate = true;
   try {
     const sb0 = localStorage.getItem(BOARD_KEY);
-    if (sb0 === 'ssc' || sb0 === 'sscai' || sb0 === 'both') activeBoard = sb0;
+    if (sb0 === 'ssc' || sb0 === 'sscai' || sb0 === 'cop' || sb0 === 'both') activeBoard = sb0;
     const sl = localStorage.getItem('mmh_rrb_lang');
     if (sl === 'en' || sl === 'hi' || sl === 'both') lang = sl;
     if (localStorage.getItem('mmh_rrb_theme') === 'dark') document.body.classList.add('dark');
@@ -1435,12 +1435,13 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   };
   const boardCfg = (b = activeBoard) => BOARDS[b] || BOARDS.rrb;
   const getSingleBoardIds = () => Object.keys(BOARDS).filter(k => k !== 'both');
-  const quizBoardOf = qz => (/^SSC-AI-/i.test(qz?.id || '') || qz?.src === 'ssc-ai') ? 'sscai' : ((/^SSC-/i.test(qz?.id || '') || qz?.src === 'ssc-sub' || qz?.src === 'exam-ssc-sub' || qz?.sb === 'English') ? 'ssc' : ((/^RRB-/i.test(qz?.id || '') || qz?.sb === 'Science') ? 'rrb' : (qz?.sb === 'Computer' ? 'ssc' : 'rrb')));
+  const quizBoardOf = qz => { if (/^COP-/i.test(qz?.id || '') || qz?.src === 'cop' || qz?.eid === 'upp-cop') return 'cop'; return (/^SSC-AI-/i.test(qz?.id || '') || qz?.src === 'ssc-ai') ? 'sscai' : ((/^SSC-/i.test(qz?.id || '') || qz?.src === 'ssc-sub' || qz?.src === 'exam-ssc-sub' || qz?.sb === 'English') ? 'ssc' : ((/^RRB-/i.test(qz?.id || '') || qz?.sb === 'Science') ? 'rrb' : (qz?.sb === 'Computer' ? 'ssc' : 'rrb'))); };
   const SSC_EXAM_ID_SET = new Set(BOARDS.ssc.exams.map(e => e.eid));
   const RRB_EXAM_ID_SET = new Set(BOARDS.rrb.exams.map(e => e.eid));
   const EXTRA_EXAM_BOARD_MAP = new Map();
   function boardOfExamId(eid) {
     if (!eid) return activeBoard === 'both' ? 'rrb' : activeBoard;
+    if (eid === 'upp-cop') return 'cop';
     if (EXTRA_EXAM_BOARD_MAP.has(eid)) return EXTRA_EXAM_BOARD_MAP.get(eid);
     if (SSC_EXAM_ID_SET.has(eid)) return 'ssc';
     if (RRB_EXAM_ID_SET.has(eid)) return 'rrb';
@@ -1450,6 +1451,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   function sbEmoji(sb) { return (SUBJECT_META[sb] || SUBJECT_META.GK).emoji; }
   function boardForTestDesc(td) {
     if (!td) return activeBoard;
+    if (td.eid === 'upp-cop' || /^UPPCO-/i.test(td.mockId || '') || /^COP-/i.test(td.qzId || '')) return 'cop';
     if (td.board && (td.board === 'both' || BOARDS[td.board])) return td.board;
     if (td.eid) {
       if (EXTRA_EXAM_BOARD_MAP.has(td.eid)) return EXTRA_EXAM_BOARD_MAP.get(td.eid);
@@ -1469,6 +1471,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     return activeBoard;
   }
   function boardForAttKey(ak, s) {
+    if (ak && (/^mock:UPPCO-/i.test(ak) || /^ch:COP-/i.test(ak))) return 'cop';
     if (s && s.td && s.td.board && (s.td.board === 'both' || BOARDS[s.td.board])) return s.td.board;
     if (ak) {
       if (ak.startsWith('merged:both:')) return 'both';
@@ -1500,6 +1503,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
   function detectQuestionBoard(q) {
     if (q && q._board && BOARDS[q._board]) return q._board;
+    if (q && /^TBCOP/i.test(q.qid || '')) return 'cop';
     if (q && q.sb === 'Computer') return 'ssc';
     if (q && q.sb === 'Science') return 'rrb';
     const raw = (q && (q.q || q.qh)) || '';
@@ -3280,7 +3284,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v92';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v93';
   const PWA_DATA_CACHE_NAME = 'mmh-rrb-data-v1';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
@@ -8699,6 +8703,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     rrb: { title: 'RAILWAY EXAMS', sub: 'NTPC, Group D, ALP, RPF...' },
     ib: { title: 'IB EXAMS', sub: 'ACIO, Security Assistant, MTS' },
     dsssb: { title: 'DSSSB EXAMS', sub: 'ASO, JJA, Junior Assistant, Patwari, MTS' },
+    cop: { title: 'COMPUTER OPERATOR', sub: 'UP Police Computer Operator · Full 160-Q papers & 80-Q Computer sectionals' },
     both: { title: 'ALL COMBINED', sub: 'RRB + SSC · all exams together' },
   };
   const SOON_EXAMS = {
@@ -9206,7 +9211,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     if (!BOARD_PAGE_META[boardKey]) { goHomeHub(); return; }
     const meta = BOARD_PAGE_META[boardKey];
     const cards = [];
-    if (boardKey === 'ib' || boardKey === 'dsssb') {
+    if (boardKey === 'ib' || boardKey === 'dsssb' || boardKey === 'cop') {
       const liveExams = (BOARDS[boardKey] && Array.isArray(BOARDS[boardKey].exams)) ? BOARDS[boardKey].exams : [];
       if (liveExams.length) {
         liveExams.forEach(x => {
@@ -9322,6 +9327,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         <button type="button" class="eh-card" data-hub="rrb"><span class="eh-ico" style="background:#eff6ff">🚆</span><span><h3>RAILWAY EXAMS</h3><p>NTPC, Group D, ALP, RPF...</p></span><span class="eh-chev">›</span></button>
         <button type="button" class="eh-card" data-hub="ib"><span class="eh-ico" style="background:#ecfdf5">🛡️</span><span><h3>IB EXAMS <span class="eh-badge">NEW</span></h3><p>ACIO, Security Assistant, MTS</p></span><span class="eh-chev">›</span></button>
         <button type="button" class="eh-card" data-hub="dsssb"><span class="eh-ico" style="background:#fff7ed">💼</span><span><h3>DSSSB EXAMS <span class="eh-badge">NEW</span></h3><p>ASO, JJA, Junior Assistant, Patwari, MTS</p></span><span class="eh-chev">›</span></button>
+        <button type="button" class="eh-card" data-hub="cop"><span class="eh-ico" style="background:#ecfdf5">💻</span><span><h3>COMPUTER OPERATOR <span class="eh-badge">NEW</span></h3><p>UP Police · Full papers + Computer sectionals</p></span><span class="eh-chev">›</span></button>
         <button type="button" class="eh-card" data-hub="soon"><span class="eh-ico" style="background:#fff7ed">🗺️</span><span><h3>STATE EXAMS <span class="eh-badge soon">COMING SOON</span></h3><p>PCS, Police, Patwari &amp; State Govt...</p></span><span class="eh-chev">›</span></button>
         <button type="button" class="eh-card" data-hub="both"><span class="eh-ico" style="background:#f5f3ff">🌐</span><span><h3>ALL COMBINED <span class="eh-badge">POPULAR</span></h3><p>RRB + SSC merged · All boards, all PYQs</p></span><span class="eh-chev">›</span></button>
         <button type="button" class="eh-card" data-hub="vocab"><span class="eh-ico" style="background:#eef2ff">📖</span><span><h3>VOCAB MATRIX (2025–26) <span class="eh-badge">NEW</span></h3><p>5,445 Words · Flashcards · 2,903 SSC PYQs</p></span><span class="eh-chev">›</span></button>
@@ -12658,6 +12664,16 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     paint();
   }
 
+  function matchChapterFolder(qz, folder) {
+    if (!folder || folder === 'all') return true;
+    if (BOARDS[folder]) return quizBoardOf(qz) === folder;
+    const q = qz || {};
+    const f = String(folder).toLowerCase();
+    if (String(q.src || '').toLowerCase() === f || String(q.ef || '').toLowerCase() === f) return true;
+    if (f === 'ssc-sub' && /^(?:ssc-sub|exam-ssc-sub)$/i.test(q.src || '')) return true;
+    if (f === 'cop' && q.src === 'cop') return true;
+    return String(q.src || '').toLowerCase().includes(f);
+  }
   function getChapterQbank(board, sb, qzId) {
     const list = boardCfg(board).chBanks || [];
     if (qzId) {
@@ -12683,6 +12699,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     if (qz.ef === 'steno') return ' · SSC Steno 2026';
     if (qz.src === 'ssc-ai') return ' · All PYQs till 2024';
     if (qz.src === 'ssc-sub') return ' · SSC Combined';
+    if (qz.src === 'cop') return ' · Computer Operator';
     return quizBoardOf(qz) === 'ssc' ? ' · SSC' : ' · RRB';
   }
 

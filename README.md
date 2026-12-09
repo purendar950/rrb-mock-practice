@@ -33,6 +33,13 @@ Bilingual (`EN` / `HI` / `EN+HI`) **Railway (RRB)** & **SSC** GK, Science & Comp
   - **General Awareness (`ssc-sub` 2025+2026 & `exam-ssc-sub` CGL/Phase/Steno 2026)**: `627` quizzes (`11,204` unique Qs)
   - **Computer Knowledge (`ssc-sub` 2025)**: `8` quizzes (`645` unique Qs)
 
+### Computer Operator (`data-board-cop.js` + `data-board-cop-chapter.js`)
+- **Board:** `💻 Computer Operator` (UP Police Computer Operator)
+- **Full mocks:** `5` previous-year papers × `160` questions (`800` Qs), with English/Hindi text, options and detailed solutions
+  - 01 Nov 2025 · 19 May 2016 Shift 1 · 19 May 2016 Shift 2 · Grade A 2013 · 21 Dec 2018 Shift 1
+- **Sectional tests:** `5` Computer sectionals × `80` questions (`400` Qs) under Chapter-wise → Computer
+- Uses the same original EDIQUITY / TCS CBT engines, attempt history, saved questions, revision and offline PWA as all other boards.
+
 ## Run Locally
 ```bash
 python3 -m http.server 8890
