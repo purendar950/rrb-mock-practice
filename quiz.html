@@ -1039,6 +1039,125 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   .tc-score{font-size:11px;font-weight:800;color:var(--ink);white-space:nowrap}
   .tc-share{display:inline-flex;align-items:center;justify-content:center;gap:4px;border:0;background:transparent;color:#2563eb;font:800 10.5px inherit;cursor:pointer;padding:2px 4px;letter-spacing:.35px}
   body.dark .tc-share{color:#93c5fd}
+  .sp-nav-badge{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#ef4444;color:#fff;font-size:10.5px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;line-height:1;box-shadow:0 2px 6px rgba(239,68,68,.35)}
+  .ma-shell{padding-bottom:76px;position:relative}
+  .ma-hdr{display:flex;align-items:center;gap:11px;margin-bottom:12px;background:var(--card);border:1px solid var(--line-soft);border-radius:14px;padding:11px 14px;box-shadow:var(--shadow)}
+  .ma-back{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px;font-weight:800;display:grid;place-items:center;cursor:pointer;flex:0 0 34px}
+  .ma-back:hover,.ma-ico-btn:hover{border-color:#6366f1;color:#4f46e5}
+  .ma-hdr-title{min-width:0;flex:1}
+  .ma-hdr-title h2{margin:0;font-size:16px;font-weight:900;color:var(--ink);line-height:1.2}
+  .ma-hdr-title small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-top:2px}
+  .ma-hdr-acts{display:flex;align-items:center;gap:7px;position:relative}
+  .ma-ico-btn{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px;font-weight:800;display:grid;place-items:center;cursor:pointer}
+  .ma-coach{position:absolute;top:42px;right:0;width:270px;background:var(--card);border:1.5px solid #6366f1;border-radius:14px;padding:12px 13px;box-shadow:0 16px 38px rgba(15,23,42,.22);z-index:80}
+  .ma-coach::before{content:"";position:absolute;top:-7px;right:48px;width:12px;height:12px;background:var(--card);border-left:1.5px solid #6366f1;border-top:1.5px solid #6366f1;transform:rotate(45deg)}
+  .ma-coach h4{margin:0 0 5px;font-size:13px;font-weight:900;color:var(--ink);display:flex;align-items:center;gap:6px}
+  .ma-coach ul{margin:0 0 8px;padding-left:16px;font-size:11.5px;color:var(--muted);line-height:1.45}
+  .ma-coach-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted)}
+  .ma-search{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line-soft);border-radius:12px;padding:9px 13px;margin-bottom:10px;box-shadow:var(--shadow)}
+  .ma-search input{border:0;outline:0;background:transparent;color:var(--ink);font:600 13.5px inherit;flex:1;min-width:0}
+  .ma-search-clr{border:0;background:var(--line-soft);color:var(--ink);width:22px;height:22px;border-radius:999px;font-size:11px;font-weight:900;cursor:pointer;display:grid;place-items:center}
+  .ma-chips{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+  .ma-chips::-webkit-scrollbar{display:none}
+  .ma-chip{white-space:nowrap;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 11px;font:700 11.5px inherit;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:all .12s}
+  .ma-chip .cnt{font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;background:var(--bg);color:var(--muted)}
+  .ma-chip.active{background:#4f46e5;border-color:#4f46e5;color:#fff}
+  .ma-chip.active .cnt{background:rgba(255,255,255,.22);color:#fff}
+  .ma-chip.tp{background:var(--bg);border-color:var(--line-soft);color:var(--muted)}
+  .ma-chip.tp.active{background:#1e293b;border-color:#1e293b;color:#fff}
+  body.dark .ma-chip.tp.active{background:#6366f1;border-color:#6366f1}
+  .ma-filter-row2{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+  .ma-filter-row2 .ma-chips{flex:1;min-width:0;padding-bottom:2px}
+  .ma-sort-sel{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 11px;font:700 11.5px inherit;cursor:pointer;flex:0 0 auto}
+  .ma-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:13px;padding:11px 14px;margin-bottom:12px;border:1px solid rgba(99,102,241,.24);background:linear-gradient(135deg,rgba(99,102,241,.09),rgba(59,130,246,.05))}
+  .ma-banner.done{border-color:rgba(16,185,129,.3);background:linear-gradient(135deg,rgba(16,185,129,.1),rgba(5,150,105,.04))}
+  .ma-banner.rev{border-color:rgba(245,158,11,.35);background:linear-gradient(135deg,rgba(245,158,11,.12),rgba(217,119,6,.04))}
+  .ma-banner-l{display:flex;align-items:center;gap:10px;min-width:0}
+  .ma-banner-ic{width:34px;height:34px;border-radius:10px;background:rgba(99,102,241,.14);color:#4f46e5;display:grid;place-items:center;font-size:17px;flex:0 0 34px}
+  .ma-banner.rev .ma-banner-ic{background:rgba(245,158,11,.18);color:#d97706}
+  .ma-banner-l b{display:block;font-size:13px;font-weight:800;color:var(--ink)}
+  .ma-banner-l small{display:block;font-size:11px;color:var(--muted)}
+  .ma-oldest-btn{border:1px solid rgba(99,102,241,.35);background:var(--card);color:#4f46e5;border-radius:999px;padding:5px 12px;font:800 11px inherit;cursor:pointer;white-space:nowrap}
+  body.dark .ma-oldest-btn{color:#a5b4fc}
+  .ma-oldest-btn.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+  .ma-grp-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 2px 7px;font-size:11px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  .ma-card{position:relative;display:flex;align-items:stretch;gap:14px;background:var(--card);border:1px solid var(--line-soft);border-radius:14px;padding:13px 14px 13px 17px;box-shadow:var(--shadow);overflow:hidden;transition:border-color .14s,transform .12s}
+  .ma-card:hover{border-color:#818cf8}
+  .ma-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:#10b981}
+  .ma-card.stripe-paid::before{background:#f59e0b}
+  .ma-card.stripe-paused::before{background:#d97706}
+  .ma-card.stripe-live::before{background:#ef4444}
+  .ma-card-l{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+  .ma-kicker{font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#6366f1;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  body.dark .ma-kicker{color:#a5b4fc}
+  .ma-title-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .ma-title{font-size:14.5px;font-weight:800;color:var(--ink);line-height:1.3;cursor:pointer}
+  .ma-title:hover{color:#4f46e5}
+  .ma-tag{font-size:9.5px;font-weight:900;padding:2px 6px;border-radius:5px;text-transform:uppercase;letter-spacing:.04em}
+  .ma-tag.free{background:#dcfce7;color:#15803d}
+  .ma-tag.paused{background:#fef3c7;color:#b45309}
+  .ma-tag.mode{background:var(--bg);border:1px solid var(--line-soft);color:var(--muted)}
+  body.dark .ma-tag.free{background:rgba(16,185,129,.18);color:#6ee7b7}
+  body.dark .ma-tag.paused{background:rgba(245,158,11,.18);color:#fcd34d}
+  .ma-meta-line{font-size:11.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+  .ma-reat-pill{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;background:rgba(79,70,229,.09);border:1px solid rgba(99,102,241,.28);color:#4338ca;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700}
+  body.dark .ma-reat-pill{color:#c7d2fe}
+  .ma-delta.up{color:#15803d;font-weight:900}
+  .ma-delta.dn{color:#dc2626;font-weight:900}
+  body.dark .ma-delta.up{color:#4ade80}
+  body.dark .ma-delta.dn{color:#fca5a5}
+  .ma-bar-row{display:flex;align-items:center;gap:10px;margin-top:3px}
+  .ma-bar-track{position:relative;flex:1;height:6px;border-radius:999px;background:var(--line-soft);overflow:visible}
+  .ma-bar-fill{height:100%;border-radius:999px;background:#10b981;transition:width .2s}
+  .ma-bar-fill.below{background:#f59e0b}
+  .ma-bar-fill.paused{background:#f59e0b}
+  .ma-cut-mark{position:absolute;top:-3px;bottom:-3px;width:2px;background:#ef4444;border-radius:2px;z-index:2;pointer-events:none}
+  .ma-score-txt{font-size:12px;font-weight:900;color:var(--ink);white-space:nowrap}
+  .ma-foot-line{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted);margin-top:2px;padding-top:5px;border-top:1px dashed var(--line-soft)}
+  .ma-del-btn{border:0;background:transparent;color:var(--muted);font-size:13px;padding:2px 5px;border-radius:6px;cursor:pointer;opacity:.65}
+  .ma-del-btn:hover{opacity:1;color:var(--bad);background:var(--bad-bg)}
+  .ma-card-r{display:flex;flex-direction:column;justify-content:center;gap:6px;width:128px;flex:0 0 128px}
+  .ma-btn-ana,.ma-btn-re,.ma-btn-done,.ma-btn-hide{width:100%;border-radius:9px;padding:6.5px 10px;font:800 10.5px inherit;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;text-align:center;transition:all .12s}
+  .ma-btn-ana{border:0;background:linear-gradient(135deg,#4f46e5,#4338ca);color:#fff;box-shadow:0 3px 10px rgba(79,70,229,.22)}
+  .ma-btn-ana.resume{background:linear-gradient(135deg,#d97706,#b45309);box-shadow:0 3px 10px rgba(217,119,6,.22)}
+  .ma-btn-re{border:1px solid #c7d2fe;background:var(--card);color:#4f46e5}
+  body.dark .ma-btn-re{border-color:rgba(129,140,248,.4);color:#c7d2fe}
+  .ma-btn-done{border:1px solid var(--line-soft);background:var(--bg);color:var(--muted)}
+  .ma-btn-done:hover{border-color:#10b981;color:#059669}
+  .ma-btn-done.is-done{background:var(--ok-bg);border-color:rgba(16,185,129,.45);color:var(--ok)}
+  .ma-btn-hide{border:1px solid var(--line-soft);background:var(--bg);color:var(--muted)}
+  .ma-btn-hide:hover{border-color:#f59e0b;color:#d97706}
+  .ma-bnav-wrap{position:sticky;bottom:12px;z-index:60;display:flex;justify-content:center;margin-top:16px;pointer-events:none}
+  .ma-bnav{pointer-events:auto;display:inline-flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 7px;box-shadow:0 10px 28px rgba(15,23,42,.18)}
+  .ma-btab{position:relative;border:0;background:transparent;color:var(--muted);border-radius:999px;padding:7px 14px;font:700 11.5px inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+  .ma-btab.active{background:rgba(79,70,229,.12);color:#4f46e5;font-weight:900}
+  body.dark .ma-btab.active{background:rgba(129,140,248,.22);color:#c7d2fe}
+  .ma-btab-badge{font-size:9.5px;font-weight:900;padding:1.5px 5.5px;border-radius:999px;background:#ef4444;color:#fff;line-height:1.1}
+  .ma-btab-badge.ok{background:#10b981}
+  .ma-btab-badge.warn{background:#f59e0b}
+  .ma-toast{position:fixed;left:50%;bottom:74px;transform:translateX(-50%);z-index:1200;background:#1e293b;color:#fff;padding:10px 15px;border-radius:999px;display:flex;align-items:center;gap:12px;font-size:12.5px;font-weight:700;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+  .ma-toast button{border:0;background:transparent;color:#fbbf24;font:900 12px inherit;text-transform:uppercase;cursor:pointer;padding:2px 4px}
+  .ma-prog-card{background:var(--card);border:1px solid var(--line-soft);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow);margin-bottom:12px}
+  .ma-prog-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:10px}
+  .ma-prog-kpi small{display:block;font-size:9.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .ma-prog-kpi strong{display:block;font-size:19px;font-weight:900;color:var(--ink);margin-top:2px}
+  .ma-prog-grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+  .ma-cut-ex-row{display:grid;grid-template-columns:minmax(90px,130px) 1fr auto;gap:8px;align-items:center;font-size:11.5px;margin-bottom:7px}
+  .ma-cut-bar{height:7px;border-radius:999px;background:var(--line-soft);overflow:hidden}
+  .ma-cut-bar i{display:block;height:100%;border-radius:999px;background:#10b981}
+  .ma-heat-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin:10px 0 8px}
+  .ma-heat-col{display:grid;grid-template-rows:repeat(7,12px);gap:4px}
+  .ma-heat-cell{border-radius:3px;background:var(--line-soft)}
+  .ma-heat-cell.l1{background:#c7d2fe}.ma-heat-cell.l2{background:#818cf8}.ma-heat-cell.l3{background:#4f46e5}.ma-heat-cell.l4{background:#312e81}
+  body.dark .ma-heat-cell.l1{background:#312e81}body.dark .ma-heat-cell.l2{background:#4338ca}body.dark .ma-heat-cell.l3{background:#6366f1}body.dark .ma-heat-cell.l4{background:#a5b4fc}
+  .ma-mini-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border:1px solid var(--line-soft);border-radius:10px;background:var(--bg);cursor:pointer;margin-bottom:6px}
+  .ma-mini-item:hover{border-color:#6366f1}
+  .ma-mini-pct{font-size:11.5px;font-weight:900;padding:3px 8px;border-radius:7px;white-space:nowrap}
+  .ma-mini-pct.ok{background:var(--ok-bg);color:var(--ok)}
+  .ma-mini-pct.warn{background:rgba(245,158,11,.15);color:#d97706}
+  .ma-ref-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 11px;border:1px solid var(--line-soft);border-radius:10px;background:var(--bg);font-size:12px;margin-bottom:6px}
+  @media(max-width:720px){.ma-prog-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.ma-prog-grid2{grid-template-columns:1fr}}
+  @media(max-width:560px){.ma-card{flex-direction:column;gap:10px}.ma-card-r{width:100%;flex:none;flex-direction:row}.ma-card-r button{flex:1;padding:8px 6px}.ma-btab{padding:6px 10px;font-size:11px}}
   .sp-top-btn{position:fixed;right:18px;bottom:22px;z-index:1100;width:42px;height:42px;border-radius:12px;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 10px 26px rgba(15,23,42,.18);display:none;align-items:center;justify-content:center;font-size:18px;font-weight:900;cursor:pointer}
   .sp-top-btn.show{display:flex}
   @media(max-width:720px){.vm-grid{grid-template-columns:1fr}.vm-fc{padding:18px 14px;min-height:190px}.vm-pyq-opts{grid-template-columns:1fr}}
@@ -1417,7 +1536,12 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     hiCache: {},
     savedList: [],
     flaggedList: [],
-    prefsMeta: { savedAt: 0, savedClearedAt: 0, savedDel: {}, mistAt: 0, mistakeDel: {}, flaggedAt: 0, prefsUpdatedAt: 0 },
+    prefsMeta: {
+      savedAt: 0, savedClearedAt: 0, savedDel: {},
+      mistAt: 0, mistakeDel: {}, flaggedAt: 0,
+      attDone: {}, attDoneDel: {}, attRevHidden: {}, attRevHiddenDel: {}, attMetaAt: 0,
+      prefsUpdatedAt: 0,
+    },
     attMap: new Map(),
     histMap: new Map(),
   };
@@ -1781,13 +1905,23 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     const lsParse = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (_) { return null; } };
     const lsMeta = lsParse(PREFS_META_KEY) || {};
     const idbMeta = idbMem.prefsMeta || {};
+    const mergeNumMap = (a, b) => {
+      const out = { ...(a || {}) };
+      for (const [k, v] of Object.entries(b || {})) out[k] = Math.max(Number(out[k] || 0), Number(v || 0));
+      return out;
+    };
     memStore.prefsMeta = {
       savedAt: Math.max(Number(idbMeta.savedAt || 0), Number(lsMeta.savedAt || 0)),
       savedClearedAt: Math.max(Number(idbMeta.savedClearedAt || 0), Number(lsMeta.savedClearedAt || 0)),
-      savedDel: { ...(idbMeta.savedDel || {}), ...(lsMeta.savedDel || {}) },
+      savedDel: mergeNumMap(idbMeta.savedDel, lsMeta.savedDel),
       mistAt: Math.max(Number(idbMeta.mistAt || 0), Number(lsMeta.mistAt || 0)),
-      mistakeDel: { ...(idbMeta.mistakeDel || {}), ...(lsMeta.mistakeDel || {}) },
+      mistakeDel: mergeNumMap(idbMeta.mistakeDel, lsMeta.mistakeDel),
       flaggedAt: Math.max(Number(idbMeta.flaggedAt || 0), Number(lsMeta.flaggedAt || 0)),
+      attDone: mergeNumMap(idbMeta.attDone, lsMeta.attDone),
+      attDoneDel: mergeNumMap(idbMeta.attDoneDel, lsMeta.attDoneDel),
+      attRevHidden: mergeNumMap(idbMeta.attRevHidden, lsMeta.attRevHidden),
+      attRevHiddenDel: mergeNumMap(idbMeta.attRevHiddenDel, lsMeta.attRevHiddenDel),
+      attMetaAt: Math.max(Number(idbMeta.attMetaAt || 0), Number(lsMeta.attMetaAt || 0)),
       prefsUpdatedAt: Math.max(Number(idbMeta.prefsUpdatedAt || 0), Number(lsMeta.prefsUpdatedAt || 0)),
     };
 
@@ -2065,6 +2199,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       try { localStorage.setItem(ATT_PREFIX + attKey, JSON.stringify(stateObj)); } catch (e) {}
       notifyCrossTab(['att:' + attKey, 'att_idx']);
     }
+    if (typeof updateSideAttBadge === 'function') updateSideAttBadge();
   }
   function clearAttempt(attKey, includeHistory) {
     if (!attKey || attKey === SB_PREFS_ATT_KEY) return;
@@ -2085,6 +2220,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       } catch (e) {}
       notifyCrossTab(['att:' + attKey, 'att_idx']);
     }
+    if (typeof updateSideAttBadge === 'function') updateSideAttBadge();
   }
 
   /* ── Attempt History, Custom Cut-Off & Result Analytics Helpers ── */
@@ -2150,13 +2286,64 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     }
   }
   function getTestCutoff(attKey, total) {
-    const def = Math.round(total * 0.75 * 10) / 10;
+    const def = Math.round(total * 0.7 * 10) / 10;
     if (!attKey) return def;
     try {
       const m = JSON.parse(localStorage.getItem(CUTOFF_KEY) || '{}') || {};
       const v = Number(m[attKey]);
       return (isFinite(v) && v >= 0 && v <= total) ? v : def;
     } catch (e) { return def; }
+  }
+  function isAttemptAnalysisDone(ak) {
+    if (!ak || !memStore.prefsMeta) return false;
+    const d = Number((memStore.prefsMeta.attDone && memStore.prefsMeta.attDone[ak]) || 0);
+    const del = Number((memStore.prefsMeta.attDoneDel && memStore.prefsMeta.attDoneDel[ak]) || 0);
+    return d > 0 && d >= del;
+  }
+  function isAttemptRevHidden(ak) {
+    if (!ak || !memStore.prefsMeta) return false;
+    const h = Number((memStore.prefsMeta.attRevHidden && memStore.prefsMeta.attRevHidden[ak]) || 0);
+    const del = Number((memStore.prefsMeta.attRevHiddenDel && memStore.prefsMeta.attRevHiddenDel[ak]) || 0);
+    return h > 0 && h >= del;
+  }
+  function setAttemptFlagMap(activeKey, delKey, ak, flagOn, skipCloudSync) {
+    if (!ak) return;
+    const pm = memStore.prefsMeta || (memStore.prefsMeta = {});
+    const act = pm[activeKey] || (pm[activeKey] = {});
+    const del = pm[delKey] || (pm[delKey] = {});
+    const now = Date.now();
+    if (flagOn) {
+      act[ak] = now;
+      delete del[ak];
+    } else {
+      delete act[ak];
+      del[ak] = now;
+    }
+    pm.attMetaAt = now;
+    savePrefsMeta(true);
+    if (!skipCloudSync && typeof sbMarkPrefsDirty === 'function') sbMarkPrefsDirty();
+    if (typeof updateSideAttBadge === 'function') updateSideAttBadge();
+  }
+  function setAttemptAnalysisDone(ak, done, skipCloudSync) {
+    setAttemptFlagMap('attDone', 'attDoneDel', ak, !!done, skipCloudSync);
+  }
+  function setAttemptRevHidden(ak, hidden, skipCloudSync) {
+    setAttemptFlagMap('attRevHidden', 'attRevHiddenDel', ak, !!hidden, skipCloudSync);
+  }
+  function getPendingAnalysisCount() {
+    const idx = getAttemptIdx();
+    let cnt = 0;
+    for (const [ak, s] of Object.entries(idx)) {
+      if (s && s.status === 'completed' && !isAttemptAnalysisDone(ak)) cnt++;
+    }
+    return cnt;
+  }
+  function updateSideAttBadge() {
+    const el = document.getElementById('spAttBadge');
+    if (!el) return;
+    const n = getPendingAnalysisCount();
+    el.textContent = String(n);
+    el.style.display = n > 0 ? 'inline-flex' : 'none';
   }
   function setTestCutoff(attKey, val) {
     if (!attKey) return;
@@ -3093,7 +3280,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v90';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v91';
   const PWA_DATA_CACHE_NAME = 'mmh-rrb-data-v1';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
@@ -7088,11 +7275,15 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     const prevSideScroll = prevSideEl ? prevSideEl.scrollTop : 0;
     const b = boardCfg();
     const unsyncedCnt = getUnsyncedHiEntries().length;
+    const pendAttCnt = getPendingAnalysisCount();
     const sideHtml = SP_SIDE_SECTIONS.map(sec => {
       const closed = spSideClosedGrps.has(sec.id);
       const btns = sec.items.map(it => {
         const activeKey = it.match || it.key;
-        return `<button class="${spNavKey === activeKey ? 'on' : ''}" data-sp="${esc(it.key)}"${it.home ? ' data-sp-home="1"' : ''}>${it.icon} ${esc(it.label)}</button>`;
+        const badgeHtml = it.key === 'tabAttempted'
+          ? `<span class="sp-nav-badge" id="spAttBadge" style="display:${pendAttCnt > 0 ? 'inline-flex' : 'none'}">${pendAttCnt}</span>`
+          : '';
+        return `<button class="${spNavKey === activeKey ? 'on' : ''}" data-sp="${esc(it.key)}"${it.home ? ' data-sp-home="1"' : ''}>${it.icon} <span>${esc(it.label)}</span>${badgeHtml}</button>`;
       }).join('');
       return `<div class="sp-grp${closed ? ' closed' : ''}" data-grp-wrap="${esc(sec.id)}">
         <button type="button" class="sp-grp-hd" data-sp-grp="${esc(sec.id)}" aria-expanded="${!closed}"><span>${esc(sec.label)}</span><span>${closed ? '▸' : '▾'}</span></button>
@@ -9250,7 +9441,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         </button>
         <button class="mode-card ${activeMode==='attempted'?'active':''}" id="tabAttempted">
           <div class="ic">✅</div>
-          <div><h2>Attempted Tests</h2><p>${doneAttCnt} Completed · ${pausedCnt} Paused · All History</p></div>
+          <div><h2>Attempted Tests</h2><p>${doneAttCnt} Completed · ${getPendingAnalysisCount()} To Analyse · ${pausedCnt} Paused</p></div>
         </button>
         <button class="mode-card ${activeMode==='revision'?'active':''}" id="tabRevision">
           <div class="ic">🎯</div>
@@ -10489,21 +10680,272 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   function deleteAttemptEntry(ak, onDone) {
     showConfirmDlg('Delete Saved Attempt?', 'This removes saved answers & score for this test from your browser.', 'Delete', () => {
       clearAttempt(ak, true);
+      setAttemptAnalysisDone(ak, false);
+      setAttemptRevHidden(ak, false);
       const pf = getPerfMap();
       if (pf[ak]) { delete pf[ak]; savePerfMap(pf); }
       if (onDone) onDone();
     });
+  }
+  const ATT_UI_SESSION_KEY = 'mmh_att_ui_v1';
+  const ATT_REFETCH_TIP_KEY = 'mmh_att_refetch_tip_v1';
+  function loadAttUiState() {
+    const def = { tab: 'attempted', exam: 'all', type: 'all', sort: 'newest', q: '', trendExam: 'all' };
+    try {
+      const raw = JSON.parse(sessionStorage.getItem(ATT_UI_SESSION_KEY) || 'null');
+      if (raw && typeof raw === 'object') return { ...def, ...raw };
+    } catch (_) {}
+    return def;
+  }
+  function saveAttUiState(st) {
+    try { sessionStorage.setItem(ATT_UI_SESSION_KEY, JSON.stringify(st)); } catch (_) {}
+  }
+  function fmtAttemptCardDate(ts) {
+    if (!ts) return '';
+    const d = new Date(Number(ts));
+    if (isNaN(d.getTime())) return '';
+    const mos = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    let hr = d.getHours();
+    const ampm = hr >= 12 ? 'PM' : 'AM';
+    hr = hr % 12 || 12;
+    return `${d.getDate()} ${mos[d.getMonth()]}, ${hr}:${String(d.getMinutes()).padStart(2, '0')} ${ampm}`;
+  }
+  function getAttemptDateGroup(ts) {
+    if (!ts) return 'EARLIER';
+    const d = new Date(Number(ts));
+    if (isNaN(d.getTime())) return 'EARLIER';
+    const now = new Date();
+    const startOfDay = dt => new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()).getTime();
+    const dayMs = 86400000;
+    const diffDays = Math.round((startOfDay(now) - startOfDay(d)) / dayMs);
+    if (diffDays <= 0) return 'TODAY';
+    if (diffDays === 1) return 'YESTERDAY';
+    const dow = (now.getDay() + 6) % 7; // Mon=0..Sun=6
+    if (diffDays <= dow) return 'THIS WEEK';
+    if (diffDays <= dow + 7) return 'LAST WEEK';
+    const mos = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+    return `${mos[d.getMonth()]} ${d.getFullYear()}`;
+  }
+  function examNameFromEid(eid) {
+    if (!eid) return '';
+    for (const bId of getSingleBoardIds()) {
+      const hit = (boardCfg(bId).exams || []).find(x => x.eid === eid);
+      if (hit && hit.name) {
+        return hit.name
+          .replace(/\bGRADUATE LEVEL\b/i, 'Grad')
+          .replace(/\bTECHNICIAN GRADE\b/i, 'Tech Gr')
+          .replace(/\bSECTION CONTROLLER\b/i, 'Sec Ctrl')
+          .trim();
+      }
+    }
+    return String(eid).toUpperCase();
+  }
+  function classifyAttemptRow(ak, s) {
+    const rec = s || {};
+    const td = (rec.td && rec.td.kind) ? rec.td : testDescFromAttKey(ak, rec);
+    const kind = (td && td.kind) || '';
+    const isPaused = rec.status !== 'completed';
+    const right = Number(rec.right || 0), wrong = Number(rec.wrong || 0), skip = Number(rec.skip || 0);
+    const attQ = right + wrong;
+    const total = Number(rec.total || (right + wrong + skip) || 0);
+    const answered = isPaused ? Number(rec.answered || 0) : attQ;
+    const accPct = attQ > 0 ? Math.round((right / attQ) * 100) : 0;
+    const maxScore = Number(rec.maxScore || total || 0);
+    const score = Number(rec.score != null ? rec.score : right);
+    const scorePct = maxScore > 0 ? Math.max(0, Math.round((score / maxScore) * 100)) : 0;
+    const cutoff = getTestCutoff(ak, maxScore);
+    const passedCut = maxScore > 0 && score >= cutoff;
+    const cutoffPct = maxScore > 0 ? Math.min(98, Math.max(2, (cutoff / maxScore) * 100)) : 70;
+    const barPct = maxScore > 0 ? Math.min(100, Math.max(0, (score / maxScore) * 100)) : 0;
+    const updatedAt = Number(rec.updatedAt || 0);
+    const daysAgo = updatedAt > 0 ? Math.max(0, Math.floor((Date.now() - updatedAt) / 86400000)) : 0;
+    const histList = getAttemptHistory(ak);
+    const prevSnap = histList.length >= 2 ? histList[histList.length - 2] : null;
+    const prevScore = prevSnap && typeof prevSnap.score === 'number' ? prevSnap.score : null;
+    const scoreDelta = prevScore !== null ? +(score - prevScore).toFixed(2) : null;
+    const title = formatAttemptTitle(ak, rec);
+
+    let examLabel = '';
+    if (td && td.eid) examLabel = examNameFromEid(td.eid);
+    else if (kind === 'ch') examLabel = td.board === 'ssc' ? 'SSC Chapter PYQ' : (td.board === 'sscai' ? 'All PYQs (2024)' : 'RRB Chapter PYQ');
+    else if (kind === 'merged') examLabel = td.board === 'both' ? 'All Boards Merged' : (td.board === 'ssc' ? 'SSC Merged' : 'RRB Merged');
+    else if (kind === 'vocabquiz' || kind === 'vocabword' || String(ak).startsWith('vocab')) examLabel = 'Vocab Matrix';
+    else if (kind === 'mathspriority' || String(ak).startsWith('mathspriority:')) examLabel = 'Maths Priority';
+    else if (kind === 'reasoningpriority' || String(ak).startsWith('reasoningpriority:')) examLabel = 'Reasoning Priority';
+    else if (kind === 'englishpriority' || String(ak).startsWith('englishpriority:')) examLabel = 'English Priority';
+    else if (/ssc/i.test(title)) examLabel = 'SSC Exams';
+    else if (/rrb|rail|rpf/i.test(title)) examLabel = 'Railway Exams';
+    else examLabel = 'Revision & Mix';
+
+    let typeKey = 'custom', typeLabel = 'Revision / Mix';
+    if (isPaused) { typeKey = 'paused'; typeLabel = 'Paused'; }
+    else if (kind === 'mock' && !(td && td.subj)) { typeKey = 'full'; typeLabel = 'Full Mock'; }
+    else if (kind === 'mock' || kind === 'topic') { typeKey = 'sectional'; typeLabel = 'Sectional'; }
+    else if (kind === 'ch') { typeKey = 'chapter'; typeLabel = 'Chapter PYQ'; }
+    else if (kind === 'merged') { typeKey = 'merged'; typeLabel = 'Merged Topics'; }
+    else if (/priority$/.test(kind) || /^(?:maths|reasoning|english)priority:/.test(ak)) { typeKey = 'subject'; typeLabel = 'Subject Wise'; }
+    else if (kind === 'vocabquiz' || kind === 'vocabword' || /^vocab/.test(ak)) { typeKey = 'vocab'; typeLabel = 'Vocab PYQ'; }
+
+    const isDone = !isPaused && isAttemptAnalysisDone(ak);
+    const isRevHidden = isAttemptRevHidden(ak);
+    const isRevDue = !isPaused && isDone && !isRevHidden && maxScore > 0 && score < cutoff && daysAgo >= 14;
+    const mins = (rec.scheme && Number(rec.scheme.mins)) || 0;
+    const elapsedSec = Number(rec.elapsed || 0);
+    const timeLabel = mins > 0 ? `${mins} Min` : (elapsedSec > 0 ? fmtTimerCompact(elapsedSec) : (rec.timeLeft ? `${fmtTimerCompact(rec.timeLeft)} left` : ''));
+    return {
+      ak, s: rec, td, kind, isPaused, right, wrong, skip, attQ, total, answered,
+      accPct, maxScore, score, scorePct, cutoff, passedCut, cutoffPct, barPct,
+      updatedAt, daysAgo, histList, prevScore, scoreDelta,
+      runs: Math.max(histList.length, 1),
+      examLabel, typeKey, typeLabel, title, timeLabel,
+      isDone, isRevHidden, isRevDue,
+      _search: `${title} ${examLabel} ${typeLabel} ${ak}`.toLowerCase(),
+    };
+  }
+  let maToastTimer = null;
+  function showAttemptUndoToast(msg, onUndo) {
+    const prev = document.getElementById('maUndoToast');
+    if (prev) prev.remove();
+    clearTimeout(maToastTimer);
+    const t = document.createElement('div');
+    t.id = 'maUndoToast';
+    t.className = 'ma-toast';
+    t.innerHTML = `<span>${esc(msg)}</span>${onUndo ? '<button type="button" id="maUndoBtn">UNDO</button>' : ''}`;
+    document.body.appendChild(t);
+    if (onUndo) {
+      const btn = document.getElementById('maUndoBtn');
+      if (btn) btn.onclick = () => { clearTimeout(maToastTimer); t.remove(); onUndo(); };
+    }
+    maToastTimer = setTimeout(() => { if (t.isConnected) t.remove(); }, 5000);
+  }
+  function confirmReattemptAttempt(r, backFn, wrap) {
+    const ov = document.createElement('div');
+    ov.className = 'dlg-ov';
+    ov.innerHTML = `<div class="dlg-box" style="text-align:center">
+      <div style="font-size:28px;margin-bottom:6px">↺</div>
+      <h3 style="margin:0 0 6px">Reattempt this mock?</h3>
+      <p style="margin:0 0 14px;font-size:13px;color:var(--muted)">Your previous active attempt for <b>${esc(r.title)}</b> will be cleared on this device so you can start fresh. Past score history is preserved for comparison.</p>
+      <div style="display:flex;gap:9px;justify-content:center">
+        <button type="button" class="btn-ghost" id="maReCancel" style="min-width:105px">Cancel</button>
+        <button type="button" class="btn-blue" id="maReConfirm" style="min-width:128px;background:#e11d48;border-color:#e11d48">Yes, Reattempt</button>
+      </div>
+    </div>`;
+    document.body.appendChild(ov);
+    ov.onclick = e => { if (e.target === ov) ov.remove(); };
+    document.getElementById('maReCancel').onclick = () => ov.remove();
+    document.getElementById('maReConfirm').onclick = async () => {
+      ov.remove();
+      if (r.ak) ensureHistorySeeded(r.ak);
+      const td = testDescFromAttKey(r.ak, r.s);
+      const selfLoad = new Set(['vocabquiz', 'vocabword', 'mathspriority', 'reasoningpriority', 'englishpriority', 'custom']);
+      if (wrap) wrap.innerHTML = '<div class="panel loading">Loading test details…</div>';
+      try {
+        if (!td || !selfLoad.has(td.kind)) {
+          const openBoard = boardForAttKey(r.ak, r.s);
+          const openSubjs = detectBankSubjectsForDesc(r.ak, r.s);
+          await ensureAllBanks(openBoard, openSubjs.size ? openSubjs : false);
+        }
+        const resolved = td ? await resolveTestDesc(td) : null;
+        if (!resolved) {
+          showConfirmDlg('Test Not Available', 'Could not rebuild questions for this saved test entry.', 'OK', () => { if (backFn) backFn(); });
+          return;
+        }
+        clearAttempt(r.ak, false);
+        promptStartTest(resolved.attKey, resolved.testId, resolved.title, resolved.questions, backFn, td);
+      } catch (_) {
+        showConfirmDlg('Test Not Available', 'Could not load test questions. Please check your connection.', 'OK', () => { if (backFn) backFn(); });
+      }
+    };
+  }
+  function openRefetchAttemptsModal(onUpdated) {
+    const hasSb = !!(sbCfg().url && sbCfg().key);
+    const hasSess = !!sbUserEmail();
+    const sources = [
+      { id: 'loc', label: 'Local & IndexedDB Attempt Cache', state: 'wait', info: 'Ready' },
+      { id: 'tab', label: 'Cross-Tab & Checkpoint Storage', state: 'wait', info: 'Ready' },
+      { id: 'sb', label: hasSb ? (hasSess ? `Supabase Cloud (${sbUserEmail()})` : 'Supabase Cloud Sync (Guest/Session)') : 'Supabase Cloud Sync', state: 'wait', info: hasSb ? 'Ready' : 'Not configured' },
+      { id: 'pref', label: 'Mark Done, Bookmarks & Question Ledger', state: 'wait', info: 'Synced with prefs' },
+    ];
+    const ov = document.createElement('div');
+    ov.className = 'dlg-ov';
+    const paint = (running, doneMsg) => {
+      const ico = s => s === 'ok' ? '<span style="color:var(--ok);font-weight:900">✓</span>'
+        : (s === 'err' ? '<span style="color:var(--bad);font-weight:900">✗</span>'
+        : (s === 'skip' ? '<span style="color:var(--muted)">–</span>' : '<span style="color:#6366f1">⟳</span>'));
+      ov.innerHTML = `<div class="dlg-box" style="max-width:440px">
+        <div style="text-align:center;margin-bottom:10px">
+          <div style="width:42px;height:42px;border-radius:12px;background:var(--accent-soft);color:#4f46e5;display:inline-grid;place-items:center;font-size:20px;margin-bottom:6px">⟳</div>
+          <h3 style="margin:0 0 3px">Attempted a test but don't see it here?</h3>
+          <p style="margin:0;font-size:12px;color:var(--muted)">This can happen if you attempted it on another device or tab. Tap Refresh Now to sync all sources.</p>
+        </div>
+        <div style="margin:10px 0 12px">
+          ${sources.map(r => `<div class="ma-ref-row"><span>${esc(r.label)}</span><span>${ico(r.state)}</span></div>`).join('')}
+        </div>
+        ${doneMsg ? `<div style="text-align:center;font-size:12.5px;font-weight:800;color:var(--ok);margin-bottom:10px">${esc(doneMsg)}</div>` : ''}
+        <div style="display:flex;gap:8px;justify-content:flex-end">
+          <button type="button" class="btn-ghost" id="maRefClose" ${running ? 'disabled' : ''}>Cancel</button>
+          <button type="button" class="btn-blue" id="maRefGo" ${running ? 'disabled' : ''}>${running ? 'Refreshing…' : 'Refresh Now'}</button>
+        </div>
+      </div>`;
+      const cl = ov.querySelector('#maRefClose');
+      const go = ov.querySelector('#maRefGo');
+      if (cl) cl.onclick = () => ov.remove();
+      if (go) go.onclick = runRefresh;
+    };
+    async function runRefresh() {
+      sources.forEach(s => { s.state = 'wait'; });
+      paint(true, '');
+      try {
+        await refreshSharedProgressFromStorage(['att_idx', 'prefs_meta', 'qid_ledger']);
+        sources[0].state = 'ok';
+        sources[1].state = 'ok';
+      } catch (_) {
+        sources[0].state = 'err';
+        sources[1].state = 'err';
+      }
+      paint(true, '');
+      if (hasSb) {
+        try {
+          await sbSyncAll();
+          sources[2].state = 'ok';
+          sources[3].state = 'ok';
+        } catch (_) {
+          sources[2].state = 'err';
+          sources[3].state = 'err';
+        }
+      } else {
+        sources[2].state = 'skip';
+        sources[3].state = 'ok';
+      }
+      updateSideAttBadge();
+      const anyErr = sources.some(s => s.state === 'err');
+      paint(false, anyErr ? 'Partial sync — could not reach server (try again later).' : 'Updated!');
+      if (onUpdated) onUpdated();
+      if (!anyErr) {
+        setTimeout(() => { if (ov.isConnected) ov.remove(); }, 650);
+      }
+    }
+    ov.onclick = e => { if (e.target === ov) ov.remove(); };
+    document.body.appendChild(ov);
+    paint(false, '');
   }
   function openAttemptedTestsPage(initFilter) {
     spCompactView = true;
     homeView = 'workspace';
     spNavKey = 'tabAttempted';
     activeMode = 'attempted';
-    if (initFilter) activeAttemptFilter = initFilter;
+    if (initFilter) {
+      const ui = loadAttUiState();
+      if (initFilter === 'paused') { ui.tab = 'attempted'; ui.type = 'paused'; }
+      else if (initFilter === 'completed') { ui.tab = 'attempted'; ui.type = 'all'; }
+      else if (initFilter === 'done' || initFilter === 'revision' || initFilter === 'progress' || initFilter === 'attempted') ui.tab = initFilter;
+      else ui.type = 'all';
+      saveAttUiState(ui);
+    }
     renderHome();
     window.scrollTo(0, 0);
-    refreshSharedProgressFromStorage(['att_idx']).then(r => {
-      if (r.attChanged && activeMode === 'attempted' && document.getElementById('attListWrap')) renderAttemptedHome();
+    refreshSharedProgressFromStorage(['att_idx', 'prefs_meta']).then(r => {
+      if (r.attChanged && activeMode === 'attempted' && document.getElementById('maBodyWrap')) renderAttemptedHome();
     }).catch(() => {});
   }
   /** Open Revision & Insights directly on the Bookmarks (Saved Questions) tab. */
@@ -10516,183 +10958,636 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     renderHome();
     window.scrollTo(0, 0);
   }
+  function renderAttemptCardHtml(r, tabMode) {
+    const s = r.s;
+    const stripeCls = r.isPaused ? 'stripe-paused' : (r.kind === 'custom' ? 'stripe-paid' : 'stripe-free');
+    const dtStr = fmtAttemptCardDate(r.updatedAt);
+    const reatHtml = r.scoreDelta !== null
+      ? `<div class="ma-reat-pill">↺ Re-attempted · was ${r.prevScore} <span class="ma-delta ${r.scoreDelta >= 0 ? 'up' : 'dn'}">${r.scoreDelta >= 0 ? '▲ +' : '▼ '}${r.scoreDelta}</span></div>`
+      : '';
+    const barHtml = r.isPaused
+      ? `<div class="ma-bar-row">
+           <div class="ma-bar-track"><div class="ma-bar-fill paused" style="width:${r.total > 0 ? Math.min(100, Math.round((r.answered / r.total) * 100)) : 20}%"></div></div>
+           <div class="ma-score-txt">${r.answered}/${r.total || '?'} Qs</div>
+         </div>`
+      : `<div class="ma-bar-row">
+           <div class="ma-bar-track" title="Score ${r.score}/${r.maxScore} · Cutoff ${r.cutoff}">
+             <div class="ma-bar-fill ${r.passedCut ? '' : 'below'}" style="width:${r.barPct.toFixed(1)}%"></div>
+             <span class="ma-cut-mark" style="left:${r.cutoffPct.toFixed(1)}%" title="Cutoff: ${r.cutoff}"></span>
+           </div>
+           <div class="ma-score-txt">${r.score} / ${r.maxScore}</div>
+         </div>`;
+    const footLeft = tabMode === 'revision'
+      ? `🕒 Below cutoff (${r.cutoff}) · ${r.daysAgo} days ago`
+      : (dtStr ? `🕒 Attempted on ${dtStr}` : `Acc ${r.accPct}%`);
+    const rightBtns = r.isPaused
+      ? `<button type="button" class="ma-btn-ana resume" data-ma-open="${esc(r.ak)}" data-ma-mode="prompt">RESUME</button>
+         <button type="button" class="ma-btn-re" data-ma-re="${esc(r.ak)}">REATTEMPT</button>`
+      : `<button type="button" class="ma-btn-ana" data-ma-open="${esc(r.ak)}" data-ma-mode="results">ANALYSIS</button>
+         <button type="button" class="ma-btn-re" data-ma-re="${esc(r.ak)}">REATTEMPT</button>
+         ${tabMode === 'revision'
+            ? `<button type="button" class="ma-btn-hide" data-ma-hide="${esc(r.ak)}">HIDE</button>`
+            : `<button type="button" class="ma-btn-done ${r.isDone ? 'is-done' : ''}" data-ma-done="${esc(r.ak)}">${r.isDone ? '✓ DONE' : 'MARK DONE'}</button>`}`;
+    const modeTag = r.isPaused ? '<span class="ma-tag paused">PAUSED</span>' : `<span class="ma-tag free">${esc((s.iface || 'ediquity').toUpperCase())}</span>`;
+    return `<div class="ma-card ${stripeCls}" data-ak="${esc(r.ak)}">
+      <div class="ma-card-l">
+        <div class="ma-kicker"><span>${esc(r.examLabel)} · ${esc(r.typeLabel)}</span></div>
+        <div class="ma-title-row">
+          <span class="ma-title" data-ma-open="${esc(r.ak)}" data-ma-mode="${r.isPaused ? 'prompt' : 'results'}">${esc(r.title)}</span>
+          ${modeTag}
+        </div>
+        <div class="ma-meta-line">
+          <span>? ${r.total} Qs</span>
+          ${r.timeLabel ? `<span>⏱ ${esc(r.timeLabel)}</span>` : ''}
+          ${r.maxScore ? `<span>◎ ${r.maxScore} Marks</span>` : ''}
+          ${!r.isPaused ? `<span>Acc ${r.accPct}%</span>` : `<span>At Q${(s.qIdx || 0) + 1}</span>`}
+        </div>
+        ${reatHtml}
+        ${barHtml}
+        <div class="ma-foot-line">
+          <span>${esc(footLeft)}</span>
+          <button type="button" class="ma-del-btn" data-att-del="${esc(r.ak)}" title="Remove saved attempt">🗑</button>
+        </div>
+      </div>
+      <div class="ma-card-r">${rightBtns}</div>
+    </div>`;
+  }
+  function renderAttemptProgressTab(wrap, tabPool, doneCompletedCnt, completedCount, backHere, uiState, redraw) {
+    if (!tabPool.length) {
+      wrap.innerHTML = `<div class="panel empty">No completed tests match the current filter to build progress analytics. Attempt any mock or quiz first!</div>`;
+      return;
+    }
+    const now = new Date();
+    const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const dayMs = 86400000;
+    const last7 = tabPool.filter(r => r.updatedAt >= now.getTime() - 7 * dayMs).length;
+    const thisMonth = tabPool.filter(r => {
+      if (!r.updatedAt) return false;
+      const d = new Date(r.updatedAt);
+      return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+    }).length;
+    const avgScorePct = Math.round(tabPool.reduce((a, r) => a + r.scorePct, 0) / tabPool.length);
+    const doneInPool = tabPool.filter(r => r.isDone).length;
+    const donePct = Math.round((doneInPool / tabPool.length) * 100);
+
+    // Consecutive-day streak up to today/yesterday
+    const activeDays = new Set();
+    for (const r of tabPool) {
+      if (!r.updatedAt) continue;
+      const d = new Date(r.updatedAt);
+      activeDays.add(new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime());
+    }
+    let streak = 0;
+    let checkDay = activeDays.has(startToday) ? startToday : (activeDays.has(startToday - dayMs) ? startToday - dayMs : -1);
+    while (checkDay >= 0 && activeDays.has(checkDay)) { streak++; checkDay -= dayMs; }
+
+    // Score trend chart (per exam filter when multiple exams have >=2 tests)
+    const examGroups = new Map();
+    for (const r of tabPool) {
+      if (!examGroups.has(r.examLabel)) examGroups.set(r.examLabel, []);
+      examGroups.get(r.examLabel).push(r);
+    }
+    const multiTrendExams = Array.from(examGroups.entries()).filter(([, arr]) => arr.length >= 2);
+    let trendExam = uiState.trendExam || 'all';
+    if (trendExam !== 'all' && !examGroups.has(trendExam)) trendExam = multiTrendExams.length ? multiTrendExams[0][0] : 'all';
+    const trendSource = (trendExam !== 'all' && examGroups.has(trendExam) ? examGroups.get(trendExam) : tabPool)
+      .filter(r => r.updatedAt > 0)
+      .slice()
+      .sort((a, b) => a.updatedAt - b.updatedAt)
+      .slice(-15);
+    const trendSvg = (() => {
+      if (trendSource.length < 2) {
+        return '<div class="mut" style="font-size:12px;padding:18px 4px;text-align:center">Complete at least 2 dated tests to view Score Trend chart.</div>';
+      }
+      const W = 640, H = 175, PL = 34, PR = 14, PT = 14, PB = 26;
+      const cw = W - PL - PR, ch = H - PT - PB;
+      const yFor = pct => PT + ch - (Math.max(0, Math.min(100, pct)) / 100) * ch;
+      const xFor = idx => PL + (trendSource.length === 1 ? cw / 2 : (idx / (trendSource.length - 1)) * cw);
+      const pts = trendSource.map((r, i) => `${xFor(i).toFixed(1)},${yFor(r.scorePct).toFixed(1)}`).join(' ');
+      const y70 = yFor(70);
+      const gridLines = [0, 25, 50, 75, 100].map(v => {
+        const y = yFor(v);
+        return `<line x1="${PL}" y1="${y}" x2="${W - PR}" y2="${y}" stroke="var(--line-soft)" stroke-width="1"/>
+                <text x="${PL - 6}" y="${y + 3}" text-anchor="end" font-size="9.5" fill="var(--muted)">${v}</text>`;
+      }).join('');
+      const dots = trendSource.map((r, i) => {
+        const cx = xFor(i).toFixed(1), cy = yFor(r.scorePct).toFixed(1);
+        const lbl = `${r.title}: ${r.score}/${r.maxScore} (${r.scorePct}%)`;
+        return `<circle cx="${cx}" cy="${cy}" r="3.8" fill="#4f46e5" stroke="var(--card)" stroke-width="1.5"><title>${esc(lbl)}</title></circle>`;
+      }).join('');
+      const fmtShort = ts => {
+        const d = new Date(ts), mos = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        return `${d.getDate()} ${mos[d.getMonth()]}`;
+      };
+      const firstLbl = fmtShort(trendSource[0].updatedAt);
+      const midLbl = trendSource.length > 2 ? fmtShort(trendSource[Math.floor(trendSource.length / 2)].updatedAt) : '';
+      const lastLbl = fmtShort(trendSource[trendSource.length - 1].updatedAt);
+      return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;overflow:visible">
+        ${gridLines}
+        <line x1="${PL}" y1="${y70}" x2="${W - PR}" y2="${y70}" stroke="#ef4444" stroke-width="1.4" stroke-dasharray="4 4"/>
+        <text x="${PL + 4}" y="${y70 - 4}" font-size="9.5" font-weight="800" fill="#ef4444">cutoff 70%</text>
+        <polyline fill="none" stroke="#6366f1" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="${pts}"/>
+        ${dots}
+        <text x="${PL}" y="${H - 6}" font-size="9.5" fill="var(--muted)">${esc(firstLbl)}</text>
+        ${midLbl ? `<text x="${PL + cw / 2}" y="${H - 6}" text-anchor="middle" font-size="9.5" fill="var(--muted)">${esc(midLbl)}</text>` : ''}
+        <text x="${W - PR}" y="${H - 6}" text-anchor="end" font-size="9.5" fill="var(--muted)">${esc(lastLbl)}</text>
+      </svg>`;
+    })();
+
+    // Cutoff tracker donut + exam bars
+    const aboveCut = tabPool.filter(r => r.passedCut).length;
+    const cutPctAll = Math.round((aboveCut / tabPool.length) * 100);
+    const C = 163.36;
+    const cutOffOffset = (C * (1 - cutPctAll / 100)).toFixed(2);
+    const examBarsHtml = Array.from(examGroups.entries())
+      .sort((a, b) => b[1].length - a[1].length)
+      .slice(0, 10)
+      .map(([name, arr]) => {
+        const hit = arr.filter(r => r.passedCut).length;
+        const pct = Math.round((hit / arr.length) * 100);
+        return `<div class="ma-cut-ex-row">
+          <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);font-weight:700" title="${esc(name)}">${esc(name)}</span>
+          <div class="ma-cut-bar"><i style="width:${pct}%"></i></div>
+          <span style="font-weight:800;color:var(--muted)">${hit}/${arr.length}</span>
+        </div>`;
+      }).join('');
+
+    // 12-week calendar activity grid
+    const heatCounts = new Map();
+    let heatTotal = 0;
+    const winStart = startToday - 83 * dayMs;
+    for (const r of tabPool) {
+      if (!r.updatedAt) continue;
+      const d = new Date(r.updatedAt);
+      const dayTs = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+      if (dayTs >= winStart && dayTs <= startToday) {
+        heatCounts.set(dayTs, (heatCounts.get(dayTs) || 0) + 1);
+        heatTotal++;
+      }
+    }
+    const heatColsHtml = [];
+    for (let w = 0; w < 12; w++) {
+      const cells = [];
+      for (let dIdx = 0; dIdx < 7; dIdx++) {
+        const ts = winStart + (w * 7 + dIdx) * dayMs;
+        const n = heatCounts.get(ts) || 0;
+        const lvl = n >= 4 ? 'l4' : (n === 3 ? 'l3' : (n === 2 ? 'l2' : (n === 1 ? 'l1' : '')));
+        const dt = new Date(ts);
+        cells.push(`<div class="ma-heat-cell ${lvl}" title="${dt.toDateString()}: ${n} test${n === 1 ? '' : 's'}"></div>`);
+      }
+      heatColsHtml.push(`<div class="ma-heat-col">${cells.join('')}</div>`);
+    }
+
+    const bestTop3 = tabPool.slice().sort((a, b) => (b.scorePct - a.scorePct) || (b.updatedAt - a.updatedAt)).slice(0, 3);
+    const weakTop3 = tabPool.slice().sort((a, b) => (a.scorePct - b.scorePct) || (b.updatedAt - a.updatedAt)).slice(0, 3);
+    const miniItemHtml = (r, isWeak) => `<div class="ma-mini-item" data-ma-open="${esc(r.ak)}" data-ma-mode="results">
+      <div style="min-width:0">
+        <div style="font-size:12.5px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.title)}</div>
+        <div style="font-size:10.5px;color:var(--muted)">${esc(r.examLabel)}${r.updatedAt ? ` · ${esc(fmtAttemptCardDate(r.updatedAt))}` : ''}</div>
+      </div>
+      <span class="ma-mini-pct ${isWeak && r.scorePct < 70 ? 'warn' : 'ok'}">${r.scorePct}%</span>
+    </div>`;
+
+    wrap.innerHTML = `
+      <div class="ma-prog-card">
+        <div style="font-size:13.5px;font-weight:900;color:var(--ink)">Your progress</div>
+        <div style="font-size:11px;color:var(--muted)">Based on score and attempt date of matching tests</div>
+        <div class="ma-prog-kpis">
+          <div class="ma-prog-kpi"><small>Total Attempts</small><strong>${tabPool.length}</strong></div>
+          <div class="ma-prog-kpi"><small>Last 7 Days</small><strong>${last7}</strong></div>
+          <div class="ma-prog-kpi"><small>This Month</small><strong>${thisMonth}</strong></div>
+          <div class="ma-prog-kpi"><small>Average Score</small><strong style="color:#4f46e5">${avgScorePct}%</strong></div>
+          <div class="ma-prog-kpi"><small>Current Streak</small><strong style="color:#d97706">${streak} day${streak === 1 ? '' : 's'}</strong></div>
+          <div class="ma-prog-kpi"><small>Analysis Done</small><strong style="color:var(--ok)">${donePct}%</strong></div>
+        </div>
+      </div>
+
+      <div class="ma-prog-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+          <div>
+            <b style="font-size:13.5px;color:var(--ink)">Score trend</b>
+            <span style="font-size:11px;color:var(--muted);margin-left:6px">last ${trendSource.length} tests · % of total marks</span>
+          </div>
+          ${multiTrendExams.length >= 2 ? `<div class="ma-chips" id="maTrendChips" style="padding:0">
+            <button type="button" class="ma-chip tp ${trendExam === 'all' ? 'active' : ''}" data-te="all">All (${tabPool.length})</button>
+            ${multiTrendExams.map(([nm, arr]) => `<button type="button" class="ma-chip tp ${trendExam === nm ? 'active' : ''}" data-te="${esc(nm)}">${esc(nm)} <span class="cnt">${arr.length}</span></button>`).join('')}
+          </div>` : ''}
+        </div>
+        ${trendSvg}
+      </div>
+
+      <div class="ma-prog-grid2">
+        <div class="ma-prog-card" style="margin:0">
+          <b style="font-size:13px;color:var(--ink)">Cutoff tracker</b>
+          <div style="display:flex;align-items:center;gap:14px;margin:10px 0 12px">
+            <svg width="64" height="64" viewBox="0 0 64 64" style="flex:0 0 64px">
+              <circle cx="32" cy="32" r="26" fill="none" stroke="var(--line-soft)" stroke-width="6"/>
+              ${cutPctAll > 0 ? `<circle cx="32" cy="32" r="26" fill="none" stroke="#10b981" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${cutOffOffset}" transform="rotate(-90 32 32)"/>` : ''}
+              <text x="32" y="36" text-anchor="middle" font-size="13" font-weight="900" fill="var(--ink)">${cutPctAll}%</text>
+            </svg>
+            <div>
+              <div style="font-size:16px;font-weight:900;color:var(--ink)">${aboveCut} / ${tabPool.length}</div>
+              <div style="font-size:11.5px;font-weight:700;color:var(--ink)">tests above cutoff</div>
+              <div style="font-size:10.5px;color:var(--muted)">Cutoff = test cutoff, else 70% of marks</div>
+            </div>
+          </div>
+          ${examBarsHtml}
+        </div>
+
+        <div class="ma-prog-card" style="margin:0">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <b style="font-size:13px;color:var(--ink)">Activity</b>
+            <span style="font-size:11px;color:var(--muted)">last 12 weeks · ${heatTotal} test${heatTotal === 1 ? '' : 's'}</span>
+          </div>
+          <div class="ma-heat-grid">${heatColsHtml.join('')}</div>
+          <div style="display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:10px;color:var(--muted)">
+            <span>Less</span>
+            <span class="ma-heat-cell" style="width:10px;height:10px"></span>
+            <span class="ma-heat-cell l1" style="width:10px;height:10px"></span>
+            <span class="ma-heat-cell l2" style="width:10px;height:10px"></span>
+            <span class="ma-heat-cell l3" style="width:10px;height:10px"></span>
+            <span class="ma-heat-cell l4" style="width:10px;height:10px"></span>
+            <span>More</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ma-prog-grid2">
+        <div class="ma-prog-card" style="margin:0">
+          <div style="font-size:13px;font-weight:900;color:var(--ink);margin-bottom:8px">Best scores</div>
+          ${bestTop3.map(r => miniItemHtml(r, false)).join('')}
+        </div>
+        <div class="ma-prog-card" style="margin:0">
+          <div style="font-size:13px;font-weight:900;color:var(--ink);margin-bottom:8px">Needs work</div>
+          ${weakTop3.map(r => miniItemHtml(r, true)).join('')}
+        </div>
+      </div>
+    `;
+
+    wrap.querySelectorAll('#maTrendChips [data-te]').forEach(b => b.onclick = () => {
+      uiState.trendExam = b.dataset.te;
+      saveAttUiState(uiState);
+      redraw();
+    });
+    wrap.querySelectorAll('[data-ma-open]').forEach(el => el.onclick = () => {
+      const ak = el.dataset.maOpen;
+      const idxMap = getAttemptIdx();
+      resolveAndOpenAttempt(ak, idxMap[ak], el.dataset.maMode || 'results', backHere(), undefined, wrap);
+    });
+  }
   function renderAttemptedHome() {
     const body = document.getElementById('modeBody');
     if (!body) return;
     currentBrowseRender = () => renderAttemptedHome();
     spNavKey = 'tabAttempted';
-    let stFilter = ['all', 'completed', 'paused'].includes(activeAttemptFilter) ? activeAttemptFilter : 'all';
-    let catFilter = 'all';
-    let sortMode = 'recent';
-    let qStr = '';
+    updateSideAttBadge();
+
+    const ui = loadAttUiState();
     let pageLim = 40;
-    const backHere = () => () => openAttemptedTestsPage(stFilter);
     const idxMap = getAttemptIdx();
-    const allRows = Object.entries(idxMap).map(([ak, s]) => {
-      const rec = s || {};
-      const isPaused = rec.status !== 'completed';
-      const right = Number(rec.right || 0), wrong = Number(rec.wrong || 0), skip = Number(rec.skip || 0);
-      const attQ = right + wrong;
-      const total = Number(rec.total || (right + wrong + skip) || 0);
-      const answered = isPaused ? Number(rec.answered || 0) : attQ;
-      const accPct = attQ > 0 ? Math.round((right / attQ) * 100) : 0;
-      const maxScore = Number(rec.maxScore || total || 0);
-      const score = Number(rec.score != null ? rec.score : right);
-      const scorePct = maxScore > 0 ? Math.max(0, Math.round((score / maxScore) * 100)) : 0;
-      const histList = getAttemptHistory(ak);
-      const cat = categorizeAttempt(ak, rec);
-      const title = formatAttemptTitle(ak, rec);
-      return {
-        ak, s: rec, isPaused, right, wrong, skip, attQ, total, answered,
-        accPct, maxScore, score, scorePct, histList,
-        runs: Math.max(histList.length, 1),
-        cat, catMeta: ATT_CAT_META[cat] || ATT_CAT_META.custom,
-        title, updatedAt: Number(rec.updatedAt || 0),
-        _search: `${title} ${ak} ${(ATT_CAT_META[cat] || {}).label || ''}`.toLowerCase(),
-      };
-    });
-    const doneRows = allRows.filter(r => !r.isPaused);
-    const pausedRows = allRows.filter(r => r.isPaused);
-    const avgAcc = doneRows.length ? Math.round(doneRows.reduce((acc, r) => acc + r.accPct, 0) / doneRows.length) : 0;
-    const totalRuns = allRows.reduce((acc, r) => acc + r.runs, 0);
+    const allRows = Object.entries(idxMap).map(([ak, s]) => classifyAttemptRow(ak, s));
+    const backHere = () => () => openAttemptedTestsPage(ui.tab);
 
-    body.innerHTML = `
-      <div class="toprow" style="margin-bottom:10px">
-        <button type="button" class="back" id="attHomeBack">← Home</button>
-        <div class="where">✅ All Attempted Tests (${allRows.length})</div>
+    const pendingCompleted = allRows.filter(r => !r.isPaused && !r.isDone);
+    const doneCompleted = allRows.filter(r => !r.isPaused && r.isDone);
+    const attemptedTabPool = allRows.filter(r => r.isPaused || !r.isDone);
+    const doneTabPool = doneCompleted;
+    const revisionTabPool = allRows.filter(r => r.isRevDue);
+    const completedAll = allRows.filter(r => !r.isPaused);
+
+    const pendBadgeCnt = pendingCompleted.length;
+    const doneBadgeCnt = doneTabPool.length;
+    const revBadgeCnt = revisionTabPool.length;
+
+    const showTip = (() => {
+      try { return localStorage.getItem(ATT_REFETCH_TIP_KEY) !== '1'; } catch (_) { return false; }
+    })();
+
+    body.innerHTML = `<div class="ma-shell">
+      <div class="ma-hdr">
+        <button type="button" class="ma-back" id="attHomeBack" title="Back to Home">‹</button>
+        <div class="ma-hdr-title">
+          <h2>My Attempts</h2>
+          <small>${allRows.length} ATTEMPTED TEST${allRows.length === 1 ? '' : 'S'} · ${completedAll.length} COMPLETED · ${allRows.length - completedAll.length} PAUSED</small>
+        </div>
+        <div class="ma-hdr-acts">
+          <button type="button" class="ma-ico-btn" id="maRefetchBtn" title="Refetch / Sync Attempts">⟳</button>
+          <button type="button" class="ma-ico-btn" id="maThemeBtn" title="Toggle Light / Dark mode">◐</button>
+          ${showTip ? `<div class="ma-coach" id="maRefCoach">
+            <h4><span>⟳</span><span>Refetch Attempts</span></h4>
+            <ul>
+              <li>Brings all your attempts from cloud / sync again.</li>
+              <li>Gave a test on another phone or browser? Tap here anytime.</li>
+            </ul>
+            <div class="ma-coach-foot">
+              <span>Tests on this device appear automatically.</span>
+              <button type="button" class="btn-blue" id="maCoachGotIt" style="padding:5px 11px;font-size:11px;border-radius:8px">Got it</button>
+            </div>
+          </div>` : ''}
+        </div>
       </div>
-      <div class="stat-grid-4" style="margin-bottom:12px">
-        <div class="stat-mini"><small>Total Tests</small><strong>${allRows.length}</strong></div>
-        <div class="stat-mini"><small>Completed</small><strong style="color:var(--ok)">${doneRows.length}</strong></div>
-        <div class="stat-mini"><small>Paused</small><strong style="color:#d97706">${pausedRows.length}</strong></div>
-        <div class="stat-mini"><small>Avg Accuracy (${totalRuns} runs)</small><strong style="color:var(--accent-dark)">${avgAcc}%</strong></div>
+
+      <div class="ma-search" id="maSearchBox">
+        <span style="color:var(--muted)">⌕</span>
+        <input id="attSearchInp" type="search" value="${esc(ui.q || '')}" placeholder="Search attempted tests…">
+        <button type="button" class="ma-search-clr" id="attSearchClr" style="display:${ui.q ? 'grid' : 'none'}" title="Clear search">✕</button>
       </div>
-      <div class="eh-search" style="margin-bottom:10px;padding:9px 14px">
-        <span>⌕</span>
-        <input id="attSearchInp" type="search" placeholder="Search all attempted tests by exam, topic, chapter, or vocab…">
-        <select id="attSortSel" style="border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:5px 8px;font:700 11.5px inherit">
-          <option value="recent">Latest First</option>
-          <option value="high">Highest Score %</option>
-          <option value="low">Lowest Score %</option>
-          <option value="runs">Most Attempted</option>
-        </select>
-      </div>
+
       <div id="attFilterWrap"></div>
-      <div id="attListWrap"></div>
-    `;
+      <div id="maBodyWrap"></div>
 
-    const drawList = () => {
-      activeAttemptFilter = stFilter;
-      saveNav({ v: 'attempted', filter: stFilter }, { replace: true });
-      const ql = qStr.trim().toLowerCase();
-      const catCounts = {};
-      allRows.forEach(r => { catCounts[r.cat] = (catCounts[r.cat] || 0) + 1; });
+      <div class="ma-bnav-wrap">
+        <div class="ma-bnav" id="maBottomNav">
+          <button type="button" class="ma-btab ${ui.tab === 'attempted' ? 'active' : ''}" data-mt="attempted">
+            <span>📋</span><span>Attempted</span>${pendBadgeCnt ? `<span class="ma-btab-badge">${pendBadgeCnt}</span>` : ''}
+          </button>
+          <button type="button" class="ma-btab ${ui.tab === 'done' ? 'active' : ''}" data-mt="done">
+            <span>✓</span><span>Analysis Done</span>${doneBadgeCnt ? `<span class="ma-btab-badge ok">${doneBadgeCnt}</span>` : ''}
+          </button>
+          <button type="button" class="ma-btab ${ui.tab === 'revision' ? 'active' : ''}" data-mt="revision">
+            <span>🔄</span><span>Revision</span>${revBadgeCnt ? `<span class="ma-btab-badge warn">${revBadgeCnt}</span>` : ''}
+          </button>
+          <button type="button" class="ma-btab ${ui.tab === 'progress' ? 'active' : ''}" data-mt="progress">
+            <span>📊</span><span>Progress</span>
+          </button>
+        </div>
+      </div>
+    </div>`;
 
-      const catBtns = ['exam', 'ch', 'merged', 'priority', 'vocab', 'custom']
-        .filter(c => catCounts[c] > 0)
-        .map(c => `<button type="button" class="chip ${catFilter === c ? 'active' : ''}" data-ac="${c}">${ATT_CAT_META[c].icon} ${esc(ATT_CAT_META[c].label)} (${catCounts[c]})</button>`)
+    const dismissTip = () => {
+      try { localStorage.setItem(ATT_REFETCH_TIP_KEY, '1'); } catch (_) {}
+      const tip = document.getElementById('maRefCoach');
+      if (tip) tip.remove();
+    };
+    if (showTip) {
+      const gotIt = document.getElementById('maCoachGotIt');
+      if (gotIt) gotIt.onclick = e => { e.stopPropagation(); dismissTip(); };
+      const bodyWrap = document.getElementById('modeBody');
+      if (bodyWrap) bodyWrap.addEventListener('click', () => { dismissTip(); }, { once: true });
+    }
+
+    const drawTab = () => {
+      saveAttUiState(ui);
+      saveNav({ v: 'attempted', filter: ui.type === 'paused' ? 'paused' : ui.tab }, { replace: true });
+      const activePool = ui.tab === 'done'
+        ? doneTabPool
+        : (ui.tab === 'revision'
+          ? revisionTabPool
+          : (ui.tab === 'progress' ? completedAll : attemptedTabPool));
+
+      // Exam counts for current tab
+      const examCounts = new Map();
+      for (const r of activePool) examCounts.set(r.examLabel, (examCounts.get(r.examLabel) || 0) + 1);
+      if (ui.exam !== 'all' && !examCounts.has(ui.exam)) { ui.exam = 'all'; ui.type = 'all'; }
+
+      const examScoped = ui.exam === 'all' ? activePool : activePool.filter(r => r.examLabel === ui.exam);
+      const typeCounts = new Map();
+      for (const r of examScoped) typeCounts.set(r.typeKey, (typeCounts.get(r.typeKey) || 0) + 1);
+      if (ui.type !== 'all' && !typeCounts.has(ui.type)) ui.type = 'all';
+
+      const TYPE_META = [
+        ['full', 'Full Mock'],
+        ['sectional', 'Sectional'],
+        ['chapter', 'Chapter PYQ'],
+        ['merged', 'Merged Topics'],
+        ['subject', 'Subject Wise'],
+        ['vocab', 'Vocab PYQ'],
+        ['revision', 'Revision / Mix'],
+        ['paused', 'Paused'],
+      ];
+      const examBtns = Array.from(examCounts.entries())
+        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+        .map(([nm, c]) => `<button type="button" class="ma-chip ${ui.exam === nm ? 'active' : ''}" data-ex="${esc(nm)}">${esc(nm)} <span class="cnt">${c}</span></button>`)
+        .join('');
+      const typeBtns = TYPE_META
+        .filter(([k]) => (typeCounts.get(k) || 0) > 0)
+        .map(([k, lbl]) => `<button type="button" class="ma-chip tp ${ui.type === k ? 'active' : ''}" data-tp="${k}">${esc(lbl)} <span class="cnt">${typeCounts.get(k)}</span></button>`)
         .join('');
 
       document.getElementById('attFilterWrap').innerHTML = `
-        <div class="chips" id="attStChips" style="margin-bottom:6px">
-          <button type="button" class="chip ${stFilter === 'all' ? 'active' : ''}" data-as="all">All (${allRows.length})</button>
-          <button type="button" class="chip ${stFilter === 'completed' ? 'active' : ''}" data-as="completed">✅ Completed (${doneRows.length})</button>
-          <button type="button" class="chip ${stFilter === 'paused' ? 'active' : ''}" data-as="paused">⏸ Paused (${pausedRows.length})</button>
+        <div class="ma-chips" id="maExamChips">
+          <button type="button" class="ma-chip ${ui.exam === 'all' ? 'active' : ''}" data-ex="all">All exams <span class="cnt">${activePool.length}</span></button>
+          ${examBtns}
         </div>
-        ${catBtns ? `<div class="chips" id="attCatChips"><button type="button" class="chip ${catFilter === 'all' ? 'active' : ''}" data-ac="all">All Types</button>${catBtns}</div>` : ''}
+        <div class="ma-filter-row2">
+          <div class="ma-chips" id="maTypeChips">
+            <button type="button" class="ma-chip tp ${ui.type === 'all' ? 'active' : ''}" data-tp="all">All types</button>
+            ${typeBtns}
+          </div>
+          ${ui.tab !== 'progress' ? `<select class="ma-sort-sel" id="attSortSel">
+            <option value="newest" ${ui.sort === 'newest' ? 'selected' : ''}>⇅ Newest</option>
+            <option value="oldest" ${ui.sort === 'oldest' ? 'selected' : ''}>⇅ Oldest</option>
+            <option value="low" ${ui.sort === 'low' ? 'selected' : ''}>⇅ Lowest score</option>
+            <option value="high" ${ui.sort === 'high' ? 'selected' : ''}>⇅ Highest score</option>
+          </select>` : ''}
+        </div>
       `;
 
-      let filtered = allRows.filter(r => {
-        if (stFilter === 'completed' && r.isPaused) return false;
-        if (stFilter === 'paused' && !r.isPaused) return false;
-        if (catFilter !== 'all' && r.cat !== catFilter) return false;
+      const ql = (ui.q || '').trim().toLowerCase();
+      let filtered = examScoped.filter(r => {
+        if (ui.type !== 'all' && r.typeKey !== ui.type) return false;
         if (ql && !r._search.includes(ql)) return false;
         return true;
       });
-      filtered.sort((a, b) => {
-        if (sortMode === 'high') return (b.scorePct - a.scorePct) || (b.updatedAt - a.updatedAt);
-        if (sortMode === 'low') return (a.scorePct - b.scorePct) || (b.updatedAt - a.updatedAt);
-        if (sortMode === 'runs') return (b.runs - a.runs) || (b.updatedAt - a.updatedAt);
-        return b.updatedAt - a.updatedAt;
-      });
 
-      const shown = filtered.slice(0, pageLim);
-      const wrap = document.getElementById('attListWrap');
-      if (!shown.length) {
-        wrap.innerHTML = `<div class="panel empty">${allRows.length ? 'No attempted tests match your search/filter.' : 'You have not attempted any tests yet. Start any Exam Mock, Chapter Quiz, Priority Set, or Vocab PYQ to track your history here!'}</div>`;
+      const wrap = document.getElementById('maBodyWrap');
+      if (ui.tab === 'progress') {
+        renderAttemptProgressTab(wrap, filtered, doneCompleted.length, completedAll.length, backHere, ui, drawTab);
       } else {
-        const cardsHtml = shown.map(r => {
-          const s = r.s;
-          const modeLbl = s.runMode === 'practice' ? 'Practice' : (s.runMode === 'practice_notimer' ? 'No Timer' : 'Timed CBT');
-          const dtStr = fmtAttemptDate(r.updatedAt);
-          const tmInfo = r.isPaused
-            ? (s.timeLeft ? `${fmtTimerCompact(s.timeLeft)} left` : '')
-            : (s.elapsed ? `⏱ ${fmtTimerCompact(s.elapsed)}` : '');
-          const accCls = r.accPct >= 75 ? 'ok' : (r.accPct >= 50 ? 'warn' : 'bad');
-          const scoreChips = r.isPaused
-            ? `<span class="att-chip warn">⏸ Paused at Q${(s.qIdx || 0) + 1} · ${r.answered}/${r.total || '?'} answered</span>`
-            : `<span class="att-chip ok">Score ${r.score}/${r.maxScore || r.total} (${r.scorePct}%)</span>
-               <span class="att-chip ${accCls}">Acc ${r.accPct}%</span>
-               <span class="att-chip">✓ ${r.right} · ✗ ${r.wrong} · – ${r.skip}</span>`;
-          const histHtml = r.histList.length > 1 ? `<div class="att-hist-row">
-            <span class="mut" style="font-size:11px;font-weight:700">Past runs (${r.histList.length}):</span>
-            ${r.histList.map((h, hi) => `<button type="button" class="att-hist-pill" data-att-open="${esc(r.ak)}" data-att-mode="results" data-att-h="${hi}">#${hi + 1}: ${h.score}/${h.maxScore || h.total}</button>`).join('')}
-          </div>` : '';
-          const actsHtml = r.isPaused
-            ? `<button type="button" class="vm-act pri" data-att-open="${esc(r.ak)}" data-att-mode="prompt">▶ Resume ›</button>`
-            : `<button type="button" class="vm-act pri" data-att-open="${esc(r.ak)}" data-att-mode="results">📊 Result &amp; Analysis ›</button>
-               <button type="button" class="vm-act" data-att-open="${esc(r.ak)}" data-att-mode="solution">📝 Solutions</button>
-               <button type="button" class="vm-act" data-att-open="${esc(r.ak)}" data-att-mode="prompt">↺ Reattempt</button>`;
-          return `<div class="att-card" data-ak="${esc(r.ak)}">
-            <div class="att-top">
-              <div class="att-ico">${r.catMeta.icon}</div>
-              <div style="min-width:0;flex:1">
-                <div style="font-size:14.5px;font-weight:800;color:var(--ink);line-height:1.3">${esc(r.title)}</div>
-                <div class="att-meta" style="margin-top:3px">
-                  <span>${esc(r.catMeta.label)}</span>
-                  <span>· ${esc(String(s.iface || 'ediquity').toUpperCase())} ${esc(modeLbl)}</span>
-                  ${tmInfo ? `<span>· ${esc(tmInfo)}</span>` : ''}
-                  ${dtStr ? `<span>· ${esc(dtStr)}</span>` : ''}
-                </div>
+        filtered.sort((a, b) => {
+          if (ui.sort === 'oldest') return a.updatedAt - b.updatedAt;
+          if (ui.sort === 'low') return (a.scorePct - b.scorePct) || (b.updatedAt - a.updatedAt);
+          if (ui.sort === 'high') return (b.scorePct - a.scorePct) || (b.updatedAt - a.updatedAt);
+          return b.updatedAt - a.updatedAt;
+        });
+
+        let bannerHtml = '';
+        if (ui.tab === 'attempted' && pendingCompleted.length > 0) {
+          const oldestPend = pendingCompleted.reduce((m, r) => (!m || (r.updatedAt && r.updatedAt < m.updatedAt)) ? r : m, null);
+          const oldDays = oldestPend ? oldestPend.daysAgo : 0;
+          const oldStr = oldDays <= 0 ? 'today' : `${oldDays} day${oldDays === 1 ? '' : 's'} ago`;
+          const isOldest = ui.sort === 'oldest';
+          bannerHtml = `<div class="ma-banner">
+            <div class="ma-banner-l">
+              <div class="ma-banner-ic">⏱</div>
+              <div>
+                <b>${pendingCompleted.length} test${pendingCompleted.length === 1 ? ' is' : 's are'} waiting for analysis</b>
+                <small>Oldest one is from ${oldStr} · analyse, then tap Mark Done</small>
               </div>
-              <button type="button" class="ai-sm-btn" data-att-del="${esc(r.ak)}" title="Remove saved attempt">🗑</button>
             </div>
-            <div class="att-score-bar">${scoreChips}</div>
-            ${histHtml}
-            <div class="att-acts">${actsHtml}</div>
+            <button type="button" class="ma-oldest-btn ${isOldest ? 'on' : ''}" id="maOldestBtn">${isOldest ? 'Newest first' : 'Oldest first'}</button>
           </div>`;
-        }).join('');
-        wrap.innerHTML = `
-          <div class="mut" style="font-size:11.5px;margin-bottom:8px">Showing <b>${shown.length}</b> of <b>${filtered.length}</b> attempted test${filtered.length === 1 ? '' : 's'}</div>
-          <div class="list">${cardsHtml}</div>
-          ${shown.length < filtered.length ? `<div style="display:flex;gap:8px;justify-content:center;margin-top:12px">
-            <button type="button" class="btn-blue" id="attMoreBtn">Show Next 40 (${filtered.length - shown.length} left)</button>
-            <button type="button" class="vm-act" id="attAllBtn">Show All ${filtered.length}</button>
-          </div>` : ''}
-        `;
+        } else if (ui.tab === 'done' && completedAll.length > 0) {
+          const pct = Math.round((doneCompleted.length / completedAll.length) * 100);
+          const C = 125.66;
+          const off = (C * (1 - pct / 100)).toFixed(2);
+          bannerHtml = `<div class="ma-banner done">
+            <div class="ma-banner-l">
+              <div>
+                <b>${doneCompleted.length} of ${completedAll.length} attempts analysed</b>
+                <small>${pct}% analysis completion</small>
+              </div>
+            </div>
+            <svg width="48" height="48" viewBox="0 0 48 48" style="flex:0 0 48px">
+              <circle cx="24" cy="24" r="20" fill="none" stroke="var(--line-soft)" stroke-width="5"/>
+              ${pct > 0 ? `<circle cx="24" cy="24" r="20" fill="none" stroke="#10b981" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}" transform="rotate(-90 24 24)"/>` : ''}
+              <text x="24" y="28" text-anchor="middle" font-size="11" font-weight="900" fill="var(--ink)">${pct}%</text>
+            </svg>
+          </div>`;
+        } else if (ui.tab === 'revision') {
+          bannerHtml = `<div class="ma-banner rev">
+            <div class="ma-banner-l">
+              <div class="ma-banner-ic">🔄</div>
+              <div>
+                <b>${revisionTabPool.length} mock${revisionTabPool.length === 1 ? ' is' : 's are'} worth a reattempt</b>
+                <small>Below cutoff (or custom target), analysis done, and 14+ days old</small>
+              </div>
+            </div>
+          </div>`;
+        }
+
+        const shown = filtered.slice(0, pageLim);
+        let listHtml = '';
+        if (!shown.length) {
+          let emptyTitle = 'No match';
+          let emptySub = 'Try clearing your search or switching Exam / Type chips.';
+          if (!allRows.length) {
+            emptyTitle = 'No attempted tests yet';
+            emptySub = 'Start any Exam Mock, Chapter PYQ, Merged Topic, Priority Set, or Vocab Quiz — tests you take on this device appear here automatically.';
+          } else if (ui.tab === 'done' && !doneTabPool.length) {
+            emptyTitle = 'No analysed tests yet';
+            emptySub = 'After analysing a test, tap Mark Done on its card to move it here.';
+          } else if (ui.tab === 'revision' && !revisionTabPool.length) {
+            const upcomingRev = doneCompleted.filter(r => !r.isRevHidden && r.maxScore > 0 && r.score < r.cutoff && r.daysAgo < 14);
+            emptyTitle = 'No tests due for revision yet';
+            emptySub = upcomingRev.length
+              ? `${upcomingRev.length} below-cutoff analysed test${upcomingRev.length === 1 ? ' is' : 's are'} less than 14 days old and will appear here automatically after 14 days.`
+              : 'Tests marked Analysis Done that scored below cutoff and are 14+ days old appear here automatically.';
+          } else if (ui.tab === 'attempted' && !attemptedTabPool.length && doneTabPool.length) {
+            emptyTitle = 'All tests analysed!';
+            emptySub = 'Great job — switch to Analysis Done or Progress below to review your completed analysis.';
+          }
+          listHtml = `<div class="panel empty"><b>${esc(emptyTitle)}</b><div style="margin-top:6px;font-size:12.5px;color:var(--muted)">${esc(emptySub)}</div></div>`;
+        } else if (ui.sort === 'low' || ui.sort === 'high') {
+          const flatHdr = ui.sort === 'low' ? `LOWEST SCORE FIRST · ${filtered.length}` : `HIGHEST SCORE FIRST · ${filtered.length}`;
+          listHtml = `<div class="ma-grp-hd"><span>${flatHdr}</span><span>avg ${Math.round(filtered.reduce((a, r) => a + r.scorePct, 0) / filtered.length)}%</span></div>
+            <div class="list">${shown.map(r => renderAttemptCardHtml(r, ui.tab)).join('')}</div>`;
+        } else {
+          const groups = [];
+          const grpMap = new Map();
+          for (const r of shown) {
+            const gName = getAttemptDateGroup(r.updatedAt);
+            if (!grpMap.has(gName)) { const g = { name: gName, rows: [] }; grpMap.set(gName, g); groups.push(g); }
+            grpMap.get(gName).rows.push(r);
+          }
+          listHtml = groups.map(g => {
+            const doneInGrp = g.rows.filter(x => !x.isPaused);
+            const avgTxt = doneInGrp.length
+              ? ` · avg ${Math.round(doneInGrp.reduce((a, x) => a + x.scorePct, 0) / doneInGrp.length)}%`
+              : '';
+            return `<div class="ma-grp-hd"><span>${esc(g.name)}</span><span>${g.rows.length} test${g.rows.length === 1 ? '' : 's'}${avgTxt}</span></div>
+              <div class="list">${g.rows.map(r => renderAttemptCardHtml(r, ui.tab)).join('')}</div>`;
+          }).join('');
+        }
+
+        const moreHtml = shown.length < filtered.length
+          ? `<div style="display:flex;gap:8px;justify-content:center;margin-top:12px">
+               <button type="button" class="btn-blue" id="attMoreBtn">Show Next 40 (${filtered.length - shown.length} left)</button>
+               <button type="button" class="vm-act" id="attAllBtn">Show All ${filtered.length}</button>
+             </div>`
+          : '';
+        wrap.innerHTML = `${bannerHtml}${listHtml}${moreHtml}`;
+
+        const ob = document.getElementById('maOldestBtn');
+        if (ob) ob.onclick = () => { ui.sort = ui.sort === 'oldest' ? 'newest' : 'oldest'; drawTab(); };
+        const mb = document.getElementById('attMoreBtn');
+        if (mb) mb.onclick = () => { pageLim += 40; drawTab(); };
+        const ab = document.getElementById('attAllBtn');
+        if (ab) ab.onclick = () => { pageLim = filtered.length + 10; drawTab(); };
+        const sortSel = document.getElementById('attSortSel');
+        if (sortSel) sortSel.onchange = e => { ui.sort = e.target.value; pageLim = 40; drawTab(); };
       }
 
-      document.querySelectorAll('#attStChips [data-as]').forEach(b => b.onclick = () => { stFilter = b.dataset.as; pageLim = 40; drawList(); });
-      document.querySelectorAll('#attCatChips [data-ac]').forEach(b => b.onclick = () => { catFilter = b.dataset.ac; pageLim = 40; drawList(); });
-      wrap.querySelectorAll('[data-att-open]').forEach(b => b.onclick = () => {
-        const ak = b.dataset.attOpen;
-        const openMode = b.dataset.attMode || 'prompt';
-        const hIdx = b.dataset.attH !== undefined ? Number(b.dataset.attH) : undefined;
-        resolveAndOpenAttempt(ak, idxMap[ak], openMode, backHere(), hIdx, wrap);
+      document.querySelectorAll('#maExamChips [data-ex]').forEach(b => b.onclick = () => {
+        ui.exam = b.dataset.ex;
+        ui.type = 'all'; // changing exam resets type filter cleanly (PDF Page 2)
+        pageLim = 40;
+        drawTab();
+      });
+      document.querySelectorAll('#maTypeChips [data-tp]').forEach(b => b.onclick = () => {
+        ui.type = b.dataset.tp;
+        pageLim = 40;
+        drawTab();
+      });
+      wrap.querySelectorAll('[data-ma-open]').forEach(b => b.onclick = () => {
+        const ak = b.dataset.maOpen;
+        resolveAndOpenAttempt(ak, idxMap[ak], b.dataset.maMode || 'results', backHere(), undefined, wrap);
+      });
+      wrap.querySelectorAll('[data-ma-re]').forEach(b => b.onclick = () => {
+        const ak = b.dataset.maRe;
+        const row = allRows.find(x => x.ak === ak);
+        if (row) confirmReattemptAttempt(row, backHere(), wrap);
+      });
+      wrap.querySelectorAll('[data-ma-done]').forEach(b => b.onclick = () => {
+        const ak = b.dataset.maDone;
+        const wasDone = isAttemptAnalysisDone(ak);
+        setAttemptAnalysisDone(ak, !wasDone);
+        renderAttemptedHome();
+        showAttemptUndoToast(wasDone ? 'Moved back to Attempted' : 'Moved to Analysis Done', () => {
+          setAttemptAnalysisDone(ak, wasDone);
+          renderAttemptedHome();
+        });
+      });
+      wrap.querySelectorAll('[data-ma-hide]').forEach(b => b.onclick = () => {
+        const ak = b.dataset.maHide;
+        setAttemptRevHidden(ak, true);
+        renderAttemptedHome();
+        showAttemptUndoToast('Hidden from Revision', () => {
+          setAttemptRevHidden(ak, false);
+          renderAttemptedHome();
+        });
       });
       wrap.querySelectorAll('[data-att-del]').forEach(b => b.onclick = () => {
         deleteAttemptEntry(b.dataset.attDel, () => renderAttemptedHome());
       });
-      const mb = document.getElementById('attMoreBtn');
-      if (mb) mb.onclick = () => { pageLim += 40; drawList(); };
-      const ab = document.getElementById('attAllBtn');
-      if (ab) ab.onclick = () => { pageLim = filtered.length + 10; drawList(); };
     };
 
     document.getElementById('attHomeBack').onclick = () => goHomeHub();
-    document.getElementById('attSearchInp').oninput = e => { qStr = e.target.value; pageLim = 40; drawList(); };
-    document.getElementById('attSortSel').onchange = e => { sortMode = e.target.value; drawList(); };
-    drawList();
+    document.getElementById('maRefetchBtn').onclick = e => {
+      e.stopPropagation();
+      dismissTip();
+      openRefetchAttemptsModal(() => { if (activeMode === 'attempted') renderAttemptedHome(); });
+    };
+    document.getElementById('maThemeBtn').onclick = () => {
+      const dark = document.body.classList.toggle('dark');
+      try { localStorage.setItem('mmh_rrb_theme', dark ? 'dark' : 'light'); } catch (_) {}
+    };
+    const srInp = document.getElementById('attSearchInp');
+    const srClr = document.getElementById('attSearchClr');
+    srInp.oninput = e => {
+      ui.q = e.target.value;
+      pageLim = 40;
+      srClr.style.display = ui.q ? 'grid' : 'none';
+      drawTab();
+    };
+    srClr.onclick = () => {
+      ui.q = '';
+      srInp.value = '';
+      srClr.style.display = 'none';
+      pageLim = 40;
+      drawTab();
+      srInp.focus();
+    };
+    document.querySelectorAll('#maBottomNav [data-mt]').forEach(b => b.onclick = () => {
+      ui.tab = b.dataset.mt;
+      ui.exam = 'all';
+      ui.type = 'all';
+      pageLim = 40;
+      document.querySelectorAll('#maBottomNav [data-mt]').forEach(x => x.classList.toggle('active', x.dataset.mt === ui.tab));
+      drawTab();
+      window.scrollTo(0, 0);
+    });
+    drawTab();
   }
 
   async function renderRevisionHome() {
@@ -13071,6 +13966,8 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           answers: { ...answers },
           qTime: { ...qTime },
         }, true);
+        setAttemptAnalysisDone(attKey, false);
+        setAttemptRevHidden(attKey, false);
         writePendingAttCheckpoint(attKey, loadAttempt(attKey), getAttemptIdx()[attKey]);
       }
       const batch = [];
@@ -13207,6 +14104,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           <button class="back" id="resBack">← Go to Tests</button>
           <div class="res-top-right">
             ${attSelHtml}
+            ${attKey ? `<button class="btn-ghost" id="resMyAttBtn" style="padding:6px 11px;font-size:12.5px">📋 My Attempts</button>` : ''}
             <button class="btn-blue" id="viewSolBtn" style="padding:7px 13px;font-size:13px">📖 Solution</button>
           </div>
         </div>
@@ -13501,6 +14399,9 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       };
 
       document.getElementById('resBack').onclick = () => { stopResAi(); cleanupListeners(); goBackOr(backFn); };
+      if (document.getElementById('resMyAttBtn')) {
+        document.getElementById('resMyAttBtn').onclick = () => { stopResAi(); cleanupListeners(); openAttemptedTestsPage(); };
+      }
       document.getElementById('viewSolBtn').onclick = () => jumpToSolutionAt(0, 0);
       if (document.getElementById('resAttSel')) {
         document.getElementById('resAttSel').onchange = e => { stopResAi(); showResults(Number(e.target.value)); };
@@ -13508,7 +14409,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       document.getElementById('editCutoffBtn').onclick = () => {
         const ov = document.createElement('div');
         ov.className = 'dlg-ov';
-        ov.innerHTML = `<div class="dlg-box"><h3>Target Cut Off Marks</h3><p>Set your personal target score out of <b>${m.maxScore}</b> for this test.</p><div class="ai-field"><input type="text" id="cutInp" value="${cutoff}" inputmode="decimal"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-ghost" id="cutReset">Default (75%)</button><button class="btn-ghost" id="cutCancel">Cancel</button><button class="btn-blue" id="cutSave">Save</button></div></div>`;
+        ov.innerHTML = `<div class="dlg-box"><h3>Target Cut Off Marks</h3><p>Set your personal target score out of <b>${m.maxScore}</b> for this test.</p><div class="ai-field"><input type="text" id="cutInp" value="${cutoff}" inputmode="decimal"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-ghost" id="cutReset">Default (70%)</button><button class="btn-ghost" id="cutCancel">Cancel</button><button class="btn-blue" id="cutSave">Save</button></div></div>`;
         document.body.appendChild(ov);
         document.getElementById('cutCancel').onclick = () => ov.remove();
         document.getElementById('cutReset').onclick = () => { setTestCutoff(attKey, null); ov.remove(); showResults(selectedHistIdx); };
@@ -14464,6 +15365,10 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         flagged: Array.from(flaggedIds),
         mistakes: getMistakeMap(),
         mistakeDel: pm.mistakeDel || {},
+        attDone: pm.attDone || {},
+        attDoneDel: pm.attDoneDel || {},
+        attRevHidden: pm.attRevHidden || {},
+        attRevHiddenDel: pm.attRevHiddenDel || {},
       },
       marked: memStore.qidLedger || {},
       checked: hiCompact,
@@ -14474,6 +15379,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         savedClearedAt: Number(pm.savedClearedAt || 0),
         mistAt: Number(pm.mistAt || 0),
         flaggedAt: Number(pm.flaggedAt || 0),
+        attMetaAt: Number(pm.attMetaAt || 0),
       },
       updated_ms: Number(pm.prefsUpdatedAt || Date.now()),
     };
@@ -14482,7 +15388,10 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     if (!row || row.att_key !== SB_PREFS_ATT_KEY) return;
     const ans = (row.answers && typeof row.answers === 'object') ? row.answers : {};
     const meta = (row.test_desc && typeof row.test_desc === 'object') ? row.test_desc : {};
-    const pm = memStore.prefsMeta || (memStore.prefsMeta = { savedAt: 0, savedClearedAt: 0, savedDel: {}, mistAt: 0, mistakeDel: {}, flaggedAt: 0, prefsUpdatedAt: 0 });
+    const pm = memStore.prefsMeta || (memStore.prefsMeta = {
+      savedAt: 0, savedClearedAt: 0, savedDel: {}, mistAt: 0, mistakeDel: {}, flaggedAt: 0,
+      attDone: {}, attDoneDel: {}, attRevHidden: {}, attRevHiddenDel: {}, attMetaAt: 0, prefsUpdatedAt: 0,
+    });
     const remSavedAt = Number(meta.savedAt || row.updated_ms || 0);
     const locSavedAt = Number(pm.savedAt || 0);
     const remClearedAt = Number(meta.savedClearedAt || 0);
@@ -14564,6 +15473,30 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     }
     if (hChanged) saveHiCache(true);
 
+    const mergeAttemptFlagPair = (actKey, delKey, remAct, remDel) => {
+      const act = pm[actKey] || (pm[actKey] = {});
+      const del = pm[delKey] || (pm[delKey] = {});
+      let changed = false;
+      for (const [k, dTs] of Object.entries(remDel || {})) {
+        const nt = Number(dTs || 0);
+        if (nt > Number(del[k] || 0)) { del[k] = nt; changed = true; }
+        if (Number(act[k] || 0) < nt) { delete act[k]; changed = true; }
+      }
+      for (const [k, aTs] of Object.entries(remAct || {})) {
+        const nt = Number(aTs || 0);
+        if (nt <= Number(del[k] || 0)) continue;
+        if (nt > Number(act[k] || 0)) { act[k] = nt; changed = true; }
+      }
+      return changed;
+    };
+    const attDoneChanged = mergeAttemptFlagPair('attDone', 'attDoneDel', ans.attDone, ans.attDoneDel);
+    const attRevChanged = mergeAttemptFlagPair('attRevHidden', 'attRevHiddenDel', ans.attRevHidden, ans.attRevHiddenDel);
+    if (attDoneChanged || attRevChanged) {
+      pm.attMetaAt = Math.max(Number(pm.attMetaAt || 0), Number(meta.attMetaAt || 0));
+      savePrefsMeta(true);
+      updateSideAttBadge();
+    }
+
     if (savedChanged || mChanged) {
       const kpiNum = document.querySelector('#kpiSavedBtn b');
       if (kpiNum) kpiNum.textContent = String(savedIds.size);
@@ -14573,7 +15506,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       if (msChip) msChip.textContent = `✗ Mistakes (${Object.keys(getMistakeMap()).length})`;
       if (savedChanged && typeof window.__mmhMergeCloudAttempt === 'function') window.__mmhMergeCloudAttempt(null, null);
     }
-    return !!(savedChanged || mChanged || lChanged || pChanged || hChanged);
+    return !!(savedChanged || mChanged || lChanged || pChanged || hChanged || attDoneChanged || attRevChanged);
   }
   function sbRow(attKey, uid) {
     if (attKey === SB_PREFS_ATT_KEY) return sbBuildPrefsRow(uid);
