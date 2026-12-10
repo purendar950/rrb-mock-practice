@@ -35,14 +35,14 @@
     --qscale:1;
   }
   body.dark{
-    --bg:#0f172a;--card:#17233b;--ink:#e8edf7;--muted:#94a3b8;--line:#334155;--line-soft:#25334d;
-    --accent:#60a5fa;--accent-dark:#3b82f6;--accent-soft:#1e2949;
+    --bg:#0f172a;--card:#131c31;--ink:#e8edf7;--muted:#94a3b8;--line:#28354e;--line-soft:#202b42;
+    --accent:#60a5fa;--accent-dark:#3b82f6;--accent-soft:#1b2847;
     --sci:#2dd4bf;--sci-soft:#133537;
     --gk:#818cf8;--gk-soft:#1e2949;
     --badge-new:#14532d;--badge-new-txt:#4ade80;
     --badge-soon:#451a03;--badge-soon-txt:#fbbf24;
-    --ok:#5fd39a;--ok-bg:#143326;--bad:#ff8b96;--bad-bg:#3b1e28;
-    --shadow:0 1px 3px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.3);
+    --ok:#22c55e;--ok-bg:#0d3b24;--bad:#f87171;--bad-bg:#3b1620;
+    --shadow:0 2px 6px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.3);
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
@@ -313,11 +313,12 @@
   html.ui-tcs .last-mins{display:none}
 
   /* Question Card (matches bordered table-style card in Screenshots 2 & 5) */
-  .qbox{background:var(--card);border:1px solid #94a3b8;border-radius:4px;overflow:hidden;font-size:calc(15.5px * var(--qscale))}
-  body.dark .qbox{border-color:var(--line)}
-  .qbox-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--line)}
+  .qbox{background:var(--card);border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;font-size:calc(15.5px * var(--qscale));box-shadow:var(--shadow)}
+  body.dark .qbox{background:#131c31;border-color:#28354e}
+  .qbox-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 14px;border-bottom:1px solid var(--line)}
   .qbox-qnum{font-weight:800;font-size:14px}
   .qtimer-badge{background:var(--accent-soft);color:#1d4ed8;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+  body.dark .qtimer-badge{color:#93c5fd;background:#1b2847}
   .qbox-acts{margin-left:auto;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
   .qbox-acts select{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:4px 8px;font:inherit;font-size:12.5px}
   .btn-save-q{background:#1d4ed8;color:#fff;border:0;border-radius:6px;padding:5px 11px;font:700 12.5px inherit;cursor:pointer}
@@ -332,6 +333,7 @@
   .qtext{font-weight:500;line-height:1.58;overflow-wrap:break-word}
   .qtext .hi-block{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);color:var(--muted);font-size:.94em}
   .qtext img,.sol-box img,.qtable img,.rev-card img{max-width:100%;height:auto;border-radius:6px;margin-top:8px;display:block}
+  body.dark :is(.qtext,.rev-card,.sol-box) img[src^="data:image/png"]{background:#fff;padding:7px;border-radius:10px;border:1px solid var(--line)}
   :is(.qtext,.sol-box,.cbt-opt,.rev-card-q,.rev-sol) svg{max-width:100%;height:auto;display:block;margin:8px 0}
   body.dark :is(.qtext,.sol-box,.cbt-opt,.rev-card-q,.rev-sol) svg{background:#ffffff;color:#0f172a;padding:8px;border-radius:10px;border:1px solid var(--line)}
   mjx-container svg,body.dark mjx-container svg{max-width:100%;height:auto;display:inline;margin:0;background:transparent;padding:0;border:0;color:inherit}
@@ -342,51 +344,89 @@
   .qtable tr:first-child td,.qtable th{background:var(--bg);font-weight:700}
 
   .cbt-opts{border-top:1px solid var(--line)}
-  .cbt-opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;padding:11px 14px;border:0;border-bottom:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+  .cbt-opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;padding:12px 15px;border:0;border-bottom:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;transition:background .12s}
   .cbt-opt:last-child{border-bottom:0}
   .cbt-opt:hover:not(:disabled){background:var(--bg)}
   .cbt-opt .radio{width:17px;height:17px;border-radius:50%;border:1.5px solid #64748b;margin-top:3px;flex:0 0 17px}
-  .cbt-opt.selected{background:var(--accent-soft)}
+  .cbt-opt.selected{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
   .cbt-opt.selected .radio{border-color:#1d4ed8;background:#1d4ed8;box-shadow:inset 0 0 0 3px #fff}
-  .cbt-opt.correct{background:var(--ok-bg)}
-  .cbt-opt.correct .radio{border-color:var(--ok);background:var(--ok);box-shadow:inset 0 0 0 3px #fff}
-  .cbt-opt.wrong{background:var(--bad-bg)}
-  .cbt-opt.wrong .radio{border-color:var(--bad);background:var(--bad);box-shadow:inset 0 0 0 3px #fff}
+  .cbt-opt.correct{background:#e6f7ed;box-shadow:inset 3px 0 0 #16a34a}
+  .cbt-opt.correct .radio{border-color:#16a34a;background:#16a34a;box-shadow:inset 0 0 0 3px #e6f7ed}
+  .cbt-opt.wrong{background:#fdecee;box-shadow:inset 3px 0 0 #dc2626}
+  .cbt-opt.wrong .radio{border-color:#dc2626;background:#dc2626;box-shadow:inset 0 0 0 3px #fdecee}
+  body.dark .cbt-opt{background:#131c31;color:#e8edf7;border-bottom-color:#25334d}
+  body.dark .cbt-opt:hover:not(:disabled){background:#1a2640}
+  body.dark .cbt-opt.selected{background:#1b294a;box-shadow:inset 3px 0 0 #3b82f6}
+  body.dark .cbt-opt.selected .radio{border-color:#60a5fa;background:#3b82f6;box-shadow:inset 0 0 0 3px #1b294a}
+  body.dark .cbt-opt.correct{background:#0d3b24;color:#f0fdf4;box-shadow:inset 3px 0 0 #22c55e}
+  body.dark .cbt-opt.correct .ohi{color:#bbf7d0}
+  body.dark .cbt-opt.correct .radio{border-color:#22c55e;background:#22c55e;box-shadow:inset 0 0 0 3px #0d3b24}
+  body.dark .cbt-opt.wrong{background:#3b1620;color:#fff1f2;box-shadow:inset 3px 0 0 #ef4444}
+  body.dark .cbt-opt.wrong .ohi{color:#fecdd3}
+  body.dark .cbt-opt.wrong .radio{border-color:#ef4444;background:#ef4444;box-shadow:inset 0 0 0 3px #3b1620}
   .cbt-opt .ohi{display:block;font-size:.88em;color:var(--muted);margin-top:2px}
   .ed-clear-wrap{padding:12px 14px;border-top:1px solid var(--line)}
   .btn-clear-red{background:#991b1b;color:#fff;border:0;border-radius:6px;padding:8px 16px;font:700 13px inherit;cursor:pointer}
   html.ui-tcs .ed-clear-wrap{display:none}
 
-  .sol-box{margin:12px 14px;border-left:3px solid var(--accent-dark);padding:11px 13px;background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:.9em;overflow-x:auto}
-  .sol-box .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--accent-dark);font-weight:800;margin-bottom:5px}
+  .sol-box{margin:0;border-top:1px solid var(--line);padding:14px 16px 16px;background:var(--card);color:var(--ink);font-size:.94em;line-height:1.68;overflow-x:auto}
+  body.dark .sol-box{background:#131c31;border-top-color:#25334d;color:#e8edf7}
+  .sol-status-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid var(--line-soft);font-size:13.5px;font-weight:700}
+  .sol-status-lbl{color:var(--ink);font-weight:700}
+  .sol-status-val.ok{color:#16a34a}
+  .sol-status-val.bad{color:#dc2626}
+  .sol-status-val.skip{color:var(--muted)}
+  body.dark .sol-status-val.ok{color:#4ade80}
+  body.dark .sol-status-val.bad{color:#f87171}
+  .sol-exp-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .sol-exp-title{font-weight:800;font-size:14.5px;display:inline-flex;align-items:center;gap:5px;color:var(--ink)}
+  .sol-tp-pill{display:inline-flex;align-items:center;padding:3px 10px;border-radius:6px;font-size:12px;font-weight:700;border:1px solid #c7d2fe;background:#eef2ff;color:#4338ca}
+  body.dark .sol-tp-pill{background:#182442;border-color:#2e416e;color:#93c5fd}
+  .btn-sol-ai-mini{margin-left:auto;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;border:0;border-radius:7px;padding:4px 10px;font:700 11.5px inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px;box-shadow:0 2px 6px rgba(99,102,241,.22)}
+  .btn-sol-ai-mini:hover{filter:brightness(1.08)}
+  .sol-exp-body{line-height:1.72;color:var(--ink)}
+  .reattempt-sw{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--ink);cursor:pointer;user-select:none}
+  .reattempt-sw input{position:absolute;opacity:0;width:0;height:0}
+  .reattempt-track{position:relative;width:40px;height:22px;border-radius:999px;background:#cbd5e1;transition:background .16s;display:inline-block;flex:0 0 40px}
+  body.dark .reattempt-track{background:#334155}
+  .reattempt-thumb{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .16s}
+  .reattempt-sw input:checked+.reattempt-track{background:#3b5bfd}
+  .reattempt-sw input:checked+.reattempt-track .reattempt-thumb{transform:translateX(18px)}
   .sol-img{max-width:100%;max-height:260px;height:auto;border-radius:6px;margin-top:8px;display:block;background:#fff}
 
   /* ── Right Question Palette (EDIQUITY vs TCS) ── */
   .cbt-pal{position:fixed;top:98px;right:0;bottom:0;width:342px;background:var(--card);border-left:1px solid var(--line);display:flex;flex-direction:column;z-index:210}
   html.ui-tcs .cbt-pal{top:54px;border-left:2px solid #c7ced9}
+  body.dark .cbt-pal,html.ui-tcs body.dark .cbt-pal{background:#11192c;border-left-color:#25334d}
   .pal-mob-head{display:none;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line);font-weight:800}
   .pal-profile{display:none;margin:10px 10px 0;padding:9px 11px;border-radius:12px;color:#fff;background:linear-gradient(120deg,#15254b,#243e79 60%,#4666a8);align-items:center;gap:10px}
   .pal-profile .av{width:38px;height:38px;border-radius:10px;background:#dce7ff;color:#1d3569;display:grid;place-items:center;font-weight:800}
   .pal-profile .st{margin-left:auto;padding:4px 8px;border-radius:999px;background:rgba(255,255,255,.15);font-size:9.5px;font-weight:800}
   .pal-legend{display:none;grid-template-columns:1fr 1fr;gap:8px 6px;padding:10px 10px;background:var(--card);font-size:12px}
+  body.dark .pal-legend{background:#11192c;color:#e2e8f0}
   html.ui-tcs .pal-legend{display:grid}
   .pal-legend .lg{display:flex;align-items:center;gap:7px;line-height:1.25}
   .pal-legend .lg.full{grid-column:1/3}
   .pal-sec-lbl{padding:9px 12px;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:space-between}
   html:not(.ui-tcs) .pal-sec-lbl .ed-tri{color:#1d4ed8;font-size:16px}
+  html:not(.ui-tcs) body.dark .pal-sec-lbl .ed-tri{color:#60a5fa}
+  body.dark .cbt-top-wrap{background:#131c31;border-bottom-color:#25334d}
+  body.dark .ed-action-row{border-top-color:#25334d}
+  .cbt-fbar .reattempt-sw{margin:0 auto}
   html.ui-tcs .pal-sec-lbl{background:#1a7cba;color:#fff;font-size:12.5px}
   html.ui-tcs .pal-sec-lbl .ed-tri{display:none}
   .tcs-choose{display:none;background:#e5f6fd;color:#111827;font-weight:700;font-size:13px;padding:8px 12px}
   html.ui-tcs .tcs-choose{display:block}
-  body.dark .tcs-choose,html.ui-tcs body.dark .pal-grid{background:#12202c;color:#e5e7eb}
+  body.dark .tcs-choose,html.ui-tcs body.dark .pal-grid{background:#11192c;color:#e5e7eb}
   .pal-grid{flex:1;overflow-y:auto;padding:8px 12px 14px;display:grid;grid-template-columns:repeat(5,1fr);gap:10px 6px;align-content:start;justify-items:center}
   html.ui-tcs .pal-grid{background:#e5f6fd;padding:0 8px 14px;gap:10px 4px}
   .pal-foot{display:none;padding:10px 12px;border-top:1px solid #a9cde4;background:#d9edf8;justify-content:center}
   html.ui-tcs .pal-foot{display:flex}
-  html.ui-tcs body.dark .pal-foot{background:#16293a;border-top-color:#24435c}
+  html.ui-tcs body.dark .pal-foot{background:#131c31;border-top-color:#25334d}
   html.ui-tcs .pal-foot .btn-blue{width:100%}
 
   .tcs-pal-tab{display:none;position:fixed;right:342px;top:52%;transform:translateY(-50%);width:18px;height:62px;border:0;border-radius:6px 0 0 6px;background:#111;color:#fff;cursor:pointer;z-index:260;font-weight:800;padding:0}
+  body.dark .tcs-pal-tab{background:#1e293b;color:#e2e8f0;border:1px solid #334155;border-right:0}
   html.ui-tcs .tcs-pal-tab{display:flex;align-items:center;justify-content:center}
   body.pal-collapsed .cbt-pal{display:none}
   body.pal-collapsed .cbt-fbar{right:0}
@@ -395,13 +435,16 @@
 
   /* ── Bottom Bar (TCS always + EDIQUITY mobile <992px) ── */
   .cbt-fbar{display:none;position:fixed;bottom:0;left:0;right:342px;height:60px;background:#f8fafc;border-top:1px solid #d5dbe6;align-items:center;gap:8px;padding:0 14px;z-index:210}
-  body.dark .cbt-fbar{background:var(--card);border-top-color:var(--line)}
+  body.dark .cbt-fbar{background:#131c31;border-top-color:#25334d}
   html.ui-tcs .cbt-fbar{display:flex}
   .cbt-fbar button{height:40px;border-radius:10px;font:700 13px inherit;cursor:pointer;padding:0 16px;border:1px solid transparent;white-space:nowrap}
   .btn-tcs-mark{background:#f4eefc;color:#6a3f98;border-color:#dccbf1 !important}
+  body.dark .btn-tcs-mark{background:#2d2145;color:#e9d5ff;border-color:#583d87 !important}
   .btn-tcs-mark.active-mark{background:#5f4085;color:#fff}
   .btn-tcs-clear{background:var(--card);color:var(--muted);border-color:var(--line) !important}
   .btn-tcs-prev{background:var(--card);color:var(--ink);border-color:var(--line) !important;margin-left:auto}
+  body.dark .btn-tcs-prev{background:#212d42;color:#e2e8f0;border-color:#334155 !important}
+  body.dark .btn-tcs-clear{background:#1c273c;color:#94a3b8;border-color:#334155 !important}
   .btn-tcs-next{background:#3b5bfd;color:#fff}
 
   .pal-backdrop{display:none;position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:240}
@@ -850,6 +893,27 @@ body.sp-ui .row-card .mut,body.sp-ui .rev-card .mut{color:#4b5563!important;opac
 body.sp-ui .toprow .back{background:#fff!important;border:1px solid #d7dce5!important}
 body.sp-ui .browse-hdr h1 span:first-child{color:#111827!important}
 body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
+body.dark.sp-ui{background:#0f172a!important;color:#e8edf7!important}
+body.dark.sp-ui .browse-hdr h1,body.dark.sp-ui .browse-hdr h1 span:first-child{color:#f1f5f9!important}
+body.dark.sp-ui .browse-hdr h1 span+span,body.dark.sp-ui .browse-hdr h1 span:last-child{color:#34d399!important}
+body.dark.sp-ui .browse-hdr .sub{color:#94a3b8!important}
+body.dark.sp-ui .lang-seg,body.dark.sp-ui .icon-btn,body.dark.sp-ui .upd-bell-btn{background:#131c31!important;border-color:#28354e!important;color:#e2e8f0!important}
+body.dark.sp-ui .lang-seg button{color:#94a3b8!important}
+body.dark.sp-ui .lang-seg button.active{background:#4f46e5!important;color:#fff!important}
+body.dark.sp-ui .board-bar,body.dark.sp-ui .gsearch-bar,body.dark.sp-ui .mode-card,body.dark.sp-ui .exam,body.dark.sp-ui .row-card,body.dark.sp-ui .rev-card{background:#131c31!important;border-color:#28354e!important;color:#e8edf7!important}
+body.dark.sp-ui .mode-card.active{border-color:#6366f1!important;background:linear-gradient(150deg,#1e2949,#131c31)!important}
+body.dark.sp-ui .mode-card h2,body.dark.sp-ui .exam h3,body.dark.sp-ui .where,body.dark.sp-ui .row-card h3,body.dark.sp-ui .rev-card b{color:#f1f5f9!important}
+body.dark.sp-ui .mode-card p,body.dark.sp-ui .exam p,body.dark.sp-ui .row-card .mut,body.dark.sp-ui .rev-card .mut,body.dark.sp-ui .board-bar button:not(.active){color:#94a3b8!important}
+body.dark.sp-ui .gsearch-bar input{color:#f1f5f9!important}
+body.dark.sp-ui .toprow .back{background:#131c31!important;border-color:#28354e!important;color:#e2e8f0!important}
+body.dark .sp-kpi,body.dark .eh-search,body.dark .eh-card{background:#131c31;border-color:#28354e;color:#e8edf7}
+body.dark .sp-kpi b,body.dark .eh-card h3{color:#f1f5f9}
+body.dark .sp-kpi span,body.dark .eh-card p{color:#94a3b8}
+body.dark .eh-card.on{border-color:#6366f1;background:linear-gradient(145deg,#1b2648,#131c31)}
+body.dark .eh-ico{background:#1e2949 !important}
+body.dark .eh-badge{background:#14532d;color:#4ade80}
+body.dark .eh-badge.soon{background:#451a03;color:#fbbf24}
+body.dark .cs-item{background:#11192c;border-color:#28354e;color:#e8edf7}
   /* Exam hub home cards */
   .ew-scope{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 14px}
   .ew-scope button{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:99px;padding:7px 13px;font:700 11px inherit;cursor:pointer}
@@ -3331,7 +3395,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v98';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v99';
   const PWA_DATA_CACHE_NAME = 'mmh-rrb-data-v1';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
@@ -3463,9 +3527,18 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     const p = n => String(n).padStart(2, '0');
     return h > 0 ? `${p(h)}:${p(m)}:${p(s)}` : `${p(m)}:${p(s)}`;
   }
+  function syncThemeIcons() {
+    const isDark = document.body.classList.contains('dark');
+    document.querySelectorAll('#cbtThemeBtn, #wsTheme, #themeBtn, #subTheme, #bpTheme, #maThemeBtn').forEach(btn => {
+      if (!btn) return;
+      btn.textContent = isDark ? '☀' : '☾';
+      btn.title = isDark ? 'Switch to Light theme' : 'Switch to Dark theme';
+    });
+  }
   function toggleDark() {
     document.body.classList.toggle('dark');
     try { localStorage.setItem('mmh_rrb_theme', document.body.classList.contains('dark') ? 'dark' : 'light'); } catch (e) {}
+    syncThemeIcons();
   }
   function toggleFullscreen() {
     try {
@@ -6053,7 +6126,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     extraQidIndexCache = null;
   }
   // Bump a file's revision when its data changes without an updates.json version change.
-  const DATA_FILE_REV = { 'data-maths-priority.js': '3' };
+  const DATA_FILE_REV = { 'data-maths-priority.js': '3', 'data-rrb-gc-maths.js': '2' };
   function versionedFileUrl(file) {
     const v = appUpdates && appUpdates.version ? `?v=${encodeURIComponent(appUpdates.version)}` : '';
     const rev = DATA_FILE_REV[file];
@@ -7406,7 +7479,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           <button class="icon-btn upd-bell-btn" id="updBellBtn" title="What's New &amp; Auto-Sync Updates">🔔${hasUnseenUpdate() ? '<span class="upd-bell-dot"></span>' : ''}</button>
           <button class="icon-btn" id="aiCfgBtn" title="${esc(aiProviderLabel())}">🤖 AI</button>
           <button class="icon-btn" id="accountBtn" title="${sbUserEmail() ? 'Account & profile' : 'Login to continue'}" style="${sbUserEmail() ? '' : 'background:#2563eb;color:#fff;border-color:#2563eb;font-weight:800'}">${sbUserEmail() ? '👤 ' + esc((sbUserEmail() || '').split('@')[0]) : 'LOGIN'}</button>
-          <button class="icon-btn" id="themeBtn" title="Toggle theme">◐</button>
+          <button class="icon-btn" id="themeBtn" title="Toggle theme">${document.body.classList.contains('dark') ? '☀' : '☾'}</button>
         </div>
       </header>
       <main id="browseBody" tabindex="-1">${innerHtml}</main>
@@ -7687,7 +7760,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         }
       }
       const solMatched = (D.meta && D.meta.stats)
-        ? (D.meta.stats.exact + D.meta.stats.paraphrase + D.meta.stats.img_opt + D.meta.stats.template)
+        ? ((D.meta.stats.exact || 0) + (D.meta.stats.paraphrase || 0) + (D.meta.stats.img_opt || 0) + (D.meta.stats.custom || 0) + (D.meta.stats.template || 0))
         : 0;
       const pctDone = totalSets ? Math.round((doneSets / totalSets) * 100) : 0;
 
@@ -11914,10 +11987,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       dismissTip();
       openRefetchAttemptsModal(() => { if (activeMode === 'attempted') renderAttemptedHome(); });
     };
-    document.getElementById('maThemeBtn').onclick = () => {
-      const dark = document.body.classList.toggle('dark');
-      try { localStorage.setItem('mmh_rrb_theme', dark ? 'dark' : 'light'); } catch (_) {}
-    };
+    document.getElementById('maThemeBtn').onclick = toggleDark;
     const srInp = document.getElementById('attSearchInp');
     const srClr = document.getElementById('attSearchClr');
     srInp.oninput = e => {
@@ -13447,6 +13517,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   function showWelcome(attKey, testId, title, questions, iface, backFn, testDesc, initPage, isFreshStart) {
+    document.body.classList.remove('sp-ui', 'sp-focused-view', 'sp-side-collapsed');
     setUiIface(iface);
     const secs = buildSections(questions);
     const scheme = resolveExamScheme(testDesc, questions);
@@ -13463,7 +13534,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           <button class="back" id="wsBack">‹</button>
           <div class="cbt-sp-brand"><div class="cbt-sp-logo">SP</div><span class="cbt-sp-word"><span class="sp-study">STUDY<span class="cbt-sp-orbit"></span></span><span class="sp-planner">PLANNER</span></span></div>
           <div class="ws-title">${esc(testId || title)} · Instructions</div>
-          <button class="icon-btn" id="wsTheme">◐</button>
+          <button class="icon-btn" id="wsTheme" title="Toggle theme">${document.body.classList.contains('dark') ? '☀' : '☾'}</button>
           <select id="wsLang" style="padding:5px 8px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:12.5px">
             <option value="en" ${lang==='en'?'selected':''}>English</option>
             <option value="hi" ${lang==='hi'?'selected':''}>हिन्दी</option>
@@ -13605,6 +13676,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   function stopTimer() { if (activeTimerId) { clearInterval(activeTimerId); activeTimerId = null; } }
 
   function launchTestEngine(attKey, testId, title, rawQuestions, iface, runMode, backFn, resumeState, testDesc) {
+    document.body.classList.remove('sp-ui', 'sp-focused-view', 'sp-side-collapsed');
     stopTimer();
     setUiIface(iface);
     const spTopEl = document.getElementById('spTopBtn');
@@ -13847,7 +13919,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
             <button class="icon-btn" id="fsBtn" title="Fullscreen">⛶</button>
             <button class="icon-btn" id="cbtGhSyncBtn" style="display:${getUnsyncedHiEntries().length>0?'inline-flex':'none'};font-size:11px;padding:0 7px" title="Save local Hindi translations to GitHub">☁ Sync HI (${getUnsyncedHiEntries().length})</button>
             <div class="cbt-center-title"><strong>${esc(testId || title)}</strong><span>${esc(title)}</span></div>
-            <button class="icon-btn" id="cbtThemeBtn" title="Dark mode">☾</button>
+            <button class="icon-btn" id="cbtThemeBtn" title="Toggle theme">${document.body.classList.contains('dark') ? '☀' : '☾'}</button>
             ${mode === 'cbt' ? `<button class="pause-pill" id="pauseBtn">⏸ Pause</button><div class="timer-pill"><small>Time Left</small><strong id="cbtTimer">${fmtTime(timeLeft)}</strong></div>` : ''}
             ${mode === 'solution' ? `<button class="btn-blue" id="toAnalysisBtn" style="padding:6px 11px;font-size:12px">📊 Analysis</button>` : ''}
             <div class="hdr-av">👤</div>
@@ -13874,7 +13946,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           <div class="pal-sec-lbl">
             <span class="ed-tri" id="edPalTri" style="cursor:pointer" title="Collapse/expand palette">▶</span>
             <span id="palSecTitle"></span>
-            ${mode === 'solution' ? `<select id="solFilterSel" style="font:inherit;font-size:11.5px;border-radius:6px;padding:2px 6px;color:#111">
+            ${mode === 'solution' ? `<select id="solFilterSel" style="font:inherit;font-size:11.5px;border-radius:6px;padding:2px 6px;background:var(--card);color:var(--ink);border:1px solid var(--line)">
               <option value="all">All</option><option value="right">Correct</option><option value="wrong">Wrong</option><option value="skip">Skipped</option>
             </select>` : ''}
           </div>
@@ -14039,7 +14111,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       const edBtns = document.getElementById('edActionBtns');
       if (edBtns) {
         if (mode === 'solution') {
-          edBtns.innerHTML = `<button id="edPrevBtn">Previous</button><button id="edNextBtn">Next</button>`;
+          edBtns.innerHTML = `<button id="edPrevBtn">Previous</button><label class="reattempt-sw" for="solReattemptEd" style="margin:0 4px"><span>Reattempt Mode</span><input type="checkbox" id="solReattemptEd" ${reattemptInSol?'checked':''}><span class="reattempt-track"><span class="reattempt-thumb"></span></span></label><button id="edNextBtn">Next</button>`;
         } else {
           const mkTxt = marked[k] ? 'Unmark Review' : 'Mark for Review';
           edBtns.innerHTML = `
@@ -14085,7 +14157,32 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
 
       const qImgHtml = renderStemImgsHtml(q);
       const qTblHtml = q.qt ? renderTableHtml(q.qt) : '';
-      const solHtml = showCheck ? `<div class="sol-box"><div class="lbl">Solution · ${myAns === q.a ? 'Correct ✓' : (myAns != null ? 'Incorrect ✗' : 'Unattempted')}</div><div>${formatLang(q.s, q.sh) || (q.si ? '' : 'No solution provided.')}</div>${solImgHtml(q)}<div><button type="button" class="btn-sol-ai" id="solAiBtn">✨ Open AI Solution &amp; Facts Popup</button></div></div>` : '';
+      let solHtml = '';
+      if (showCheck) {
+        const isCorrectAns = myAns === q.a;
+        const isWrongAns = myAns != null && myAns !== q.a;
+        const statusCls = isCorrectAns ? 'ok' : (isWrongAns ? 'bad' : 'skip');
+        const ptsTxt = isCorrectAns
+          ? `(+${testScheme.pos})`
+          : (isWrongAns ? (testScheme.neg > 0 ? `(-${testScheme.neg})` : '(0)') : '(0)');
+        const statusTxt = isCorrectAns
+          ? `Correct ✓ ${ptsTxt}`
+          : (isWrongAns ? `Incorrect ✗ ${ptsTxt}` : `Skipped ${ptsTxt}`);
+        const ansDisplay = sanitizeHtml(optionBodyHtml(q, q.a) || String((q.o && q.o[q.a]) || ''));
+        const solTextRendered = formatLang(q.s, q.sh) || (q.si ? '' : `The correct answer is <b>option ${(q.a || 0) + 1}</b> i.e. <b>${ansDisplay}</b>.`);
+        solHtml = `<div class="sol-box">
+          <div class="sol-status-row">
+            <span><span class="sol-status-lbl">Status:</span> <span class="sol-status-val ${statusCls}">${statusTxt}</span></span>
+          </div>
+          <div class="sol-exp-head">
+            <span class="sol-exp-title">💡 Explanation:</span>
+            ${q.tp ? `<span class="sol-tp-pill">${esc(q.tp)}</span>` : ''}
+            <button type="button" class="btn-sol-ai-mini" id="solAiBtn">✨ AI Explain</button>
+          </div>
+          <div class="sol-exp-body">${solTextRendered}</div>
+          ${solImgHtml(q)}
+        </div>`;
+      }
 
       document.getElementById('cbtMain').innerHTML = `
         <div class="sec-row">
@@ -14099,7 +14196,6 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
             ${q.tp ? `<span class="badge badge-gk">${esc(q.tp)}</span>` : ''}
             ${hiCtrlHtml}
             <div class="qbox-acts">
-              ${mode === 'solution' ? `<label style="font-size:12px;display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" id="solReattempt" ${reattemptInSol?'checked':''}> Reattempt</label>` : ''}
               <span style="font-size:12px;color:var(--muted)">Select Language:</span>
               <select id="cardLangSel">
                 <option value="en" ${lang==='en'?'selected':''}>English</option>
@@ -14162,13 +14258,15 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       if (document.getElementById('edClearBtn')) {
         document.getElementById('edClearBtn').onclick = () => { delete answers[k]; delete checked[k]; recordQidAnswer(q.qid, null); dirtyUrgent = true; paintAll(); };
       }
-      if (document.getElementById('solReattempt')) {
-        document.getElementById('solReattempt').onchange = e => {
+      const wireSolReattempt = el => {
+        if (!el) return;
+        el.onchange = e => {
           reattemptInSol = e.target.checked;
           if (reattemptInSol) delete solRevealed[k];
           paintAll();
         };
-      }
+      };
+      wireSolReattempt(document.getElementById('solReattemptEd'));
       document.querySelectorAll('#cbtMain .cbt-opt').forEach(b => b.onclick = () => {
         if (mode === 'solution' && (!reattemptInSol || solRevealed[k])) return;
         const picked = Number(b.dataset.oi);
@@ -14188,7 +14286,8 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       // Bottom Bar (TCS always + EDIQUITY mobile)
       const fbar = document.getElementById('cbtFbar');
       if (mode === 'solution') {
-        fbar.innerHTML = `<button class="btn-tcs-prev" id="fPrevBtn" style="margin-left:0">‹ Previous</button><button class="btn-tcs-next" id="fNextBtn" style="margin-left:auto">Next ›</button>`;
+        fbar.innerHTML = `<button class="btn-tcs-prev" id="fPrevBtn" style="margin-left:0">‹ Previous</button><label class="reattempt-sw" for="solReattempt"><span>Reattempt Mode</span><input type="checkbox" id="solReattempt" ${reattemptInSol?'checked':''}><span class="reattempt-track"><span class="reattempt-thumb"></span></span></label><button class="btn-tcs-next" id="fNextBtn" style="margin-left:0">Next ›</button>`;
+        wireSolReattempt(document.getElementById('solReattempt'));
       } else {
         const mkLbl = iface === 'tcs' ? (marked[k] ? 'Unmark & Next' : 'Mark for Review & Next') : (marked[k] ? 'Unmark' : 'Mark for Review');
         fbar.innerHTML = `
@@ -14360,6 +14459,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     }
 
     function showResults(histIdxOverride, replaceNav) {
+      document.body.classList.remove('sp-ui', 'sp-focused-view', 'sp-side-collapsed');
       setUiIface(iface);
       saveTestNav('results', replaceNav ? { replace: true } : undefined);
       if (attKey) ensureHistorySeeded(attKey);

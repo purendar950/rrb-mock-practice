@@ -174,6 +174,8 @@ function build() {
 
   console.log(`Parsed source: ${src.CH.length} chapters, ${src.Q.length} Qs, ${Object.keys(src.IMG).length} PNG stems`);
   const db = loadMathDatabases();
+  const customSolsPath = path.join(__dirname, 'rrb_gc_custom_sols.json');
+  const customSols = fs.existsSync(customSolsPath) ? JSON.parse(fs.readFileSync(customSolsPath, 'utf8')) : {};
 
   // Map each question index -> chapter index + name
   const chIdxOfQ = new Array(src.Q.length).fill(0);
@@ -207,7 +209,7 @@ function build() {
     };
   });
 
-  const stats = { exact: 0, paraphrase: 0, img_opt: 0, template: 0, none: 0 };
+  const stats = { exact: 0, paraphrase: 0, img_opt: 0, custom: 0, template: 0, none: 0 };
   const qbank = {};
   const imgByChap = {};
 
@@ -273,7 +275,12 @@ function build() {
     }
 
     let s = '', sh = '';
-    if (hit) {
+    const customSol = customSols[qid];
+    if ((!hit || matchKind === 'template') && customSol && customSol.s) {
+      s = customSol.s;
+      sh = customSol.sh || customSol.s;
+      matchKind = 'custom';
+    } else if (hit) {
       const dbS = String(hit.q.s || '').trim();
       const dbSh = String(hit.q.sh || '').trim();
       if (matchKind === 'template') {
