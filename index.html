@@ -10008,6 +10008,20 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
 
   const mergedTopicsCache = {};
   const SCI_CHAPS_SET = new Set(['physics', 'chemistry', 'biology', 'environment']);
+  function preferMergedLabel(current, candidate) {
+    if (!current) return candidate;
+    const score = value => {
+      const letters = value.match(/[A-Za-z]/g) || [];
+      const words = value.trim().split(/\s+/).filter(Boolean);
+      const capitalized = words.filter(word => /^[A-Z]/.test(word)).length;
+      const uppercase = letters.filter(char => char === char.toUpperCase()).length;
+      const allCaps = letters.length > 1 && uppercase === letters.length;
+      return [allCaps ? 0 : 1, words.length ? capitalized / words.length : 0, letters.length ? -uppercase / letters.length : 0];
+    };
+    const a = score(current), b = score(candidate);
+    for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return b[i] > a[i] ? candidate : current;
+    return current;
+  }
   function getMergedTopicIndex(scope = activeBoard) {
     if (mergedTopicsCache[scope]) return mergedTopicsCache[scope];
     const normStem = q => ((q.q || q.qh || q.en || q.hi || '').replace(/\[(?:RRB|RPF|SSC|IB|DSSSB|Delhi\s+Police)[^\]]+\]/gi, '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim().toLowerCase());
@@ -10020,14 +10034,21 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         if (!bank || !Array.isArray(bank.quizzes)) continue;
         for (const qz of bank.quizzes) {
           const sb = qz.sb || bk.sb;
-          const cNorm = qz.c.trim().toLowerCase();
-          const stNorm = qz.st.trim().toLowerCase();
-          const key = scope === 'both' ? `${cNorm}::${stNorm}` : `${sb}::${qz.c}::${qz.st}`;
+          const cLabel = qz.c.trim();
+          const stLabel = qz.st.trim();
+          const cNorm = cLabel.toLowerCase();
+          const stNorm = stLabel.toLowerCase();
+          const key = scope === 'both' ? `${cNorm}::${stNorm}` : `${sb}::${cNorm}::${stNorm}`;
           if (!map.has(key)) {
-            const dispSt = qz.am ? 'All Mixed' : qz.st;
-            map.set(key, { key, scope, sb, sbs: new Set(), c: qz.c, st: dispSt, am: !!qz.am, quizzes: [] });
+            const dispSt = qz.am ? 'All Mixed' : stLabel;
+            map.set(key, { key: scope === 'both' ? key : `${sb}::${cLabel}::${stLabel}`, keyC: cLabel, keySt: stLabel, scope, sb, sbs: new Set(), c: cLabel, st: dispSt, am: !!qz.am, quizzes: [] });
           }
           const rec = map.get(key);
+          rec.c = preferMergedLabel(rec.c, cLabel);
+          rec.st = rec.am ? 'All Mixed' : preferMergedLabel(rec.st, stLabel);
+          rec.keyC = preferMergedLabel(rec.keyC, cLabel);
+          rec.keySt = preferMergedLabel(rec.keySt, stLabel);
+          if (scope !== 'both') rec.key = `${sb}::${rec.keyC}::${rec.keySt}`;
           rec.sbs.add(sb);
           rec.quizzes.push({ qz, bId, bkKey: bk.globalKey, qbank: bank.qbank, bank });
         }
@@ -10048,16 +10069,26 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
               const stPart = rawTp.slice(rawTp.indexOf(':') + 1).trim();
               if (!cPart || !stPart) continue;
               const sb = q.sb || 'GK';
-              const key = scope === 'both' ? `${cPart.toLowerCase()}::${stPart.toLowerCase()}` : `${sb}::${cPart}::${stPart}`;
+              const cNorm = cPart.toLowerCase();
+              const stNorm = stPart.toLowerCase();
+              const key = scope === 'both' ? `${cNorm}::${stNorm}` : `${sb}::${cNorm}::${stNorm}`;
               if (!byTopic.has(key)) byTopic.set(key, { c: cPart, st: stPart, sb, y: m.y || '2026', qids: [] });
-              byTopic.get(key).qids.push(q.qid);
+              const topic = byTopic.get(key);
+              topic.c = preferMergedLabel(topic.c, cPart);
+              topic.st = preferMergedLabel(topic.st, stPart);
+              topic.qids.push(q.qid);
             }
           }
           for (const [key, tRec] of byTopic.entries()) {
             if (!map.has(key)) {
-              map.set(key, { key, scope, sb: tRec.sb, sbs: new Set(), c: tRec.c, st: tRec.st, am: false, quizzes: [] });
+              map.set(key, { key: scope === 'both' ? key : `${tRec.sb}::${tRec.c}::${tRec.st}`, keyC: tRec.c, keySt: tRec.st, scope, sb: tRec.sb, sbs: new Set(), c: tRec.c, st: tRec.st, am: false, quizzes: [] });
             }
             const rec = map.get(key);
+            rec.c = preferMergedLabel(rec.c, tRec.c);
+            rec.st = preferMergedLabel(rec.st, tRec.st);
+            rec.keyC = preferMergedLabel(rec.keyC, tRec.c);
+            rec.keySt = preferMergedLabel(rec.keySt, tRec.st);
+            if (scope !== 'both') rec.key = `${tRec.sb}::${rec.keyC}::${rec.keySt}`;
             rec.sbs.add(tRec.sb);
             rec.quizzes.push({ qz: { y: tRec.y, parts: [{ p: 'ALL', qids: tRec.qids }] }, bId, qbank: synQbank });
           }
