@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
+<meta name="description" content="Practice Railway RRB and SSC previous-year questions with bilingual mock tests, chapter-wise practice, CBT test engines, and offline support.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="StudyPlanner — RRB &amp; SSC Mock Practice">
+<meta property="og:description" content="Bilingual Railway and SSC PYQ practice with timed mock tests, chapter practice, and offline support.">
+<meta property="og:url" content="https://purendar950.github.io/rrb-mock-practice/">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="StudyPlanner">
@@ -42,6 +47,10 @@
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
   body{background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  :focus-visible{outline:3px solid #2563eb;outline-offset:3px}
+  body.dark :focus-visible{outline-color:#93c5fd}
+  .skip-link{position:fixed;top:8px;left:8px;z-index:10000;transform:translateY(-150%);padding:9px 12px;border-radius:8px;background:var(--card);color:var(--ink);box-shadow:var(--shadow);font-weight:800}
+  .skip-link:focus{transform:translateY(0)}
 
   /* ── Browse Shell ── */
   .wrap{max-width:940px;margin:0 auto;padding:14px 12px 72px}
@@ -1167,11 +1176,18 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
 </style>
 </head>
 <body>
-<div id="root"></div>
+<a class="skip-link" href="#root">Skip to main content</a>
+<div id="root" tabindex="-1"></div>
 
 <script>
 (function(){
   const root = document.getElementById('root');
+  document.querySelector('.skip-link').addEventListener('click', event => {
+    event.preventDefault();
+    const target = document.querySelector('main') || root;
+    target.focus();
+    target.scrollIntoView({ block: 'start' });
+  });
   const BOARD_KEY = 'mmh_active_board';
   const QSCALE_KEY = 'mmh_rrb_qscale';
   const AUTO_HI_KEY = 'mmh_auto_hi_trans';
@@ -7296,7 +7312,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       </div>`;
     }).join('');
     root.innerHTML = `<div class="wrap">
-      <aside class="sp-side">
+      <aside class="sp-side" aria-label="Main navigation">
         <div class="brand"><div class="mark">SP</div><div><b><span>STUDY</span><span>PLANNER</span></b><small>Practice to Perfection</small></div><button type="button" class="sp-side-col" id="spSideCloseBtn" title="Collapse side panel" aria-label="Collapse side panel">‹</button></div>
         <button type="button" id="spAccountBtn" style="display:flex;align-items:center;gap:10px;width:100%;margin:0 0 8px;padding:10px;border:1px solid rgba(255,255,255,.1);border-radius:11px;background:rgba(255,255,255,.06);color:#e2e8f0;text-align:left;cursor:pointer;flex-shrink:0">
           <span style="width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#6366f1,#a855f7);display:grid;place-items:center;font-size:12px;font-weight:900;color:#fff">${sbUserEmail() ? esc((sbUserEmail() || '').split('@')[0].slice(0, 2).toUpperCase()) : '👤'}</span>
@@ -7326,7 +7342,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           <button class="icon-btn" id="themeBtn" title="Toggle theme">◐</button>
         </div>
       </header>
-      <div id="browseBody">${innerHtml}</div>
+      <main id="browseBody" tabindex="-1">${innerHtml}</main>
     </div>`;
     document.body.classList.toggle('sp-focused-view', spCompactView);
     document.body.classList.toggle('sp-side-collapsed', spSideCollapsed);
