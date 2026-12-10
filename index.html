@@ -1171,6 +1171,32 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   .ma-ref-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 11px;border:1px solid var(--line-soft);border-radius:10px;background:var(--bg);font-size:12px;margin-bottom:6px}
   @media(max-width:720px){.ma-prog-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.ma-prog-grid2{grid-template-columns:1fr}}
   @media(max-width:560px){.ma-card{flex-direction:column;gap:10px}.ma-card-r{width:100%;flex:none;flex-direction:row}.ma-card-r button{flex:1;padding:8px 6px}.ma-btab{padding:6px 10px;font-size:11px}}
+  .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px;line-height:1.15;font-size:.92em}
+  .fr>span:first-child{border-bottom:1.3px solid currentColor;padding:0 3px}
+  .fr>span:last-child{padding:0 3px}
+  .ov{border-top:1.3px solid currentColor;padding-top:1px;margin-left:1px}
+  .gc-hero{background:linear-gradient(135deg,#0f172a,#1e3a8a 60%,#0f766e);color:#fff;border-radius:16px;padding:18px;margin-bottom:12px;box-shadow:var(--shadow)}
+  .gc-hero h3{margin:0 0 4px;font-size:18px;font-weight:900}
+  .gc-hero p{margin:0;font-size:12.5px;opacity:.88}
+  .gc-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+  .gc-stat{background:rgba(255,255,255,.11);border-radius:11px;padding:8px 6px;text-align:center}
+  .gc-stat b{display:block;font-size:17px;font-weight:900}
+  .gc-stat span{font-size:10px;opacity:.85;text-transform:uppercase;letter-spacing:.04em}
+  .gc-pbar{height:7px;border-radius:999px;background:rgba(255,255,255,.2);overflow:hidden;margin-top:6px}
+  .gc-pbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#fbbf24,#34d399)}
+  .gc-ch{background:var(--card);border:1px solid var(--line-soft);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+  .gc-ch-hd{display:flex;align-items:center;gap:11px;padding:12px 14px;cursor:pointer}
+  .gc-ch-hd:hover{background:var(--accent-soft)}
+  .gc-ch-num{width:36px;height:36px;border-radius:10px;background:var(--accent-soft);color:#4f46e5;display:grid;place-items:center;font-weight:900;font-size:13px;flex:0 0 36px}
+  body.dark .gc-ch-num{color:#a5b4fc}
+  .gc-ch-info{flex:1;min-width:0}
+  .gc-ch-info b{display:block;font-size:14px;color:var(--ink)}
+  .gc-ch-info small{display:block;font-size:11.5px;color:var(--muted)}
+  .gc-ch-meta{text-align:right;font-size:11px;color:var(--muted);flex:0 0 auto}
+  .gc-ch-meta b{display:block;color:#0d9488;font-size:13px;font-weight:900}
+  body.dark .gc-ch-meta b{color:#2dd4bf}
+  .gc-sets{padding:6px 14px 14px;border-top:1px solid var(--line-soft);display:flex;flex-wrap:wrap;gap:8px}
+  @media(max-width:600px){.gc-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
   .sp-top-btn{position:fixed;right:18px;bottom:22px;z-index:1100;width:42px;height:42px;border-radius:12px;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 10px 26px rgba(15,23,42,.18);display:none;align-items:center;justify-content:center;font-size:18px;font-weight:900;cursor:pointer}
   .sp-top-btn.show{display:flex}
   @media(max-width:720px){.vm-grid{grid-template-columns:1fr}.vm-fc{padding:18px 14px;min-height:190px}.vm-pyq-opts{grid-template-columns:1fr}}
@@ -1513,6 +1539,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         return 'rrb';
       }
       if (ak.startsWith('ch:')) return /^ch:SSC-AI-/i.test(ak) ? 'sscai' : (/^ch:SSC-/i.test(ak) ? 'ssc' : 'rrb');
+      if (ak.startsWith('rrbgcmath:')) return 'rrb';
       if (ak.startsWith('topic:')) {
         const eid = ak.slice(6).split(':')[0];
         return boardOfExamId(eid);
@@ -3304,7 +3331,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v97';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v98';
   const PWA_DATA_CACHE_NAME = 'mmh-rrb-data-v1';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
@@ -5245,11 +5272,26 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     return (q.oh && q.oh[i]) || '';
   }
   function hasNativeHindi(q) {
-    return !!(q && !q._hiSrc && q.qh && String(q.qh).trim());
+    return !!(q && !q._hiSrc && ((q.qh && String(q.qh).trim()) || q.qih));
   }
   function hasAnyHindi(q) {
+    if (q && q.qih) return true;
     const r = getResolvedHi(q);
     return !!(r && r.qh && String(r.qh).trim());
+  }
+  function renderStemImgsHtml(q, maxH) {
+    if (!q) return '';
+    const st = maxH ? `max-width:100%;max-height:${maxH}px;border-radius:6px;margin-top:6px;display:block` : 'max-width:100%;height:auto;border-radius:6px;margin-top:6px;display:block';
+    const en = q.qi || '', hi = q.qih || '';
+    if (lang === 'hi') {
+      const src = hi || en;
+      return src ? `<img src="${esc(src)}" style="${st}" alt="Question figure" loading="lazy">` : '';
+    }
+    if (lang === 'both' && en && hi && en !== hi) {
+      return `<img src="${esc(en)}" style="${st}" alt="Question figure" loading="lazy"><img src="${esc(hi)}" style="${st}" alt="प्रश्न चित्र" loading="lazy">`;
+    }
+    const src = en || hi;
+    return src ? `<img src="${esc(src)}" style="${st}" alt="Question figure" loading="lazy">` : '';
   }
   function applyHiToQuestionObj(q) {
     if (!q || hasNativeHindi(q)) return false;
@@ -6039,6 +6081,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     const addNonLazyCh = id => { const c = boardCfg(id); (c.chBanks || []).forEach(bk => { if (!bk.lazy && (bk.chunkIndex || bk.file)) files.push(bk.chunkIndex || bk.file); }); };
     if (key === 'tabExamwise' || key === 'examwise') ids.forEach(addExam);
     else if (key === 'tabChapterwise' || key === 'tabMerged') ids.forEach(addNonLazyCh);
+    else if (key === 'tabMathsRrb26') files.push('data-rrb-gc-maths.js');
     else if (key && key.startsWith('tabMaths')) files.push('data-maths-priority.js');
     else if (key && key.startsWith('tabReasoning')) files.push('data-reasoning-priority.js');
     else if (key && key.startsWith('tabEnglish')) files.push('data-english-priority.js');
@@ -6920,6 +6963,15 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         put(id, q, 'Reasoning', q?.c || 'Reasoning', `Reasoning Priority · ${q?.c || 'Reasoning'}`);
       }
     }
+    const rgc = window.MMH_RRB_GC_MATH;
+    if (rgc && rgc.qbank) {
+      const im = window.MMH_RRB_GC_MATH_IMG || {};
+      for (const [id, q] of Object.entries(rgc.qbank)) {
+        const imgRec = q && q.imgKey && im[q.imgKey];
+        const cloned = imgRec ? { ...q, qi: q.qi || imgRec.both || imgRec.en || '', qih: q.qih || imgRec.hi || '' } : q;
+        put(id, cloned, 'Math', q?.c || 'Maths', `RRB Maths 2025-26 · ${q?.c || 'Maths'}`, true);
+      }
+    }
     extraQidIndexCache = map;
     return map;
   }
@@ -6948,8 +7000,9 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   };
   const PRIORITY_BANK_FILES = [
     { file: 'data-vocab-quiz.js', key: 'MMH_VOCAB_QUIZ', match: id => id.startsWith('VM_') },
+    { file: 'data-rrb-gc-maths.js', key: 'MMH_RRB_GC_MATH', match: id => id.startsWith('RRBGC_') },
     { file: 'data-maths-priority.js', key: 'MMH_MATHS_PRIORITY', match: id => /^(?:railway|ssc|ALLM)_/.test(id) },
-    { file: 'data-english-priority.js', key: 'MMH_ENGLISH_PRIORITY', match: id => !/^SSCAI/i.test(id) && !id.startsWith('VM_') && !/^(?:railway|ssc|ALLM)_/.test(id) },
+    { file: 'data-english-priority.js', key: 'MMH_ENGLISH_PRIORITY', match: id => !/^SSCAI/i.test(id) && !id.startsWith('VM_') && !id.startsWith('RRBGC_') && !/^(?:railway|ssc|ALLM)_/.test(id) },
     { file: 'data-reasoning-priority.js', key: 'MMH_REASONING_PRIORITY', fallbackOnly: true, match: id => /^Q\d+$/i.test(id) },
   ];
   async function ensureSavedBanksLoaded() {
@@ -6977,6 +7030,11 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     await loadMatched(false);
     missing = left();
     if (missing.length) await loadMatched(true);
+    const gcNeed = wanted.map(id => resolveQuestionByQid(id)).filter(q => q && q.imgChap != null && q.imgKey && !q.qi);
+    if (gcNeed.length && typeof hydrateRrbGcImagesForQs === 'function') {
+      await hydrateRrbGcImagesForQs(gcNeed).catch(() => {});
+      invalidateCorpusCaches();
+    }
   }
   async function forceLoadAllSavedQuestionBanks() {
     await ensureAllBanksSoft('both', 'all');
@@ -7158,6 +7216,10 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     if (prioMatch) {
       return { kind: prioMatch[1], board: prioMatch[2], topic: prioMatch[3].replace(/_/g, ' '), setMode: prioMatch[4] };
     }
+    const gcMatch = attKey.match(/^rrbgcmath:([^:]+):([^:]+)$/);
+    if (gcMatch) {
+      return { kind: 'rrbgcmath', board: 'rrb', chId: gcMatch[1], setId: gcMatch[2] };
+    }
     return null;
   }
 
@@ -7243,6 +7305,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       id: 'maths',
       label: 'Maths practice',
       items: [
+        { key: 'tabMathsRrb26', icon: '📐', label: 'RRB Maths 25-26' },
         { key: 'tabMathsRailway', icon: '🚂', label: 'Railway Maths' },
         { key: 'tabMathsSsc', icon: '🏛', label: 'SSC Maths' },
         { key: 'tabMathsCombined', icon: '◎', label: 'Combined Maths' },
@@ -7412,6 +7475,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           const body = document.getElementById('browseBody');
           if (body) body.innerHTML = `<div class="panel loading">Loading ${esc(label)}…<div style="margin-top:8px;font-size:12px;color:var(--muted);font-weight:500">First load may take a few seconds for large question banks. Next opens are instant.</div></div>`;
         };
+        if (key === 'tabMathsRrb26') { activeMode = 'rrbgcmath'; showSectionLoading('RRB Maths PYQ (2025–26)'); openRrbGcMathsHome(); return; }
         if (key.startsWith('tabMaths')) { activeMode = 'mathspriority'; showSectionLoading('Maths question bank'); openMathsPriority(key === 'tabMathsRailway' ? 'railway' : key === 'tabMathsSsc' ? 'ssc' : 'combined'); return; }
         if (key.startsWith('tabReasoning')) { activeMode = 'reasoningpriority'; showSectionLoading('Reasoning question bank'); openReasoningPriority(key === 'tabReasoningRailway' ? 'railway' : key === 'tabReasoningSsc' ? 'ssc' : 'combined'); return; }
         if (key.startsWith('tabEnglish')) { activeMode = 'englishpriority'; showSectionLoading('English question bank'); openEnglishPriority(key === 'tabEnglishRailway' ? 'railway' : key === 'tabEnglishSsc' ? 'ssc' : 'combined'); return; }
@@ -7541,6 +7605,227 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     const _bb = document.getElementById('browseBody');
     if (_bb) _bb.innerHTML = loadingHtml;
     else browseShell(loadingHtml);
+  }
+
+  function ensureRrbGcMathLoaded() {
+    return loadScript('data-rrb-gc-maths.js', () => !!window.MMH_RRB_GC_MATH);
+  }
+  async function hydrateRrbGcImagesForQs(qs) {
+    if (!Array.isArray(qs) || !qs.length) return;
+    const chaps = new Set();
+    for (const q of qs) {
+      if (q && q.imgChap != null && q.imgKey) chaps.add(q.imgChap);
+    }
+    if (chaps.size) {
+      await Promise.all([...chaps].map(ci => {
+        const chunkFile = `chunks/rrb-gc-math/img_${ci}.js`;
+        return loadScript(chunkFile, () => {
+          const im = window.MMH_RRB_GC_MATH_IMG;
+          return !!(im && qs.some(q => q && q.imgChap === ci && q.imgKey && im[q.imgKey]));
+        }).catch(() => {});
+      }));
+    }
+    const imgMap = window.MMH_RRB_GC_MATH_IMG || {};
+    for (const q of qs) {
+      if (!q || !q.imgKey) continue;
+      const im = imgMap[q.imgKey];
+      if (!im) continue;
+      if (im.both) { q.qi = im.both; q.qih = im.both; }
+      else {
+        if (im.en) q.qi = im.en;
+        if (im.hi) q.qih = im.hi;
+      }
+    }
+  }
+  async function buildRrbGcSetQuestions(ch, setId, examFilter) {
+    const D = window.MMH_RRB_GC_MATH;
+    if (!D || !D.qbank || !ch) return [];
+    let qids = [];
+    if (setId === 'all') qids = (ch.sets || []).flatMap(s => s.qids || []);
+    else if (setId === 'exam' && examFilter) {
+      qids = (ch.sets || []).flatMap(s => s.qids || []).filter(id => {
+        const q = D.qbank[id];
+        return q && Array.isArray(q.exams) && q.exams.some(ex => ex.toLowerCase().includes(examFilter.toLowerCase()));
+      });
+    } else {
+      const st = (ch.sets || []).find(s => s.id === setId) || (ch.sets || [])[0];
+      qids = st ? (st.qids || []) : [];
+    }
+    const qs = qids.map(id => D.qbank[id] ? { ...D.qbank[id], _board: 'rrb', __ctx: `${ch.n} · 2025-26` } : null).filter(Boolean);
+    await hydrateRrbGcImagesForQs(qs);
+    return qs;
+  }
+  function openRrbGcMathsHome() {
+    homeView = 'workspace';
+    activeMode = 'rrbgcmath';
+    spCompactView = true;
+    spNavKey = 'tabMathsRrb26';
+    saveNav({ v: 'rrbgcmath', board: 'rrb' });
+    currentBrowseRender = () => openRrbGcMathsHome();
+    if (!window.MMH_RRB_GC_MATH) {
+      const loadingHtml = `<div class="panel loading">Loading RRB Maths PYQ (2025–26)…<div style="margin-top:8px;font-size:12px;color:var(--muted);font-weight:500">1,082 weighted questions across 21 chapters with bilingual solutions.</div></div>`;
+      const _bb = document.getElementById('browseBody');
+      if (_bb) _bb.innerHTML = loadingHtml;
+      else browseShell(loadingHtml);
+    }
+    prefetchScriptFiles(['data-rrb-gc-maths.js']);
+    ensureRrbGcMathLoaded().then(() => {
+      const D = window.MMH_RRB_GC_MATH || {};
+      const chapters = D.chapters || [];
+      const qb = D.qbank || {};
+      let examFilter = '';
+      let searchQ = '';
+      let openChapIdx = 0;
+
+      const idxMap = getAttemptIdx();
+      const totalSets = chapters.reduce((acc, c) => acc + (c.sets || []).length, 0);
+      let doneSets = 0;
+      for (const ch of chapters) {
+        for (const st of (ch.sets || [])) {
+          const rec = idxMap[`rrbgcmath:${ch.id}:${st.id}`];
+          if (rec && rec.status === 'completed') doneSets++;
+        }
+      }
+      const solMatched = (D.meta && D.meta.stats)
+        ? (D.meta.stats.exact + D.meta.stats.paraphrase + D.meta.stats.img_opt + D.meta.stats.template)
+        : 0;
+      const pctDone = totalSets ? Math.round((doneSets / totalSets) * 100) : 0;
+
+      const EXAM_FILTERS = [
+        ['', 'All Exams'],
+        ['Group D', 'Group D'],
+        ['NTPC UG', 'NTPC UG'],
+        ['NTPC Grad', 'NTPC Grad'],
+        ['ALP', 'ALP'],
+        ['JE', 'JE'],
+        ['SC', 'Section Ctrl'],
+        ['Tech Gr', 'Technician'],
+      ];
+
+      browseShell(`
+        <div class="toprow"><button class="back" id="gcBackBtn">← Back</button><div class="where">📐 RRB Maths PYQ (2025–26)</div></div>
+        <div class="gc-hero">
+          <h3>Railway Maths 2025–26 Chapter-Wise PYQ</h3>
+          <p>Topic-wise weighted questions across ALP, JE, SC, Technician, NTPC UG/Grad &amp; Group D · Marking +1 / −⅓</p>
+          <div class="gc-stats">
+            <div class="gc-stat"><b>${chapters.reduce((a, c) => a + (c.c || 0), 0).toLocaleString()}</b><span>Questions</span></div>
+            <div class="gc-stat"><b>${chapters.length}</b><span>Chapters</span></div>
+            <div class="gc-stat"><b>${totalSets}</b><span>Practice Sets</span></div>
+            <div class="gc-stat"><b>${doneSets}/${totalSets}</b><span>Sets Done (${solMatched} Sols)</span></div>
+          </div>
+          <div class="gc-pbar"><i style="width:${pctDone}%"></i></div>
+        </div>
+        <div class="eh-search" style="margin-bottom:8px"><span>⌕</span><input id="gcSearchInp" type="search" placeholder="Search chapter name (English / हिन्दी)…"></div>
+        <div class="chips" id="gcExamChips" style="margin-bottom:8px">
+          ${EXAM_FILTERS.map(([k, lbl]) => `<button type="button" class="chip ${examFilter === k ? 'active' : ''}" data-ex="${esc(k)}">${esc(lbl)}</button>`).join('')}
+        </div>
+        <div id="gcExamMixBar" style="margin-bottom:10px"></div>
+        <div class="list" id="gcChList"></div>
+      `);
+
+      document.getElementById('gcBackBtn').onclick = () => goBackOr(() => goHomeHub());
+      const renderList = () => {
+        const ql = searchQ.trim().toLowerCase();
+        const exMixBar = document.getElementById('gcExamMixBar');
+        if (examFilter) {
+          const matchQids = Object.values(qb).filter(q => Array.isArray(q.exams) && q.exams.some(x => x.toLowerCase().includes(examFilter.toLowerCase()))).map(q => q.qid);
+          exMixBar.innerHTML = matchQids.length
+            ? `<div class="rev-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+                 <div><b>Filter: ${esc(examFilter)}</b> · <span class="mut">${matchQids.length} matching questions across chapters</span></div>
+                 <button type="button" class="btn-blue" id="gcLaunchExamMix">▶ Start ${esc(examFilter)} All-Chapters (${matchQids.length} Qs)</button>
+               </div>`
+            : `<div class="panel empty">No questions tagged for ${esc(examFilter)}.</div>`;
+          const exBtn = document.getElementById('gcLaunchExamMix');
+          if (exBtn) exBtn.onclick = async () => {
+            exBtn.disabled = true;
+            exBtn.textContent = 'Loading images…';
+            const qs = matchQids.map(id => qb[id] ? { ...qb[id], _board: 'rrb', __ctx: `RRB Maths 25-26 · ${examFilter}` } : null).filter(Boolean);
+            await hydrateRrbGcImagesForQs(qs);
+            const exSlug = examFilter.replace(/\s+/g, '_');
+            promptStartTest(`rrbgcmath:exam_${exSlug}:all`, `RRBGC_EXAM_${exSlug}`, `RRB Maths 25-26 · ${examFilter}`, qs, () => openRrbGcMathsHome(), { kind: 'rrbgcmath', board: 'rrb', chId: `exam_${exSlug}`, setId: 'all' });
+          };
+        } else {
+          exMixBar.innerHTML = '';
+        }
+
+        const filteredChaps = chapters.filter(c => {
+          if (ql && !(c.n.toLowerCase().includes(ql) || (c.h || '').toLowerCase().includes(ql))) return false;
+          if (!examFilter) return true;
+          return (c.sets || []).some(st => (st.qids || []).some(id => qb[id] && Array.isArray(qb[id].exams) && qb[id].exams.some(x => x.toLowerCase().includes(examFilter.toLowerCase()))));
+        });
+
+        const chListEl = document.getElementById('gcChList');
+        if (!filteredChaps.length) {
+          chListEl.innerHTML = '<div class="panel empty">No matching chapters.</div>';
+          return;
+        }
+
+        chListEl.innerHTML = filteredChaps.map(ch => {
+          const allChQids = (ch.sets || []).flatMap(s => s.qids || []);
+          const setBtns = (ch.sets || []).map(st => {
+            const ak = `rrbgcmath:${ch.id}:${st.id}`;
+            const pf = calcProgressFill(st.qids || [], ak);
+            const stCls = progressFillStateClass(pf);
+            const lbl = `${st.label} · ${(st.qids || []).length} Qs${progressPctChipHtml(pf)}`;
+            return `<button type="button" class="pfill-btn${stCls}" data-gc-ch="${ch.ci}" data-gc-set="${esc(st.id)}">${progressFillInnerHtml(lbl, pf, 'pfill-lbl')}</button>`;
+          }).join('');
+          const fullAk = `rrbgcmath:${ch.id}:all`;
+          const fullPf = calcProgressFill(allChQids, fullAk);
+          const fullCls = progressFillStateClass(fullPf);
+          const fullBtn = `<button type="button" class="pfill-btn${fullCls}" data-gc-ch="${ch.ci}" data-gc-set="all">${progressFillInnerHtml(`📚 All ${allChQids.length} Qs${progressPctChipHtml(fullPf)}`, fullPf, 'pfill-lbl')}</button>`;
+          let chDoneSets = 0;
+          (ch.sets || []).forEach(st => {
+            const rec = idxMap[`rrbgcmath:${ch.id}:${st.id}`];
+            if (rec && rec.status === 'completed') chDoneSets++;
+          });
+          const isOpen = ql.length > 0 || openChapIdx === ch.ci;
+          return `<div class="gc-ch">
+            <div class="gc-ch-hd" data-gc-toggle="${ch.ci}">
+              <div class="gc-ch-num">${String(ch.ci + 1).padStart(2, '0')}</div>
+              <div class="gc-ch-info"><b>${esc(ch.n)}</b><small>${esc(ch.h)}</small></div>
+              <div class="gc-ch-meta"><b>${esc(ch.w)}</b>${ch.c} Qs · ${chDoneSets}/${(ch.sets || []).length} done</div>
+            </div>
+            ${isOpen ? `<div class="gc-sets">${setBtns}${ch.sets.length > 1 ? fullBtn : ''}</div>` : ''}
+          </div>`;
+        }).join('');
+
+        chListEl.querySelectorAll('[data-gc-toggle]').forEach(hd => hd.onclick = () => {
+          const idx = Number(hd.dataset.gcToggle);
+          openChapIdx = openChapIdx === idx ? -1 : idx;
+          renderList();
+        });
+        chListEl.querySelectorAll('[data-gc-set]').forEach(btn => btn.onclick = async e => {
+          e.stopPropagation();
+          const ci = Number(btn.dataset.gcCh);
+          const setId = btn.dataset.gcSet;
+          const ch = chapters.find(x => x.ci === ci);
+          if (!ch) return;
+          btn.disabled = true;
+          const origHtml = btn.innerHTML;
+          if (ch.hasImg) btn.textContent = 'Loading images…';
+          try {
+            const qs = await buildRrbGcSetQuestions(ch, setId);
+            if (!qs.length) return;
+            const st = (ch.sets || []).find(s => s.id === setId);
+            const title = setId === 'all' ? `${ch.n} · All ${qs.length} Qs (2025–26)` : `${ch.n} · ${st ? st.label : 'Set'} (2025–26)`;
+            const ak = `rrbgcmath:${ch.id}:${setId}`;
+            promptStartTest(ak, `RRBGC_${ch.ci}_${setId}`, title, qs, () => openRrbGcMathsHome(), { kind: 'rrbgcmath', board: 'rrb', chId: ch.id, setId });
+          } finally {
+            if (btn.isConnected) { btn.disabled = false; btn.innerHTML = origHtml; }
+          }
+        });
+      };
+
+      document.getElementById('gcSearchInp').oninput = e => { searchQ = e.target.value; renderList(); };
+      document.querySelectorAll('#gcExamChips [data-ex]').forEach(b => b.onclick = () => {
+        examFilter = b.dataset.ex;
+        document.querySelectorAll('#gcExamChips [data-ex]').forEach(x => x.classList.toggle('active', x.dataset.ex === examFilter));
+        renderList();
+      });
+      renderList();
+    }).catch(e => {
+      browseShell('<div class="empty">RRB Maths 2025–26 data could not load: ' + esc(e.message || e) + '</div>');
+    });
   }
 
   function openMathsPriority(scope) {
@@ -9294,6 +9579,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         sscOrder.forEach(item => { const x = all.find(y => y.eid === item.id); if (x) pushExam('ssc', x, item.name, item.sub); });
       }
       if (boardKey === 'rrb' || boardKey === 'both') {
+        cards.push(`<button type="button" class="eh-card" data-exam="1" data-rrbgcmath="1"><span class="eh-ico" style="background:#eef2ff">📐</span><span><h3>RRB MATHS PYQ (2025–26) <span class="eh-badge">NEW</span></h3><p>21 Chapters · 53 Sets · 1,082 Weighted PYQs</p></span><span class="eh-chev">›</span></button>`);
         const all = BOARDS.rrb.exams || [];
         railOrder.forEach(item => { const x = all.find(y => y.eid === item.id); if (x) pushExam('rrb', x, item.name, item.sub, item.badge); });
         railSoon.forEach(x => cards.push(`<button type="button" class="eh-card" data-exam="1" data-soon-web="1" data-name="${esc(x.name)}"><span class="eh-ico" style="background:#f5f3ff">${x.icon}</span><span><h3>${esc(x.name)} <span class="eh-badge soon">SOON</span></h3><p>${esc(x.sub)}</p></span><span class="eh-chev">›</span></button>`));
@@ -9316,6 +9602,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     document.getElementById('bpGrid').onclick = e => {
       const card = e.target.closest('[data-exam],[data-subject]');
       if (!card) return;
+      if (card.dataset.rrbgcmath === '1') { openRrbGcMathsHome(); window.scrollTo(0, 0); return; }
       if (card.dataset.soon === '1') { showConfirmDlg(card.dataset.name, 'This exam bank is being prepared. Coming soon!', 'OK', () => {}); return; }
       if (card.dataset.soonWeb === '1') {
         showConfirmDlg(card.dataset.name, 'This exam is not bundled yet. It will sync automatically once available.', 'OK', () => {});
@@ -9478,6 +9765,10 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
           <div class="ic">🎯</div>
           <div><h2>Revision &amp; Insights</h2><p>${esc(revSub)} · Heatmap &amp; Offline</p></div>
         </button>
+        <button class="mode-card" id="tabMathsRrb26">
+          <div class="ic">📐</div>
+          <div><h2>RRB Maths (2025–26)</h2><p>21 chapters · 53 sets · 1,082 weighted PYQs</p></div>
+        </button>
         <button class="mode-card" id="tabMathsRailway">
           <div class="ic">🚂</div>
           <div><h2>Railway Maths</h2><p>30 topics · All / Unique / Collapsed</p></div>
@@ -9562,6 +9853,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     document.getElementById('tabEnglishSsc').onclick = () => { spNavKey = 'tabEnglishSsc'; spCompactView = true; activeMode = 'englishpriority'; openEnglishPriority('ssc'); };
     document.getElementById('tabEnglishCombined').onclick = () => { spNavKey = 'tabEnglishCombined'; spCompactView = true; activeMode = 'englishpriority'; openEnglishPriority('combined'); };
     document.getElementById('tabVocabHub').onclick = () => { spNavKey = 'tabVocabHub'; spCompactView = true; activeMode = 'vocab'; openVocabHub('hub'); };
+    document.getElementById('tabMathsRrb26').onclick = () => { spNavKey = 'tabMathsRrb26'; spCompactView = true; activeMode = 'rrbgcmath'; openRrbGcMathsHome(); };
     document.getElementById('tabMathsRailway').onclick = () => { spNavKey = 'tabMathsRailway'; spCompactView = true; activeMode = 'mathspriority'; openMathsPriority('railway'); };
     document.getElementById('tabMathsSsc').onclick = () => { spNavKey = 'tabMathsSsc'; spCompactView = true; activeMode = 'mathspriority'; openMathsPriority('ssc'); };
     document.getElementById('tabMathsCombined').onclick = () => { spNavKey = 'tabMathsCombined'; spCompactView = true; activeMode = 'mathspriority'; openMathsPriority('combined'); };
@@ -9569,6 +9861,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     else if (activeMode === 'chapterwise') renderChapterwiseHome();
     else if (activeMode === 'merged') renderMergedHome();
     else if (activeMode === 'custom') renderCustomMixHome();
+    else if (activeMode === 'rrbgcmath') openRrbGcMathsHome();
     else if (activeMode === 'mathspriority') openMathsPriority();
     else if (activeMode === 'reasoningpriority') openReasoningPriority();
     else if (activeMode === 'englishpriority') openEnglishPriority();
@@ -9637,8 +9930,9 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       }
       return ordered.join('');
     };
+    const rrbGcCard = `<button type="button" class="eh-card" data-rrbgcmath="1"><span class="eh-ico" style="background:#eef2ff">📐</span><span><h3>RRB MATHS PYQ (2025–26) <span class="eh-badge">NEW</span></h3><p>21 Chapters · 53 Sets · 1,082 Weighted PYQs</p></span><span class="eh-chev">›</span></button>`;
     const sscCards = () => chapterCard(false) + renderBoardExams('ssc', sscOrder);
-    const rrbCards = () => chapterCard(true) + renderBoardExams('rrb', railOrder) + railSoon.map(soonCard).join('');
+    const rrbCards = () => chapterCard(true) + rrbGcCard + renderBoardExams('rrb', railOrder) + railSoon.map(soonCard).join('');
     const extraSections = getSingleBoardIds()
       .filter(id => id !== 'rrb' && id !== 'ssc' && id !== 'sscai' && (BOARDS[id]?.exams || []).length)
       .map(id => section(BOARDS[id].label || id.toUpperCase(), renderBoardExams(id, [])))
@@ -9650,6 +9944,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     else body.innerHTML = scopeBar + '<div class="panel" style="text-align:center;padding:24px 16px"><b>This board has no separate exam shifts.</b><div style="margin-top:10px"><button type="button" class="btn-blue" id="exGoChBtn">📚 Open Chapter-wise</button></div></div>';
     body.querySelectorAll('[data-eid]').forEach(el => el.onclick = () => openExam(el.dataset.eid, { board: el.dataset.board }));
     body.querySelectorAll('[data-chapter]').forEach(el => el.onclick = () => { activeMode = 'chapterwise'; renderHome(); window.scrollTo(0, 0); });
+    body.querySelectorAll('[data-rrbgcmath]').forEach(el => el.onclick = () => { openRrbGcMathsHome(); window.scrollTo(0, 0); });
     body.querySelectorAll('[data-soon-web]').forEach(el => el.onclick = () => {
       showConfirmDlg(el.dataset.name, 'This exam is not bundled yet. It will sync automatically once available.', 'OK', () => {});
     });
@@ -10426,7 +10721,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   function renderPreviewCardInner(q, idx, extraBadgeFn, allowRemove) {
     applyHiToQuestionObj(q);
     const optLbl = ['A', 'B', 'C', 'D'];
-    const qImg = q.qi ? `<img src="${esc(q.qi)}" style="max-width:100%;max-height:180px;border-radius:6px;margin-top:6px" alt="" loading="lazy">` : '';
+    const qImg = renderStemImgsHtml(q, 180);
     const qTbl = q.qt ? renderTableHtml(q.qt) : '';
     const ansTxt = optionBodyHtml(q, q.a);
     const solTxt = formatLang(q.s, q.sh);
@@ -10687,7 +10982,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   function categorizeAttempt(ak, s) {
     const k = String(ak || ''), kind = (s && s.td && s.td.kind) || '';
     if (kind === 'vocabquiz' || kind === 'vocabword' || k.startsWith('vocabquiz:') || k.startsWith('vocabword:')) return 'vocab';
-    if (kind === 'mathspriority' || kind === 'reasoningpriority' || kind === 'englishpriority' || /^(?:maths|reasoning|english)priority:/.test(k)) return 'priority';
+    if (kind === 'rrbgcmath' || k.startsWith('rrbgcmath:') || kind === 'mathspriority' || kind === 'reasoningpriority' || kind === 'englishpriority' || /^(?:maths|reasoning|english)priority:/.test(k)) return 'priority';
     if (kind === 'merged' || k.startsWith('merged:')) return 'merged';
     if (kind === 'ch' || k.startsWith('ch:')) return 'ch';
     if (kind === 'mock' || kind === 'topic' || k.startsWith('mock:') || k.startsWith('topic:')) return 'exam';
@@ -10711,7 +11006,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
   async function resolveAndOpenAttempt(ak, s, openMode, backFn, histIdx, loadingEl) {
     if (loadingEl) loadingEl.innerHTML = '<div class="panel loading">Opening saved test…</div>';
     const td = testDescFromAttKey(ak, s);
-    const selfLoadingKinds = new Set(['vocabquiz', 'vocabword', 'mathspriority', 'reasoningpriority', 'englishpriority', 'custom']);
+    const selfLoadingKinds = new Set(['vocabquiz', 'vocabword', 'rrbgcmath', 'mathspriority', 'reasoningpriority', 'englishpriority', 'custom']);
     if (!td || !selfLoadingKinds.has(td.kind)) {
       const openBoard = boardForAttKey(ak, s);
       const openSubjs = detectBankSubjectsForDesc(ak, s);
@@ -10830,6 +11125,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     else if (kind === 'ch') examLabel = td.board === 'ssc' ? 'SSC Chapter PYQ' : (td.board === 'sscai' ? 'All PYQs (2024)' : 'RRB Chapter PYQ');
     else if (kind === 'merged') examLabel = td.board === 'both' ? 'All Boards Merged' : (td.board === 'ssc' ? 'SSC Merged' : 'RRB Merged');
     else if (kind === 'vocabquiz' || kind === 'vocabword' || String(ak).startsWith('vocab')) examLabel = 'Vocab Matrix';
+    else if (kind === 'rrbgcmath' || String(ak).startsWith('rrbgcmath:')) examLabel = 'RRB Maths 25-26';
     else if (kind === 'mathspriority' || String(ak).startsWith('mathspriority:')) examLabel = 'Maths Priority';
     else if (kind === 'reasoningpriority' || String(ak).startsWith('reasoningpriority:')) examLabel = 'Reasoning Priority';
     else if (kind === 'englishpriority' || String(ak).startsWith('englishpriority:')) examLabel = 'English Priority';
@@ -10843,7 +11139,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
     else if (kind === 'mock' || kind === 'topic') { typeKey = 'sectional'; typeLabel = 'Sectional'; }
     else if (kind === 'ch') { typeKey = 'chapter'; typeLabel = 'Chapter PYQ'; }
     else if (kind === 'merged') { typeKey = 'merged'; typeLabel = 'Merged Topics'; }
-    else if (/priority$/.test(kind) || /^(?:maths|reasoning|english)priority:/.test(ak)) { typeKey = 'subject'; typeLabel = 'Subject Wise'; }
+    else if (kind === 'rrbgcmath' || String(ak).startsWith('rrbgcmath:') || /priority$/.test(kind) || /^(?:maths|reasoning|english)priority:/.test(ak)) { typeKey = 'subject'; typeLabel = 'Subject Wise'; }
     else if (kind === 'vocabquiz' || kind === 'vocabword' || /^vocab/.test(ak)) { typeKey = 'vocab'; typeLabel = 'Vocab PYQ'; }
 
     const isDone = !isPaused && isAttemptAnalysisDone(ak);
@@ -10897,7 +11193,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       ov.remove();
       if (r.ak) ensureHistorySeeded(r.ak);
       const td = testDescFromAttKey(r.ak, r.s);
-      const selfLoad = new Set(['vocabquiz', 'vocabword', 'mathspriority', 'reasoningpriority', 'englishpriority', 'custom']);
+      const selfLoad = new Set(['vocabquiz', 'vocabword', 'rrbgcmath', 'mathspriority', 'reasoningpriority', 'englishpriority', 'custom']);
       if (wrap) wrap.innerHTML = '<div class="panel loading">Loading test details…</div>';
       try {
         if (!td || !selfLoad.has(td.kind)) {
@@ -13787,7 +14083,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
         <button type="button" class="hi-auto-chip ${autoHiTranslate?'on':''}" id="cardAutoHiBtn" title="Auto-translate English-only questions when HI or EN+HI is selected">⚡ Auto HI: ${autoHiTranslate?'ON':'OFF'}</button>
       `;
 
-      const qImgHtml = q.qi ? `<img src="${esc(q.qi)}" alt="Question image" loading="lazy">` : '';
+      const qImgHtml = renderStemImgsHtml(q);
       const qTblHtml = q.qt ? renderTableHtml(q.qt) : '';
       const solHtml = showCheck ? `<div class="sol-box"><div class="lbl">Solution · ${myAns === q.a ? 'Correct ✓' : (myAns != null ? 'Incorrect ✗' : 'Unattempted')}</div><div>${formatLang(q.s, q.sh) || (q.si ? '' : 'No solution provided.')}</div>${solImgHtml(q)}<div><button type="button" class="btn-sol-ai" id="solAiBtn">✨ Open AI Solution &amp; Facts Popup</button></div></div>` : '';
 
@@ -14730,6 +15026,40 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
 
   async function resolveTestDesc(desc) {
     if (!desc || !desc.kind) return null;
+    if (desc.kind === 'rrbgcmath') {
+      await ensureRrbGcMathLoaded();
+      const D = window.MMH_RRB_GC_MATH || {};
+      const chId = String(desc.chId || '');
+      const setId = String(desc.setId || 'all');
+      if (chId.startsWith('exam_')) {
+        const examStr = chId.slice(5).replace(/_/g, ' ');
+        const qb = D.qbank || {};
+        const qs = Object.values(qb).filter(q => q && Array.isArray(q.exams) && q.exams.some(x => x.toLowerCase().includes(examStr.toLowerCase())))
+          .map(q => ({ ...q, _board: 'rrb', __ctx: `RRB Maths 25-26 · ${examStr}` }));
+        if (!qs.length) return null;
+        await hydrateRrbGcImagesForQs(qs);
+        return {
+          attKey: `rrbgcmath:${chId}:all`,
+          testId: `RRBGC_EXAM_${chId.slice(5)}`,
+          title: `RRB Maths 25-26 · ${examStr}`,
+          questions: qs,
+          backFn: () => openRrbGcMathsHome(),
+        };
+      }
+      const ch = (D.chapters || []).find(c => c.id === chId);
+      if (!ch) return null;
+      const qs = await buildRrbGcSetQuestions(ch, setId);
+      if (!qs.length) return null;
+      const st = (ch.sets || []).find(s => s.id === setId);
+      const title = setId === 'all' ? `${ch.n} · All ${qs.length} Qs (2025–26)` : `${ch.n} · ${st ? st.label : 'Set'} (2025–26)`;
+      return {
+        attKey: `rrbgcmath:${ch.id}:${setId}`,
+        testId: `RRBGC_${ch.ci}_${setId}`,
+        title,
+        questions: qs,
+        backFn: () => openRrbGcMathsHome(),
+      };
+    }
     if (desc.kind === 'mathspriority' || desc.kind === 'reasoningpriority' || desc.kind === 'englishpriority') {
       return resolvePriorityTestDesc(desc);
     }
@@ -15030,6 +15360,7 @@ body.sp-ui .browse-hdr h1 span:last-child{color:#059669!important}
       if (nav.v === 'subject') { renderSubjectTopicsPage(nav.subject); return; }
       if (nav.v === 'vocab') { openVocabHub(nav.mode || 'hub'); return; }
       if (nav.v === 'vocabTopic' && nav.topic) { openVocabTopic(nav.topic, nav.subTab || 'list'); return; }
+      if (nav.v === 'rrbgcmath') { openRrbGcMathsHome(); return; }
       if (nav.v === 'mathspriority') { openMathsPriority(nav.scope || 'railway'); return; }
       if (nav.v === 'reasoningpriority') { openReasoningPriority(nav.scope || 'railway'); return; }
       if (nav.v === 'englishpriority') { openEnglishPriority(nav.scope || 'railway'); return; }

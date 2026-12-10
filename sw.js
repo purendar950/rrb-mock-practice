@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mmh-rrb-cache-v97';
+const CACHE_NAME = 'mmh-rrb-cache-v98';
 const DATA_CACHE_NAME = 'mmh-rrb-data-v1';
 const RUNTIME_ASSET_CACHE = 'mmh-runtime-assets-v1';
 const CORE_SHELL = [
@@ -88,7 +88,7 @@ self.addEventListener('fetch', event => {
 
   // Versioned data-*.js bundles & chunks (kept in permanent DATA_CACHE_NAME across app updates)
   const isDataBundle = /\/data-[^/]+\.js$/i.test(url.pathname);
-  const isChunkAsset = /\/chunks\/(?:examwise|chapterwise)\/.+\.js$/i.test(url.pathname);
+  const isChunkAsset = /\/chunks\/(?:examwise|chapterwise|rrb-gc-math)\/.+\.js$/i.test(url.pathname);
   const isStaticAsset = /\/icon-|\.(png|svg|webmanifest)$/i.test(url.pathname);
   if (isDataBundle || isChunkAsset) {
     event.respondWith(
