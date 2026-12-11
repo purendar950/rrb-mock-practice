@@ -3104,7 +3104,7 @@ body.dark .cs-item{background:#11192c;border-color:#28354e;color:#e8edf7}
     for (const { b, desc, wantSubjs } of exDescs) {
       const targetBoard = b === 'both' ? boardForTestDesc(desc) : b;
       const cfg = boardCfg(targetBoard);
-      if (cfg.examChunkPath && desc.eid) jobs.push(ensureExamChunk(targetBoard, desc.eid, desc.mockId).catch(() => {}));
+      if (cfg.examChunkPath && desc.eid) jobs.push(ensureExamFullForDesc(targetBoard, desc).catch(() => {}));
       else jobs.push(ensureExamwise(targetBoard).catch(() => {}));
       if (wantSubjs && wantSubjs.size) jobs.push(ensureExamExtra(targetBoard, wantSubjs, true).catch(() => {}));
     }
@@ -3395,7 +3395,7 @@ body.dark .cs-item{background:#11192c;border-color:#28354e;color:#e8edf7}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v99';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v101';
   const PWA_DATA_CACHE_NAME = 'mmh-rrb-data-v1';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
@@ -6406,8 +6406,8 @@ body.dark .cs-item{background:#11192c;border-color:#28354e;color:#e8edf7}
       return Promise.resolve();
     }
     const file = mockId
-      ? `${c.examChunkPath}${encodeURIComponent(eid)}/${encodeURIComponent(mockId)}.js`
-      : `${c.examChunkPath}${encodeURIComponent(eid)}.js`;
+      ? `${c.examChunkPath}${safeEid}/${safeMock}.js`
+      : `${c.examChunkPath}${safeEid}.js`;
     return loadScript(file, () => Array.isArray(window[globalKey])).then(() => {
       const main = Array.isArray(window[c.examGlobal]) ? window[c.examGlobal] : [];
       const byId = new Map(main.map((x, i) => [x && x.z, i]));
@@ -6425,7 +6425,21 @@ body.dark .cs-item{background:#11192c;border-color:#28354e;color:#e8edf7}
     const c = boardCfg(b);
     if (!c.examChunkPath) return ensureExamwise(b);
     const catalog = Array.isArray(window[c.examGlobal]) ? window[c.examGlobal] : [];
-    return Promise.all(catalog.map(mock => ensureExamChunk(b, mock.eid, mock.z)));
+    return Promise.all(catalog.map(mock => ensureExamChunk(b, mock.eid, mock.z).catch(() => {})));
+  }
+  // Direct links (restored hash) must load FULL per-mock chunks. The board index
+  // only contains qid/tp stubs, which render as blank questions.
+  async function ensureExamFullForDesc(b, desc) {
+    const c = boardCfg(b);
+    if (!c.examChunkPath || !desc || !desc.eid) return ensureExamwise(b);
+    await ensureExamwise(b);
+    if (desc.mockId) return ensureExamChunk(b, desc.eid, desc.mockId);
+    const catalog = Array.isArray(window[c.examGlobal]) ? window[c.examGlobal] : [];
+    const mocks = catalog.filter(m => m && m.eid === desc.eid && m.z &&
+      (!desc.tp || (Array.isArray(m.qs) && m.qs.some(x => x && x.tp === desc.tp))));
+    const ids = [...new Set(mocks.map(m => m.z))];
+    if (!ids.length) return;
+    await Promise.all(ids.map(z => ensureExamChunk(b, desc.eid, z).catch(() => {})));
   }
   const ensureExamExtra = (b = activeBoard, subjsArg = 'all', optional = true) => {
     if (b === 'both') return Promise.all(getSingleBoardIds().map(id => ensureExamExtra(id, subjsArg, optional)));
@@ -15293,7 +15307,7 @@ function __parseJsonLike(src) {
     if (desc.kind === 'mock') {
       const board = boardForTestDesc(desc);
       const bCfg = boardCfg(board);
-      if (bCfg.examChunkPath && desc.eid) await ensureExamChunk(board, desc.eid, desc.mockId);
+      if (bCfg.examChunkPath && desc.eid) await ensureExamFullForDesc(board, desc);
       else await ensureExamwise(board);
       if (wantSet.size) await ensureExamExtra(board, wantSet, true);
       let m = getCombinedExamMocks(board).find(x => x.z === desc.mockId && x.eid === desc.eid);
@@ -15316,7 +15330,7 @@ function __parseJsonLike(src) {
     if (desc.kind === 'topic') {
       const board = boardForTestDesc(desc);
       const bCfg = boardCfg(board);
-      if (bCfg.examChunkPath && desc.eid) await ensureExamChunk(board, desc.eid, desc.mockId);
+      if (bCfg.examChunkPath && desc.eid) await ensureExamFullForDesc(board, desc);
       else await ensureExamwise(board);
       if (wantSet.size) await ensureExamExtra(board, wantSet, true);
       const meta = bCfg.exams.find(x => x.eid === desc.eid) || { name: desc.eid };
