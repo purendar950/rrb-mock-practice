@@ -3547,7 +3547,7 @@ body.dark .cs-item{background:#11192c;border-color:#28354e;color:#e8edf7}
     } catch (e) {}
   }
   function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   }
 
   /* ── AI Tutor Engine (Free Pollinations + Unlimited Custom OpenAI-Compatible Providers) ── */
@@ -6601,6 +6601,96 @@ body.dark .cs-item{background:#11192c;border-color:#28354e;color:#e8edf7}
     if (hit) return hit;
     return [SSC_AI_SEC_FALLBACK[String(sec || '').toUpperCase()] || titleCaseClean(sec), titleCaseClean(sub)];
   }
+  // Safe JSON5-style parser: no code execution (replaces new Function eval).
+function __parseJsonLike(src) {
+  let i = 0;
+  const n = src.length;
+  const ws = () => {
+    while (i < n) {
+      const c = src[i];
+      if (/\s/.test(c)) { i++; continue; }
+      if (c === '/' && src[i + 1] === '/') { const e = src.indexOf('\n', i); i = e < 0 ? n : e + 1; continue; }
+      if (c === '/' && src[i + 1] === '*') { const e = src.indexOf('*/', i + 2); if (e < 0) throw new Error('unterminated comment'); i = e + 2; continue; }
+      break;
+    }
+  };
+  function str() {
+    const q = src[i++];
+    let out = '';
+    while (i < n) {
+      const c = src[i++];
+      if (c === q) return out;
+      if (c === '\\') {
+        const e = src[i++];
+        if (e === 'n') out += '\n';
+        else if (e === 'r') out += '\r';
+        else if (e === 't') out += '\t';
+        else if (e === 'b') out += '\b';
+        else if (e === 'f') out += '\f';
+        else if (e === 'u') { const h = src.slice(i, i + 4); if (!/^[0-9a-fA-F]{4}$/.test(h)) throw new Error('bad unicode escape'); out += String.fromCharCode(parseInt(h, 16)); i += 4; }
+        else if (e === 'x') { const h = src.slice(i, i + 2); if (!/^[0-9a-fA-F]{2}$/.test(h)) throw new Error('bad hex escape'); out += String.fromCharCode(parseInt(h, 16)); i += 2; }
+        else out += e;
+        continue;
+      }
+      if (c === '\n' || c === '\r') throw new Error('newline in string');
+      out += c;
+    }
+    throw new Error('unterminated string');
+  }
+  function key() {
+    ws();
+    if (src[i] === '"' || src[i] === "'") return str();
+    const m = src.slice(i).match(/^(?:[A-Za-z_$][A-Za-z0-9_$]*|[0-9]+)/);
+    if (!m) throw new Error('bad key at ' + i);
+    i += m[0].length;
+    return m[0];
+  }
+  function value() {
+    ws();
+    const c = src[i];
+    if (c === '{') {
+      i++;
+      const o = {};
+      ws();
+      if (src[i] === '}') { i++; return o; }
+      for (;;) {
+        const k = key();
+        ws();
+        if (src[i] !== ':') throw new Error('expected colon at ' + i);
+        i++;
+        o[k] = value();
+        ws();
+        if (src[i] === ',') { i++; ws(); if (src[i] === '}') { i++; return o; } continue; }
+        if (src[i] === '}') { i++; return o; }
+        throw new Error('expected , or } at ' + i);
+      }
+    }
+    if (c === '[') {
+      i++;
+      const a = [];
+      ws();
+      if (src[i] === ']') { i++; return a; }
+      for (;;) {
+        a.push(value());
+        ws();
+        if (src[i] === ',') { i++; ws(); if (src[i] === ']') { i++; return a; } continue; }
+        if (src[i] === ']') { i++; return a; }
+        throw new Error('expected , or ] at ' + i);
+      }
+    }
+    if (c === '"' || c === "'") return str();
+    const rest = src.slice(i);
+    let m = rest.match(/^(true|false|null)\b/);
+    if (m) { i += m[0].length; return m[0] === 'null' ? null : m[0] === 'true'; }
+    m = rest.match(/^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?/);
+    if (m) { i += m[0].length; return Number(m[0]); }
+    throw new Error('unsupported value at ' + i + ': ' + src.slice(i, i + 30));
+  }
+  const out = value();
+  ws();
+  if (i !== n) throw new Error('trailing content at ' + i);
+  return out;
+}
   function extractQuizDataFromHtml(html) {
     const m = html.match(/\bconst\s+quizData\s*=\s*\{/);
     if (!m) throw new Error('quizData block not found');
@@ -6621,7 +6711,8 @@ body.dark .cs-item{background:#11192c;border-color:#28354e;color:#e8edf7}
       else if (ch === '}') { depth--; if (depth === 0) { end = i + 1; break; } }
     }
     if (end < 0) throw new Error('Unclosed quizData block');
-    return (new Function('return (' + html.slice(start, end) + ')'))();
+    const slice = html.slice(start, end);
+    try { return JSON.parse(slice); } catch (_) { return __parseJsonLike(slice); }
   }
   function collectLoadedBaseStems() {
     const out = new Set();
@@ -8441,11 +8532,11 @@ body.dark .cs-item{background:#11192c;border-color:#28354e;color:#e8edf7}
         </div>
         ${pyqList.slice(0, 4).map(({ qid, q }, qi) => `
           <div class="vm-pyq-card" data-pq="${esc(qid)}">
-            <div style="font-size:12.5px;line-height:1.45">${q.q}</div>
+            <div style="font-size:12.5px;line-height:1.45">${esc(q.q)}</div>
             <div class="vm-pyq-opts">
-              ${q.o.map((opt, oi) => `<button type="button" class="vm-pyq-opt" data-pq-opt="${oi}" data-pq-ans="${q.a}">${String.fromCharCode(97 + oi)}) ${esc(opt)}</button>`).join('')}
+              ${q.o.map((opt, oi) => `<button type="button" class="vm-pyq-opt" data-pq-opt="${oi}" data-pq-ans="${Number(q.a)|0}">${String.fromCharCode(97 + oi)}) ${esc(opt)}</button>`).join('')}
             </div>
-            <div class="vm-pyq-sol mut" style="display:none;font-size:12px;border-top:1px dashed var(--line-soft);padding-top:6px;line-height:1.5">${q.s || ''}</div>
+            <div class="vm-pyq-sol mut" style="display:none;font-size:12px;border-top:1px dashed var(--line-soft);padding-top:6px;line-height:1.5">${esc(q.s || '')}</div>
           </div>
         `).join('')}
       </div>` : '';

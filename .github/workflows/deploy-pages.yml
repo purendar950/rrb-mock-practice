@@ -30,6 +30,9 @@ jobs:
           window.SB_CONFIG = { url: "${{ secrets.SUPABASE_URL }}", key: "${{ secrets.SUPABASE_ANON_KEY }}", googleClientId: "${{ secrets.GOOGLE_CLIENT_ID }}" };
           EOF
 
+      - name: Generate quiz.html alias from index.html
+        run: cp index.html quiz.html
+
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3

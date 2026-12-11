@@ -26,6 +26,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Repo size guard
+        run: |
+          SIZE=$(du -sm . | cut -f1)
+          echo "Working tree: ${SIZE} MB"
+          if [ "$SIZE" -gt 900 ]; then echo "::error::Repo size ${SIZE} MB exceeds 900 MB budget"; exit 1; fi
+
       - name: Setup Python 3.12
         uses: actions/setup-python@v5
         with:
