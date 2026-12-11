@@ -6425,7 +6425,7 @@ body.dark .cs-item{background:#11192c;border-color:#28354e;color:#e8edf7}
     const c = boardCfg(b);
     if (!c.examChunkPath) return ensureExamwise(b);
     const catalog = Array.isArray(window[c.examGlobal]) ? window[c.examGlobal] : [];
-    return Promise.all(catalog.map(mock => ensureExamChunk(b, mock.eid, mock.z)));
+    return Promise.all(catalog.map(mock => ensureExamChunk(b, mock.eid, mock.z).catch(() => {})));
   }
   // Direct links (restored hash) must load FULL per-mock chunks. The board index
   // only contains qid/tp stubs, which render as blank questions.
