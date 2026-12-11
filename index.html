@@ -3395,7 +3395,7 @@ body.dark .cs-item{background:#11192c;border-color:#28354e;color:#e8edf7}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v101';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v102';
   const PWA_DATA_CACHE_NAME = 'mmh-rrb-data-v1';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
@@ -5200,11 +5200,21 @@ body.dark .cs-item{background:#11192c;border-color:#28354e;color:#e8edf7}
   ]);
   const BLOCKED_TAGS = new Set(['script','style','iframe','object','embed','link','meta','form','input','button']);
 
+  // MathJax rejects bare ₹/€ inside math mode ("Math input error").
+  // Wrap them in \text{} only inside \(...\), $$...$$ and $...$ segments.
+  function protectMathCurrency(html) {
+    const fix = seg => String(seg).replace(/₹/g, '\\text{₹}').replace(/€/g, '\\text{€}');
+    return String(html || '')
+      .replace(/\\\([\s\S]+?\\\)/g, fix)
+      .replace(/\$\$[\s\S]+?\$\$/g, fix)
+      .replace(/\$[^$\n]+?\$/g, fix);
+  }
+
   function sanitizeHtml(raw) {
     if (!raw) return '';
     const doc = new DOMParser().parseFromString('<div>' + String(raw) + '</div>', 'text/html');
     const container = doc.body.firstElementChild;
-    if (!container) return esc(raw);
+    if (!container) return protectMathCurrency(esc(raw));
     function clean(node) {
       for (const ch of Array.from(node.childNodes)) {
         if (ch.nodeType === 3) continue;
@@ -5220,7 +5230,7 @@ body.dark .cs-item{background:#11192c;border-color:#28354e;color:#e8edf7}
       }
     }
     clean(container);
-    return container.innerHTML;
+    return protectMathCurrency(container.innerHTML);
   }
 
   function renderTableHtml(qt) {
@@ -5253,10 +5263,36 @@ body.dark .cs-item{background:#11192c;border-color:#28354e;color:#e8edf7}
   function mdBoldToHtml(html) {
     const s = String(html || '');
     if (!s.includes('**')) return s;
-    return s.split(/(<[^>]+>|\$\$[\s\S]+?\$\$|\$[^$\n]+?\$|\\\([\s\S]+?\\\))/g).map(seg => {
+    // Bold (**) may span a protected math segment, e.g. **Answer: ₹\(495\)**.
+    // Track bold state across segments instead of treating each segment alone.
+    let inBold = false;
+    const out = s.split(/(<[^>]+>|\$\$[\s\S]+?\$\$|\$[^$\n]+?\$|\\\([\s\S]+?\\\))/g).map(seg => {
       if (!seg || seg[0] === '<' || seg[0] === '$' || seg.startsWith('\\(')) return seg;
-      return seg.replace(/\*\*(\S(?:[^*\n]*?\S)?)\*\*/g, '<strong>$1</strong>');
+      let res = '', rest = seg;
+      for (;;) {
+        const openIdx = rest.indexOf('**');
+        if (openIdx < 0) { res += rest; break; }
+        if (inBold) {
+          res += rest.slice(0, openIdx) + '</strong>';
+          inBold = false;
+          rest = rest.slice(openIdx + 2);
+          continue;
+        }
+        const after = rest.slice(openIdx + 2);
+        const closeIdx = after.indexOf('**');
+        res += rest.slice(0, openIdx);
+        if (closeIdx >= 0) {
+          res += '<strong>' + after.slice(0, closeIdx) + '</strong>';
+          rest = after.slice(closeIdx + 2);
+          continue;
+        }
+        res += '<strong>' + after;
+        inBold = true;
+        break;
+      }
+      return res;
     }).join('');
+    return inBold ? out + '</strong>' : out;
   }
 
   function formatLang(en, hi) {
