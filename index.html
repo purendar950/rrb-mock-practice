@@ -10064,7 +10064,7 @@ function __parseJsonLike(src) {
         window.scrollTo(0, 0); return;
       }
       if (card.dataset.special === 'chapter' || card.dataset.special === 'chapter-exam') {
-        homeView = 'workspace'; activeMode = 'chapterwise';
+        homeView = 'workspace'; activeMode = 'chapterwise'; spNavKey = 'tabChapterwise'; spCompactView = true;
         activeBoard = boardKey === 'both' ? 'both' : boardKey;
         if (card.dataset.special === 'chapter-exam') activeChFolder = 'ssc-sub';
         renderHome(); window.scrollTo(0, 0); return;
@@ -10397,7 +10397,7 @@ function __parseJsonLike(src) {
     else if ((BOARDS[activeBoard]?.exams || []).length) body.innerHTML = scopeBar + section(BOARDS[activeBoard].label || activeBoard.toUpperCase(), renderBoardExams(activeBoard, []));
     else body.innerHTML = scopeBar + '<div class="panel" style="text-align:center;padding:24px 16px"><b>This board has no separate exam shifts.</b><div style="margin-top:10px"><button type="button" class="btn-blue" id="exGoChBtn">📚 Open Chapter-wise</button></div></div>';
     body.querySelectorAll('[data-eid]').forEach(el => el.onclick = () => openExam(el.dataset.eid, { board: el.dataset.board }));
-    body.querySelectorAll('[data-chapter]').forEach(el => el.onclick = () => { activeMode = 'chapterwise'; renderHome(); window.scrollTo(0, 0); });
+    body.querySelectorAll('[data-chapter]').forEach(el => el.onclick = () => { homeView = 'workspace'; spNavKey = 'tabChapterwise'; spCompactView = true; activeMode = 'chapterwise'; renderHome(); window.scrollTo(0, 0); });
     body.querySelectorAll('[data-rrbgcmath]').forEach(el => el.onclick = () => { openRrbGcMathsHome(); window.scrollTo(0, 0); });
     body.querySelectorAll('[data-soon-web]').forEach(el => el.onclick = () => {
       showConfirmDlg(el.dataset.name, 'This exam is not bundled yet. It will sync automatically once available.', 'OK', () => {});
@@ -10406,7 +10406,7 @@ function __parseJsonLike(src) {
       switchBoard(el.dataset.scope);
     });
     const chBtn = document.getElementById('exGoChBtn');
-    if (chBtn) chBtn.onclick = () => { activeMode = 'chapterwise'; renderHome(); };
+    if (chBtn) chBtn.onclick = () => { homeView = 'workspace'; spNavKey = 'tabChapterwise'; spCompactView = true; activeMode = 'chapterwise'; renderHome(); window.scrollTo(0, 0); };
   }
 
   async function openExam(eid, init) {
