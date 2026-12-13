@@ -14457,7 +14457,7 @@ function __parseJsonLike(src) {
             <button class="icon-btn" id="cbtGhSyncBtn" style="display:${getUnsyncedHiEntries().length>0?'inline-flex':'none'};font-size:11px;padding:0 7px" title="Save local Hindi translations to GitHub">☁ Sync HI (${getUnsyncedHiEntries().length})</button>
             <div class="cbt-center-title"><strong>${esc(testId || title)}</strong><span>${esc(title)}</span></div>
             <button class="icon-btn" id="cbtThemeBtn" title="Toggle theme">${document.body.classList.contains('dark') ? '☀' : '☾'}</button>
-            ${mode === 'cbt' ? `<button class="pause-pill" id="pauseBtn">⏸ Pause</button><div class="timer-pill"><small>Time Left</small><strong id="cbtTimer">${fmtTime(timeLeft)}</strong></div>` : (noTimer ? `<div class="timer-pill" title="No time limit — time used is still recorded"><small>Time Used</small><strong id="noTimerElapsed">${fmtTime(elapsed)}</strong></div>` : '')}
+            ${mode === 'cbt' ? `<button class="pause-pill" id="pauseBtn">⏸ Pause</button><div class="timer-pill"><small>Time Left</small><strong id="cbtTimer">${fmtTime(timeLeft)}</strong></div>` : (isPractice() ? `<button class="pause-pill" id="pauseBtn">⏸ Pause</button>${noTimer ? `<div class="timer-pill" title="No time limit — time used is still recorded"><small>Time Used</small><strong id="noTimerElapsed">${fmtTime(elapsed)}</strong></div>` : ''}` : '')}
             ${mode === 'solution' ? `<button class="btn-blue" id="toAnalysisBtn" style="padding:6px 11px;font-size:12px">📊 Analysis</button>` : ''}
             <div class="hdr-av">👤</div>
             <button class="icon-btn mob-pal-btn" id="mobPalBtn">☰</button>
@@ -14930,9 +14930,12 @@ function __parseJsonLike(src) {
     function showPauseOverlay() {
       paused = true;
       persistProgress('in_progress', false, true);
+      const pausedTxt = mode === 'cbt'
+        ? `Timer paused at <b>${fmtTime(Math.max(0, timeLeft))}</b>`
+        : `Clock paused at <b>${fmtTime(elapsed)}</b>`;
       const ov = document.createElement('div');
       ov.className = 'dlg-ov';
-      ov.innerHTML = `<div class="dlg-box"><h3>Test Paused</h3><p>Timer paused at <b>${fmtTime(timeLeft)}</b>. Progress is saved automatically.</p><button class="btn-blue" id="resumeBtn" style="width:100%">Resume Test</button></div>`;
+      ov.innerHTML = `<div class="dlg-box"><h3>Test Paused</h3><p>${pausedTxt}. Progress is saved automatically.</p><button class="btn-blue" id="resumeBtn" style="width:100%">Resume Test</button></div>`;
       document.body.appendChild(ov);
       document.getElementById('resumeBtn').onclick = () => { paused = false; ov.remove(); };
     }
