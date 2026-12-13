@@ -423,6 +423,12 @@
   body.dark .tcs-choose,html.ui-tcs body.dark .pal-grid{background:#11192c;color:#e5e7eb}
   .pal-grid{flex:1;overflow-y:auto;padding:8px 12px 14px;display:grid;grid-template-columns:repeat(5,1fr);gap:10px 6px;align-content:start;justify-items:center}
   html.ui-tcs .pal-grid{background:#e5f6fd;padding:0 8px 14px;gap:10px 4px}
+  .pal-filters{display:flex;flex-wrap:wrap;gap:5px;padding:8px 12px;border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft)}
+  .pal-filters button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:4px 9px;font:700 11px inherit;cursor:pointer;white-space:nowrap}
+  .pal-filters button.on{border-color:#3b5bfd;background:var(--accent-soft);color:#3b5bfd}
+  body.dark .pal-filters button.on{color:#93c5fd;border-color:#3b82f6}
+  .pal-swipe-row{display:flex;align-items:center;padding:7px 12px;border-bottom:1px solid var(--line-soft)}
+  .pal-swipe-row .reattempt-sw{font-size:11.5px;gap:7px}
   .pal-foot{display:none;padding:10px 12px;border-top:1px solid #a9cde4;background:#d9edf8;justify-content:center}
   html.ui-tcs .pal-foot{display:flex}
   html.ui-tcs body.dark .pal-foot{background:#131c31;border-top-color:#25334d}
@@ -14204,7 +14210,9 @@ function __parseJsonLike(src) {
     let noTimer = (mode === 'practice_notimer') || !!(resumeState && resumeState.noTimer);
     if (noTimer && mode === 'practice') mode = 'practice_notimer';
     const isPractice = () => mode === 'practice' || mode === 'practice_notimer';
-    let solFilter = 'all', reattemptInSol = false, paused = false, qScale = savedQScale;
+    let solFilter = 'all', reattemptInSol = false, paused = false, qScale = savedQScale, palFilter = 'all';
+    let swipeNav = false;
+    try { swipeNav = localStorage.getItem('mmh_swipe_nav') === '1'; } catch (e) {}
     setQScale(qScale);
     const testScheme = resolveExamScheme(testDesc, rawQuestions, resumeState && resumeState.scheme);
     const totalSecs = testScheme.mins * 60;
@@ -14223,6 +14231,7 @@ function __parseJsonLike(src) {
       if (typeof resumeState.elapsed === 'number') elapsed = resumeState.elapsed;
       if (resumeState._solFilter) solFilter = resumeState._solFilter;
       if (typeof resumeState._reattemptInSol === 'boolean') reattemptInSol = resumeState._reattemptInSol;
+      if (typeof resumeState.paused === 'boolean') paused = resumeState.paused;
     }
 
     let enteredSolutionFromResults = false;
@@ -14321,6 +14330,7 @@ function __parseJsonLike(src) {
         iface,
         runMode: mode === 'solution' ? (resumeState?.runMode || 'cbt') : mode,
         noTimer,
+        paused,
         secIdx,
         qIdx,
         answers,
@@ -14487,6 +14497,8 @@ function __parseJsonLike(src) {
               <option value="all">All</option><option value="right">Correct</option><option value="wrong">Wrong</option><option value="skip">Skipped</option>
             </select>` : ''}
           </div>
+          ${mode !== 'solution' ? `<div class="pal-filters" id="palFilters">${[['all','All'],['answered','Answered'],['unanswered','Unanswered'],['marked','Marked'],['flagged','Flagged']].map(([v,l]) => `<button type="button" data-pf="${v}" class="${palFilter===v?'on':''}">${l}</button>`).join('')}</div>
+          <div class="pal-swipe-row"><label class="reattempt-sw" for="swipeNavChk"><span>Swipe to navigate</span><input type="checkbox" id="swipeNavChk" ${swipeNav?'checked':''}><span class="reattempt-track"><span class="reattempt-thumb"></span></span></label></div>` : ''}
           <div class="tcs-choose">Choose a Question</div>
           <div class="pal-grid" id="palGrid"></div>
           <div class="pal-foot" id="palFoot"></div>
@@ -14514,6 +14526,18 @@ function __parseJsonLike(src) {
       document.getElementById('fsBtn').onclick = toggleFullscreen;
       document.getElementById('cbtThemeBtn').onclick = toggleDark;
       if (document.getElementById('pauseBtn')) document.getElementById('pauseBtn').onclick = showPauseOverlay;
+      document.querySelectorAll('#palFilters [data-pf]').forEach(b => b.onclick = () => {
+        palFilter = b.dataset.pf;
+        document.querySelectorAll('#palFilters [data-pf]').forEach(x => x.classList.toggle('on', x === b));
+        paintPalette();
+      });
+      if (document.getElementById('swipeNavChk')) {
+        document.getElementById('swipeNavChk').onchange = e => {
+          swipeNav = e.target.checked;
+          try { localStorage.setItem('mmh_swipe_nav', swipeNav ? '1' : '0'); } catch (er) {}
+        };
+      }
+      bindSwipeNav();
       if (document.getElementById('toAnalysisBtn')) document.getElementById('toAnalysisBtn').onclick = () => {
         if (enteredSolutionFromResults && navHistoryDepth > 0) goBackOr(() => showResults());
         else showResults();
@@ -14872,6 +14896,25 @@ function __parseJsonLike(src) {
       paintAll(); window.scrollTo({ top: 0 });
     }
 
+    function bindSwipeNav() {
+      const el = document.getElementById('cbtMain');
+      if (!el || el.__mmhSwipeBound) return;
+      el.__mmhSwipeBound = true;
+      let sx = 0, sy = 0, st = 0;
+      el.addEventListener('touchstart', e => {
+        if (!swipeNav || paused || !e.changedTouches || !e.changedTouches.length) return;
+        const t = e.changedTouches[0];
+        sx = t.clientX; sy = t.clientY; st = Date.now();
+      }, { passive: true });
+      el.addEventListener('touchend', e => {
+        if (!swipeNav || paused || !e.changedTouches || !e.changedTouches.length) return;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - sx, dy = t.clientY - sy;
+        if (Math.abs(dx) < 60 || Math.abs(dy) > 60 || Date.now() - st > 900) return;
+        if (dx < 0) moveNext(); else movePrev();
+      }, { passive: true });
+    }
+
     function paintPalette() {
       const s = curSec();
       const counts = { nv: 0, na: 0, ans: 0, mr: 0, amr: 0, right: 0, wrong: 0, skip: 0 };
@@ -14897,6 +14940,16 @@ function __parseJsonLike(src) {
       const grid = document.getElementById('palGrid');
       grid.innerHTML = s.qs.map((qq, i) => {
         const st = qState(secIdx, i, qq);
+        if (mode !== 'solution' && palFilter !== 'all') {
+          const fk = keyOf(secIdx, i);
+          const hasAns = answers[fk] != null;
+          let show = false;
+          if (palFilter === 'answered') show = hasAns;
+          else if (palFilter === 'unanswered') show = !hasAns;
+          else if (palFilter === 'marked') show = !!marked[fk];
+          else if (palFilter === 'flagged') show = flaggedIds.has(qq.qid);
+          if (!show) return '';
+        }
         if (mode === 'solution' && solFilter !== 'all' && st !== solFilter) return '';
         if (isTcs) {
           const mapT = { ans:'tcs-ico s-ans', right:'tcs-ico s-ans', na:'tcs-ico s-na', wrong:'tcs-ico s-na', nv:'tcs-ico s-nv', skip:'tcs-ico s-nv', mr:'tcs-ico s-mr', amr:'tcs-ico s-amr' };
@@ -14937,7 +14990,11 @@ function __parseJsonLike(src) {
       ov.className = 'dlg-ov';
       ov.innerHTML = `<div class="dlg-box"><h3>Test Paused</h3><p>${pausedTxt}. Progress is saved automatically.</p><button class="btn-blue" id="resumeBtn" style="width:100%">Resume Test</button></div>`;
       document.body.appendChild(ov);
-      document.getElementById('resumeBtn').onclick = () => { paused = false; ov.remove(); };
+      document.getElementById('resumeBtn').onclick = () => {
+        paused = false;
+        ov.remove();
+        persistProgress('in_progress', false, true);
+      };
     }
 
     function confirmExitModal() {
@@ -15600,6 +15657,7 @@ function __parseJsonLike(src) {
     } else {
       renderTestShell();
       startTicker();
+      if (paused && mode !== 'solution') showPauseOverlay();
     }
   }
 
