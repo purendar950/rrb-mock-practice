@@ -54,4 +54,4 @@ Bilingual (`EN` / `HI` / `EN+HI`) **Railway (RRB)** & **SSC** GK, Science & Comp
 ```bash
 python3 -m http.server 8890
 ```
-Then open `http://localhost:8890/` or `http://localhost:8890/quiz.html`.
+Then open `http://localhost:8890/`. (`quiz.html` is only a copy of `index.html` generated at deploy time so old links keep working; it is not stored in the repo.)

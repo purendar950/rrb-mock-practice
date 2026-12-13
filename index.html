@@ -1361,7 +1361,6 @@ body.dark .cs-item{background:#11192c;border-color:#28354e;color:#e8edf7}
       ],
       offlineGroupLabel: 'Railway Pack (~71 MB · 12,603 Qs)',
       offlineBundles: [
-        { file: 'data-examwise.js', label: 'Railway Exam-wise Question Bank (~38 MB)' },
         { file: 'data-chapter-gk.js', label: 'Railway Chapter-wise GK Bank (~22 MB)' },
         { file: 'data-chapter-sci.js', label: 'Railway Chapter-wise Science Bank (~11 MB)' },
       ],
@@ -1434,7 +1433,6 @@ body.dark .cs-item{background:#11192c;border-color:#28354e;color:#e8edf7}
       ],
       offlineGroupLabel: 'SSC Pack (~73 MB · 13,684 Qs)',
       offlineBundles: [
-        { file: 'data-ssc-examwise.js', label: 'SSC Exam-wise Question Bank (~33 MB)' },
         { file: 'data-ssc-chapter-gk.js', label: 'SSC Chapter-wise GK Bank (~38 MB)' },
         { file: 'data-ssc-chapter-comp.js', label: 'SSC Chapter-wise Computer Bank (~2 MB)' },
       ],
@@ -3064,7 +3062,7 @@ body.dark .cs-item{background:#11192c;border-color:#28354e;color:#e8edf7}
     let ledgerDirty = false, metaDirty = false;
     for (const [ak, s] of entries) {
       if (!s || ak === SB_PREFS_ATT_KEY) continue;
-      if (s.status === 'in_progress' && (!s.answered || s.answered === 0)) {
+      if (s.status === 'in_progress' && (!s.answered || s.answered === 0) && !hasResumableProgress(s)) {
         const st0 = loadAttempt(ak);
         if (st0 && Object.keys(st0.answers || {}).length === 0 && Object.keys(st0.marked || {}).length === 0) {
           clearAttempt(ak);
@@ -3170,6 +3168,14 @@ body.dark .cs-item{background:#11192c;border-color:#28354e;color:#e8edf7}
     await Promise.all(jobs);
     backfillQidLedger();
   }
+  // A saved in-progress attempt is resumable once the student has answered something,
+  // moved past the first question, or used some of the CBT clock (explicit Save & Exit).
+  function hasResumableProgress(d) {
+    if (!d || d.status !== 'in_progress') return false;
+    if ((d.answered || 0) > 0 || (d.qIdx || 0) > 0 || (d.secIdx || 0) > 0) return true;
+    const full = d.scheme && d.scheme.mins ? d.scheme.mins * 60 : 0;
+    return d.runMode === 'cbt' && full > 0 && Number(d.timeLeft) > 0 && Number(d.timeLeft) < full;
+  }
   function summarizeQidsProgress(qids, attKey) {
     const ledger = getQidLedger();
     const idx = getAttemptIdx();
@@ -3185,7 +3191,7 @@ body.dark .cs-item{background:#11192c;border-color:#28354e;color:#e8edf7}
       }
     }
     const directAns = (direct && (direct.answered || 0) > 0) ? direct.answered : 0;
-    return { direct, directAns, done, right, total: seen.size || qids.length };
+    return { direct, directAns, directResumable: hasResumableProgress(direct), done, right, total: seen.size || qids.length };
   }
   function computeLedgerSyncForQuestions(questions, savedObj) {
     const ledger = getQidLedger();
@@ -3215,7 +3221,7 @@ body.dark .cs-item{background:#11192c;border-color:#28354e;color:#e8edf7}
     const p = summarizeQidsProgress(qids || [], attKey);
     const d = p.direct;
     if (d && d.status === 'completed') return `<span class="badge badge-done">✓ ${d.score}/${d.total}</span>`;
-    if (d && d.status === 'in_progress' && p.directAns > 0) {
+    if (d && d.status === 'in_progress' && p.directResumable) {
       const shown = Math.max(p.directAns, p.done);
       return `<span class="badge badge-resume">▶ RESUME (${shown}/${d.total || p.total})</span>`;
     }
@@ -3255,7 +3261,7 @@ body.dark .cs-item{background:#11192c;border-color:#28354e;color:#e8edf7}
         <button type="button" class="tc-share" data-tact="share" data-sc="${esc(scLabel)}" ${attrStr}>↥ SHARE</button>
       </div>`;
     }
-    if (direct && direct.status === 'in_progress' && (direct.answered || 0) > 0) {
+    if (direct && direct.status === 'in_progress' && hasResumableProgress(direct)) {
       const ans = Number(direct.answered || 0);
       const tot = Number(direct.total || qids.length || 0);
       const pct = tot > 0 ? Math.max(4, Math.min(100, Math.round((ans / tot) * 100))) : 0;
@@ -6199,6 +6205,10 @@ body.dark .cs-item{background:#11192c;border-color:#28354e;color:#e8edf7}
   // Bump a file's revision when its data changes without an updates.json version change.
   const DATA_FILE_REV = { 'data-maths-priority.js': '3', 'data-rrb-gc-maths.js': '2', 'data-current-affairs.js': '1' };
   function versionedFileUrl(file) {
+    // Deploy stamps updates.json with { files: { path: [hash, bytes] } } so a data file's URL only
+    // changes when that file changes (unchanged bundles stay cached across data syncs).
+    const fi = appUpdates && appUpdates.files && appUpdates.files[file];
+    if (fi) return file + '?h=' + encodeURIComponent(Array.isArray(fi) ? fi[0] : fi);
     const v = appUpdates && appUpdates.version ? `?v=${encodeURIComponent(appUpdates.version)}` : '';
     const rev = DATA_FILE_REV[file];
     return file + v + (rev ? (v ? '&' : '?') + 'r=' + encodeURIComponent(rev) : '');
@@ -13007,21 +13017,51 @@ function __parseJsonLike(src) {
         ];
         const hasSw = 'serviceWorker' in navigator && /^https?:$/i.test(location.protocol);
         const hasCaches = typeof caches !== 'undefined';
-        let cachedMap = {};
+        // The manifest lists every data file with its content hash and size (stamped at deploy).
+        const fileMeta = (appUpdates && appUpdates.files) || null;
+        const absUrl = f => new URL(versionedFileUrl(f), location.href).href;
+        let cachedSet = new Set();
         if (hasCaches) {
           try {
             const dc = await caches.open(PWA_DATA_CACHE_NAME);
             const sc = await caches.open(PWA_CACHE_NAME);
-            for (const b of bundles) {
-              cachedMap[b.file] = !!(
-                await dc.match('./' + b.file, { ignoreSearch: true }) || await dc.match(b.file, { ignoreSearch: true }) ||
-                await sc.match('./' + b.file, { ignoreSearch: true }) || await sc.match(b.file, { ignoreSearch: true })
-              );
-            }
+            cachedSet = new Set([...(await dc.keys()), ...(await sc.keys())].map(r => r.url));
           } catch (_) {}
         }
-        const rrbReady = bundles.filter(b => b.board === 'rrb').every(b => cachedMap[b.file]);
-        const sscReady = bundles.filter(b => b.board === 'ssc' || b.board === 'sscai').every(b => cachedMap[b.file]);
+        // Match the exact URL the page (and service worker) will request, otherwise "cached" would be a lie.
+        const isCached = f => cachedSet.has(absUrl(f));
+        // What an offline pack contains: the listed bundles + all exam-wise chunks (+ chapter chunk indexes).
+        const PACK_CHUNKS = {
+          rrb: [{ prefix: 'chunks/examwise/rrb/' }, { prefix: 'chunks/chapterwise/rrb/', indexOnly: true }],
+          ssc: [{ prefix: 'chunks/examwise/ssc/' }, { prefix: 'chunks/chapterwise/ssc/', indexOnly: true }],
+          sscai: [{ prefix: 'chunks/chapterwise/sscai/', indexOnly: true }],
+        };
+        const packBoards = t => t === 'both' ? ['rrb', 'ssc', 'sscai'] : (t === 'ssc' ? ['ssc', 'sscai'] : [t]);
+        function packFilesFor(target) {
+          const boards = packBoards(target);
+          const out = new Map();
+          bundles.filter(b => boards.includes(b.board)).forEach(b => {
+            if (!fileMeta || fileMeta[b.file]) out.set(b.file, b.label || b.file);
+          });
+          if (fileMeta) {
+            const rules = boards.flatMap(bd => PACK_CHUNKS[bd] || []);
+            for (const f of Object.keys(fileMeta)) {
+              if (!f.startsWith('chunks/') || out.has(f)) continue;
+              if (rules.some(r => f.startsWith(r.prefix) && (!r.indexOnly || /\/index\.js$/.test(f)))) out.set(f, f);
+            }
+          }
+          return [...out.keys()];
+        }
+        const packSizeTxt = t => {
+          if (!fileMeta) return '';
+          const bytes = packFilesFor(t).reduce((n, f) => n + ((fileMeta[f] && fileMeta[f][1]) || 0), 0);
+          return bytes ? ` (~${Math.max(1, Math.round(bytes / 1048576))} MB)` : '';
+        };
+        const packReady = t => packFilesFor(t).every(isCached);
+        const cachedMap = {};
+        bundles.forEach(b => { cachedMap[b.file] = isCached(b.file); });
+        const rrbReady = packReady('rrb');
+        const sscReady = packReady('ssc');
         const allReady = rrbReady && sscReady;
         const online = navigator.onLine !== false;
         revBody.innerHTML = `
@@ -13034,9 +13074,9 @@ function __parseJsonLike(src) {
               <span class="off-pill ${online?'off-on':'off-off'}" style="margin-left:auto">${online ? '🟢 Online' : '🟡 Offline Mode'}</span>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
-              <button type="button" class="btn-blue" id="offDlRrbBtn" ${!hasCaches?'disabled':''}>${rrbReady ? '✓ Railway Cached (~71 MB)' : '⬇ Railway Pack (~71 MB)'}</button>
-              <button type="button" class="btn-blue" id="offDlSscBtn" ${!hasCaches?'disabled':''}>${sscReady ? '✓ SSC + Till 2024 Cached (~77 MB)' : '⬇ SSC + Till 2024 (~77 MB)'}</button>
-              <button type="button" class="btn-ghost" id="offDlAllBtn" ${!hasCaches?'disabled':''}>${allReady ? '✓ All Ready (Re-sync)' : '⬇ All Boards (~148 MB)'}</button>
+              <button type="button" class="btn-blue" id="offDlRrbBtn" ${!hasCaches?'disabled':''}>${rrbReady ? '✓ Railway Cached' : '⬇ Railway Pack'}${packSizeTxt('rrb')}</button>
+              <button type="button" class="btn-blue" id="offDlSscBtn" ${!hasCaches?'disabled':''}>${sscReady ? '✓ SSC + Till 2024 Cached' : '⬇ SSC + Till 2024'}${packSizeTxt('ssc')}</button>
+              <button type="button" class="btn-ghost" id="offDlAllBtn" ${!hasCaches?'disabled':''}>${allReady ? '✓ All Ready (Re-sync)' : '⬇ All Boards'}${packSizeTxt('both')}</button>
               ${deferredInstallPrompt ? `<button type="button" class="btn-ghost" id="offInstBtn">📲 Install App</button>` : ''}
               ${hasCaches ? `<button type="button" class="btn-ghost" id="offClearBtn">🗑 Clear Cache</button>` : ''}
             </div>
@@ -13068,24 +13108,47 @@ function __parseJsonLike(src) {
           const pEl = document.getElementById('offProgTxt');
           const btns = ['offDlRrbBtn', 'offDlSscBtn', 'offDlAllBtn'].map(id => document.getElementById(id)).filter(Boolean);
           btns.forEach(b => b.disabled = true);
-          const list = targetBoard === 'both'
-            ? bundles
-            : (targetBoard === 'ssc' ? bundles.filter(b => b.board === 'ssc' || b.board === 'sscai') : bundles.filter(b => b.board === targetBoard));
+          const all = packFilesFor(targetBoard);
+          const todo = all.filter(f => !isCached(f));
+          const failed = [];
           try {
             const cache = await caches.open(PWA_CACHE_NAME);
             const dCache = await caches.open(PWA_DATA_CACHE_NAME);
             for (const f of ['./', './index.html', './quiz.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './railway-summary.json', './ssc-summary.json', './data-hi-cache.json']) {
               try { const r = await fetch(f, { cache: 'reload' }); if (r.ok) await cache.put(f, r); } catch (_) {}
             }
-            for (let i = 0; i < list.length; i++) {
-              const b = list[i];
-              pEl.textContent = `Downloading ${b.label} (${i + 1}/${list.length})…`;
-              const r = await fetch('./' + b.file);
-              if (!r.ok) throw new Error(`HTTP ${r.status} for ${b.file}`);
-              await dCache.put('./' + b.file, r);
+            // Older cached versions of the same path (previous content hash) are dropped once the new one is stored.
+            const byPath = new Map();
+            for (const k of await dCache.keys()) {
+              const pn = new URL(k.url).pathname;
+              if (!byPath.has(pn)) byPath.set(pn, []);
+              byPath.get(pn).push(k);
             }
-            pEl.textContent = '✓ Offline packs cached!';
-            setTimeout(() => { if (revBody.isConnected) drawRevTab(); }, 500);
+            let done = 0, doneBytes = 0, next = 0;
+            const worker = async () => {
+              while (next < todo.length) {
+                const f = todo[next++];
+                const url = versionedFileUrl(f);
+                try {
+                  const r = await fetch(url);
+                  if (!r.ok) throw new Error('HTTP ' + r.status);
+                  await dCache.put(url, r);
+                  const abs = new URL(url, location.href);
+                  for (const k of (byPath.get(abs.pathname) || [])) { if (k.url !== abs.href) await dCache.delete(k); }
+                  doneBytes += (fileMeta && fileMeta[f] && fileMeta[f][1]) || 0;
+                } catch (e) { failed.push(f + ' (' + (e.message || e) + ')'); }
+                done++;
+                pEl.textContent = `Downloading offline pack… ${done}/${todo.length}` + (doneBytes ? ` · ${(doneBytes / 1048576).toFixed(0)} MB` : '');
+              }
+            };
+            if (todo.length) await Promise.all([worker(), worker(), worker(), worker()]);
+            if (failed.length) {
+              pEl.textContent = `⚠ Cached ${todo.length - failed.length} of ${todo.length} files. Failed: ${failed.slice(0, 3).join(', ')}${failed.length > 3 ? ` …(+${failed.length - 3})` : ''}. Tap again to retry the missing ones.`;
+              btns.forEach(b => b.disabled = false);
+            } else {
+              pEl.textContent = todo.length ? `✓ Offline pack cached (${all.length} files).` : '✓ Offline pack already up to date.';
+              setTimeout(() => { if (revBody.isConnected) drawRevTab(); }, 500);
+            }
           } catch (e) {
             pEl.textContent = `✗ Offline download failed: ${e.message || String(e)}`;
             btns.forEach(b => b.disabled = false);
@@ -13664,7 +13727,7 @@ function __parseJsonLike(src) {
     const rawSaved = attKey ? loadAttempt(attKey) : null;
     const savedAnsCnt = rawSaved ? Object.keys(rawSaved.answers || {}).filter(k => rawSaved.answers[k] != null).length : 0;
     const savedMkCnt = rawSaved ? Object.keys(rawSaved.marked || {}).length : 0;
-    const isProg = !!(rawSaved && rawSaved.status === 'in_progress' && (savedAnsCnt > 0 || savedMkCnt > 0));
+    const isProg = !!(rawSaved && rawSaved.status === 'in_progress' && (savedAnsCnt > 0 || savedMkCnt > 0 || hasResumableProgress(rawSaved)));
     const isDone = !!(rawSaved && rawSaved.status === 'completed');
     const saved = (isProg || isDone) ? rawSaved : null;
     const syncInfo = computeLedgerSyncForQuestions(questions, saved);
@@ -14152,20 +14215,30 @@ function __parseJsonLike(src) {
       || Object.keys(resumeState.visited || {}).length > 1
       || resumeState.status === 'completed'
     ));
+    // Resumed from an explicit zero-answer Save & Exit: keep autosaving position and time.
+    const resumedZeroAnswer = !!(resumeState && resumeState.status === 'in_progress' && !Object.keys(resumeState.answers || {}).length && !Object.keys(resumeState.marked || {}).length && !resumeState._keepCompletedUntilAns);
     let lastLocalSavedAt = Number(resumeState?.updatedAt || 0);
     let dirtyUrgent = false;
 
-    function persistProgress(statusOverride, writeCheckpoint) {
+    function persistProgress(statusOverride, writeCheckpoint, forceSave) {
       if (mode === 'solution' && statusOverride !== 'completed') return;
       const status = statusOverride || 'in_progress';
       const totals = computeTotals();
       const ansCnt = countAllAnswered();
       const mkCnt = Object.keys(marked).length;
+      if (status === 'in_progress' && ansCnt === 0 && mkCnt === 0 && resumedZeroAnswer) forceSave = true;
       if (status === 'in_progress' && ansCnt === 0 && mkCnt === 0) {
-        if ((resumeState && resumeState._keepCompletedUntilAns) || !hydratedAttempt) return;
-        const cur = attKey ? loadAttempt(attKey) : null;
-        if (cur && cur.status === 'in_progress' && Number(cur.updatedAt || 0) <= lastLocalSavedAt) clearAttempt(attKey);
-        return;
+        // Never overwrite a completed attempt that is being re-taken, even on an explicit save.
+        if (resumeState && resumeState._keepCompletedUntilAns) return;
+        if (!forceSave) {
+          if (!hydratedAttempt) return;
+          const cur = attKey ? loadAttempt(attKey) : null;
+          if (cur && cur.status === 'in_progress' && Number(cur.updatedAt || 0) <= lastLocalSavedAt) clearAttempt(attKey);
+          return;
+        }
+        // Explicit "Save & Exit" / "Pause": keep the current question and remaining time
+        // even though nothing has been answered or marked yet.
+        hydratedAttempt = true;
       }
       if (ansCnt > 0 || mkCnt > 0) hydratedAttempt = true;
       if (attKey && status === 'in_progress' && (ansCnt > 0 || mkCnt > 0) && resumeState && resumeState._keepCompletedUntilAns && !freshBackedUp) {
@@ -14255,15 +14328,23 @@ function __parseJsonLike(src) {
       stopTimer();
       if (noTimer || (mode !== 'cbt' && !isPractice())) return;
       let tickSave = 0;
+      let lastTickAt = Date.now();
       activeTimerId = setInterval(() => {
-        if (paused || (mode !== 'cbt' && !isPractice())) return;
-        elapsed++; tickSave++;
+        const now = Date.now();
+        if (paused || (mode !== 'cbt' && !isPractice())) { lastTickAt = now; return; }
+        // Count real elapsed seconds, not callbacks: browsers throttle timers in background tabs.
+        let dt = Math.floor((now - lastTickAt) / 1000);
+        if (dt < 1) return;
+        lastTickAt += dt * 1000;
+        // Practice only feeds per-question analytics; keep a long absence from inflating them.
+        if (mode !== 'cbt') dt = Math.min(dt, 5);
+        elapsed += dt; tickSave++;
         const k = keyOf(secIdx, qIdx);
-        qTime[k] = (qTime[k] || 0) + 1;
+        qTime[k] = (qTime[k] || 0) + dt;
         const qtEl = document.getElementById('qTimerVal');
         if (qtEl) qtEl.textContent = `: ${fmtQTime(qTime[k])}`;
         if (mode === 'cbt') {
-          timeLeft--;
+          timeLeft -= dt;
           const tEl = document.getElementById('cbtTimer');
           if (tEl) tEl.textContent = fmtTime(Math.max(0, timeLeft));
           const lm = document.getElementById('lastMinsLbl');
@@ -14764,7 +14845,7 @@ function __parseJsonLike(src) {
 
     function showPauseOverlay() {
       paused = true;
-      persistProgress('in_progress');
+      persistProgress('in_progress', false, true);
       const ov = document.createElement('div');
       ov.className = 'dlg-ov';
       ov.innerHTML = `<div class="dlg-box"><h3>Test Paused</h3><p>Timer paused at <b>${fmtTime(timeLeft)}</b>. Progress is saved automatically.</p><button class="btn-blue" id="resumeBtn" style="width:100%">Resume Test</button></div>`;
@@ -14779,7 +14860,7 @@ function __parseJsonLike(src) {
       ov.innerHTML = `<div class="dlg-box"><h3>Save &amp; Leave Test?</h3><p>Your progress (<b>${countAllAnswered()}/${rawQuestions.length}</b> answered · <b>${fmtTime(timeLeft)}</b> left) is saved. You can resume from Q${qIdx + 1} later.</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-ghost" id="ceCancel">Continue</button><button class="btn-ghost" id="ceLeave">Save &amp; Exit</button><button class="btn-blue" id="ceSubmit">Submit Test</button></div></div>`;
       document.body.appendChild(ov);
       document.getElementById('ceCancel').onclick = () => ov.remove();
-      document.getElementById('ceLeave').onclick = () => { ov.remove(); persistProgress('in_progress', true); flushIdbWrites(); cleanupListeners(); stopTimer(); goBackOr(backFn); };
+      document.getElementById('ceLeave').onclick = () => { ov.remove(); persistProgress('in_progress', true, true); flushIdbWrites(); cleanupListeners(); stopTimer(); goBackOr(backFn); };
       document.getElementById('ceSubmit').onclick = () => { ov.remove(); submitTest(); };
     }
 
@@ -14821,8 +14902,10 @@ function __parseJsonLike(src) {
       }
       const batch = [];
       sections.forEach((sec, sI) => sec.qs.forEach((q, i) => {
-        const my = answers[keyOf(sI, i)];
-        if (my != null) batch.push({ q, isCorrect: my === q.a });
+        const k = keyOf(sI, i);
+        const my = answers[k];
+        // In Practice, a question is recorded once when it is checked; skip it here.
+        if (my != null && !(isPractice() && checked[k])) batch.push({ q, isCorrect: my === q.a });
       }));
       recordMistakeBatch(batch);
       recordPerfSnapshot(attKey || ('sub_' + testId), title, attKey || '', sections, answers, qTime);
