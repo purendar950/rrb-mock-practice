@@ -1294,7 +1294,7 @@ body.dark .cs-item{background:#11192c;border-color:#28354e;color:#e8edf7}
   let autoHiTranslate = true;
   try {
     const sb0 = localStorage.getItem(BOARD_KEY);
-    if (sb0 === 'ssc' || sb0 === 'sscai' || sb0 === 'cop' || sb0 === 'both') activeBoard = sb0;
+    if (sb0 === 'ssc' || sb0 === 'sscai' || sb0 === 'cop' || sb0 === 'ca' || sb0 === 'both') activeBoard = sb0;
     const sl = localStorage.getItem('mmh_rrb_lang');
     if (sl === 'en' || sl === 'hi' || sl === 'both') lang = sl;
     if (localStorage.getItem('mmh_rrb_theme') === 'dark') document.body.classList.add('dark');
@@ -1491,6 +1491,40 @@ body.dark .cs-item{background:#11192c;border-color:#28354e;color:#e8edf7}
       ],
       exams: [],
     },
+    ca: {
+      id: 'ca',
+      label: 'Current Affairs',
+      short: 'CA 2026',
+      emoji: '🗞️',
+      title: 'Current Affairs 2026 · Dual Engine',
+      sub: 'EDIQUITY & TCS CBT Engines · 13 Sections · 1,240 MCQs with Solutions',
+      aiTutor: 'Current Affairs 2026 (Parmar SSC Shot) exam tutor',
+      aiExamShort: 'Current Affairs 2026',
+      examsDesc: '13 sections · 1,240 MCQs with solutions',
+      chDesc: '13 sections · 1,240 MCQs with solutions · 2026',
+      mgHeading: 'Current Affairs Topics',
+      mgDesc: 'All 13 Current Affairs sections grouped cleanly (1,240 Qs)',
+      searchHeading: '1,240 Current Affairs MCQs',
+      searchPh: 'Chandrayaan, PM-KISAN, Budget, Sports…',
+      chSearchPh: 'Science & Technology, Sports, Awards…',
+      mgSearchPh: 'Chandrayaan, Padma Shri, Union Budget…',
+      examHeading: 'Current Affairs 2026',
+      chYears: ['2026'],
+      chFolders: [],
+      secSb: '',
+      secSbLabel: 'Current Affairs 2026',
+      secSbBadge: 'CA 2026',
+      secSbBadgeCls: 'badge-gk',
+      secSbEmoji: '🗞️',
+      chBanks: [
+        { sb: 'GK', label: 'Current Affairs 2026', short: 'CA', file: 'data-current-affairs.js', globalKey: 'MMH_CURRENT_AFFAIRS' },
+      ],
+      offlineGroupLabel: 'Current Affairs 2026 (~0.9 MB · 1,240 Qs)',
+      offlineBundles: [
+        { file: 'data-current-affairs.js', label: 'Current Affairs 2026 Bank (~0.9 MB · 1,240 Qs)' },
+      ],
+      exams: [],
+    },
   };
   BOARDS.both = {
     id: 'both',
@@ -1498,14 +1532,14 @@ body.dark .cs-item{background:#11192c;border-color:#28354e;color:#e8edf7}
     short: 'ALL MERGED',
     emoji: '🌐',
     title: 'All Boards PYQ · Dual Engine',
-    sub: 'EDIQUITY & TCS CBT Engines · 14 Active Exams + All PYQs till 2024 (16,915 Qs)',
+    sub: 'EDIQUITY & TCS CBT Engines · 14 Active Exams + All PYQs till 2024 (16,915 Qs) + Current Affairs 2026 (1,240 Qs)',
     aiTutor: 'SSC, Railway RRB, IB & DSSSB GK, Science & Computer exam tutor',
-    aiExamShort: 'All Boards (SSC + RRB + Till 2024)',
+    aiExamShort: 'All Boards (SSC + RRB + Till 2024 + Current Affairs)',
     examsDesc: '14 active RRB + SSC exams · 699 mocks (+ IB / DSSSB / State auto-watched)',
-    chDesc: 'All RRB (9,853 Qs) + SSC (11,849 Qs) + Till 2024 (16,915 Qs) chapters combined',
+    chDesc: 'All RRB (9,853 Qs) + SSC (11,849 Qs) + Till 2024 (16,915 Qs) + Current Affairs (1,240 Qs) chapters combined',
     mgHeading: 'Merged Topics (All-in-One)',
     mgDesc: 'Shared topics combined cleanly across all active boards',
-    searchHeading: '43,202+ All-Boards PYQs (incl. till 2024)',
+    searchHeading: '44,442+ All-Boards PYQs (incl. till 2024 + Current Affairs)',
     searchPh: 'Article 356, Ohm, MS Excel, मुगल…',
     chSearchPh: 'Physics, Polity, Biology, MS Excel, Static GK…',
     mgSearchPh: 'Indus Valley, Optics, Polity, Cell…',
@@ -1518,7 +1552,7 @@ body.dark .cs-item{background:#11192c;border-color:#28354e;color:#e8edf7}
     secSbBadgeCls: 'badge-sci',
     secSbEmoji: '🔬',
     exams: [...BOARDS.rrb.exams, ...BOARDS.ssc.exams],
-    chBanks: [...BOARDS.rrb.chBanks, ...BOARDS.ssc.chBanks, ...BOARDS.sscai.chBanks],
+    chBanks: [...BOARDS.rrb.chBanks, ...BOARDS.ssc.chBanks, ...BOARDS.sscai.chBanks, ...BOARDS.ca.chBanks],
   };
   const UPCOMING_BOARDS_DEFAULT = [
     { id: 'ib', label: 'IB Exams', short: 'IB', emoji: '🕵️', comingSoon: true, upcomingExams: ['IB ACIO', 'IB Security Assistant', 'IB MTS'], subtitle: 'ACIO, Security Assistant, MTS' },
@@ -1537,6 +1571,7 @@ body.dark .cs-item{background:#11192c;border-color:#28354e;color:#e8edf7}
     Hindi:     { emoji: '🇮🇳', badgeCls: 'badge-hin',  label: 'Hindi', short: 'Hindi' },
   };
   const SSC_AI_QUIZ_Q_COUNT = 16915;
+  const CURRENT_AFFAIRS_Q_COUNT = 1240;
   const cmpYearDesc = (a, b) => {
     const na = /^\d+$/.test(a) ? Number(a) : -1;
     const nb = /^\d+$/.test(b) ? Number(b) : -1;
@@ -1545,7 +1580,7 @@ body.dark .cs-item{background:#11192c;border-color:#28354e;color:#e8edf7}
   };
   const boardCfg = (b = activeBoard) => BOARDS[b] || BOARDS.rrb;
   const getSingleBoardIds = () => Object.keys(BOARDS).filter(k => k !== 'both');
-  const quizBoardOf = qz => { if (/^COP-/i.test(qz?.id || '') || qz?.src === 'cop' || qz?.eid === 'upp-cop') return 'cop'; return (/^SSC-AI-/i.test(qz?.id || '') || qz?.src === 'ssc-ai') ? 'sscai' : ((/^SSC-/i.test(qz?.id || '') || qz?.src === 'ssc-sub' || qz?.src === 'exam-ssc-sub' || qz?.sb === 'English') ? 'ssc' : ((/^RRB-/i.test(qz?.id || '') || qz?.sb === 'Science') ? 'rrb' : (qz?.sb === 'Computer' ? 'ssc' : 'rrb'))); };
+  const quizBoardOf = qz => { if (/^COP-/i.test(qz?.id || '') || qz?.src === 'cop' || qz?.eid === 'upp-cop') return 'cop'; if (/^CA-2026-/i.test(qz?.id || '') || qz?.src === 'current-affairs') return 'ca'; return (/^SSC-AI-/i.test(qz?.id || '') || qz?.src === 'ssc-ai') ? 'sscai' : ((/^SSC-/i.test(qz?.id || '') || qz?.src === 'ssc-sub' || qz?.src === 'exam-ssc-sub' || qz?.sb === 'English') ? 'ssc' : ((/^RRB-/i.test(qz?.id || '') || qz?.sb === 'Science') ? 'rrb' : (qz?.sb === 'Computer' ? 'ssc' : 'rrb'))); };
   const SSC_EXAM_ID_SET = new Set(BOARDS.ssc.exams.map(e => e.eid));
   const RRB_EXAM_ID_SET = new Set(BOARDS.rrb.exams.map(e => e.eid));
   const EXTRA_EXAM_BOARD_MAP = new Map();
@@ -1574,7 +1609,7 @@ body.dark .cs-item{background:#11192c;border-color:#28354e;color:#e8edf7}
       if (pfx && pfx !== 'both' && BOARDS[pfx]) return pfx;
       return 'rrb';
     }
-    if (td.qzId) return /^SSC-AI-/i.test(td.qzId) ? 'sscai' : (/^SSC-/i.test(td.qzId) ? 'ssc' : 'rrb');
+    if (td.qzId) return /^CA-2026-/i.test(td.qzId) ? 'ca' : (/^SSC-AI-/i.test(td.qzId) ? 'sscai' : (/^SSC-/i.test(td.qzId) ? 'ssc' : 'rrb'));
     if (td.kind === 'merged' && /^(GK|Science)::/i.test(td.key || '')) return 'rrb';
     if (td.sb === 'Computer') return 'ssc';
     if (td.sb === 'Science') return 'rrb';
@@ -1602,7 +1637,7 @@ body.dark .cs-item{background:#11192c;border-color:#28354e;color:#e8edf7}
         if (pfx && pfx !== 'both' && BOARDS[pfx]) return pfx;
         return 'rrb';
       }
-      if (ak.startsWith('ch:')) return /^ch:SSC-AI-/i.test(ak) ? 'sscai' : (/^ch:SSC-/i.test(ak) ? 'ssc' : 'rrb');
+      if (ak.startsWith('ch:')) return /^ch:CA-2026-/i.test(ak) ? 'ca' : (/^ch:SSC-AI-/i.test(ak) ? 'sscai' : (/^ch:SSC-/i.test(ak) ? 'ssc' : 'rrb'));
       if (ak.startsWith('rrbgcmath:')) return 'rrb';
       if (ak.startsWith('topic:')) {
         const eid = ak.slice(6).split(':')[0];
@@ -3395,7 +3430,7 @@ body.dark .cs-item{background:#11192c;border-color:#28354e;color:#e8edf7}
   }
 
   /* ── PWA / Offline Service Worker & Install Hook ── */
-  const PWA_CACHE_NAME = 'mmh-rrb-cache-v99';
+  const PWA_CACHE_NAME = 'mmh-rrb-cache-v103';
   const PWA_DATA_CACHE_NAME = 'mmh-rrb-data-v1';
   let deferredInstallPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
@@ -5917,12 +5952,12 @@ body.dark .cs-item{background:#11192c;border-color:#28354e;color:#e8edf7}
       if (totExQs) {
         BOARDS.both.sub = `EDIQUITY & TCS CBT Engines · ${totAct} Active Exams (${activeNames})`;
         BOARDS.both.examsDesc = `${totAct} active exams (${activeNames}) · ${totMocks.toLocaleString()} mocks · ${totExQs.toLocaleString()} Qs`;
-        BOARDS.both.searchHeading = `${(totExQs + (t.sscChComp || 0) + SSC_AI_QUIZ_Q_COUNT).toLocaleString()} All-Boards PYQs (incl. till 2024)`;
+        BOARDS.both.searchHeading = `${(totExQs + (t.sscChComp || 0) + SSC_AI_QUIZ_Q_COUNT + CURRENT_AFFAIRS_Q_COUNT).toLocaleString()} All-Boards PYQs (incl. till 2024 + Current Affairs)`;
       }
       if (t.rrbChTotal || t.sscChTotal || t.rrbChMath || t.sscChMath || t.rrbChReasoning || t.sscChReasoning) {
         const rAll = (t.rrbChTotal || 0) + (t.rrbChMath || 0) + (t.rrbChReasoning || 0) + (t.rrbChComp || 0);
         const sAll = (t.sscChTotal || 0) + (t.sscChMath || 0) + (t.sscChReasoning || 0) + (t.sscChEnglish || 0);
-        BOARDS.both.chDesc = `All RRB (${rAll.toLocaleString()} Qs) + SSC (${sAll.toLocaleString()} Qs) + Till 2024 (${SSC_AI_QUIZ_Q_COUNT.toLocaleString()} Qs) chapters combined`;
+        BOARDS.both.chDesc = `All RRB (${rAll.toLocaleString()} Qs) + SSC (${sAll.toLocaleString()} Qs) + Till 2024 (${SSC_AI_QUIZ_Q_COUNT.toLocaleString()} Qs) + Current Affairs (${CURRENT_AFFAIRS_Q_COUNT.toLocaleString()} Qs) chapters combined`;
       }
     }
     const l = d.latest || {};
@@ -6126,7 +6161,7 @@ body.dark .cs-item{background:#11192c;border-color:#28354e;color:#e8edf7}
     extraQidIndexCache = null;
   }
   // Bump a file's revision when its data changes without an updates.json version change.
-  const DATA_FILE_REV = { 'data-maths-priority.js': '3', 'data-rrb-gc-maths.js': '2' };
+  const DATA_FILE_REV = { 'data-maths-priority.js': '3', 'data-rrb-gc-maths.js': '2', 'data-current-affairs.js': '1' };
   function versionedFileUrl(file) {
     const v = appUpdates && appUpdates.version ? `?v=${encodeURIComponent(appUpdates.version)}` : '';
     const rev = DATA_FILE_REV[file];
@@ -6159,6 +6194,7 @@ body.dark .cs-item{background:#11192c;border-color:#28354e;color:#e8edf7}
     else if (key && key.startsWith('tabReasoning')) files.push('data-reasoning-priority.js');
     else if (key && key.startsWith('tabEnglish')) files.push('data-english-priority.js');
     else if (key && key.startsWith('tabVocab')) files.push('data-vocab-words.js', 'data-vocab-quiz.js');
+    else if (key === 'tabCurrentAffairs') files.push('data-current-affairs.js');
     return [...new Set(files.filter(Boolean))];
   }
   function maybeIdlePrefetch() {
@@ -7082,6 +7118,10 @@ function __parseJsonLike(src) {
       const resolvedCtx = q.__ctx || (ctx && sub ? `${ctx} · ${sub}` : ctx);
       map.set(id, { ...q, qid: id, sb: q.sb || sb, tp: resolvedTp, __ctx: resolvedCtx });
     };
+    const caBank = window.MMH_CURRENT_AFFAIRS;
+    if (caBank && caBank.qbank) {
+      for (const [id, q] of Object.entries(caBank.qbank)) put(id, q, 'GK', q?.tp || 'Current Affairs 2026', 'Current Affairs 2026');
+    }
     const vq = window.MMH_VOCAB_QUIZ;
     if (vq && vq.qbank) {
       for (const [id, q] of Object.entries(vq.qbank)) put(id, q, 'English', q?.tp || 'Vocab Matrix', 'Vocab Matrix PYQ');
@@ -7164,6 +7204,7 @@ function __parseJsonLike(src) {
   };
   const PRIORITY_BANK_FILES = [
     { file: 'data-vocab-quiz.js', key: 'MMH_VOCAB_QUIZ', match: id => id.startsWith('VM_') },
+    { file: 'data-current-affairs.js', key: 'MMH_CURRENT_AFFAIRS', match: id => id.startsWith('CA2026_') },
     { file: 'data-rrb-gc-maths.js', key: 'MMH_RRB_GC_MATH', match: id => id.startsWith('RRBGC_') },
     { file: 'data-maths-priority.js', key: 'MMH_MATHS_PRIORITY', match: id => /^(?:railway|ssc|ALLM)_/.test(id) },
     { file: 'data-english-priority.js', key: 'MMH_ENGLISH_PRIORITY', match: id => !/^SSCAI/i.test(id) && !id.startsWith('VM_') && !id.startsWith('RRBGC_') && !/^(?:railway|ssc|ALLM)_/.test(id) },
@@ -7494,6 +7535,13 @@ function __parseJsonLike(src) {
       ],
     },
     {
+      id: 'currentaffairs',
+      label: 'Current Affairs',
+      items: [
+        { key: 'tabCurrentAffairs', icon: '🗞️', label: 'Current Affairs 2026' },
+      ],
+    },
+    {
       id: 'vocab',
       label: 'Vocab Matrix (25-26)',
       items: [
@@ -7649,6 +7697,7 @@ function __parseJsonLike(src) {
           openVocabHub(key === 'tabVocabAz' ? 'az' : key === 'tabVocabStar' ? 'star' : key === 'tabVocabFlash' ? 'flash' : key === 'tabVocabQuiz' ? 'quiz' : 'hub');
           return;
         }
+        if (key === 'tabCurrentAffairs') { activeMode = 'currentaffairs'; showSectionLoading('Current Affairs 2026'); openCurrentAffairsHome(); return; }
         if (key === 'tabAttempted') { openAttemptedTestsPage(); return; }
         if (key === 'tabSaved') { openSavedQuestionsPage(); return; }
         if (key === 'tabRevision' && prevNavKey === 'tabSaved') activeRevTab = 'overview';
@@ -7989,6 +8038,189 @@ function __parseJsonLike(src) {
       renderList();
     }).catch(e => {
       browseShell('<div class="empty">RRB Maths 2025–26 data could not load: ' + esc(e.message || e) + '</div>');
+    });
+  }
+
+  const CURRENT_AFFAIRS_Q_COUNT_FALLBACK = 1240;
+  function ensureCurrentAffairsLoaded() {
+    return loadScript('data-current-affairs.js', () => !!window.MMH_CURRENT_AFFAIRS);
+  }
+  function getCurrentAffairsBank() {
+    return window.MMH_CURRENT_AFFAIRS || {};
+  }
+  function getCurrentAffairsSections() {
+    return (getCurrentAffairsBank().sections || []).slice().sort((a, b) => Number(a.n) - Number(b.n));
+  }
+  function getCurrentAffairsQuizzes(secNum) {
+    return (getCurrentAffairsBank().quizzes || []).filter(qz => Number(qz.sec) === Number(secNum));
+  }
+  function currentAffairsQuizQids(qz) {
+    return (qz && Array.isArray(qz.parts)) ? qz.parts.flatMap(p => p.qids || []) : [];
+  }
+  function openCurrentAffairsHome() {
+    homeView = 'workspace';
+    activeMode = 'currentaffairs';
+    spCompactView = true;
+    spNavKey = 'tabCurrentAffairs';
+    saveNav({ v: 'currentaffairs', board: 'ca' });
+    currentBrowseRender = () => openCurrentAffairsHome();
+    if (!window.MMH_CURRENT_AFFAIRS) {
+      const loadingHtml = `<div class="panel loading">Loading Current Affairs 2026…<div style="margin-top:8px;font-size:12px;color:var(--muted);font-weight:500">13 sections · 1,240 MCQs with solutions · EDIQUITY & TCS test engines</div></div>`;
+      const _bb = document.getElementById('browseBody');
+      if (_bb) _bb.innerHTML = loadingHtml;
+      else browseShell(loadingHtml);
+    }
+    prefetchScriptFiles(['data-current-affairs.js']);
+    ensureCurrentAffairsLoaded().then(() => {
+      const D = getCurrentAffairsBank();
+      const qb = D.qbank || {};
+      const sections = getCurrentAffairsSections();
+      const quizzes = D.quizzes || [];
+      const totalQ = Number(D.qCount || Object.keys(qb).length || CURRENT_AFFAIRS_Q_COUNT_FALLBACK);
+      const idxMap = getAttemptIdx();
+      const ledger = getQidLedger();
+      const doneQ = Object.keys(qb).filter(id => ledger[id] != null).length;
+      const pctDone = totalQ ? Math.round((doneQ / totalQ) * 100) : 0;
+      const specificQuizzes = quizzes.filter(qz => !qz.am);
+      const doneSets = specificQuizzes.filter(qz => {
+        if (qz.parts.length === 1) {
+          const rec = idxMap[`ch:${qz.id}:${qz.parts[0].p}`];
+          return !!(rec && rec.status === 'completed');
+        }
+        const keys = [`ch:${qz.id}:ALL`, ...qz.parts.map(p => `ch:${qz.id}:${p.p}`)];
+        return keys.some(ak => {
+          const rec = idxMap[ak];
+          return !!(rec && rec.status === 'completed');
+        });
+      }).length;
+      let searchQ = '';
+
+      const draw = () => {
+        currentBrowseRender = () => openCurrentAffairsHome();
+        saveNav({ v: 'currentaffairs', board: 'ca' }, { replace: true });
+        browseShell(`
+          <div class="toprow"><button class="back" id="caBackBtn">← Back</button><div class="where">🗞️ Current Affairs 2026</div></div>
+          <div class="gc-hero">
+            <h3>Current Affairs 2026 — Parmar SSC Shot</h3>
+            <p>13 sections · 1,240 MCQs with solutions · Timed CBT, Practice and No-Timer modes in EDIQUITY & TCS</p>
+            <div class="gc-stats">
+              <div class="gc-stat"><b>${totalQ.toLocaleString()}</b><span>Questions</span></div>
+              <div class="gc-stat"><b>${sections.length}</b><span>Sections</span></div>
+              <div class="gc-stat"><b>${specificQuizzes.length}</b><span>Sets</span></div>
+              <div class="gc-stat"><b>${doneSets}/${specificQuizzes.length}</b><span>Sets Done</span></div>
+            </div>
+            <div class="gc-pbar"><i style="width:${pctDone}%"></i></div>
+            <div style="font-size:11px;margin-top:6px;opacity:.9">${doneQ.toLocaleString()}/${totalQ.toLocaleString()} questions attempted (${pctDone}%)</div>
+          </div>
+          <div class="eh-search" style="margin-bottom:12px"><span>⌕</span><input id="caSearchInp" type="search" placeholder="Search Current Affairs sections…" value="${esc(searchQ)}" aria-label="Search Current Affairs sections"></div>
+          <div class="list" id="caSecList"></div>
+        `);
+        document.getElementById('caBackBtn').onclick = () => goHomeHub();
+        const drawList = () => {
+          const ql = searchQ.trim().toLowerCase();
+          const rows = sections.filter(s => !ql || s.name.toLowerCase().includes(ql) || String(s.n) === ql);
+          const listEl = document.getElementById('caSecList');
+          if (!listEl) return;
+          listEl.innerHTML = rows.length ? rows.map(s => {
+            const secQuizzes = getCurrentAffairsQuizzes(s.n).filter(qz => !qz.am);
+            const partCount = secQuizzes.reduce((acc, qz) => acc + (qz.parts || []).length, 0);
+            const setLabel = Number(s.n) === 4 ? `${secQuizzes.length} sub-section sets` : `${secQuizzes.length} set`;
+            return `<button type="button" class="row-card" data-ca-sec="${s.n}">
+              <span class="emoji">${esc(s.icon || '🗞️')}</span>
+              <span class="txt"><h3>${s.n}. ${esc(s.name)}</h3><p>${Number(s.count || 0).toLocaleString()} MCQs · ${setLabel} · ${partCount} part(s) · Solutions included</p></span>
+              <span class="badge badge-gk">CA ${s.n}</span>
+              <span class="count">${Number(s.count || 0).toLocaleString()}</span><span class="chev">›</span></button>`;
+          }).join('') : '<div class="empty">No Current Affairs sections match your search.</div>';
+          listEl.querySelectorAll('[data-ca-sec]').forEach(el => el.onclick = () => {
+            openCurrentAffairsSection(Number(el.dataset.caSec));
+            window.scrollTo(0, 0);
+          });
+        };
+        const searchInp = document.getElementById('caSearchInp');
+        if (searchInp) searchInp.oninput = e => { searchQ = e.target.value; drawList(); };
+        drawList();
+      };
+      draw();
+    }).catch(e => {
+      browseShell('<div class="empty">Current Affairs 2026 data could not load: ' + esc(e.message || e) + '</div>');
+    });
+  }
+  function openCurrentAffairsSection(secNum) {
+    const D = window.MMH_CURRENT_AFFAIRS;
+    if (!D || !D.qbank) { openCurrentAffairsHome(); return; }
+    const sec = Number(secNum);
+    const meta = (D.sections || []).find(s => Number(s.n) === sec);
+    if (!meta) { openCurrentAffairsHome(); return; }
+    homeView = 'workspace';
+    activeMode = 'currentaffairs';
+    spCompactView = true;
+    spNavKey = 'tabCurrentAffairs';
+    saveNav({ v: 'currentaffairs', board: 'ca', sec });
+    currentBrowseRender = () => openCurrentAffairsSection(sec);
+    backfillQidLedger();
+    const quizzes = getCurrentAffairsQuizzes(sec);
+    const ordered = sec === 4
+      ? [...quizzes.filter(qz => qz.am), ...quizzes.filter(qz => !qz.am)]
+      : quizzes;
+    const qidSet = new Set(ordered.flatMap(qz => currentAffairsQuizQids(qz)));
+    const ledger = getQidLedger();
+    const doneCount = Array.from(qidSet).filter(id => ledger[id] != null).length;
+    const pctDone = qidSet.size ? Math.round((doneCount / qidSet.size) * 100) : 0;
+    const specificQuizzes = ordered.filter(qz => !qz.am);
+    const partCount = specificQuizzes.reduce((acc, qz) => acc + (qz.parts || []).length, 0);
+    const htmlParts = [];
+    let subHeaderShown = false;
+    ordered.forEach((qz, idx) => {
+      if (sec === 4 && !qz.am && !subHeaderShown) {
+        htmlParts.push('<div class="section-title">Appointments sub-sections</div>');
+        subHeaderShown = true;
+      }
+      const allIds = currentAffairsQuizQids(qz);
+      const singleAk = qz.parts.length === 1 ? `ch:${qz.id}:${qz.parts[0].p}` : `ch:${qz.id}:ALL`;
+      const acCol = renderTestCardActionCol(singleAk, allIds, 'data-cai', idx);
+      htmlParts.push(`<div class="row-card mock-tcard" data-cai="${idx}" role="button" tabindex="0">
+        <span class="emoji">${qz.am ? '📦' : '📝'}</span>
+        <span class="txt"><h3>${esc(qz.st)} (2026)</h3><p>${esc(qz.t)} · ${qz.parts.length} part(s) · ${allIds.length} Qs</p></span>
+        ${acCol}
+      </div>`);
+    });
+    browseShell(`
+      <div class="toprow"><button class="back" id="caSecBackBtn">← Current Affairs</button><div class="where">${esc(meta.icon || '🗞️')} ${meta.n}. ${esc(meta.name)}</div></div>
+      <div class="gc-ch" style="margin-bottom:12px">
+        <div class="gc-ch-hd">
+          <div class="gc-ch-num">${String(meta.n).padStart(2, '0')}</div>
+          <div class="gc-ch-info"><b>${esc(meta.name)}</b><small>Current Affairs 2026 · EDIQUITY & TCS CBT engines · Solutions included</small></div>
+          <div class="gc-ch-meta"><b>${qidSet.size.toLocaleString()}</b>${qidSet.size.toLocaleString()} Qs · ${partCount} part(s)<br>${doneCount}/${qidSet.size} done (${pctDone}%)</div>
+        </div>
+        <div class="gc-sets" style="display:block">
+          <div class="gc-pbar" style="background:var(--line-soft)"><i style="width:${pctDone}%"></i></div>
+        </div>
+      </div>
+      <div class="list" id="caQuizList">${htmlParts.join('')}</div>
+    `);
+    document.getElementById('caSecBackBtn').onclick = () => openCurrentAffairsHome();
+    const listEl = document.getElementById('caQuizList');
+    bindTestActionCards(listEl, 'data-cai', rawIdx => {
+      const qz = ordered[Number(rawIdx)];
+      if (!qz) return null;
+      const allIds = currentAffairsQuizQids(qz);
+      const singleAk = qz.parts.length === 1 ? `ch:${qz.id}:${qz.parts[0].p}` : `ch:${qz.id}:ALL`;
+      const td = {
+        kind: 'ch', board: 'ca', sb: qz.sb, c: qz.c, qzId: qz.id,
+        part: qz.parts.length === 1 ? qz.parts[0].p : 'ALL',
+      };
+      return {
+        ak: singleAk,
+        title: `${meta.name} · ${qz.st} (2026)`,
+        td,
+        backFn: () => openCurrentAffairsSection(sec),
+        onOpen: () => openQuizParts(
+          qz,
+          (window.MMH_CURRENT_AFFAIRS.qbank || {}),
+          () => openCurrentAffairsSection(sec),
+          'ca'
+        ),
+      };
     });
   }
 
@@ -9810,6 +10042,7 @@ function __parseJsonLike(src) {
         <button type="button" class="eh-card" data-hub="cop"><span class="eh-ico" style="background:#ecfdf5">💻</span><span><h3>COMPUTER OPERATOR <span class="eh-badge">NEW</span></h3><p>UP Police · Full papers + Computer sectionals</p></span><span class="eh-chev">›</span></button>
         <button type="button" class="eh-card" data-hub="soon"><span class="eh-ico" style="background:#fff7ed">🗺️</span><span><h3>STATE EXAMS <span class="eh-badge soon">COMING SOON</span></h3><p>PCS, Police, Patwari &amp; State Govt...</p></span><span class="eh-chev">›</span></button>
         <button type="button" class="eh-card" data-hub="both"><span class="eh-ico" style="background:#f5f3ff">🌐</span><span><h3>ALL COMBINED <span class="eh-badge">POPULAR</span></h3><p>RRB + SSC merged · All boards, all PYQs</p></span><span class="eh-chev">›</span></button>
+        <button type="button" class="eh-card" data-hub="currentaffairs"><span class="eh-ico" style="background:#ecfeff">🗞️</span><span><h3>CURRENT AFFAIRS 2026 <span class="eh-badge">NEW</span></h3><p>13 Sections · 1,240 MCQs · Parmar SSC Shot</p></span><span class="eh-chev">›</span></button>
         <button type="button" class="eh-card" data-hub="vocab"><span class="eh-ico" style="background:#eef2ff">📖</span><span><h3>VOCAB MATRIX (2025–26) <span class="eh-badge">NEW</span></h3><p>5,445 Words · Flashcards · 2,903 SSC PYQs</p></span><span class="eh-chev">›</span></button>
         <button type="button" class="eh-card" data-hub="attempted"><span class="eh-ico" style="background:#ecfdf5">✅</span><span><h3>ATTEMPTED TESTS <span class="eh-badge">${attCnt}</span></h3><p>All completed &amp; paused tests · Results · Reattempt</p></span><span class="eh-chev">›</span></button>
       </div>
@@ -9821,6 +10054,7 @@ function __parseJsonLike(src) {
       const card = e.target.closest('[data-hub]');
       if (!card) return;
       const k = card.dataset.hub;
+      if (k === 'currentaffairs') { openCurrentAffairsHome(); window.scrollTo(0, 0); return; }
       if (k === 'vocab') { openVocabHub('hub'); window.scrollTo(0, 0); return; }
       if (k === 'attempted') { openAttemptedTestsPage(); return; }
       if (k === 'soon') {
@@ -9973,6 +10207,10 @@ function __parseJsonLike(src) {
           <div class="ic">📖</div>
           <div><h2>Vocab Matrix (2025–26)</h2><p>5,445 Words · Flashcards · 2,903 A–Z PYQs</p></div>
         </button>
+        <button class="mode-card ${activeMode==='currentaffairs'?'active':''}" id="tabCurrentAffairs">
+          <div class="ic">🗞️</div>
+          <div><h2>Current Affairs 2026</h2><p>13 sections · 1,240 MCQs · Solutions</p></div>
+        </button>
         <button class="mode-card ${activeMode==='custom'?'active':''}" id="tabCustom">
           <div class="ic">🎲</div>
           <div><h2>Custom Mix Builder</h2><p>Weak-Topic Booster &amp; Multi-Subject Mocks</p></div>
@@ -10017,6 +10255,7 @@ function __parseJsonLike(src) {
     document.getElementById('tabEnglishSsc').onclick = () => { spNavKey = 'tabEnglishSsc'; spCompactView = true; activeMode = 'englishpriority'; openEnglishPriority('ssc'); };
     document.getElementById('tabEnglishCombined').onclick = () => { spNavKey = 'tabEnglishCombined'; spCompactView = true; activeMode = 'englishpriority'; openEnglishPriority('combined'); };
     document.getElementById('tabVocabHub').onclick = () => { spNavKey = 'tabVocabHub'; spCompactView = true; activeMode = 'vocab'; openVocabHub('hub'); };
+    document.getElementById('tabCurrentAffairs').onclick = () => { spNavKey = 'tabCurrentAffairs'; spCompactView = true; activeMode = 'currentaffairs'; openCurrentAffairsHome(); };
     document.getElementById('tabMathsRrb26').onclick = () => { spNavKey = 'tabMathsRrb26'; spCompactView = true; activeMode = 'rrbgcmath'; openRrbGcMathsHome(); };
     document.getElementById('tabMathsRailway').onclick = () => { spNavKey = 'tabMathsRailway'; spCompactView = true; activeMode = 'mathspriority'; openMathsPriority('railway'); };
     document.getElementById('tabMathsSsc').onclick = () => { spNavKey = 'tabMathsSsc'; spCompactView = true; activeMode = 'mathspriority'; openMathsPriority('ssc'); };
@@ -10030,6 +10269,7 @@ function __parseJsonLike(src) {
     else if (activeMode === 'reasoningpriority') openReasoningPriority();
     else if (activeMode === 'englishpriority') openEnglishPriority();
     else if (activeMode === 'vocab') openVocabHub('hub');
+    else if (activeMode === 'currentaffairs') openCurrentAffairsHome();
     else if (activeMode === 'attempted') renderAttemptedHome();
     else renderRevisionHome();
   }
@@ -11023,7 +11263,7 @@ function __parseJsonLike(src) {
     const saveSrNav = () => saveNav({ v: 'search', board: boardScope, q: qStr, subj: subjFilter, src: srcFilter });
     currentBrowseRender = () => openGlobalSearch({ board: boardScope, q: qStr, subj: subjFilter, src: srcFilter });
     saveSrNav();
-    const scopeTitle = boardScope === 'both' ? 'All Railway + SSC + Till 2024 PYQs' : boardCfg(boardScope).searchHeading;
+    const scopeTitle = boardScope === 'both' ? 'All Railway + SSC + Till 2024 + Current Affairs PYQs' : boardCfg(boardScope).searchHeading;
     const needSearchSubj = sb => LAZY_SUBJ_SET.has(sb) || (sb === 'Computer' && boardScope !== 'ssc');
     browseShell(`<div class="panel loading">Loading ${esc(scopeTitle)} for search…</div>`);
     try { await ensureAllBanks(boardScope, needSearchSubj(subjFilter) ? subjFilter : false); } catch (e) {
@@ -11058,6 +11298,7 @@ function __parseJsonLike(src) {
         <button class="chip ${boardScope==='rrb'?'active':''}" data-b="rrb">🚂 Railway (12,603 Qs)</button>
         <button class="chip ${boardScope==='ssc'?'active':''}" data-b="ssc">🏛️ SSC (13,684 Qs)</button>
         <button class="chip ${boardScope==='sscai'?'active':''}" data-b="sscai">📚 All PYQs till 2024 (${((window.MMH_SSC_AI_QUIZ && (window.MMH_SSC_AI_QUIZ.qCount || (window.MMH_SSC_AI_QUIZ.qbank && Object.keys(window.MMH_SSC_AI_QUIZ.qbank).length))) || SSC_AI_QUIZ_Q_COUNT).toLocaleString()} Qs)</button>
+        <button class="chip ${boardScope==='ca'?'active':''}" data-b="ca">🗞️ Current Affairs 2026 (${((window.MMH_CURRENT_AFFAIRS && (window.MMH_CURRENT_AFFAIRS.qCount || (window.MMH_CURRENT_AFFAIRS.qbank && Object.keys(window.MMH_CURRENT_AFFAIRS.qbank).length))) || CURRENT_AFFAIRS_Q_COUNT).toLocaleString()} Qs)</button>
         <button class="chip ${boardScope==='both'?'active':''}" data-b="both">🌐 All Boards</button>
       </div>
       <div class="chips" id="gsSubj">
@@ -11286,7 +11527,7 @@ function __parseJsonLike(src) {
 
     let examLabel = '';
     if (td && td.eid) examLabel = examNameFromEid(td.eid);
-    else if (kind === 'ch') examLabel = td.board === 'ssc' ? 'SSC Chapter PYQ' : (td.board === 'sscai' ? 'All PYQs (2024)' : 'RRB Chapter PYQ');
+    else if (kind === 'ch') examLabel = td.board === 'ca' ? 'Current Affairs 2026' : (td.board === 'ssc' ? 'SSC Chapter PYQ' : (td.board === 'sscai' ? 'All PYQs (2024)' : 'RRB Chapter PYQ'));
     else if (kind === 'merged') examLabel = td.board === 'both' ? 'All Boards Merged' : (td.board === 'ssc' ? 'SSC Merged' : 'RRB Merged');
     else if (kind === 'vocabquiz' || kind === 'vocabword' || String(ak).startsWith('vocab')) examLabel = 'Vocab Matrix';
     else if (kind === 'rrbgcmath' || String(ak).startsWith('rrbgcmath:')) examLabel = 'RRB Maths 25-26';
@@ -13214,6 +13455,7 @@ function __parseJsonLike(src) {
     if (qz.ef === 'cgl') return ' · SSC CGL 2026';
     if (qz.ef === 'selection-post') return ' · SSC Phase 2026';
     if (qz.ef === 'steno') return ' · SSC Steno 2026';
+    if (qz.src === 'current-affairs') return ' · Current Affairs 2026';
     if (qz.src === 'ssc-ai') return ' · All PYQs till 2024';
     if (qz.src === 'ssc-sub') return ' · SSC Combined';
     if (qz.src === 'cop') return ' · Computer Operator';
@@ -15549,6 +15791,7 @@ function __parseJsonLike(src) {
       }
       if (nav.v === 'board') { renderBoardPage(nav.boardKey || nav.board); return; }
       if (nav.v === 'subject') { renderSubjectTopicsPage(nav.subject); return; }
+      if (nav.v === 'currentaffairs') { openCurrentAffairsHome(); return; }
       if (nav.v === 'vocab') { openVocabHub(nav.mode || 'hub'); return; }
       if (nav.v === 'vocabTopic' && nav.topic) { openVocabTopic(nav.topic, nav.subTab || 'list'); return; }
       if (nav.v === 'rrbgcmath') { openRrbGcMathsHome(); return; }

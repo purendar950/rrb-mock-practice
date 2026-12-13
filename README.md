@@ -45,6 +45,11 @@ Bilingual (`EN` / `HI` / `EN+HI`) **Railway (RRB)** & **SSC** GK, Science & Comp
   - `15` ASI Full Tests × `25` computer Qs
 - Uses the same original EDIQUITY / TCS CBT engines, attempt history, saved questions, revision and offline PWA as all other boards.
 
+### Current Affairs 2026 (`data-current-affairs.js`)
+- **13 sections · 1,240 MCQs with solutions** from *PARMAR SSC Current Affairs Shot (IInd Edition 2026)* — Science & Technology (87), Reports & Rankings (105), Government Schemes (51), Appointments (43), Sports (275), Important Days (64), Awards & Honours (145), Government Bills (66), Books & Authors (24), Union Budget 2026–27 (60), Defence (95), National & State News (135), International News (90).
+- **Appointments** is split into 16 named sub-sections (Constitutional Posts, Parliamentary Posts, Central Administration, Armed Forces, PSUs, Railways, International Organisations, Ambassadors/High Commissioners, etc.) plus a full-section set.
+- Added as a Home card, workspace mode card, board tab and side-nav item, styled like the existing modules and run through the same **EDIQUITY / TCS** test engine (Timed CBT / Practice / No Timer), attempt history, saved questions and global search.
+
 ## Run Locally
 ```bash
 python3 -m http.server 8890
