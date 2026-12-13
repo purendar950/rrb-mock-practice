@@ -290,7 +290,8 @@
   .pause-pill{background:#1d4ed8;color:#fff;border:0;border-radius:7px;padding:6px 12px;font:700 12.5px inherit;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
   .timer-pill{background:#fef9c3;border:1px solid #fde047;color:#111827;border-radius:7px;padding:3px 9px;text-align:center;line-height:1.15;flex:0 0 auto}
   .timer-pill small{display:block;font-size:9.5px;font-weight:700;color:#713f12}
-  .timer-pill strong{font-size:13.5px;font-variant-numeric:tabular-nums;color:#b91c1c}
+  .timer-pill strong{font-size:13.5px;font-variant-numeric:tabular-nums;color:#b91c1c;white-space:nowrap}
+  @media(max-width:380px){.timer-pill{padding:3px 6px}.timer-pill small{display:none}}
   .hdr-av{width:30px;height:30px;border-radius:6px;background:#94a3b8;color:#fff;display:grid;place-items:center;font-size:15px}
 
   /* EDIQUITY Desktop Action Row (Row 2 inside header — matches Screenshot 2) */
@@ -14665,7 +14666,7 @@ function __parseJsonLike(src) {
         <div class="qbox">
           <div class="qbox-head">
             <span class="qbox-qnum">Question: ${qIdx + 1}</span>
-            ${noTimer ? `<span class="qtimer-badge" title="Untimed practice — take your time" style="opacity:.75">♾ No timer</span>` : `<span class="qtimer-badge" id="qTimerVal">: ${fmtQTime(qTime[k] || 0)}</span>`}
+            <span class="qtimer-badge" id="qTimerVal" title="${noTimer ? 'No time limit — time spent on this question' : 'Time spent on this question'}">: ${fmtQTime(qTime[k] || 0)}</span>
             ${q.tp ? `<span class="badge badge-gk">${esc(q.tp)}</span>` : ''}
             ${hiCtrlHtml}
             <div class="qbox-acts">
