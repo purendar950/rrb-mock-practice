@@ -292,6 +292,17 @@
   .timer-pill small{display:block;font-size:9.5px;font-weight:700;color:#713f12}
   .timer-pill strong{font-size:13.5px;font-variant-numeric:tabular-nums;color:#b91c1c;white-space:nowrap}
   @media(max-width:380px){.timer-pill{padding:3px 6px}.timer-pill small{display:none}}
+  .hdr-more-btn{display:none}
+  .hdr-more-menu{display:none;position:absolute;top:52px;left:8px;z-index:230;flex-direction:column;min-width:156px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow)}
+  .hdr-more-menu.open{display:flex}
+  .hdr-more-menu button{border:0;background:transparent;color:var(--ink);font:600 12.5px inherit;text-align:left;padding:8px 10px;border-radius:7px;cursor:pointer}
+  .hdr-more-menu button:hover{background:var(--accent-soft)}
+  @media(max-width:480px){
+    .cbt-hdr{padding:0 8px;gap:6px}
+    .cbt-hdr .cbt-sp-word{display:none}
+    #zoomOutBtn,#zoomResetBtn,#zoomInBtn,#fsBtn,#cbtThemeBtn,#cbtGhSyncBtn{display:none !important}
+    .hdr-more-btn{display:inline-flex}
+  }
   .hdr-av{width:30px;height:30px;border-radius:6px;background:#94a3b8;color:#fff;display:grid;place-items:center;font-size:15px}
 
   /* EDIQUITY Desktop Action Row (Row 2 inside header — matches Screenshot 2) */
@@ -14464,6 +14475,15 @@ function __parseJsonLike(src) {
             <button class="icon-btn zoom-pct-btn" id="zoomResetBtn" title="Reset text zoom to 100%">${Math.round(qScale*100)}%</button>
             <button class="icon-btn" id="zoomInBtn" title="Zoom in">🔍+</button>
             <button class="icon-btn" id="fsBtn" title="Fullscreen">⛶</button>
+            <button class="icon-btn hdr-more-btn" id="hdrMoreBtn" title="More test tools">⋯</button>
+            <div class="hdr-more-menu" id="hdrMoreMenu">
+              <button type="button" data-hm="zoomOut">🔍− Zoom out</button>
+              <button type="button" data-hm="zoomReset">100% Reset zoom</button>
+              <button type="button" data-hm="zoomIn">🔍+ Zoom in</button>
+              <button type="button" data-hm="fs">⛶ Fullscreen</button>
+              <button type="button" data-hm="theme">☾ Toggle theme</button>
+              <button type="button" data-hm="gh">☁ Sync Hindi</button>
+            </div>
             <button class="icon-btn" id="cbtGhSyncBtn" style="display:${getUnsyncedHiEntries().length>0?'inline-flex':'none'};font-size:11px;padding:0 7px" title="Save local Hindi translations to GitHub">☁ Sync HI (${getUnsyncedHiEntries().length})</button>
             <div class="cbt-center-title"><strong>${esc(testId || title)}</strong><span>${esc(title)}</span></div>
             <button class="icon-btn" id="cbtThemeBtn" title="Toggle theme">${document.body.classList.contains('dark') ? '☀' : '☾'}</button>
@@ -14517,14 +14537,43 @@ function __parseJsonLike(src) {
         const zr = document.getElementById('zoomResetBtn');
         if (zr) zr.textContent = `${Math.round(qScale * 100)}%`;
       };
-      document.getElementById('zoomOutBtn').onclick = () => { setQScale(qScale - 0.1); syncZoomUi(); };
-      document.getElementById('zoomResetBtn').onclick = () => { setQScale(1); syncZoomUi(); };
-      document.getElementById('zoomInBtn').onclick = () => { setQScale(qScale + 0.1); syncZoomUi(); };
+      const doZoomOut = () => { setQScale(qScale - 0.1); syncZoomUi(); };
+      const doZoomReset = () => { setQScale(1); syncZoomUi(); };
+      const doZoomIn = () => { setQScale(qScale + 0.1); syncZoomUi(); };
+      const doTheme = () => toggleDark();
+      const doFs = () => toggleFullscreen();
+      const doGh = () => openGitHubHiSyncModal(() => paintAll());
+      document.getElementById('zoomOutBtn').onclick = doZoomOut;
+      document.getElementById('zoomResetBtn').onclick = doZoomReset;
+      document.getElementById('zoomInBtn').onclick = doZoomIn;
       if (document.getElementById('cbtGhSyncBtn')) {
-        document.getElementById('cbtGhSyncBtn').onclick = () => openGitHubHiSyncModal(() => paintAll());
+        document.getElementById('cbtGhSyncBtn').onclick = doGh;
       }
-      document.getElementById('fsBtn').onclick = toggleFullscreen;
-      document.getElementById('cbtThemeBtn').onclick = toggleDark;
+      document.getElementById('fsBtn').onclick = doFs;
+      document.getElementById('cbtThemeBtn').onclick = doTheme;
+      const hmBtn = document.getElementById('hdrMoreBtn');
+      if (hmBtn) {
+        const hmMenu = document.getElementById('hdrMoreMenu');
+        hmBtn.onclick = () => hmMenu.classList.toggle('open');
+        hmMenu.querySelectorAll('[data-hm]').forEach(b => b.onclick = () => {
+          hmMenu.classList.remove('open');
+          const a = b.dataset.hm;
+          if (a === 'zoomOut') doZoomOut();
+          else if (a === 'zoomReset') doZoomReset();
+          else if (a === 'zoomIn') doZoomIn();
+          else if (a === 'fs') doFs();
+          else if (a === 'theme') doTheme();
+          else if (a === 'gh') doGh();
+        });
+      }
+      if (!window.__mmhHdrMenuBound) {
+        window.__mmhHdrMenuBound = true;
+        document.addEventListener('click', e => {
+          const m = document.getElementById('hdrMoreMenu');
+          if (!m || !m.classList.contains('open')) return;
+          if (!m.contains(e.target) && e.target !== document.getElementById('hdrMoreBtn')) m.classList.remove('open');
+        });
+      }
       if (document.getElementById('pauseBtn')) document.getElementById('pauseBtn').onclick = showPauseOverlay;
       document.querySelectorAll('#palFilters [data-pf]').forEach(b => b.onclick = () => {
         palFilter = b.dataset.pf;
@@ -14550,6 +14599,7 @@ function __parseJsonLike(src) {
       document.getElementById('mobPalBtn').onclick = () => {
         document.getElementById('cbtPal').classList.add('open');
         document.getElementById('palBackdrop').classList.add('open');
+        scrollPalToCurrent();
       };
       const closeMobPal = () => {
         document.getElementById('cbtPal').classList.remove('open');
@@ -14560,6 +14610,7 @@ function __parseJsonLike(src) {
       document.getElementById('tcsPalTab').onclick = () => {
         document.body.classList.toggle('pal-collapsed');
         document.getElementById('tcsPalTab').textContent = document.body.classList.contains('pal-collapsed') ? '‹' : '›';
+        if (!document.body.classList.contains('pal-collapsed')) scrollPalToCurrent();
       };
       document.getElementById('edPalTri').onclick = () => {
         const g = document.getElementById('palGrid');
@@ -14915,6 +14966,16 @@ function __parseJsonLike(src) {
       }, { passive: true });
     }
 
+    function scrollPalToCurrent() {
+      const grid = document.getElementById('palGrid');
+      if (!grid) return;
+      const cur = grid.querySelector('.current');
+      if (!cur) return;
+      const gr = grid.getBoundingClientRect(), cr = cur.getBoundingClientRect();
+      if (cr.top < gr.top) grid.scrollTop -= (gr.top - cr.top) + 8;
+      else if (cr.bottom > gr.bottom) grid.scrollTop += (cr.bottom - gr.bottom) + 8;
+    }
+
     function paintPalette() {
       const s = curSec();
       const counts = { nv: 0, na: 0, ans: 0, mr: 0, amr: 0, right: 0, wrong: 0, skip: 0 };
@@ -14978,6 +15039,7 @@ function __parseJsonLike(src) {
         foot.innerHTML = `<button class="btn-blue" id="palSubmitBtn">${isPractice()?'Finish &amp; Summary':'Submit Test'}</button>`;
         document.getElementById('palSubmitBtn').onclick = confirmSubmitModal;
       }
+      scrollPalToCurrent();
     }
 
     function showPauseOverlay() {
