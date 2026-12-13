@@ -15947,8 +15947,10 @@ function __parseJsonLike(src) {
           board: (nav.board && BOARDS[nav.board]) ? nav.board : activeBoard,
           activeMode: nextMode,
           homeView: nextHomeView,
-          spNavKey: nav.spNavKey || fallbackNavKey,
-          spCompactView: nav.spCompactView !== undefined ? !!nav.spCompactView : (nextHomeView === 'workspace'),
+          // Every route to Chapter-wise now opens the clean compact page; old saved URLs/bookmarks may still
+          // carry spCompactView:false (full dashboard above the list) or an Exam-wise nav key, so normalise them.
+          spNavKey: (nextMode === 'chapterwise' && nextHomeView === 'workspace') ? 'tabChapterwise' : (nav.spNavKey || fallbackNavKey),
+          spCompactView: (nextMode === 'chapterwise' && nextHomeView === 'workspace') ? true : (nav.spCompactView !== undefined ? !!nav.spCompactView : (nextHomeView === 'workspace')),
           activeChSubj: nav.activeChSubj,
           activeChYr: nav.activeChYr,
           activeChFolder: nav.activeChFolder,
