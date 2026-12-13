@@ -14602,7 +14602,7 @@ function __parseJsonLike(src) {
       const myAns = answers[k];
       const showCheck = (mode === 'solution' && (!reattemptInSol || !!solRevealed[k])) || (isPractice() && !!checked[k] && (!reattemptInSol || !!solRevealed[k]));
       // No Timer / Practice: the first pick is locked until Reattempt Mode is enabled.
-      const answerLocked = isPractice() && !!checked[k] && !reattemptInSol;
+      const answerLocked = isPractice() && !!checked[k] && answers[k] != null && !reattemptInSol;
       const optCount = Math.max((q.o || []).length, (q.oi || []).length) || 4;
       const optsHtml = [0, 1, 2, 3].slice(0, optCount).map(i => {
         const body = optionBodyHtml(q, i);
@@ -14746,15 +14746,15 @@ function __parseJsonLike(src) {
         if (mode === 'solution' && (!reattemptInSol || solRevealed[k])) return;
         if (answerLocked) return;
         const picked = Number(b.dataset.oi);
-        const wasChecked = !!checked[k];
         const prevAns = answers[k];
         answers[k] = picked;
         recordQidAnswer(q.qid, picked, picked === q.a);
         if (isPractice()) {
           checked[k] = true;
-          // First pick records the mistake; a reattempt with a new choice records that one.
-          const reattempting = reattemptInSol && wasChecked && prevAns !== picked;
-          if (!wasChecked || reattempting) recordMistakeBatch([{ q, isCorrect: picked === q.a }]);
+          // Record the first real answer, or a reattempt that picks a different choice.
+          const hadAnswer = prevAns !== undefined && prevAns !== null;
+          const reattempting = reattemptInSol && hadAnswer && prevAns !== picked;
+          if (!hadAnswer || reattempting) recordMistakeBatch([{ q, isCorrect: picked === q.a }]);
           recordPerfSnapshot(attKey || ('prac_' + testId), title, attKey || '', sections, answers, qTime);
         }
         if (reattemptInSol) solRevealed[k] = true;
