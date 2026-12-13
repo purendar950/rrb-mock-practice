@@ -1361,7 +1361,7 @@ body.dark .cs-item{background:#11192c;border-color:#28354e;color:#e8edf7}
       ],
       offlineGroupLabel: 'Railway Pack (~71 MB · 12,603 Qs)',
       offlineBundles: [
-        { file: 'data-examwise.js', label: 'Railway Exam-wise Question Bank (~38 MB)' },
+        { file: 'chunks/examwise/rrb/', label: 'Railway Exam-wise Question Bank (~40 MB)' },
         { file: 'data-chapter-gk.js', label: 'Railway Chapter-wise GK Bank (~22 MB)' },
         { file: 'data-chapter-sci.js', label: 'Railway Chapter-wise Science Bank (~11 MB)' },
       ],
@@ -1434,7 +1434,7 @@ body.dark .cs-item{background:#11192c;border-color:#28354e;color:#e8edf7}
       ],
       offlineGroupLabel: 'SSC Pack (~73 MB · 13,684 Qs)',
       offlineBundles: [
-        { file: 'data-ssc-examwise.js', label: 'SSC Exam-wise Question Bank (~33 MB)' },
+        { file: 'chunks/examwise/ssc/', label: 'SSC Exam-wise Question Bank (~35 MB)' },
         { file: 'data-ssc-chapter-gk.js', label: 'SSC Chapter-wise GK Bank (~38 MB)' },
         { file: 'data-ssc-chapter-comp.js', label: 'SSC Chapter-wise Computer Bank (~2 MB)' },
       ],
@@ -6249,6 +6249,27 @@ body.dark .cs-item{background:#11192c;border-color:#28354e;color:#e8edf7}
     const run = () => { try { maybeIdlePrefetch(); } catch (_) {} };
     if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: 3000 });
     else setTimeout(run, 1500);
+  }
+  // List every file under an exam-wise chunk folder prefix like 'chunks/examwise/rrb/',
+  // using the already loaded window.MMH_EXAMWISE index (no network needed).
+  function examChunkFilesFor(prefix) {
+    const c = String(prefix || '');
+    const m = c.match(/^chunks\/examwise\/([a-z]+)\//);
+    if (!m) return [];
+    const cfg = boardCfg(m[1]);
+    const list = window[cfg && cfg.examGlobal];
+    if (!Array.isArray(list)) return [];
+    const out = new Set();
+    const safe = s => String(s).replace(/[^A-Za-z0-9_]/g, '_');
+    for (const desc of list) {
+      if (!desc || !desc.eid) continue;
+      const mocks = Array.isArray(desc.mocks) ? desc.mocks : [];
+      const ids = mocks.map(mk => mk && (mk.z || mk.mockId || mk.id)).filter(Boolean);
+      if (!ids.length && desc.z) ids.push(desc.z);
+      if (ids.length) for (const id of ids) out.add(`${c}${safe(desc.eid)}/${safe(id)}.js`);
+      else out.add(`${c}${safe(desc.eid)}.js`);
+    }
+    return [...out];
   }
   function loadScript(file, checkFn) {
     if (checkFn()) return Promise.resolve();
@@ -13013,9 +13034,15 @@ function __parseJsonLike(src) {
             const dc = await caches.open(PWA_DATA_CACHE_NAME);
             const sc = await caches.open(PWA_CACHE_NAME);
             for (const b of bundles) {
+              // Folder bundles (chunks/examwise/…/) are marked complete after a full download.
+              const marker = b.file.endsWith('/') ? './' + b.file + '__complete__' : b.file;
               cachedMap[b.file] = !!(
-                await dc.match('./' + b.file, { ignoreSearch: true }) || await dc.match(b.file, { ignoreSearch: true }) ||
-                await sc.match('./' + b.file, { ignoreSearch: true }) || await sc.match(b.file, { ignoreSearch: true })
+                await dc.match(marker, { ignoreSearch: true }) ||
+                await sc.match(marker, { ignoreSearch: true }) ||
+                (!b.file.endsWith('/') && (
+                  await dc.match('./' + b.file, { ignoreSearch: true }) || await dc.match(b.file, { ignoreSearch: true }) ||
+                  await sc.match('./' + b.file, { ignoreSearch: true }) || await sc.match(b.file, { ignoreSearch: true })
+                ))
               );
             }
           } catch (_) {}
@@ -13077,12 +13104,20 @@ function __parseJsonLike(src) {
             for (const f of ['./', './index.html', './quiz.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './railway-summary.json', './ssc-summary.json', './data-hi-cache.json']) {
               try { const r = await fetch(f, { cache: 'reload' }); if (r.ok) await cache.put(f, r); } catch (_) {}
             }
+            // A bundle may name a folder ending in '/': cache every file under it (e.g. exam-wise chunks).
+            const filesOf = b => b.file.endsWith('/') ? [...new Set((b.files && b.files.length) ? b.files : examChunkFilesFor(b.file))] : [b.file];
             for (let i = 0; i < list.length; i++) {
               const b = list[i];
               pEl.textContent = `Downloading ${b.label} (${i + 1}/${list.length})…`;
-              const r = await fetch('./' + b.file);
-              if (!r.ok) throw new Error(`HTTP ${r.status} for ${b.file}`);
-              await dCache.put('./' + b.file, r);
+              const files = filesOf(b);
+              if (!files.length) throw new Error(`No files listed for ${b.file}; open the app online once so it can read the file list.`);
+              for (let j = 0; j < files.length; j++) {
+                if (files.length > 1 && j % 10 === 0) pEl.textContent = `Downloading ${b.label} (${i + 1}/${list.length}) · file ${j + 1}/${files.length}…`;
+                const r = await fetch('./' + files[j]);
+                if (!r.ok) throw new Error(`HTTP ${r.status} for ${files[j]}`);
+                await dCache.put('./' + files[j], r);
+              }
+              if (b.file.endsWith('/')) await dCache.put('./' + b.file + '__complete__', new Response('1'));
             }
             pEl.textContent = '✓ Offline packs cached!';
             setTimeout(() => { if (revBody.isConnected) drawRevTab(); }, 500);
@@ -14155,13 +14190,13 @@ function __parseJsonLike(src) {
     let lastLocalSavedAt = Number(resumeState?.updatedAt || 0);
     let dirtyUrgent = false;
 
-    function persistProgress(statusOverride, writeCheckpoint) {
+    function persistProgress(statusOverride, writeCheckpoint, force) {
       if (mode === 'solution' && statusOverride !== 'completed') return;
       const status = statusOverride || 'in_progress';
       const totals = computeTotals();
       const ansCnt = countAllAnswered();
       const mkCnt = Object.keys(marked).length;
-      if (status === 'in_progress' && ansCnt === 0 && mkCnt === 0) {
+      if (status === 'in_progress' && !force && ansCnt === 0 && mkCnt === 0) {
         if ((resumeState && resumeState._keepCompletedUntilAns) || !hydratedAttempt) return;
         const cur = attKey ? loadAttempt(attKey) : null;
         if (cur && cur.status === 'in_progress' && Number(cur.updatedAt || 0) <= lastLocalSavedAt) clearAttempt(attKey);
@@ -14255,20 +14290,26 @@ function __parseJsonLike(src) {
       stopTimer();
       if (noTimer || (mode !== 'cbt' && !isPractice())) return;
       let tickSave = 0;
+      // Count real elapsed time, not callbacks: browsers throttle timers in background tabs.
+      let lastTickAt = Date.now();
       activeTimerId = setInterval(() => {
-        if (paused || (mode !== 'cbt' && !isPractice())) return;
-        elapsed++; tickSave++;
+        if (paused || (mode !== 'cbt' && !isPractice())) { lastTickAt = Date.now(); return; }
+        const now = Date.now();
+        const delta = Math.floor((now - lastTickAt) / 1000);
+        if (delta <= 0) return;
+        lastTickAt += delta * 1000;
+        elapsed += delta; tickSave += delta;
         const k = keyOf(secIdx, qIdx);
-        qTime[k] = (qTime[k] || 0) + 1;
+        qTime[k] = (qTime[k] || 0) + delta;
         const qtEl = document.getElementById('qTimerVal');
         if (qtEl) qtEl.textContent = `: ${fmtQTime(qTime[k])}`;
         if (mode === 'cbt') {
-          timeLeft--;
+          timeLeft -= delta;
           const tEl = document.getElementById('cbtTimer');
           if (tEl) tEl.textContent = fmtTime(Math.max(0, timeLeft));
           const lm = document.getElementById('lastMinsLbl');
           if (lm) lm.textContent = `Last ${Math.max(1, Math.ceil(timeLeft / 60))} Minutes`;
-          if (tickSave % 5 === 0) persistProgress('in_progress');
+          if (tickSave >= 5) { tickSave = 0; persistProgress('in_progress'); }
           if (timeLeft <= 0) { stopTimer(); submitTest(); }
         }
       }, 1000);
@@ -14779,7 +14820,7 @@ function __parseJsonLike(src) {
       ov.innerHTML = `<div class="dlg-box"><h3>Save &amp; Leave Test?</h3><p>Your progress (<b>${countAllAnswered()}/${rawQuestions.length}</b> answered · <b>${fmtTime(timeLeft)}</b> left) is saved. You can resume from Q${qIdx + 1} later.</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-ghost" id="ceCancel">Continue</button><button class="btn-ghost" id="ceLeave">Save &amp; Exit</button><button class="btn-blue" id="ceSubmit">Submit Test</button></div></div>`;
       document.body.appendChild(ov);
       document.getElementById('ceCancel').onclick = () => ov.remove();
-      document.getElementById('ceLeave').onclick = () => { ov.remove(); persistProgress('in_progress', true); flushIdbWrites(); cleanupListeners(); stopTimer(); goBackOr(backFn); };
+      document.getElementById('ceLeave').onclick = () => { ov.remove(); persistProgress('in_progress', true, true); flushIdbWrites(); cleanupListeners(); stopTimer(); goBackOr(backFn); };
       document.getElementById('ceSubmit').onclick = () => { ov.remove(); submitTest(); };
     }
 
@@ -14820,9 +14861,12 @@ function __parseJsonLike(src) {
         writePendingAttCheckpoint(attKey, loadAttempt(attKey), getAttemptIdx()[attKey]);
       }
       const batch = [];
+      const practiceMode = isPractice();
       sections.forEach((sec, sI) => sec.qs.forEach((q, i) => {
-        const my = answers[keyOf(sI, i)];
-        if (my != null) batch.push({ q, isCorrect: my === q.a });
+        const k = keyOf(sI, i);
+        const my = answers[k];
+        // Practice already records each answer when it is checked; submit would count it twice.
+        if (my != null && !(practiceMode && checked[k])) batch.push({ q, isCorrect: my === q.a });
       }));
       recordMistakeBatch(batch);
       recordPerfSnapshot(attKey || ('sub_' + testId), title, attKey || '', sections, answers, qTime);
