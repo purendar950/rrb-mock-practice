@@ -6363,6 +6363,8 @@ body.dark .cs-item{background:#11192c;border-color:#28354e;color:#e8edf7}
       qhashes: val.qhashes || null,
       chunkBase: val.chunkBase || '',
       chunkFiles: val.chunkFiles || null,
+      chunkShards: val.chunkShards || null,
+      quizShards: val.quizShards || null,
     };
   }
   function hydrateBankFromCatalog(globalKey, data) {
@@ -6382,9 +6384,12 @@ body.dark .cs-item{background:#11192c;border-color:#28354e;color:#e8edf7}
         qhashes: data.qhashes || null,
         chunkBase: data.chunkBase || '',
         chunkFiles: data.chunkFiles || null,
+        chunkShards: data.chunkShards || null,
+        quizShards: data.quizShards || null,
         qbank: (cur && cur.qbank) ? cur.qbank : {},
       };
       if (cur && cur._loadedChunks) d._loadedChunks = cur._loadedChunks;
+      if (cur && cur._loadedShards) d._loadedShards = cur._loadedShards;
       if (cur && cur._fullLoaded) d._fullLoaded = true;
       window[globalKey] = d;
       invalidateCorpusCaches();
@@ -7062,9 +7067,59 @@ function __parseJsonLike(src) {
     }
     return '';
   }
+  // Big chapters are split into shards (index.js: chunkShards[chapterKey] = [files],
+  // quizShards[quizId] = [shard indexes]); opening one quiz only loads the shards holding its questions.
+  function bankShardFiles(bank, ck) {
+    const s = bank && bank.chunkShards && bank.chunkShards[ck];
+    return Array.isArray(s) && s.length ? s : null;
+  }
+  async function loadChapterShards(bk, ck, wantIdx) {
+    const files = bankShardFiles(window[bk.globalKey], ck);
+    if (!files) return false;
+    const idxs = Array.isArray(wantIdx) ? wantIdx : files.map((_, i) => i);
+    await Promise.all(idxs.map(i => {
+      const f = files[i];
+      if (!f) return null;
+      return loadScript(window[bk.globalKey].chunkBase + f, () => {
+        const b = window[bk.globalKey];
+        return !!(b && b._loadedShards && b._loadedShards[f]);
+      });
+    }));
+    const b = window[bk.globalKey];
+    if (b && files.every(f => b._loadedShards && b._loadedShards[f])) {
+      if (!b._loadedChunks) b._loadedChunks = {};
+      b._loadedChunks[ck] = 1;
+    }
+    return true;
+  }
+  // Whole-bank load (search, revision, "all chapters") from the published chunks, so the large
+  // monolithic data-*chapter*.js bundles never need to be deployed. Returns false when the bank has no chunks.
+  async function loadBankViaChunks(bk) {
+    if (!bk.chunkIndex || bk.globalKey === 'MMH_SSC_AI_QUIZ') return false;
+    if (!isBankIndexLoaded(bk)) await loadCatalogIndexCached(bk.chunkIndex, bk.globalKey, () => isBankIndexLoaded(bk));
+    const first = window[bk.globalKey];
+    if (!first || !first.chunkBase || !first.chunkFiles) return false;
+    const keys = Object.keys(first.chunkFiles).filter(ck => !(first._loadedChunks && first._loadedChunks[ck]));
+    let next = 0;
+    const worker = async () => {
+      while (next < keys.length) {
+        const ck = keys[next++];
+        const cur = window[bk.globalKey];
+        if (bankShardFiles(cur, ck)) { await loadChapterShards(bk, ck, null); continue; }
+        await loadScript(cur.chunkBase + cur.chunkFiles[ck], () => {
+          const b = window[bk.globalKey];
+          return !!(b && b._loadedChunks && b._loadedChunks[ck]);
+        });
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(6, keys.length || 1) }, worker));
+    return true;
+  }
   function loadChapterFull(bk, optional) {
     if (!bk || !bk.file) return Promise.resolve();
-    const p = loadScript(bk.file, () => isBankFullLoaded(bk)).then(() => {
+    const p = loadBankViaChunks(bk)
+      .then(done => done ? null : loadScript(bk.file, () => isBankFullLoaded(bk)))
+      .then(() => {
       const b = window[bk.globalKey];
       if (b) {
         b._fullLoaded = true;
@@ -7118,6 +7173,12 @@ function __parseJsonLike(src) {
       return;
     }
     if (bank._loadedChunks && bank._loadedChunks[ck]) return;
+    if (bankShardFiles(bank, ck)) {
+      const sel = qzId && bank.quizShards && Array.isArray(bank.quizShards[qzId]) ? bank.quizShards[qzId] : null;
+      await loadChapterShards(bk, ck, sel);
+      applyHiCacheToLoadedBanks();
+      return;
+    }
     const file = bank.chunkBase + bank.chunkFiles[ck];
     await loadScript(file, () => !!(bank._fullLoaded || (bank._loadedChunks && bank._loadedChunks[ck])));
     applyHiCacheToLoadedBanks();
@@ -7130,6 +7191,12 @@ function __parseJsonLike(src) {
     if (!bank || bank._fullLoaded || !bank.chunkBase || !bank.chunkFiles) return;
     const ck = resolveChapterChunkKey(bank, sb || bk.sb, chapName, qzId);
     if (ck && !(bank._loadedChunks && bank._loadedChunks[ck])) {
+      const shards = bankShardFiles(bank, ck);
+      if (shards) {
+        const sel = qzId && bank.quizShards && Array.isArray(bank.quizShards[qzId]) ? bank.quizShards[qzId] : shards.map((_, i) => i);
+        sel.forEach(i => { if (shards[i] && !(bank._loadedShards && bank._loadedShards[shards[i]])) prefetchScriptFile(bank.chunkBase + shards[i]); });
+        return;
+      }
       prefetchScriptFile(bank.chunkBase + bank.chunkFiles[ck]);
     }
   }
@@ -13035,8 +13102,8 @@ function __parseJsonLike(src) {
         const isCached = f => cachedSet.has(absUrl(f));
         // What an offline pack contains: the listed bundles + all exam-wise chunks (+ chapter chunk indexes).
         const PACK_CHUNKS = {
-          rrb: [{ prefix: 'chunks/examwise/rrb/' }, { prefix: 'chunks/chapterwise/rrb/', indexOnly: true }],
-          ssc: [{ prefix: 'chunks/examwise/ssc/' }, { prefix: 'chunks/chapterwise/ssc/', indexOnly: true }],
+          rrb: [{ prefix: 'chunks/examwise/rrb/' }, { prefix: 'chunks/chapterwise/rrb/' }],
+          ssc: [{ prefix: 'chunks/examwise/ssc/' }, { prefix: 'chunks/chapterwise/ssc/' }],
           sscai: [{ prefix: 'chunks/chapterwise/sscai/', indexOnly: true }],
         };
         const packBoards = t => t === 'both' ? ['rrb', 'ssc', 'sscai'] : (t === 'ssc' ? ['ssc', 'sscai'] : [t]);
