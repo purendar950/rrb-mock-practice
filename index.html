@@ -6260,7 +6260,9 @@ body.dark .cs-item{background:#11192c;border-color:#28354e;color:#e8edf7}
     else if (key && key.startsWith('tabMaths')) files.push('data-maths-priority.js');
     else if (key && key.startsWith('tabReasoning')) files.push('data-reasoning-priority.js');
     else if (key && key.startsWith('tabEnglish')) files.push('data-english-priority.js');
-    else if (key && key.startsWith('tabGk')) files.push('data-chapter-gk.js', 'data-ssc-chapter-gk.js');
+    else if (key === 'tabGkRailway') files.push('data-chapter-gk.js');
+    else if (key === 'tabGkSsc') files.push('data-ssc-chapter-gk.js');
+    else if (key === 'tabGkCombined') files.push('data-chapter-gk.js', 'data-ssc-chapter-gk.js');
     else if (key && key.startsWith('tabVocab')) files.push('data-vocab-words.js', 'data-vocab-quiz.js');
     else if (key === 'tabCurrentAffairs') files.push('data-current-affairs.js');
     return [...new Set(files.filter(Boolean))];
@@ -8570,7 +8572,7 @@ function __parseJsonLike(src) {
   function openGkPractice(scope) {
     scope = scope || (spNavKey === 'tabGkSsc' ? 'ssc' : spNavKey === 'tabGkCombined' ? 'combined' : (activeBoard === 'ssc' ? 'ssc' : 'railway'));
     preparePriorityView('tabGk', 'gkpractice', scope, 'GK question bank', 'gkpractice', gkBanksReady(scope));
-    prefetchScriptFiles(['data-chapter-gk.js', 'data-ssc-chapter-gk.js']);
+    prefetchScriptFiles(scope === 'ssc' ? ['data-ssc-chapter-gk.js'] : scope === 'railway' ? ['data-chapter-gk.js'] : ['data-chapter-gk.js', 'data-ssc-chapter-gk.js']);
     ensureGkBanks(scope).then(() => {
       const bank = gkBankForScope(scope);
       const rows = gkRowsWithTotal(scope);
