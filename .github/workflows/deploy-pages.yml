@@ -30,17 +30,36 @@ jobs:
           window.SB_CONFIG = { url: "${{ secrets.SUPABASE_URL }}", key: "${{ secrets.SUPABASE_ANON_KEY }}", googleClientId: "${{ secrets.GOOGLE_CLIENT_ID }}" };
           EOF
 
+      - name: Verify chapter chunks (every quiz must load all of its questions)
+        run: python3 scripts/verify_chapter_chunks.py .
+
+      # Publish only what the app can request. The 10 monolithic chapter bundles below are build
+      # inputs for scripts/build_chapter_chunks.py; at runtime the app loads chunks/chapterwise/**
+      # (index + per-quiz shards), so shipping them again only doubled the deployed size.
+      - name: Assemble site (published files only)
+        run: |
+          mkdir _site
+          tar --anchored \
+            --exclude='./_site' --exclude='./.git' --exclude='./.github' \
+            --exclude='./scripts' --exclude='./supabase' \
+            --exclude='./data-chapter-gk.js' --exclude='./data-chapter-sci.js' --exclude='./data-chapter-comp.js' \
+            --exclude='./data-chapter-math.js' --exclude='./data-chapter-reasoning.js' \
+            --exclude='./data-ssc-chapter-gk.js' --exclude='./data-ssc-chapter-comp.js' --exclude='./data-ssc-chapter-math.js' \
+            --exclude='./data-ssc-chapter-reasoning.js' --exclude='./data-ssc-chapter-english.js' \
+            -cf - . | tar -xf - -C _site
+          du -sh _site
+
       - name: Stamp per-file content hashes into updates.json
-        run: python3 scripts/build_file_hashes.py .
+        run: python3 scripts/build_file_hashes.py _site
 
       - name: Generate quiz.html alias from index.html
-        run: cp index.html quiz.html
+        run: cp _site/index.html _site/quiz.html
 
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
 
   deploy:
     needs: build
