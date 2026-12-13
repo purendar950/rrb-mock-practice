@@ -3398,6 +3398,7 @@ body.dark .cs-item{background:#11192c;border-color:#28354e;color:#e8edf7}
     if (o.v === 'mathspriority') return `mathspriority:${o.scope || 'railway'}`;
     if (o.v === 'reasoningpriority') return `reasoningpriority:${o.scope || 'railway'}`;
     if (o.v === 'englishpriority') return `englishpriority:${o.scope || 'railway'}`;
+    if (o.v === 'gkpractice') return `gkpractice:${o.scope || 'railway'}`;
     if (o.v === 'exam') return `exam:${o.board || activeBoard}:${o.eid || ''}`;
     if (o.v === 'chapter') return `chapter:${o.board || activeBoard}:${o.sb || ''}:${o.c || ''}`;
     if (o.v === 'parts') return `parts:${o.board || activeBoard}:${o.qzId || ''}`;
@@ -6259,6 +6260,7 @@ body.dark .cs-item{background:#11192c;border-color:#28354e;color:#e8edf7}
     else if (key && key.startsWith('tabMaths')) files.push('data-maths-priority.js');
     else if (key && key.startsWith('tabReasoning')) files.push('data-reasoning-priority.js');
     else if (key && key.startsWith('tabEnglish')) files.push('data-english-priority.js');
+    else if (key && key.startsWith('tabGk')) files.push('data-chapter-gk.js', 'data-ssc-chapter-gk.js');
     else if (key && key.startsWith('tabVocab')) files.push('data-vocab-words.js', 'data-vocab-quiz.js');
     else if (key === 'tabCurrentAffairs') files.push('data-current-affairs.js');
     return [...new Set(files.filter(Boolean))];
@@ -7564,7 +7566,7 @@ function __parseJsonLike(src) {
     if (attKey.startsWith('vocabword:')) {
       return { kind: 'vocabword', wordKey: attKey.slice('vocabword:'.length), label: (summary && summary.title) || '' };
     }
-    const prioMatch = attKey.match(/^(mathspriority|reasoningpriority|englishpriority):([^:]+):(.+):([^:]+)$/);
+    const prioMatch = attKey.match(/^(mathspriority|reasoningpriority|englishpriority|gkpractice):([^:]+):(.+):([^:]+)$/);
     if (prioMatch) {
       return { kind: prioMatch[1], board: prioMatch[2], topic: prioMatch[3].replace(/_/g, ' '), setMode: prioMatch[4] };
     }
@@ -7679,6 +7681,15 @@ function __parseJsonLike(src) {
         { key: 'tabEnglishRailway', icon: '🚂', label: 'Railway English' },
         { key: 'tabEnglishSsc', icon: '🏛', label: 'SSC English' },
         { key: 'tabEnglishCombined', icon: '🌐', label: 'Combined English' },
+      ],
+    },
+    {
+      id: 'gk',
+      label: 'GK practice',
+      items: [
+        { key: 'tabGkRailway', icon: '🚂', label: 'Railway GK' },
+        { key: 'tabGkSsc', icon: '🏛', label: 'SSC GK' },
+        { key: 'tabGkCombined', icon: '🌐', label: 'Combined GK' },
       ],
     },
     {
@@ -7838,6 +7849,7 @@ function __parseJsonLike(src) {
         if (key.startsWith('tabMaths')) { activeMode = 'mathspriority'; showSectionLoading('Maths question bank'); openMathsPriority(key === 'tabMathsRailway' ? 'railway' : key === 'tabMathsSsc' ? 'ssc' : 'combined'); return; }
         if (key.startsWith('tabReasoning')) { activeMode = 'reasoningpriority'; showSectionLoading('Reasoning question bank'); openReasoningPriority(key === 'tabReasoningRailway' ? 'railway' : key === 'tabReasoningSsc' ? 'ssc' : 'combined'); return; }
         if (key.startsWith('tabEnglish')) { activeMode = 'englishpriority'; showSectionLoading('English question bank'); openEnglishPriority(key === 'tabEnglishRailway' ? 'railway' : key === 'tabEnglishSsc' ? 'ssc' : 'combined'); return; }
+        if (key.startsWith('tabGk')) { activeMode = 'gkpractice'; showSectionLoading('GK question bank'); openGkPractice(key === 'tabGkRailway' ? 'railway' : key === 'tabGkSsc' ? 'ssc' : 'combined'); return; }
         if (key === 'tabVocabHub' || key === 'tabVocabAz' || key === 'tabVocabStar' || key === 'tabVocabFlash' || key === 'tabVocabQuiz') {
           activeMode = 'vocab';
           showSectionLoading('Vocab Matrix (2025-26)');
@@ -8497,6 +8509,93 @@ function __parseJsonLike(src) {
         },
       });
     }).catch(e => browseShell('<div class="empty">English question bank could not load: '+esc(e.message||e)+'</div>'));
+  }
+
+  /* ── GK Practice: Railway / SSC / Combined chapter GK banks ─────────── */
+  function gkBanksReady(scope) {
+    if (scope === 'combined') return !!(window.MMH_CHAPTER_GK && window.MMH_SSC_CHAPTER_GK);
+    return !!(scope === 'ssc' ? window.MMH_SSC_CHAPTER_GK : window.MMH_CHAPTER_GK);
+  }
+  function ensureGkBanks(scope) {
+    const jobs = [];
+    if (scope !== 'ssc') jobs.push(loadScript('data-chapter-gk.js', () => !!window.MMH_CHAPTER_GK));
+    if (scope !== 'railway') jobs.push(loadScript('data-ssc-chapter-gk.js', () => !!window.MMH_SSC_CHAPTER_GK));
+    return Promise.all(jobs);
+  }
+  function gkBankForScope(scope) {
+    if (scope === 'combined') return { ...((window.MMH_CHAPTER_GK || {}).qbank || {}), ...((window.MMH_SSC_CHAPTER_GK || {}).qbank || {}) };
+    return (scope === 'ssc' ? (window.MMH_SSC_CHAPTER_GK || {}) : (window.MMH_CHAPTER_GK || {})).qbank || {};
+  }
+  function gkTopicRowsForBank(D) {
+    const QB = D.qbank || {};
+    const byCh = new Map();
+    for (const qz of D.quizzes || []) {
+      const c = String(qz.c || 'General GK').trim();
+      if (!byCh.has(c)) byCh.set(c, new Set());
+      for (const part of qz.parts || []) for (const id of part.qids || []) if (QB[id]) byCh.get(c).add(id);
+    }
+    return [...byCh.entries()].map(([name, ids]) => {
+      const all = [...ids], seen = new Set(), unique = [], collapsed = [];
+      for (const id of all) {
+        const sig = mpSig((QB[id] && QB[id].q) || '');
+        if (seen.has(sig)) collapsed.push(id); else { seen.add(sig); unique.push(id); }
+      }
+      return { name, n: all.length, u: unique.length, x: collapsed.length, all, unique, collapsed, mode: 'all' };
+    }).sort((a, b) => a.name.localeCompare(b.name));
+  }
+  function gkRowsForScope(scope) {
+    if (scope === 'combined') {
+      const qb = gkBankForScope('combined');
+      const toObjs = D => gkTopicRowsForBank(D).map(t => Object.assign({}, t, {
+        all: t.all.map(id => qb[id] ? { ...qb[id], qid: id } : null).filter(Boolean),
+      }));
+      return mpMergeTopics(toObjs(window.MMH_CHAPTER_GK || {}), toObjs(window.MMH_SSC_CHAPTER_GK || {})).map(t => ({
+        name: t.name, n: t.n, u: t.u, x: t.x, ra: t.ra, sc: t.sc, mode: 'all',
+        all: t.all.map(q => q.qid), unique: t.unique.map(q => q.qid), collapsed: t.collapsed.map(q => q.qid),
+      }));
+    }
+    return gkTopicRowsForBank(scope === 'ssc' ? (window.MMH_SSC_CHAPTER_GK || {}) : (window.MMH_CHAPTER_GK || {}));
+  }
+  function gkRowsWithTotal(scope) {
+    const rows = gkRowsForScope(scope);
+    const total = {
+      name: scope === 'combined' ? 'All GK · Railway + SSC' : scope === 'ssc' ? 'All SSC GK' : 'All Railway GK',
+      all: [...new Set(rows.flatMap(t => t.all || []))],
+      unique: [...new Set(rows.flatMap(t => t.unique || []))],
+      collapsed: [...new Set(rows.flatMap(t => t.collapsed || []))],
+    };
+    total.n = total.all.length; total.u = total.unique.length; total.x = total.collapsed.length;
+    return [total, ...rows];
+  }
+  function openGkPractice(scope) {
+    scope = scope || (spNavKey === 'tabGkSsc' ? 'ssc' : spNavKey === 'tabGkCombined' ? 'combined' : (activeBoard === 'ssc' ? 'ssc' : 'railway'));
+    preparePriorityView('tabGk', 'gkpractice', scope, 'GK question bank', 'gkpractice', gkBanksReady(scope));
+    prefetchScriptFiles(['data-chapter-gk.js', 'data-ssc-chapter-gk.js']);
+    ensureGkBanks(scope).then(() => {
+      const bank = gkBankForScope(scope);
+      const rows = gkRowsWithTotal(scope);
+      const total = rows[0];
+      currentBrowseRender = () => openGkPractice(scope);
+      browseShell(`
+        <div class="toprow"><button class="back" id="gkBackBtn">← Back</button><div class="where">🌐 GK Practice · ${esc(scope === 'combined' ? 'Combined (RRB + SSC)' : scope === 'ssc' ? 'SSC' : 'Railway / NTPC')}</div></div>
+        <div class="rev-card" style="margin-bottom:12px"><b>Chapter-wise GK PYQs from the Railway and SSC banks</b><br><span class="mut">All = every question · Unique = exact duplicate removed · Collapsed = repeated question patterns. Boxes start blank and fill as you attempt.</span></div>
+        <div class="list" id="gkList"></div>
+      `);
+      document.getElementById('gkBackBtn').onclick = () => goBackOr(() => goHomeHub());
+      renderPriorityCards(document.getElementById('gkList'), rows, {
+        keyPrefix: t => 'gkpractice:' + scope + ':' + t.name.replace(/\s+/g, '_'),
+        qidExtractor: (t, mode) => t[mode] || [],
+        showCounts: t => scope === 'combined' && t !== total,
+        onOpen: (t, mode) => {
+          const qs = (t[mode] || []).map(id => bank[id] ? { ...bank[id], qid: id } : null).filter(Boolean);
+          if (!qs.length) return;
+          const title = t.name + ' · ' + mode;
+          const attKey = 'gkpractice:' + scope + ':' + t.name.replace(/\s+/g, '_') + ':' + mode;
+          promptStartTest(attKey, 'GK_' + mode, title, qs, () => openGkPractice(scope),
+            { kind: 'gkpractice', board: scope, topic: t.name, setMode: mode });
+        },
+      });
+    }).catch(e => browseShell('<div class="empty">GK question bank could not load: ' + esc(e.message || e) + '</div>'));
   }
 
   /* ── Vocab Matrix SSC 2025-26: 7 Word Lists, Flashcards & 8 Practice PYQ Sets ── */
@@ -10401,6 +10500,9 @@ function __parseJsonLike(src) {
     document.getElementById('tabEnglishRailway').onclick = () => { spNavKey = 'tabEnglishRailway'; spCompactView = true; activeMode = 'englishpriority'; openEnglishPriority('railway'); };
     document.getElementById('tabEnglishSsc').onclick = () => { spNavKey = 'tabEnglishSsc'; spCompactView = true; activeMode = 'englishpriority'; openEnglishPriority('ssc'); };
     document.getElementById('tabEnglishCombined').onclick = () => { spNavKey = 'tabEnglishCombined'; spCompactView = true; activeMode = 'englishpriority'; openEnglishPriority('combined'); };
+    document.getElementById('tabGkRailway').onclick = () => { spNavKey = 'tabGkRailway'; spCompactView = true; activeMode = 'gkpractice'; openGkPractice('railway'); };
+    document.getElementById('tabGkSsc').onclick = () => { spNavKey = 'tabGkSsc'; spCompactView = true; activeMode = 'gkpractice'; openGkPractice('ssc'); };
+    document.getElementById('tabGkCombined').onclick = () => { spNavKey = 'tabGkCombined'; spCompactView = true; activeMode = 'gkpractice'; openGkPractice('combined'); };
     document.getElementById('tabVocabHub').onclick = () => { spNavKey = 'tabVocabHub'; spCompactView = true; activeMode = 'vocab'; openVocabHub('hub'); };
     document.getElementById('tabCurrentAffairs').onclick = () => { spNavKey = 'tabCurrentAffairs'; spCompactView = true; activeMode = 'currentaffairs'; openCurrentAffairsHome(); };
     document.getElementById('tabMathsRrb26').onclick = () => { spNavKey = 'tabMathsRrb26'; spCompactView = true; activeMode = 'rrbgcmath'; openRrbGcMathsHome(); };
@@ -10415,6 +10517,7 @@ function __parseJsonLike(src) {
     else if (activeMode === 'mathspriority') openMathsPriority();
     else if (activeMode === 'reasoningpriority') openReasoningPriority();
     else if (activeMode === 'englishpriority') openEnglishPriority();
+    else if (activeMode === 'gkpractice') openGkPractice();
     else if (activeMode === 'vocab') openVocabHub('hub');
     else if (activeMode === 'currentaffairs') openCurrentAffairsHome();
     else if (activeMode === 'attempted') renderAttemptedHome();
@@ -11534,7 +11637,7 @@ function __parseJsonLike(src) {
   function categorizeAttempt(ak, s) {
     const k = String(ak || ''), kind = (s && s.td && s.td.kind) || '';
     if (kind === 'vocabquiz' || kind === 'vocabword' || k.startsWith('vocabquiz:') || k.startsWith('vocabword:')) return 'vocab';
-    if (kind === 'rrbgcmath' || k.startsWith('rrbgcmath:') || kind === 'mathspriority' || kind === 'reasoningpriority' || kind === 'englishpriority' || /^(?:maths|reasoning|english)priority:/.test(k)) return 'priority';
+    if (kind === 'rrbgcmath' || k.startsWith('rrbgcmath:') || kind === 'mathspriority' || kind === 'reasoningpriority' || kind === 'englishpriority' || kind === 'gkpractice' || /^(?:maths|reasoning|english)priority:|^gkpractice:/.test(k)) return 'priority';
     if (kind === 'merged' || k.startsWith('merged:')) return 'merged';
     if (kind === 'ch' || k.startsWith('ch:')) return 'ch';
     if (kind === 'mock' || kind === 'topic' || k.startsWith('mock:') || k.startsWith('topic:')) return 'exam';
@@ -11545,7 +11648,7 @@ function __parseJsonLike(src) {
     const raw = String(ak || '');
     if (raw.startsWith('vocabword:')) return `${raw.slice(10).replace(/[_-]+/g, ' ')} · PYQs`;
     if (raw.startsWith('vocabquiz:')) return `Vocab · ${raw.slice(10).replace(/:/g, ' · ')}`;
-    return raw.replace(/^(mock|topic|ch|merged|rev|custom|mathspriority|reasoningpriority|englishpriority):/, '').replace(/[:_]+/g, ' · ').trim() || 'Saved Test';
+    return raw.replace(/^(mock|topic|ch|merged|rev|custom|mathspriority|reasoningpriority|englishpriority|gkpractice):/, '').replace(/[:_]+/g, ' · ').trim() || 'Saved Test';
   }
   function fmtAttemptDate(ts) {
     if (!ts) return '';
@@ -11558,7 +11661,7 @@ function __parseJsonLike(src) {
   async function resolveAndOpenAttempt(ak, s, openMode, backFn, histIdx, loadingEl) {
     if (loadingEl) loadingEl.innerHTML = '<div class="panel loading">Opening saved test…</div>';
     const td = testDescFromAttKey(ak, s);
-    const selfLoadingKinds = new Set(['vocabquiz', 'vocabword', 'rrbgcmath', 'mathspriority', 'reasoningpriority', 'englishpriority', 'custom']);
+    const selfLoadingKinds = new Set(['vocabquiz', 'vocabword', 'rrbgcmath', 'mathspriority', 'reasoningpriority', 'englishpriority', 'gkpractice', 'custom']);
     if (!td || !selfLoadingKinds.has(td.kind)) {
       const openBoard = boardForAttKey(ak, s);
       const openSubjs = detectBankSubjectsForDesc(ak, s);
@@ -11681,6 +11784,7 @@ function __parseJsonLike(src) {
     else if (kind === 'mathspriority' || String(ak).startsWith('mathspriority:')) examLabel = 'Maths Priority';
     else if (kind === 'reasoningpriority' || String(ak).startsWith('reasoningpriority:')) examLabel = 'Reasoning Priority';
     else if (kind === 'englishpriority' || String(ak).startsWith('englishpriority:')) examLabel = 'English Priority';
+    else if (kind === 'gkpractice' || String(ak).startsWith('gkpractice:')) examLabel = 'GK Practice';
     else if (/ssc/i.test(title)) examLabel = 'SSC Exams';
     else if (/rrb|rail|rpf/i.test(title)) examLabel = 'Railway Exams';
     else examLabel = 'Revision & Mix';
@@ -11745,7 +11849,7 @@ function __parseJsonLike(src) {
       ov.remove();
       if (r.ak) ensureHistorySeeded(r.ak);
       const td = testDescFromAttKey(r.ak, r.s);
-      const selfLoad = new Set(['vocabquiz', 'vocabword', 'rrbgcmath', 'mathspriority', 'reasoningpriority', 'englishpriority', 'custom']);
+      const selfLoad = new Set(['vocabquiz', 'vocabword', 'rrbgcmath', 'mathspriority', 'reasoningpriority', 'englishpriority', 'gkpractice', 'custom']);
       if (wrap) wrap.innerHTML = '<div class="panel loading">Loading test details…</div>';
       try {
         if (!td || !selfLoad.has(td.kind)) {
@@ -15794,6 +15898,17 @@ function __parseJsonLike(src) {
       if (!qs.length) return null;
       return { attKey, testId: 'EN_' + setMode, title, questions: qs, backFn: () => openEnglishPriority(scope) };
     }
+    if (kind === 'gkpractice') {
+      const scope = desc.board === 'all' ? 'combined' : desc.board;
+      await ensureGkBanks(scope);
+      const bank = gkBankForScope(scope);
+      const rows = gkRowsWithTotal(scope);
+      const t = rows.find(x => x && (x.name === name || x.name.replace(/\s+/g, '_') === name.replace(/\s+/g, '_')));
+      if (!t) return null;
+      const qs = (t[setMode] || t.all || []).map(id => bank[id] ? { ...bank[id], qid: id } : null).filter(Boolean);
+      if (!qs.length) return null;
+      return { attKey, testId: 'GK_' + setMode, title, questions: qs, backFn: () => openGkPractice(scope) };
+    }
     return null;
   }
 
@@ -15833,7 +15948,7 @@ function __parseJsonLike(src) {
         backFn: () => openRrbGcMathsHome(),
       };
     }
-    if (desc.kind === 'mathspriority' || desc.kind === 'reasoningpriority' || desc.kind === 'englishpriority') {
+    if (desc.kind === 'mathspriority' || desc.kind === 'reasoningpriority' || desc.kind === 'englishpriority' || desc.kind === 'gkpractice') {
       return resolvePriorityTestDesc(desc);
     }
     if (desc.kind === 'vocabword') {
@@ -16138,6 +16253,7 @@ function __parseJsonLike(src) {
       if (nav.v === 'mathspriority') { openMathsPriority(nav.scope || 'railway'); return; }
       if (nav.v === 'reasoningpriority') { openReasoningPriority(nav.scope || 'railway'); return; }
       if (nav.v === 'englishpriority') { openEnglishPriority(nav.scope || 'railway'); return; }
+      if (nav.v === 'gkpractice') { openGkPractice(nav.scope || 'railway'); return; }
       if (nav.v === 'attempted') { openAttemptedTestsPage(nav.filter); return; }
       if (nav.v === 'home' || nav.v === 'workspace') {
         const nextHomeView = (nav.homeView === 'hub' || nav.homeView === 'workspace')
