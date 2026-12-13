@@ -347,6 +347,8 @@
   .cbt-opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;padding:12px 15px;border:0;border-bottom:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;transition:background .12s}
   .cbt-opt:last-child{border-bottom:0}
   .cbt-opt:hover:not(:disabled){background:var(--bg)}
+  .cbt-opt.frozen{cursor:default}
+  .cbt-opt:disabled{cursor:default;opacity:1}
   .cbt-opt .radio{width:17px;height:17px;border-radius:50%;border:1.5px solid #64748b;margin-top:3px;flex:0 0 17px}
   .cbt-opt.selected{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
   .cbt-opt.selected .radio{border-color:#1d4ed8;background:#1d4ed8;box-shadow:inset 0 0 0 3px #fff}
@@ -13821,7 +13823,7 @@ function __parseJsonLike(src) {
           </select>
         </div>
       </div>
-      <div class="mip-note" id="mipNoTimerNote" style="display:${selMode==='practice_notimer'?'block':'none'}">♾ Untimed practice — no countdown and no per-question timer. Answers and progress are still saved.</div>
+      <div class="mip-note" id="mipNoTimerNote" style="display:${selMode==='practice_notimer'?'block':'none'}">♾ Untimed practice — no countdown. Elapsed time (mm:ss) is still counted from 00:00 and saved. Your first answer is locked unless you switch on Reattempt.</div>
       <div class="mip-note">ⓘ Your choice is remembered for the next test.</div>
       <div class="mip-foot">${footHtml}</div>
     </div>`;
@@ -14326,7 +14328,7 @@ function __parseJsonLike(src) {
 
     function startTicker() {
       stopTimer();
-      if (noTimer || (mode !== 'cbt' && !isPractice())) return;
+      if (mode !== 'cbt' && !isPractice()) return;
       let tickSave = 0;
       let lastTickAt = Date.now();
       activeTimerId = setInterval(() => {
@@ -14351,6 +14353,9 @@ function __parseJsonLike(src) {
           if (lm) lm.textContent = `Last ${Math.max(1, Math.ceil(timeLeft / 60))} Minutes`;
           if (tickSave % 5 === 0) persistProgress('in_progress');
           if (timeLeft <= 0) { stopTimer(); submitTest(); }
+        } else {
+          const nEl = document.getElementById('noTimerElapsed');
+          if (nEl) nEl.textContent = fmtTime(elapsed);
         }
       }, 1000);
     }
@@ -14384,7 +14389,7 @@ function __parseJsonLike(src) {
             <button class="icon-btn" id="cbtGhSyncBtn" style="display:${getUnsyncedHiEntries().length>0?'inline-flex':'none'};font-size:11px;padding:0 7px" title="Save local Hindi translations to GitHub">☁ Sync HI (${getUnsyncedHiEntries().length})</button>
             <div class="cbt-center-title"><strong>${esc(testId || title)}</strong><span>${esc(title)}</span></div>
             <button class="icon-btn" id="cbtThemeBtn" title="Toggle theme">${document.body.classList.contains('dark') ? '☀' : '☾'}</button>
-            ${mode === 'cbt' ? `<button class="pause-pill" id="pauseBtn">⏸ Pause</button><div class="timer-pill"><small>Time Left</small><strong id="cbtTimer">${fmtTime(timeLeft)}</strong></div>` : ''}
+            ${mode === 'cbt' ? `<button class="pause-pill" id="pauseBtn">⏸ Pause</button><div class="timer-pill"><small>Time Left</small><strong id="cbtTimer">${fmtTime(timeLeft)}</strong></div>` : (noTimer ? `<div class="timer-pill" title="No time limit — time used is still recorded"><small>Time Used</small><strong id="noTimerElapsed">${fmtTime(elapsed)}</strong></div>` : '')}
             ${mode === 'solution' ? `<button class="btn-blue" id="toAnalysisBtn" style="padding:6px 11px;font-size:12px">📊 Analysis</button>` : ''}
             <div class="hdr-av">👤</div>
             <button class="icon-btn mob-pal-btn" id="mobPalBtn">☰</button>
@@ -14581,6 +14586,7 @@ function __parseJsonLike(src) {
           edBtns.innerHTML = `
             <button id="edPrevBtn">Previous</button>
             <button id="edMarkBtn" class="${marked[k]?'active-mark':''}">${mkTxt}</button>
+            ${isPractice() ? `<label class="reattempt-sw" for="pracReattemptEd" style="margin:0 4px"><span>Reattempt</span><input type="checkbox" id="pracReattemptEd" ${reattemptInSol?'checked':''}><span class="reattempt-track"><span class="reattempt-thumb"></span></span></label>` : ''}
             <button id="edNextBtn">${isPractice()?'Next':'Save &amp; Next'}</button>
             <button id="edSubmitBtn">${isPractice()?'Summary':'Submit Test'}</button>
           `;
@@ -14593,14 +14599,17 @@ function __parseJsonLike(src) {
 
       // Main card & section bar
       const myAns = answers[k];
-      const showCheck = (mode === 'solution' && (!reattemptInSol || !!solRevealed[k])) || (isPractice() && !!checked[k]);
+      const showCheck = (mode === 'solution' && (!reattemptInSol || !!solRevealed[k])) || (isPractice() && !!checked[k] && (!reattemptInSol || !!solRevealed[k]));
+      // No Timer / Practice: the first pick is locked until Reattempt Mode is enabled.
+      const answerLocked = isPractice() && !!checked[k] && !reattemptInSol;
       const optCount = Math.max((q.o || []).length, (q.oi || []).length) || 4;
       const optsHtml = [0, 1, 2, 3].slice(0, optCount).map(i => {
         const body = optionBodyHtml(q, i);
         let cls = 'cbt-opt';
         if (showCheck) { if (i === q.a) cls += ' correct'; else if (myAns === i) cls += ' wrong'; }
         else if (myAns === i) cls += ' selected';
-        return `<button class="${cls}" data-oi="${i}" ${showCheck && mode==='solution' && !reattemptInSol ? 'disabled' : ''}><span class="radio"></span><span style="flex:1">${body}</span></button>`;
+        if (answerLocked) cls += ' frozen';
+        return `<button class="${cls}" data-oi="${i}" ${(showCheck && mode === 'solution' && !reattemptInSol) || answerLocked ? 'disabled' : ''}><span class="radio"></span><span style="flex:1">${body}</span></button>`;
       }).join('');
 
       const qHi = effectiveQh(q);
@@ -14675,7 +14684,7 @@ function __parseJsonLike(src) {
             <div class="qtext">${formatQuestionHtml(q.q, qHi, q.__tag)}${qImgHtml}${qTblHtml}</div>
           </div>
           <div class="cbt-opts">${optsHtml}</div>
-          ${mode !== 'solution' ? `<div class="ed-clear-wrap"><button class="btn-clear-red" id="edClearBtn">Clear Response</button></div>` : ''}
+          ${mode !== 'solution' ? `<div class="ed-clear-wrap"><button class="btn-clear-red" id="edClearBtn" ${answerLocked ? 'disabled title="Switch on Reattempt to change your answer"' : ''}>Clear Response</button></div>` : ''}
           ${solHtml}
         </div>
       `;
@@ -14720,7 +14729,7 @@ function __parseJsonLike(src) {
       document.getElementById('cardSaveBtn').onclick = () => { toggleSave(q.qid); paintAll(); };
       document.getElementById('cardFlagBtn').onclick = () => { toggleFlag(q.qid); paintAll(); };
       if (document.getElementById('edClearBtn')) {
-        document.getElementById('edClearBtn').onclick = () => { delete answers[k]; delete checked[k]; recordQidAnswer(q.qid, null); dirtyUrgent = true; paintAll(); };
+        document.getElementById('edClearBtn').onclick = () => { if (answerLocked) return; delete answers[k]; delete checked[k]; recordQidAnswer(q.qid, null); dirtyUrgent = true; paintAll(); };
       }
       const wireSolReattempt = el => {
         if (!el) return;
@@ -14731,18 +14740,23 @@ function __parseJsonLike(src) {
         };
       };
       wireSolReattempt(document.getElementById('solReattemptEd'));
+      wireSolReattempt(document.getElementById('pracReattemptEd'));
       document.querySelectorAll('#cbtMain .cbt-opt').forEach(b => b.onclick = () => {
         if (mode === 'solution' && (!reattemptInSol || solRevealed[k])) return;
+        if (answerLocked) return;
         const picked = Number(b.dataset.oi);
         const wasChecked = !!checked[k];
+        const prevAns = answers[k];
         answers[k] = picked;
         recordQidAnswer(q.qid, picked, picked === q.a);
         if (isPractice()) {
           checked[k] = true;
-          if (!wasChecked) recordMistakeBatch([{ q, isCorrect: picked === q.a }]);
+          // First pick records the mistake; a reattempt with a new choice records that one.
+          const reattempting = reattemptInSol && wasChecked && prevAns !== picked;
+          if (!wasChecked || reattempting) recordMistakeBatch([{ q, isCorrect: picked === q.a }]);
           recordPerfSnapshot(attKey || ('prac_' + testId), title, attKey || '', sections, answers, qTime);
         }
-        if (mode === 'solution' && reattemptInSol) solRevealed[k] = true;
+        if (reattemptInSol) solRevealed[k] = true;
         dirtyUrgent = true;
         paintAll();
       });
@@ -14756,8 +14770,9 @@ function __parseJsonLike(src) {
         const mkLbl = iface === 'tcs' ? (marked[k] ? 'Unmark & Next' : 'Mark for Review & Next') : (marked[k] ? 'Unmark' : 'Mark for Review');
         fbar.innerHTML = `
           <button class="btn-tcs-mark ${marked[k]?'active-mark':''}" id="fMarkBtn">🏳 ${mkLbl}</button>
-          <button class="btn-tcs-clear" id="fClearBtn">Clear Response</button>
+          <button class="btn-tcs-clear" id="fClearBtn" ${answerLocked ? 'disabled title="Switch on Reattempt to change your answer"' : ''}>Clear Response</button>
           <button class="btn-tcs-prev" id="fPrevBtn">‹ Previous</button>
+          ${isPractice() ? `<label class="reattempt-sw" for="pracReattempt"><span>Reattempt</span><input type="checkbox" id="pracReattempt" ${reattemptInSol?'checked':''}><span class="reattempt-track"><span class="reattempt-thumb"></span></span></label>` : ''}
           <button class="btn-tcs-next" id="fNextBtn">${isPractice()?'Next ›':'Save &amp; Next ›'}</button>
         `;
         document.getElementById('fMarkBtn').onclick = () => {
@@ -14765,7 +14780,8 @@ function __parseJsonLike(src) {
           dirtyUrgent = true;
           if (iface === 'tcs') moveNext(); else paintAll();
         };
-        document.getElementById('fClearBtn').onclick = () => { delete answers[k]; delete checked[k]; recordQidAnswer(q.qid, null); dirtyUrgent = true; paintAll(); };
+        document.getElementById('fClearBtn').onclick = () => { if (answerLocked) return; delete answers[k]; delete checked[k]; recordQidAnswer(q.qid, null); dirtyUrgent = true; paintAll(); };
+        wireSolReattempt(document.getElementById('pracReattempt'));
       }
       document.getElementById('fPrevBtn').onclick = movePrev;
       document.getElementById('fNextBtn').onclick = moveNext;
