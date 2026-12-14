@@ -6262,8 +6262,8 @@ body.dark .cs-item{background:#11192c;border-color:#28354e;color:#e8edf7}
     else if (key && key.startsWith('tabReasoning')) files.push('data-reasoning-priority.js');
     else if (key && key.startsWith('tabEnglish')) files.push('data-english-priority.js');
     else if (key === 'tabGkRailway') files.push('chunks/chapterwise/rrb/gk/index.js');
-    else if (key === 'tabGkSsc') files.push('chunks/chapterwise/ssc/gk/index.js', 'data-ssc-chapter-gk-testbook.js');
-    else if (key === 'tabGkCombined') files.push('chunks/chapterwise/rrb/gk/index.js', 'chunks/chapterwise/ssc/gk/index.js', 'data-ssc-chapter-gk-testbook.js');
+    else if (key === 'tabGkSsc') files.push('chunks/chapterwise/ssc/gk/index.js', 'data-ssc-chapter-gk-testbook.js', 'data-gk-unique-index.js');
+    else if (key === 'tabGkCombined') files.push('chunks/chapterwise/rrb/gk/index.js', 'chunks/chapterwise/ssc/gk/index.js', 'data-ssc-chapter-gk-testbook.js', 'data-gk-unique-index.js');
     else if (key && key.startsWith('tabVocab')) files.push('data-vocab-words.js', 'data-vocab-quiz.js');
     else if (key === 'tabCurrentAffairs') files.push('data-current-affairs.js');
     return [...new Set(files.filter(Boolean))];
@@ -8688,19 +8688,21 @@ function __parseJsonLike(src) {
     const years = Object.keys(yearCounts).filter(y => /\d{4}/.test(y)).sort((a, b) => b.localeCompare(a));
     const chip = (label, count, active, attr) =>
       `<button type="button" class="ma-chip${active ? ' active' : ''}" ${attr}>${esc(label)}${count != null ? ` <span class="cnt">${count}</span>` : ''}</button>`;
+    const isTopics = f.mode === 'topics';
     let html = '';
-    if (exams.length) {
+    if (!isTopics && exams.length) {
       html += '<div class="ma-chips">' + chip('All Exams', null, f.ex === 'ALL', 'data-ex="ALL"') +
         exams.map(e => chip(e, examCounts[e], f.ex === e, `data-ex="${esc(e)}"`)).join('') + '</div>';
     }
-    if (years.length) {
+    if (!isTopics && years.length) {
       html += '<div class="ma-chips">' + chip('All Years', null, f.y === 'ALL', 'data-y="ALL"') +
         years.map(y => chip(y, yearCounts[y], f.y === y, `data-y="${esc(y)}"`)).join('') + '</div>';
     }
     const hasPapers = scope !== 'railway' && Array.isArray(gkTestbook().papers) && gkTestbook().papers.length;
     html += '<div class="ma-chips" style="margin-bottom:4px">' +
-      chip('📖 Chapters', null, f.mode !== 'papers' || !hasPapers, 'data-mode="chapters"') +
-      (hasPapers ? chip('📄 Papers', null, f.mode === 'papers', 'data-mode="papers"') : '') + '</div>';
+      chip('📖 Chapters', null, f.mode === 'chapters', 'data-mode="chapters"') +
+      (hasPapers ? chip('📄 Papers', null, f.mode === 'papers', 'data-mode="papers"') : '') +
+      chip('🗂 Topics', null, f.mode === 'topics', 'data-mode="topics"') + '</div>';
     const fEl = document.getElementById('gkFilters');
     if (fEl) {
       fEl.innerHTML = html;
@@ -8708,6 +8710,7 @@ function __parseJsonLike(src) {
       fEl.querySelectorAll('[data-y]').forEach(b => b.onclick = () => { f.y = b.dataset.y; gkSaveFilter(f); renderGkPractice(scope); });
       fEl.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { f.mode = b.dataset.mode; gkSaveFilter(f); renderGkPractice(scope); });
     }
+    if (isTopics) { renderGkTopicTree(scope); return; }
     const bank = D.qbank || {};
     const rows = gkRowsForScopeFiltered(scope, f);
     const total = rows[0];
@@ -8723,6 +8726,102 @@ function __parseJsonLike(src) {
         promptStartTest(attKey, 'GK_' + mode, title, qs, () => openGkPractice(scope),
           { kind: 'gkpractice', board: scope, topic: t.name, setMode: mode });
       },
+    });
+  }
+  let gkTopicNav = { ch: null, tp: null };
+  function gkUniquePairs(arr) {
+    // entries are stored flat: [qid, count, qid, count, ...]
+    const out = [];
+    for (let i = 0; i + 1 < (arr || []).length; i += 2) out.push([arr[i], arr[i + 1]]);
+    return out;
+  }
+  function gkCountPairs(arr) {
+    const pairs = gkUniquePairs(arr);
+    let rep = 0, refs = 0;
+    for (const [, c] of pairs) { refs += c; if (c > 1) rep++; }
+    return { u: pairs.length, rep, refs };
+  }
+  function renderGkTopicTree(scope) {
+    const list = document.getElementById('gkList');
+    if (!list) return;
+    const idx = window.MMH_GK_UNIQUE_INDEX;
+    if (!idx) {
+      list.innerHTML = '<div class="panel loading">Loading unique topic index…</div>';
+      loadScript('data-gk-unique-index.js', () => !!window.MMH_GK_UNIQUE_INDEX)
+        .then(() => renderGkTopicTree(scope))
+        .catch(e => { list.innerHTML = '<div class="empty">Unique index could not load: ' + esc(e.message || e) + '</div>'; });
+      return;
+    }
+    const QB = (gkDataForScope(scope).qbank) || {};
+    const nav = gkTopicNav;
+    const tree = idx.tree || {};
+    const ch = nav.ch, tp = nav.tp;
+    const crumb = (label, attrs, active) =>
+      `<button type="button" class="ma-chip${active ? ' active' : ''}" ${attrs} style="font-weight:800">${esc(label)}</button>`;
+    const card = (name, meta, attrs, btn) => `
+      <div class="row-card" style="display:block">
+        <h3>${esc(name)}</h3>
+        <div class="mut" style="margin-top:2px">${meta}</div>
+        <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${btn}</div>
+      </div>`;
+    let head = '<div class="ma-chips" style="margin-bottom:8px">' +
+      crumb('All', 'data-nav=root', !ch) +
+      (ch ? crumb(ch, 'data-nav=ch', !tp) : '') +
+      (ch && tp ? crumb(tp, 'data-nav=tp', true) : '') + '</div>';
+    let body = '';
+    if (!ch) {
+      const chapters = Object.keys(tree).sort((a, b) => {
+        const sum = n => Object.values(tree[n]).reduce((x, subs) => x + Object.values(subs).reduce((y, arr) => y + arr.length / 2, 0), 0);
+        return sum(b) - sum(a);
+      });
+      body = chapters.map(name => {
+        const subs = tree[name]; let u = 0, rep = 0, nt = 0;
+        for (const t in subs) { nt++; const c = gkCountPairs([].concat(...Object.values(subs[t]))); u += c.u; rep += c.rep; }
+        return card(name, `🗂 ${nt} topics · ${u.toLocaleString()} unique questions · 🔁 ${rep.toLocaleString()} repeated`,
+          '', `<button type="button" class="ma-chip" data-go-ch="${esc(name)}">Open ▸</button>`);
+      }).join('');
+    } else if (!tp) {
+      const subs = tree[ch] || {};
+      const topics = Object.keys(subs).sort((a, b) => gkCountPairs([].concat(...Object.values(subs[b]))).u - gkCountPairs([].concat(...Object.values(subs[a]))).u);
+      body = topics.map(name => {
+        const c = gkCountPairs([].concat(...Object.values(subs[name])));
+        const nsub = Object.keys(subs[name]).length;
+        return card(name, `📑 ${nsub} subtopics · ${c.u.toLocaleString()} unique · 🔁 ${c.rep.toLocaleString()} repeated`,
+          '', `<button type="button" class="ma-chip" data-go-tp="${esc(name)}">Open ▸</button>`);
+      }).join('');
+    } else {
+      const subs = (tree[ch] || {})[tp] || {};
+      const names = Object.keys(subs).sort((a, b) => gkCountPairs(subs[b]).u - gkCountPairs(subs[a]).u);
+      body = names.map(name => {
+        const c = gkCountPairs(subs[name]);
+        return card(name, `${c.u.toLocaleString()} unique · 🔁 ${c.rep.toLocaleString()} repeated · ${c.refs.toLocaleString()} total appearances`,
+          '', `<button type="button" class="ma-chip" data-start-sb="${esc(name)}">▶ Practice (${c.u})</button>`);
+      }).join('');
+    }
+    list.innerHTML = head + body;
+    list.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => {
+      const v = b.dataset.nav;
+      if (v === 'root') { gkTopicNav = { ch: null, tp: null }; }
+      else if (v === 'ch') { gkTopicNav = { ch, tp: null }; }
+      else if (v === 'tp') { gkTopicNav = { ch, tp }; }
+      renderGkTopicTree(scope);
+    });
+    list.querySelectorAll('[data-go-ch]').forEach(b => b.onclick = () => { gkTopicNav = { ch: b.dataset.goCh, tp: null }; renderGkTopicTree(scope); });
+    list.querySelectorAll('[data-go-tp]').forEach(b => b.onclick = () => { gkTopicNav = { ch, tp: b.dataset.goTp }; renderGkTopicTree(scope); });
+    list.querySelectorAll('[data-start-sb]').forEach(b => b.onclick = () => {
+      const pairs = ((tree[ch] || {})[tp] || {})[b.dataset.startSb] || [];
+      const qs = [];
+      for (const [id, cnt] of gkUniquePairs(pairs)) {
+        const q = QB[id];
+        if (!q) continue;
+        const note = cnt > 1 ? `<p><b>🔁 Repeated ${cnt} times across exams.</b></p>` : '';
+        qs.push({ ...q, qid: id, s: (q.s || '') + note });
+      }
+      if (!qs.length) return;
+      const title = `${ch} · ${tp} · ${b.dataset.startSb}`;
+      const attKey = 'gktopic:' + title.replace(/\s+/g, '_');
+      promptStartTest(attKey, 'GK_unique', title, qs, () => openGkPractice(scope),
+        { kind: 'gkpractice', board: scope, topic: tp, setMode: 'unique' });
     });
   }
   function openGkPractice(scope) {
