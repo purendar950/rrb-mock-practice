@@ -8390,43 +8390,160 @@ function __parseJsonLike(src) {
     });
   }
 
+  let mathsViewMode = 'priority';
+  let mathsTopicNav = { ch: null, tp: null };
+  function ensureMathBankFull() {
+    const bk = (boardCfg('ssc').chBanks || []).find(x => x.sb === 'Math');
+    if (!bk) return Promise.resolve();
+    return ensureChapterIndexes('ssc', 'Math')
+      .then(() => isBankFullLoaded(bk) ? null : loadBankViaChunks(bk))
+      .then(() => ensureMathTestbookMerged());
+  }
   function openMathsPriority(scope) {
     scope = scope || (spNavKey === 'tabMathsSsc' ? 'ssc' : spNavKey === 'tabMathsCombined' ? 'combined' : (activeBoard === 'ssc' ? 'ssc' : 'railway'));
     preparePriorityView('tabMaths', 'mathspriority', scope, 'Maths question bank', 'mathspriority', !!window.MMH_MATHS_PRIORITY);
     prefetchScriptFiles(['data-maths-priority.js']);
     loadScript('data-maths-priority.js', () => !!window.MMH_MATHS_PRIORITY).then(() => {
-      const D = window.MMH_MATHS_PRIORITY;
-      const board = scope === 'combined' ? 'all' : scope;
-      const topics = scope === 'combined'
-        ? mpMergeTopics(D.railway && D.railway.topics, D.ssc && D.ssc.topics)
-        : ((D[board] && D[board].topics) || []);
-      const allT = topics.map(t => Object.assign({}, t, { mode: scope === 'combined' ? 'all' : board }));
       currentBrowseRender = () => openMathsPriority(scope);
       browseShell(`
         <div class="toprow"><button class="back" id="backBtn">← Back</button><div class="where">🎯 Maths Priority · ${esc(scope === 'combined' ? 'Combined (RRB + SSC)' : scope === 'ssc' ? 'SSC' : 'Railway / NTPC')}</div></div>
-        <div class="rev-card" style="margin-bottom:12px"><b>One question per concept + solution type</b><br>
-          <span class="mut">All = every instance · Unique = one per type · Collapsed = only repeated variants. Boxes start blank and fill as you attempt.</span></div>
+        <div class="rev-card" style="margin-bottom:10px"><b>One question per concept + solution type</b><br>
+          <span class="mut">Priority = concept sets · Topics = every question grouped by chapter → topic → subtopic (same step/formula with different numbers collapses into one). Boxes start blank and fill as you attempt.</span></div>
+        <div class="ma-chips" id="mathsModeChips" style="margin-bottom:8px"></div>
         <div class="list" id="mpList"></div>
       `);
       document.getElementById('backBtn').onclick = () => goBackOr(() => goHomeHub());
-      const rows = scope === 'combined' ? allT.concat([Object.assign({}, D.combined, { mode: 'all' })]) : allT;
-      renderPriorityCards(document.getElementById('mpList'), rows, {
-        keyPrefix: t => 'mathspriority:' + t.mode + ':' + t.name.replace(/\s+/g, '_'),
-        qidExtractor: (t, mode) => (t[mode] || []).map(q => q && q.qid).filter(Boolean),
-        showCounts: t => t.ra !== undefined || t.sc !== undefined,
-        onOpen: (t, mode) => {
-          const qs = t[mode] || [];
-          if (!qs.length) return;
-          const title = t.name + ' · ' + mode;
-          const attKey = 'mathspriority:' + t.mode + ':' + t.name.replace(/\s+/g, '_') + ':' + mode;
-          promptStartTest(attKey, 'MP_' + mode, title, qs, () => openMathsPriority(scope),
-            { kind: 'mathspriority', board: t.mode, topic: t.name, setMode: mode });
-        },
-      });
+      renderMathsPriorityBody(scope);
     }).catch(e => {
       browseShell('<div class="empty">Maths priority data could not load: '+esc(e.message||e)+'</div>');
     });
   }
+  function renderMathsPriorityBody(scope) {
+    const chips = document.getElementById('mathsModeChips');
+    const chip = (label, active, attr) =>
+      `<button type="button" class="ma-chip${active ? ' active' : ''}" ${attr}>${esc(label)}</button>`;
+    if (chips) {
+      chips.innerHTML = chip('🎯 Priority', mathsViewMode !== 'topics', 'data-mmode="priority"') +
+        chip('🗂 Topics', mathsViewMode === 'topics', 'data-mmode="topics"');
+      chips.querySelectorAll('[data-mmode]').forEach(b => b.onclick = () => {
+        mathsViewMode = b.dataset.mmode;
+        mathsTopicNav = { ch: null, tp: null };
+        renderMathsPriorityBody(scope);
+      });
+    }
+    if (mathsViewMode === 'topics') { renderMathsTopics(scope); return; }
+    const D = window.MMH_MATHS_PRIORITY;
+    const board = scope === 'combined' ? 'all' : scope;
+    const topics = scope === 'combined'
+      ? mpMergeTopics(D.railway && D.railway.topics, D.ssc && D.ssc.topics)
+      : ((D[board] && D[board].topics) || []);
+    const allT = topics.map(t => Object.assign({}, t, { mode: scope === 'combined' ? 'all' : board }));
+    const rows = scope === 'combined' ? allT.concat([Object.assign({}, D.combined, { mode: 'all' })]) : allT;
+    renderPriorityCards(document.getElementById('mpList'), rows, {
+      keyPrefix: t => 'mathspriority:' + t.mode + ':' + t.name.replace(/\s+/g, '_'),
+      qidExtractor: (t, mode) => (t[mode] || []).map(q => q && q.qid).filter(Boolean),
+      showCounts: t => t.ra !== undefined || t.sc !== undefined,
+      onOpen: (t, mode) => {
+        const qs = t[mode] || [];
+        if (!qs.length) return;
+        const title = t.name + ' · ' + mode;
+        const attKey = 'mathspriority:' + t.mode + ':' + t.name.replace(/\s+/g, '_') + ':' + mode;
+        promptStartTest(attKey, 'MP_' + mode, title, qs, () => openMathsPriority(scope),
+          { kind: 'mathspriority', board: t.mode, topic: t.name, setMode: mode });
+      },
+    });
+  }
+  function renderMathsTopics(scope) {
+    const list = document.getElementById('mpList');
+    if (!list) return;
+    list.innerHTML = '<div class="panel loading">Loading maths topics…</div>';
+    ensureMathBankFull()
+      .then(() => loadScript('data-math-unique-index.js', () => !!window.MMH_MATH_UNIQUE_INDEX))
+      .then(() => {
+        const idx = window.MMH_MATH_UNIQUE_INDEX;
+        const QB = (window.MMH_SSC_CHAPTER_MATH || {}).qbank || {};
+        const nav = mathsTopicNav;
+        const tree = idx.tree || {};
+        const label = k => (idx.labels && idx.labels[k]) || k;
+        const crumb = (txt, attr, active) =>
+          `<button type="button" class="ma-chip${active ? ' active' : ''}" ${attr} style="font-weight:800">${esc(txt)}</button>`;
+        let head = '<div class="ma-chips" style="margin-bottom:8px">' +
+          crumb('All', 'data-mnav=root', !nav.ch) +
+          (nav.ch ? crumb(label(nav.ch), 'data-mnav=ch', !nav.tp) : '') +
+          (nav.ch && nav.tp ? crumb(nav.tp, 'data-mnav=tp', true) : '') + '</div>';
+        const counts = arr => {
+          let u = 0, merged = 0;
+          for (let i = 0; i + 1 < (arr || []).length; i += 2) { u++; if (arr[i + 1] > 1) merged += arr[i + 1] - 1; }
+          return { u, merged };
+        };
+        const card = (name, meta, btn) => `
+          <div class="row-card" style="display:block">
+            <h3>${esc(name)}</h3>
+            <div class="mut" style="margin-top:2px">${meta}</div>
+            <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${btn}</div>
+          </div>`;
+        let body = '';
+        if (!nav.ch) {
+          const chapters = Object.keys(tree).sort((a, b) => {
+            const sum = n => Object.values(tree[n]).reduce((x, subs) => x + Object.values(subs).reduce((y, arr) => y + arr.length / 2, 0), 0);
+            return sum(b) - sum(a);
+          });
+          body = chapters.map(k => {
+            const subs = tree[k];
+            let u = 0, merged = 0, nt = 0;
+            for (const t in subs) { nt++; const c = counts([].concat(...Object.values(subs[t]))); u += c.u; merged += c.merged; }
+            return card(label(k), `🗂 ${nt} topics · ${u.toLocaleString()} unique · 🔁 ${merged.toLocaleString()} merged variants`,
+              `<button type="button" class="ma-chip" data-mgo-ch="${esc(k)}">Open ▸</button>`);
+          }).join('');
+        } else if (!nav.tp) {
+          const subs = tree[nav.ch] || {};
+          const topics = Object.keys(subs).sort((a, b) => counts([].concat(...Object.values(subs[b]))).u - counts([].concat(...Object.values(subs[a]))).u);
+          body = topics.map(tp => {
+            const c = counts([].concat(...Object.values(subs[tp])));
+            const nsub = Object.keys(subs[tp]).length;
+            return card(tp, `📑 ${nsub} subtopics · ${c.u.toLocaleString()} unique · 🔁 ${c.merged.toLocaleString()} merged`,
+              `<button type="button" class="ma-chip" data-mgo-tp="${esc(tp)}">Open ▸</button>`);
+          }).join('');
+        } else {
+          const subs = (tree[nav.ch] || {})[nav.tp] || {};
+          const names = Object.keys(subs).sort((a, b) => counts(subs[b]).u - counts(subs[a]).u);
+          body = names.map(sb => {
+            const arr = subs[sb] || [];
+            const c = counts(arr);
+            return card(sb || 'All', `${c.u.toLocaleString()} unique · 🔁 ${c.merged.toLocaleString()} merged variants`,
+              `<button type="button" class="ma-chip" data-mstart-sb="${esc(sb)}">▶ Practice (${c.u})</button>`);
+          }).join('');
+        }
+        list.innerHTML = head + body;
+        list.querySelectorAll('[data-mnav]').forEach(b => b.onclick = () => {
+          const v = b.dataset.mnav;
+          if (v === 'root') mathsTopicNav = { ch: null, tp: null };
+          else if (v === 'ch') mathsTopicNav = { ch: nav.ch, tp: null };
+          else if (v === 'tp') mathsTopicNav = { ch: nav.ch, tp: nav.tp };
+          renderMathsTopics(scope);
+        });
+        list.querySelectorAll('[data-mgo-ch]').forEach(b => b.onclick = () => { mathsTopicNav = { ch: b.dataset.mgoCh, tp: null }; renderMathsTopics(scope); });
+        list.querySelectorAll('[data-mgo-tp]').forEach(b => b.onclick = () => { mathsTopicNav = { ch: nav.ch, tp: b.dataset.mgoTp }; renderMathsTopics(scope); });
+        list.querySelectorAll('[data-mstart-sb]').forEach(b => b.onclick = () => {
+          const arr = ((tree[nav.ch] || {})[nav.tp] || {})[b.dataset.mstartSb] || [];
+          const qs = [];
+          for (let i = 0; i + 1 < arr.length; i += 2) {
+            const id = arr[i], size = arr[i + 1];
+            const q = QB[id];
+            if (!q) continue;
+            const note = size > 1 ? `<p><b>🔁 Same concept asked ${size} times with different numbers/wording.</b></p>` : '';
+            qs.push({ ...q, qid: id, s: (q.s || '') + note, __ctx: `Maths · ${label(nav.ch)} · ${nav.tp} · ${b.dataset.mstartSb}` });
+          }
+          if (!qs.length) return;
+          const title = `${label(nav.ch)} · ${nav.tp} · ${b.dataset.mstartSb || 'All'}`;
+          const attKey = 'mathstopic:' + title.replace(/\s+/g, '_');
+          promptStartTest(attKey, 'Math_unique', title, qs, () => openMathsPriority(scope),
+            { kind: 'mathspriority', board: 'ssc', topic: nav.tp, setMode: 'unique' });
+        });
+      })
+      .catch(e => { list.innerHTML = '<div class="empty">Maths topics could not load: ' + esc(e.message || e) + '</div>'; });
+  }
+
 
   /* ── Reasoning Priority Sets: same 3 modes, same EDIQUITY / TCS engines ── */
   function openReasoningPriority(scope) {
