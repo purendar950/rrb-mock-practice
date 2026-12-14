@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "data-overrides.json",
+  "type": "object",
+  "required": ["version", "items"],
+  "properties": {
+    "version": { "type": "integer", "minimum": 1 },
+    "updated": { "type": "string", "format": "date-time" },
+    "items": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["reason"],
+        "properties": {
+          "set": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "q": {"type": "string"}, "qh": {"type": "string"},
+              "o": {"type": "array", "items": {"type": "string"}, "minItems": 4, "maxItems": 4},
+              "oh": {"type": "array", "items": {"type": "string"}, "minItems": 4, "maxItems": 4},
+              "a": {"type": "integer", "minimum": 0, "maximum": 3},
+              "s": {"type": "string"}, "sh": {"type": "string"},
+              "tp": {"type": "string"}, "oi": {"type": "array"}, "qi": {"type": "string"}
+            }
+          },
+          "hide": {"type": "boolean"},
+          "reason": {"type": "string", "minLength": 1},
+          "by": {"type": "string"},
+          "at": {"type": "string"},
+          "base_hash": {"type": "string"}
+        }
+      }
+    }
+  }
+}

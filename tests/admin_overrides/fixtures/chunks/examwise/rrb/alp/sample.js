@@ -1,0 +1,1 @@
+window.MMH_EXAMWISE_alp_SAMPLE=[{"eid":"alp","qs":[{"qid":"Q1000000001","q":"Original?","o":["A","B","C","D"],"a":0,"s":"old"},{"qid":"Q1000000002","q":"Hidden?","o":["1","2","3","4"],"a":1,"s":"old"}]}];
