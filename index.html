@@ -7168,13 +7168,20 @@ function __parseJsonLike(src) {
     const targetBanks = c.chBanks.filter(bk => !bk.lazy || want.has(bk.sb) || isBankIndexLoaded(bk));
     const mathMerge = () => (b === 'ssc' && window.MMH_SSC_CHAPTER_MATH && !window.MMH_SSC_CHAPTER_MATH._tbMerged)
       ? ensureMathTestbookMerged() : Promise.resolve();
+    const englishMerge = () => (b === 'ssc' && window.MMH_SSC_CHAPTER_ENGLISH && !window.MMH_SSC_CHAPTER_ENGLISH._tbMerged)
+      ? ensureEnglishTestbookMerged() : Promise.resolve();
+    const reasoningMerge = () => (b === 'ssc' && window.MMH_SSC_CHAPTER_REASONING && !window.MMH_SSC_CHAPTER_REASONING._tbMerged)
+      ? ensureReasoningTestbookMerged() : Promise.resolve();
     return Promise.all(targetBanks.map(bk => {
       const isMath = bk.globalKey === 'MMH_SSC_CHAPTER_MATH';
-      if (isBankIndexLoaded(bk)) return isMath ? mathMerge() : Promise.resolve();
+      const isEnglish = bk.globalKey === 'MMH_SSC_CHAPTER_ENGLISH';
+      const isReasoning = bk.globalKey === 'MMH_SSC_CHAPTER_REASONING';
+      const merge = isMath ? mathMerge : isEnglish ? englishMerge : isReasoning ? reasoningMerge : null;
+      if (isBankIndexLoaded(bk)) return merge ? merge() : Promise.resolve();
       const p = bk.chunkIndex
         ? loadCatalogIndexCached(bk.chunkIndex, bk.globalKey, () => isBankIndexLoaded(bk))
         : loadChapterFull(bk, !!bk.lazy);
-      const p2 = isMath ? p.then(mathMerge) : p;
+      const p2 = merge ? p.then(merge) : p;
       return bk.lazy ? p2.catch(() => {}) : p2;
     }));
   };
@@ -8694,11 +8701,314 @@ function __parseJsonLike(src) {
 
 
   /* ── Reasoning Priority Sets: same 3 modes, same EDIQUITY / TCS engines ── */
+  let reasoningViewMode = 'priority';
+  let reasoningTopicNav = { ch: null, tp: null };
+  let reasoningTestbookPromise = null;
+  const REASONING_FILTER_KEY = 'mmh_reasoning_filter_v1';
+  function reasoningTestbook() { return window.MMH_SSC_CHAPTER_REASONING_TESTBOOK || {}; }
+  function ensureReasoningTestbookMerged() {
+    const cur = window.MMH_SSC_CHAPTER_REASONING;
+    if (cur && cur._tbMerged) return Promise.resolve();
+    if (reasoningTestbookPromise) return reasoningTestbookPromise;
+    reasoningTestbookPromise = loadScript('data-ssc-chapter-reasoning-testbook.js', () => !!window.MMH_SSC_CHAPTER_REASONING_TESTBOOK)
+      .then(() => {
+        const src = window.MMH_SSC_CHAPTER_REASONING_TESTBOOK || {};
+        const dst = (window.MMH_SSC_CHAPTER_REASONING = window.MMH_SSC_CHAPTER_REASONING || {});
+        const base = dst.qbank || {};
+        const bySig = new Map();
+        for (const id in base) { const sig = gkDupSig(base[id].q || ''); if (sig && !bySig.has(sig)) bySig.set(sig, id); }
+        const alias = {}, add = {};
+        for (const id in (src.qbank || {})) {
+          const q = src.qbank[id];
+          const sig = gkDupSig(q.q || '');
+          if (sig && bySig.has(sig)) { alias[id] = bySig.get(sig); continue; }
+          if (sig) bySig.set(sig, id);
+          add[id] = q;
+        }
+        src._alias = alias;
+        dst.qbank = Object.assign(base, add);
+        const seenQ = new Set((dst.quizzes || []).map(q => q && q.id));
+        dst.quizzes = (dst.quizzes || []).concat((src.quizzes || []).filter(q => q && !seenQ.has(q.id)));
+        dst._tbMerged = true;
+        invalidateCorpusCaches();
+        reasoningTestbookPromise = null;
+      })
+      .catch(() => { reasoningTestbookPromise = null; });
+    return reasoningTestbookPromise;
+  }
+  function ensureReasoningBankFull() {
+    const bk = (boardCfg('ssc').chBanks || []).find(x => x.sb === 'Reasoning');
+    if (!bk) return Promise.resolve();
+    return ensureChapterIndexes('ssc', 'Reasoning')
+      .then(() => isBankFullLoaded(bk) ? null : loadBankViaChunks(bk))
+      .then(() => ensureReasoningTestbookMerged());
+  }
+  function reasoningDataForScope(scope) {
+    if (scope === 'combined') {
+      const r = window.MMH_CHAPTER_REASONING || {}, s = window.MMH_SSC_CHAPTER_REASONING || {};
+      return { quizzes: [...(r.quizzes || []), ...(s.quizzes || [])], qbank: { ...(r.qbank || {}), ...(s.qbank || {}) } };
+    }
+    return scope === 'ssc' ? (window.MMH_SSC_CHAPTER_REASONING || {}) : (window.MMH_CHAPTER_REASONING || {});
+  }
+  function reasoningFilterState() {
+    let f = null;
+    try { f = JSON.parse(localStorage.getItem(REASONING_FILTER_KEY) || 'null'); } catch (_) {}
+    return Object.assign({ ex: 'ALL', y: 'ALL', mode: 'priority' }, f || {});
+  }
+  function reasoningSaveFilter(f) { try { localStorage.setItem(REASONING_FILTER_KEY, JSON.stringify(f)); } catch (_) {} }
+  function reasoningQuizQids(qz, QB) {
+    const alias = qz && qz.src === 'testbook-pyq' ? (reasoningTestbook()._alias || {}) : null;
+    const out = [];
+    for (const part of qz.parts || []) for (const id of part.qids || []) {
+      const rid = alias ? (alias[id] || id) : id;
+      if (QB[rid]) out.push(rid);
+    }
+    return out;
+  }
+  function reasoningMatchQuiz(qz, f) {
+    if (f.ex !== 'ALL' && (qz.ex || '') !== f.ex) return false;
+    if (f.y !== 'ALL' && String(qz.y || '') !== f.y) return false;
+    return true;
+  }
+  function reasoningFacetCounts(D, f) {
+    const QB = D.qbank || {};
+    const examSets = new Map(), yearSets = new Map();
+    for (const qz of D.quizzes || []) {
+      const ex = qz.ex || '', y = String(qz.y || '');
+      const ids = reasoningQuizQids(qz, QB);
+      if (!ids.length) continue;
+      if (ex && (f.y === 'ALL' || y === f.y)) {
+        if (!examSets.has(ex)) examSets.set(ex, new Set());
+        const set = examSets.get(ex); ids.forEach(i => set.add(i));
+      }
+      if (y && (f.ex === 'ALL' || ex === f.ex)) {
+        if (!yearSets.has(y)) yearSets.set(y, new Set());
+        const set = yearSets.get(y); ids.forEach(i => set.add(i));
+      }
+    }
+    const examCounts = {}, yearCounts = {};
+    for (const [k, set] of examSets) examCounts[k] = set.size;
+    for (const [k, set] of yearSets) yearCounts[k] = set.size;
+    return { examCounts, yearCounts };
+  }
+  function reasoningTopicRowsForBank(D) {
+    const QB = D.qbank || {};
+    const byCh = new Map();
+    for (const qz of D.quizzes || []) {
+      const c = String(qz.c || 'General Reasoning').trim();
+      const ck = c.toUpperCase();
+      if (!byCh.has(ck)) byCh.set(ck, { label: c, ids: new Set() });
+      const rec = byCh.get(ck);
+      if (rec.label === rec.label.toUpperCase() && /[A-Z][a-z]/.test(c) && c !== c.toUpperCase()) rec.label = c;
+      const alias = qz && qz.src === 'testbook-pyq' ? (reasoningTestbook()._alias || {}) : null;
+      for (const part of qz.parts || []) for (const id of part.qids || []) {
+        const rid = alias ? (alias[id] || id) : id;
+        if (QB[rid]) rec.ids.add(rid);
+      }
+    }
+    return [...byCh.values()].map(({ label: name, ids }) => {
+      const all = [...ids], seen = new Set(), unique = [], collapsed = [];
+      for (const id of all) {
+        const sig = mpSig((QB[id] && QB[id].q) || '');
+        if (seen.has(sig)) collapsed.push(id); else { seen.add(sig); unique.push(id); }
+      }
+      return { name, n: all.length, u: unique.length, x: collapsed.length, all, unique, collapsed, mode: 'all' };
+    }).sort((a, b) => a.name.localeCompare(b.name));
+  }
+  function reasoningRowsForScopeFiltered(scope, f) {
+    const D = reasoningDataForScope(scope);
+    const QB = D.qbank || {};
+    const hasPapers = Array.isArray(reasoningTestbook().papers) && reasoningTestbook().papers.length;
+    let rows;
+    if (f.mode === 'papers' && hasPapers) {
+      const alias = reasoningTestbook()._alias || {};
+      rows = reasoningTestbook().papers
+        .filter(p => (f.ex === 'ALL' || p.ex === f.ex) && (f.y === 'ALL' || String(p.y) === f.y))
+        .map(p => gkRowFromIds(p.t, [...new Set((p.qids || []).map(id => alias[id] || id))].filter(id => QB[id]), QB))
+        .filter(r => r.n);
+    } else {
+      rows = reasoningTopicRowsForBank({ quizzes: (D.quizzes || []).filter(qz => reasoningMatchQuiz(qz, f)), qbank: QB });
+    }
+    const total = gkRowFromIds(
+      scope === 'combined' ? 'All Reasoning · RRB + SSC' : scope === 'ssc' ? 'All SSC Reasoning' : 'All Railway Reasoning',
+      [...new Set(rows.flatMap(r => r.all))], QB);
+    return [total, ...rows];
+  }
+  function startReasoningRow(scope, t, mode) {
+    const bank = reasoningDataForScope(scope).qbank || {};
+    const qs = (t[mode] || []).map(id => bank[id] ? { ...bank[id], qid: id } : null).filter(Boolean);
+    if (!qs.length) return;
+    const title = t.name + ' · ' + mode;
+    const attKey = 'reasoningpractice:' + scope + ':' + t.name.replace(/\s+/g, '_') + ':' + mode;
+    promptStartTest(attKey, 'RP_' + mode, title, qs, () => openReasoningPriority(scope),
+      { kind: 'reasoningpriority', board: scope, topic: t.name, setMode: mode });
+  }
+  function renderReasoningPracticePage(scope, f) {
+    const D = reasoningDataForScope(scope);
+    const { examCounts, yearCounts } = reasoningFacetCounts(D, f);
+    const exams = Object.keys(examCounts).sort((a, b) => examCounts[b] - examCounts[a]);
+    const years = Object.keys(yearCounts).filter(y => /\d{4}/.test(y)).sort((a, b) => b.localeCompare(a));
+    const chip = (label, count, active, attr) =>
+      `<button type="button" class="ma-chip${active ? ' active' : ''}" ${attr}>${esc(label)}${count != null ? ` <span class="cnt">${count}</span>` : ''}</button>`;
+    let html = '';
+    if (exams.length) {
+      html += '<div class="ma-chips">' + chip('All Exams', null, f.ex === 'ALL', 'data-rex="ALL"') +
+        exams.map(e => chip(e, examCounts[e], f.ex === e, `data-rex="${esc(e)}"`)).join('') + '</div>';
+    }
+    if (years.length) {
+      html += '<div class="ma-chips">' + chip('All Years', null, f.y === 'ALL', 'data-ry="ALL"') +
+        years.map(y => chip(y, yearCounts[y], f.y === y, `data-ry="${esc(y)}"`)).join('') + '</div>';
+    }
+    const fEl = document.getElementById('reasoningChips');
+    if (fEl) {
+      fEl.innerHTML = html;
+      fEl.querySelectorAll('[data-rex]').forEach(b => b.onclick = () => { f.ex = b.dataset.eex; reasoningSaveFilter(f); renderReasoningPriorityBody(scope); });
+      fEl.querySelectorAll('[data-ry]').forEach(b => b.onclick = () => { f.y = b.dataset.ey; reasoningSaveFilter(f); renderReasoningPriorityBody(scope); });
+    }
+    const rows = reasoningRowsForScopeFiltered(scope, f);
+    const total = rows[0];
+    renderPriorityCards(document.getElementById('rpList'), rows, {
+      keyPrefix: t => 'reasoningpractice:' + scope + ':' + t.name.replace(/\s+/g, '_'),
+      qidExtractor: (t, mode) => t[mode] || [],
+      showCounts: t => scope === 'combined' && t !== total,
+      onOpen: (t, mode) => startReasoningRow(scope, t, mode),
+    });
+  }
+  function renderReasoningTopicTree(scope) {
+    const list = document.getElementById('rpList');
+    if (!list) return;
+    list.innerHTML = '<div class="panel loading">Loading Reasoning topics…</div>';
+    ensureReasoningBankFull()
+      .then(() => loadScript('data-reasoning-unique-index.js', () => !!window.MMH_REASONING_UNIQUE_INDEX))
+      .then(() => {
+        const idx = window.MMH_REASONING_UNIQUE_INDEX;
+        const QB = (window.MMH_SSC_CHAPTER_REASONING || {}).qbank || {};
+        const nav = reasoningTopicNav;
+        const tree = idx.tree || {};
+        const label = k => (idx.labels && idx.labels[k]) || k;
+        const crumb = (txt, attr, active) =>
+          `<button type="button" class="ma-chip${active ? ' active' : ''}" ${attr} style="font-weight:800">${esc(txt)}</button>`;
+        let head = '<div class="ma-chips" style="margin-bottom:8px">' +
+          crumb('All', 'data-rnav=root', !nav.ch) +
+          (nav.ch ? crumb(label(nav.ch), 'data-rnav=ch', !nav.tp) : '') +
+          (nav.ch && nav.tp ? crumb(nav.tp, 'data-rnav=tp', true) : '') + '</div>';
+        const counts = arr => {
+          let u = 0, merged = 0;
+          for (let i = 0; i + 1 < (arr || []).length; i += 2) { u++; if (arr[i + 1] > 1) merged += arr[i + 1] - 1; }
+          return { u, merged };
+        };
+        const card = (name, meta, btn) => `
+          <div class="row-card" style="display:block">
+            <h3>${esc(name)}</h3>
+            <div class="mut" style="margin-top:2px">${meta}</div>
+            <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${btn}</div>
+          </div>`;
+        let body = '';
+        if (!nav.ch) {
+          const chapters = Object.keys(tree).sort((a, b) => {
+            const sum = n => Object.values(tree[n]).reduce((x, subs) => x + Object.values(subs).reduce((y, arr) => y + arr.length / 2, 0), 0);
+            return sum(b) - sum(a);
+          });
+          body = chapters.map(k => {
+            const subs = tree[k];
+            let u = 0, merged = 0, nt = 0;
+            for (const t in subs) { nt++; const c = counts([].concat(...Object.values(subs[t]))); u += c.u; merged += c.merged; }
+            return card(label(k), `🗂 ${nt} topics · ${u.toLocaleString()} unique · 🔁 ${merged.toLocaleString()} merged variants`,
+              `<button type="button" class="ma-chip" data-rgo-ch="${esc(k)}">Open ▸</button>`);
+          }).join('');
+        } else if (!nav.tp) {
+          const subs = tree[nav.ch] || {};
+          const topics = Object.keys(subs).sort((a, b) => counts([].concat(...Object.values(subs[b]))).u - counts([].concat(...Object.values(subs[a]))).u);
+          body = topics.map(tp => {
+            const c = counts([].concat(...Object.values(subs[tp])));
+            const nsub = Object.keys(subs[tp]).length;
+            return card(tp, `📑 ${nsub} subtopics · ${c.u.toLocaleString()} unique · 🔁 ${c.merged.toLocaleString()} merged`,
+              `<button type="button" class="ma-chip" data-rgo-tp="${esc(tp)}">Open ▸</button>`);
+          }).join('');
+        } else {
+          const subs = (tree[nav.ch] || {})[nav.tp] || {};
+          const names = Object.keys(subs).sort((a, b) => counts(subs[b]).u - counts(subs[a]).u);
+          body = names.map(sb => {
+            const arr = subs[sb] || [];
+            const c = counts(arr);
+            return card(sb || 'All', `${c.u.toLocaleString()} unique · 🔁 ${c.merged.toLocaleString()} merged variants`,
+              `<button type="button" class="ma-chip" data-rstart-sb="${esc(sb)}">▶ Practice (${c.u})</button>`);
+          }).join('');
+        }
+        list.innerHTML = head + body;
+        list.querySelectorAll('[data-rnav]').forEach(b => b.onclick = () => {
+          const v = b.dataset.enav;
+          if (v === 'root') reasoningTopicNav = { ch: null, tp: null };
+          else if (v === 'ch') reasoningTopicNav = { ch: nav.ch, tp: null };
+          else if (v === 'tp') reasoningTopicNav = { ch: nav.ch, tp: nav.tp };
+          renderReasoningTopicTree(scope);
+        });
+        list.querySelectorAll('[data-rgo-ch]').forEach(b => b.onclick = () => { reasoningTopicNav = { ch: b.dataset.rgoCh, tp: null }; renderReasoningTopicTree(scope); });
+        list.querySelectorAll('[data-rgo-tp]').forEach(b => b.onclick = () => { reasoningTopicNav = { ch: nav.ch, tp: b.dataset.rgoTp }; renderReasoningTopicTree(scope); });
+        list.querySelectorAll('[data-rstart-sb]').forEach(b => b.onclick = () => {
+          const arr = ((tree[nav.ch] || {})[nav.tp] || {})[b.dataset.estartSb] || [];
+          const qs = [];
+          for (let i = 0; i + 1 < arr.length; i += 2) {
+            const id = arr[i], size = arr[i + 1];
+            const q = QB[id];
+            if (!q) continue;
+            const note = size > 1 ? `<p><b>🔁 Same concept asked ${size} times with different wording.</b></p>` : '';
+            qs.push({ ...q, qid: id, s: (q.s || '') + note, __ctx: `Reasoning · ${label(nav.ch)} · ${nav.tp} · ${b.dataset.estartSb}` });
+          }
+          if (!qs.length) return;
+          const title = `${label(nav.ch)} · ${nav.tp} · ${b.dataset.estartSb || 'All'}`;
+          const attKey = 'reasoningtopic:' + title.replace(/\s+/g, '_');
+          promptStartTest(attKey, 'RP_unique', title, qs, () => openReasoningPriority(scope),
+            { kind: 'reasoningpriority', board: 'ssc', topic: nav.tp, setMode: 'unique' });
+        });
+      })
+      .catch(e => { list.innerHTML = '<div class="empty">Reasoning topics could not load: ' + esc(e.message || e) + '</div>'; });
+  }
   function openReasoningPriority(scope) {
     scope = scope || (spNavKey === 'tabReasoningSsc' ? 'ssc' : spNavKey === 'tabReasoningCombined' ? 'combined' : (activeBoard === 'ssc' ? 'ssc' : 'railway'));
     preparePriorityView('tabReasoning', 'reasoningpriority', scope, 'Reasoning question bank', 'reasoningpriority', !!window.MMH_REASONING_PRIORITY);
     prefetchScriptFiles(['data-reasoning-priority.js']);
     loadScript('data-reasoning-priority.js', () => !!window.MMH_REASONING_PRIORITY).then(() => {
+      currentBrowseRender = () => openReasoningPriority(scope);
+      browseShell(`
+        <div class="toprow"><button class="back" id="backBtn">← Back</button><div class="where">🧠 Reasoning Priority · ${esc(scope === 'combined' ? 'Combined (RRB + SSC)' : scope === 'ssc' ? 'SSC' : 'Railway / NTPC')}</div></div>
+        <div class="rev-card" style="margin-bottom:10px"><b>One question per concept + solution type</b><br>
+          <span class="mut">Priority = concept sets · Chapters/Papers = filter by exam or year · Topics = every question grouped by chapter → topic → subtopic. Boxes start blank and fill as you attempt.</span></div>
+        <div class="ma-chips" id="reasoningModeChips" style="margin-bottom:8px"></div>
+        <div id="reasoningChips"></div>
+        <div class="list" id="rpList"></div>
+      `);
+      document.getElementById('backBtn').onclick = () => goBackOr(() => goHomeHub());
+      renderReasoningPriorityBody(scope);
+    }).catch(e => {
+      browseShell('<div class="empty">Reasoning priority data could not load: '+esc(e.message||e)+'</div>');
+    });
+  }
+  function renderReasoningPriorityBody(scope) {
+    const f = reasoningFilterState();
+    const chips = document.getElementById('reasoningModeChips');
+    const chip = (label, active, attr) =>
+      `<button type="button" class="ma-chip${active ? ' active' : ''}" ${attr}>${esc(label)}</button>`;
+    if (chips) {
+      chips.innerHTML = chip('🎯 Priority', f.mode === 'priority', 'data-rmode="priority"') +
+        chip('📖 Chapters', f.mode === 'chapters', 'data-rmode="chapters"') +
+        chip('📄 Papers', f.mode === 'papers', 'data-rmode="papers"') +
+        chip('🗂 Topics', f.mode === 'topics', 'data-rmode="topics"');
+      chips.querySelectorAll('[data-rmode]').forEach(b => b.onclick = () => {
+        f.mode = b.dataset.rmode;
+        reasoningSaveFilter(f);
+        reasoningTopicNav = { ch: null, tp: null };
+        renderReasoningPriorityBody(scope);
+      });
+    }
+    const chipsEl = document.getElementById('reasoningChips');
+    if (f.mode === 'priority' || f.mode === 'topics') { if (chipsEl) chipsEl.innerHTML = ''; }
+    if (f.mode === 'topics') { renderReasoningTopicTree(scope); return; }
+    if (f.mode === 'chapters' || f.mode === 'papers') {
+      ensureReasoningBankFull().then(() => renderReasoningPracticePage(scope, f))
+        .catch(e => { const l = document.getElementById('rpList'); if (l) l.innerHTML = '<div class="empty">Reasoning bank could not load: ' + esc(e.message || e) + '</div>'; });
+      return;
+    }
       const D = window.MMH_REASONING_PRIORITY, QB = D.qbank || {};
       const board = scope === 'combined' ? 'all' : scope;
       let rows;
@@ -8713,14 +9023,6 @@ function __parseJsonLike(src) {
       } else {
         rows = ((D[board] && D[board].topics) || []).map(t => Object.assign({}, t, { mode: board }));
       }
-      currentBrowseRender = () => openReasoningPriority(scope);
-      browseShell(`
-        <div class="toprow"><button class="back" id="backBtn">← Back</button><div class="where">🧠 Reasoning Priority · ${esc(scope === 'combined' ? 'Combined (RRB + SSC)' : scope === 'ssc' ? 'SSC' : 'Railway / NTPC')}</div></div>
-        <div class="rev-card" style="margin-bottom:12px"><b>One question per concept + solution type</b><br>
-          <span class="mut">All = every instance · Unique = one per type · Collapsed = only repeated variants. Boxes start blank and fill as you attempt.</span></div>
-        <div class="list" id="rpList"></div>
-      `);
-      document.getElementById('backBtn').onclick = () => goBackOr(() => goHomeHub());
       renderPriorityCards(document.getElementById('rpList'), rows, {
         keyPrefix: t => 'reasoningpriority:' + t.mode + ':' + t.name.replace(/\s+/g, '_'),
         qidExtractor: (t, mode) => t[mode] || [],
@@ -8734,54 +9036,341 @@ function __parseJsonLike(src) {
             { kind: 'reasoningpriority', board: t.mode, topic: t.name, setMode: mode });
         },
       });
-    }).catch(e => {
-      browseShell('<div class="empty">Reasoning priority data could not load: '+esc(e.message||e)+'</div>');
-    });
   }
 
+
   /* ── English PYQs from the original Railway + SSC question banks ── */
+  let englishViewMode = 'priority';
+  let englishTopicNav = { ch: null, tp: null };
+  let englishTestbookPromise = null;
+  const ENGLISH_FILTER_KEY = 'mmh_english_filter_v1';
+  function englishTestbook() { return window.MMH_SSC_CHAPTER_ENGLISH_TESTBOOK || {}; }
+  function ensureEnglishTestbookMerged() {
+    const cur = window.MMH_SSC_CHAPTER_ENGLISH;
+    if (cur && cur._tbMerged) return Promise.resolve();
+    if (englishTestbookPromise) return englishTestbookPromise;
+    englishTestbookPromise = loadScript('data-ssc-chapter-english-testbook.js', () => !!window.MMH_SSC_CHAPTER_ENGLISH_TESTBOOK)
+      .then(() => {
+        const src = window.MMH_SSC_CHAPTER_ENGLISH_TESTBOOK || {};
+        const dst = (window.MMH_SSC_CHAPTER_ENGLISH = window.MMH_SSC_CHAPTER_ENGLISH || {});
+        const base = dst.qbank || {};
+        const bySig = new Map();
+        for (const id in base) { const sig = gkDupSig(base[id].q || ''); if (sig && !bySig.has(sig)) bySig.set(sig, id); }
+        const alias = {}, add = {};
+        for (const id in (src.qbank || {})) {
+          const q = src.qbank[id];
+          const sig = gkDupSig(q.q || '');
+          if (sig && bySig.has(sig)) { alias[id] = bySig.get(sig); continue; }
+          if (sig) bySig.set(sig, id);
+          add[id] = q;
+        }
+        src._alias = alias;
+        dst.qbank = Object.assign(base, add);
+        const seenQ = new Set((dst.quizzes || []).map(q => q && q.id));
+        dst.quizzes = (dst.quizzes || []).concat((src.quizzes || []).filter(q => q && !seenQ.has(q.id)));
+        dst._tbMerged = true;
+        invalidateCorpusCaches();
+        englishTestbookPromise = null;
+      })
+      .catch(() => { englishTestbookPromise = null; });
+    return englishTestbookPromise;
+  }
+  function ensureEnglishBankFull() {
+    const bk = (boardCfg('ssc').chBanks || []).find(x => x.sb === 'English');
+    if (!bk) return Promise.resolve();
+    return ensureChapterIndexes('ssc', 'English')
+      .then(() => isBankFullLoaded(bk) ? null : loadBankViaChunks(bk))
+      .then(() => ensureEnglishTestbookMerged());
+  }
+  function englishDataForScope(scope) {
+    return (scope === 'ssc' || scope === 'combined') ? (window.MMH_SSC_CHAPTER_ENGLISH || {}) : {};
+  }
+  function englishFilterState() {
+    let f = null;
+    try { f = JSON.parse(localStorage.getItem(ENGLISH_FILTER_KEY) || 'null'); } catch (_) {}
+    return Object.assign({ ex: 'ALL', y: 'ALL', mode: 'priority' }, f || {});
+  }
+  function englishSaveFilter(f) { try { localStorage.setItem(ENGLISH_FILTER_KEY, JSON.stringify(f)); } catch (_) {} }
+  function englishQuizQids(qz, QB) {
+    const alias = qz && qz.src === 'testbook-pyq' ? (englishTestbook()._alias || {}) : null;
+    const out = [];
+    for (const part of qz.parts || []) for (const id of part.qids || []) {
+      const rid = alias ? (alias[id] || id) : id;
+      if (QB[rid]) out.push(rid);
+    }
+    return out;
+  }
+  function englishMatchQuiz(qz, f) {
+    if (f.ex !== 'ALL' && (qz.ex || '') !== f.ex) return false;
+    if (f.y !== 'ALL' && String(qz.y || '') !== f.y) return false;
+    return true;
+  }
+  function englishFacetCounts(D, f) {
+    const QB = D.qbank || {};
+    const examSets = new Map(), yearSets = new Map();
+    for (const qz of D.quizzes || []) {
+      const ex = qz.ex || '', y = String(qz.y || '');
+      const ids = englishQuizQids(qz, QB);
+      if (!ids.length) continue;
+      if (ex && (f.y === 'ALL' || y === f.y)) {
+        if (!examSets.has(ex)) examSets.set(ex, new Set());
+        const set = examSets.get(ex); ids.forEach(i => set.add(i));
+      }
+      if (y && (f.ex === 'ALL' || ex === f.ex)) {
+        if (!yearSets.has(y)) yearSets.set(y, new Set());
+        const set = yearSets.get(y); ids.forEach(i => set.add(i));
+      }
+    }
+    const examCounts = {}, yearCounts = {};
+    for (const [k, set] of examSets) examCounts[k] = set.size;
+    for (const [k, set] of yearSets) yearCounts[k] = set.size;
+    return { examCounts, yearCounts };
+  }
+  function englishTopicRowsForBank(D) {
+    const QB = D.qbank || {};
+    const byCh = new Map();
+    for (const qz of D.quizzes || []) {
+      const c = String(qz.c || 'General English').trim();
+      const ck = c.toUpperCase();
+      if (!byCh.has(ck)) byCh.set(ck, { label: c, ids: new Set() });
+      const rec = byCh.get(ck);
+      if (rec.label === rec.label.toUpperCase() && /[A-Z][a-z]/.test(c) && c !== c.toUpperCase()) rec.label = c;
+      const alias = qz && qz.src === 'testbook-pyq' ? (englishTestbook()._alias || {}) : null;
+      for (const part of qz.parts || []) for (const id of part.qids || []) {
+        const rid = alias ? (alias[id] || id) : id;
+        if (QB[rid]) rec.ids.add(rid);
+      }
+    }
+    return [...byCh.values()].map(({ label: name, ids }) => {
+      const all = [...ids], seen = new Set(), unique = [], collapsed = [];
+      for (const id of all) {
+        const sig = mpSig((QB[id] && QB[id].q) || '');
+        if (seen.has(sig)) collapsed.push(id); else { seen.add(sig); unique.push(id); }
+      }
+      return { name, n: all.length, u: unique.length, x: collapsed.length, all, unique, collapsed, mode: 'all' };
+    }).sort((a, b) => a.name.localeCompare(b.name));
+  }
+  function englishRowsForScopeFiltered(scope, f) {
+    const D = englishDataForScope(scope);
+    const QB = D.qbank || {};
+    const hasPapers = Array.isArray(englishTestbook().papers) && englishTestbook().papers.length;
+    let rows;
+    if (f.mode === 'papers' && hasPapers) {
+      const alias = englishTestbook()._alias || {};
+      rows = englishTestbook().papers
+        .filter(p => (f.ex === 'ALL' || p.ex === f.ex) && (f.y === 'ALL' || String(p.y) === f.y))
+        .map(p => gkRowFromIds(p.t, [...new Set((p.qids || []).map(id => alias[id] || id))].filter(id => QB[id]), QB))
+        .filter(r => r.n);
+    } else {
+      rows = englishTopicRowsForBank({ quizzes: (D.quizzes || []).filter(qz => englishMatchQuiz(qz, f)), qbank: QB });
+    }
+    const total = gkRowFromIds(
+      scope === 'combined' ? 'All English · Railway + SSC' : scope === 'ssc' ? 'All SSC English' : 'All Railway English',
+      [...new Set(rows.flatMap(r => r.all))], QB);
+    return [total, ...rows];
+  }
+  function startEnglishRow(scope, t, mode) {
+    const bank = englishDataForScope(scope).qbank || {};
+    const qs = (t[mode] || []).map(id => bank[id] ? { ...bank[id], qid: id } : null).filter(Boolean);
+    if (!qs.length) return;
+    const title = t.name + ' · ' + mode;
+    const attKey = 'englishpractice:' + scope + ':' + t.name.replace(/\s+/g, '_') + ':' + mode;
+    promptStartTest(attKey, 'EN_' + mode, title, qs, () => openEnglishPriority(scope),
+      { kind: 'englishpriority', board: scope, topic: t.name, setMode: mode });
+  }
+  function renderEnglishPracticePage(scope, f) {
+    const D = englishDataForScope(scope);
+    const { examCounts, yearCounts } = englishFacetCounts(D, f);
+    const exams = Object.keys(examCounts).sort((a, b) => examCounts[b] - examCounts[a]);
+    const years = Object.keys(yearCounts).filter(y => /\d{4}/.test(y)).sort((a, b) => b.localeCompare(a));
+    const chip = (label, count, active, attr) =>
+      `<button type="button" class="ma-chip${active ? ' active' : ''}" ${attr}>${esc(label)}${count != null ? ` <span class="cnt">${count}</span>` : ''}</button>`;
+    let html = '';
+    if (exams.length) {
+      html += '<div class="ma-chips">' + chip('All Exams', null, f.ex === 'ALL', 'data-eex="ALL"') +
+        exams.map(e => chip(e, examCounts[e], f.ex === e, `data-eex="${esc(e)}"`)).join('') + '</div>';
+    }
+    if (years.length) {
+      html += '<div class="ma-chips">' + chip('All Years', null, f.y === 'ALL', 'data-ey="ALL"') +
+        years.map(y => chip(y, yearCounts[y], f.y === y, `data-ey="${esc(y)}"`)).join('') + '</div>';
+    }
+    const fEl = document.getElementById('englishChips');
+    if (fEl) {
+      fEl.innerHTML = html;
+      fEl.querySelectorAll('[data-eex]').forEach(b => b.onclick = () => { f.ex = b.dataset.eex; englishSaveFilter(f); renderEnglishPriorityBody(scope); });
+      fEl.querySelectorAll('[data-ey]').forEach(b => b.onclick = () => { f.y = b.dataset.ey; englishSaveFilter(f); renderEnglishPriorityBody(scope); });
+    }
+    const rows = englishRowsForScopeFiltered(scope, f);
+    const total = rows[0];
+    renderPriorityCards(document.getElementById('engPriorityList'), rows, {
+      keyPrefix: t => 'englishpractice:' + scope + ':' + t.name.replace(/\s+/g, '_'),
+      qidExtractor: (t, mode) => t[mode] || [],
+      showCounts: t => scope === 'combined' && t !== total,
+      onOpen: (t, mode) => startEnglishRow(scope, t, mode),
+    });
+  }
+  function renderEnglishTopicTree(scope) {
+    const list = document.getElementById('engPriorityList');
+    if (!list) return;
+    list.innerHTML = '<div class="panel loading">Loading English topics…</div>';
+    ensureEnglishBankFull()
+      .then(() => loadScript('data-english-unique-index.js', () => !!window.MMH_ENGLISH_UNIQUE_INDEX))
+      .then(() => {
+        const idx = window.MMH_ENGLISH_UNIQUE_INDEX;
+        const QB = (window.MMH_SSC_CHAPTER_ENGLISH || {}).qbank || {};
+        const nav = englishTopicNav;
+        const tree = idx.tree || {};
+        const label = k => (idx.labels && idx.labels[k]) || k;
+        const crumb = (txt, attr, active) =>
+          `<button type="button" class="ma-chip${active ? ' active' : ''}" ${attr} style="font-weight:800">${esc(txt)}</button>`;
+        let head = '<div class="ma-chips" style="margin-bottom:8px">' +
+          crumb('All', 'data-enav=root', !nav.ch) +
+          (nav.ch ? crumb(label(nav.ch), 'data-enav=ch', !nav.tp) : '') +
+          (nav.ch && nav.tp ? crumb(nav.tp, 'data-enav=tp', true) : '') + '</div>';
+        const counts = arr => {
+          let u = 0, merged = 0;
+          for (let i = 0; i + 1 < (arr || []).length; i += 2) { u++; if (arr[i + 1] > 1) merged += arr[i + 1] - 1; }
+          return { u, merged };
+        };
+        const card = (name, meta, btn) => `
+          <div class="row-card" style="display:block">
+            <h3>${esc(name)}</h3>
+            <div class="mut" style="margin-top:2px">${meta}</div>
+            <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${btn}</div>
+          </div>`;
+        let body = '';
+        if (!nav.ch) {
+          const chapters = Object.keys(tree).sort((a, b) => {
+            const sum = n => Object.values(tree[n]).reduce((x, subs) => x + Object.values(subs).reduce((y, arr) => y + arr.length / 2, 0), 0);
+            return sum(b) - sum(a);
+          });
+          body = chapters.map(k => {
+            const subs = tree[k];
+            let u = 0, merged = 0, nt = 0;
+            for (const t in subs) { nt++; const c = counts([].concat(...Object.values(subs[t]))); u += c.u; merged += c.merged; }
+            return card(label(k), `🗂 ${nt} topics · ${u.toLocaleString()} unique · 🔁 ${merged.toLocaleString()} merged variants`,
+              `<button type="button" class="ma-chip" data-ego-ch="${esc(k)}">Open ▸</button>`);
+          }).join('');
+        } else if (!nav.tp) {
+          const subs = tree[nav.ch] || {};
+          const topics = Object.keys(subs).sort((a, b) => counts([].concat(...Object.values(subs[b]))).u - counts([].concat(...Object.values(subs[a]))).u);
+          body = topics.map(tp => {
+            const c = counts([].concat(...Object.values(subs[tp])));
+            const nsub = Object.keys(subs[tp]).length;
+            return card(tp, `📑 ${nsub} subtopics · ${c.u.toLocaleString()} unique · 🔁 ${c.merged.toLocaleString()} merged`,
+              `<button type="button" class="ma-chip" data-ego-tp="${esc(tp)}">Open ▸</button>`);
+          }).join('');
+        } else {
+          const subs = (tree[nav.ch] || {})[nav.tp] || {};
+          const names = Object.keys(subs).sort((a, b) => counts(subs[b]).u - counts(subs[a]).u);
+          body = names.map(sb => {
+            const arr = subs[sb] || [];
+            const c = counts(arr);
+            return card(sb || 'All', `${c.u.toLocaleString()} unique · 🔁 ${c.merged.toLocaleString()} merged variants`,
+              `<button type="button" class="ma-chip" data-estart-sb="${esc(sb)}">▶ Practice (${c.u})</button>`);
+          }).join('');
+        }
+        list.innerHTML = head + body;
+        list.querySelectorAll('[data-enav]').forEach(b => b.onclick = () => {
+          const v = b.dataset.enav;
+          if (v === 'root') englishTopicNav = { ch: null, tp: null };
+          else if (v === 'ch') englishTopicNav = { ch: nav.ch, tp: null };
+          else if (v === 'tp') englishTopicNav = { ch: nav.ch, tp: nav.tp };
+          renderEnglishTopicTree(scope);
+        });
+        list.querySelectorAll('[data-ego-ch]').forEach(b => b.onclick = () => { englishTopicNav = { ch: b.dataset.egoCh, tp: null }; renderEnglishTopicTree(scope); });
+        list.querySelectorAll('[data-ego-tp]').forEach(b => b.onclick = () => { englishTopicNav = { ch: nav.ch, tp: b.dataset.egoTp }; renderEnglishTopicTree(scope); });
+        list.querySelectorAll('[data-estart-sb]').forEach(b => b.onclick = () => {
+          const arr = ((tree[nav.ch] || {})[nav.tp] || {})[b.dataset.estartSb] || [];
+          const qs = [];
+          for (let i = 0; i + 1 < arr.length; i += 2) {
+            const id = arr[i], size = arr[i + 1];
+            const q = QB[id];
+            if (!q) continue;
+            const note = size > 1 ? `<p><b>🔁 Same concept asked ${size} times with different wording.</b></p>` : '';
+            qs.push({ ...q, qid: id, s: (q.s || '') + note, __ctx: `English · ${label(nav.ch)} · ${nav.tp} · ${b.dataset.estartSb}` });
+          }
+          if (!qs.length) return;
+          const title = `${label(nav.ch)} · ${nav.tp} · ${b.dataset.estartSb || 'All'}`;
+          const attKey = 'englishtopic:' + title.replace(/\s+/g, '_');
+          promptStartTest(attKey, 'EN_unique', title, qs, () => openEnglishPriority(scope),
+            { kind: 'englishpriority', board: 'ssc', topic: nav.tp, setMode: 'unique' });
+        });
+      })
+      .catch(e => { list.innerHTML = '<div class="empty">English topics could not load: ' + esc(e.message || e) + '</div>'; });
+  }
   function openEnglishPriority(scope) {
     scope = scope || (spNavKey === 'tabEnglishSsc' ? 'ssc' : spNavKey === 'tabEnglishCombined' ? 'combined' : (activeBoard === 'ssc' ? 'ssc' : 'railway'));
     preparePriorityView('tabEnglish', 'englishpriority', scope, 'English question bank', 'englishpriority', !!window.MMH_ENGLISH_PRIORITY);
     prefetchScriptFiles(['data-english-priority.js']);
     loadScript('data-english-priority.js', () => !!window.MMH_ENGLISH_PRIORITY).then(() => {
-      const D = window.MMH_ENGLISH_PRIORITY;
-      let bank, topics;
-      if (scope === 'combined') {
-        bank = D.combinedQbank || {};
-        topics = D.combinedTopics || [];
-      } else {
-        const source = D[scope] || {};
-        bank = source.qbank || {};
-        topics = source.topics || [];
-      }
-      const rows = topics.map(t => Object.assign({}, t));
-      const total = { name: scope === 'combined' ? 'All English · Railway + SSC' : scope === 'ssc' ? 'All SSC English' : 'All Railway English',
-        all: rows.flatMap(t => t.all || []), unique: rows.flatMap(t => t.unique || []), collapsed: rows.flatMap(t => t.collapsed || []) };
-      total.n = total.all.length; total.u = total.unique.length; total.x = total.collapsed.length;
-      rows.unshift(total);
       currentBrowseRender = () => openEnglishPriority(scope);
       browseShell(`
         <div class="toprow"><button class="back" id="engBackBtn">← Back</button><div class="where">📘 ${esc(scope === 'combined' ? 'Combined English · Railway + SSC' : scope === 'ssc' ? 'SSC English' : 'Railway English')}</div></div>
-        <div class="rev-card" style="margin-bottom:12px"><b>English PYQs from the original website banks</b><br><span class="mut">All = every question · Unique = exact duplicate removed · Collapsed = repeated question patterns. Boxes start blank and fill as you attempt.</span></div>
+        <div class="rev-card" style="margin-bottom:10px"><b>English PYQs from the original website banks</b><br><span class="mut">Priority = concept sets · Chapters/Papers = filter by exam or year · Topics = every question grouped by chapter → topic → subtopic. Boxes start blank and fill as you attempt.</span></div>
+        <div class="ma-chips" id="englishModeChips" style="margin-bottom:8px"></div>
+        <div id="englishChips"></div>
         <div class="list" id="engPriorityList"></div>
       `);
       document.getElementById('engBackBtn').onclick = () => goBackOr(() => goHomeHub());
-      renderPriorityCards(document.getElementById('engPriorityList'), rows, {
-        keyPrefix: t => 'englishpriority:' + scope + ':' + t.name.replace(/\s+/g, '_'),
-        qidExtractor: (t, mode) => t[mode] || [],
-        showCounts: t => scope === 'combined' && t !== total,
-        onOpen: (t, mode) => {
-          const qs = (t[mode] || []).map(id => bank[id]).filter(Boolean);
-          if (!qs.length) return;
-          const title = t.name + ' · ' + mode;
-          const attKey = 'englishpriority:' + scope + ':' + t.name.replace(/\s+/g, '_') + ':' + mode;
-          promptStartTest(attKey, 'EN_' + mode, title, qs, () => openEnglishPriority(scope),
-            { kind: 'englishpriority', board: scope, topic: t.name, setMode: mode });
-        },
-      });
+      renderEnglishPriorityBody(scope);
     }).catch(e => browseShell('<div class="empty">English question bank could not load: '+esc(e.message||e)+'</div>'));
   }
+  function renderEnglishPriorityBody(scope) {
+    const f = englishFilterState();
+    const chips = document.getElementById('englishModeChips');
+    const chip = (label, active, attr) =>
+      `<button type="button" class="ma-chip${active ? ' active' : ''}" ${attr}>${esc(label)}</button>`;
+    if (chips) {
+      chips.innerHTML = chip('🎯 Priority', f.mode === 'priority', 'data-emode="priority"') +
+        chip('📖 Chapters', f.mode === 'chapters', 'data-emode="chapters"') +
+        chip('📄 Papers', f.mode === 'papers', 'data-emode="papers"') +
+        chip('🗂 Topics', f.mode === 'topics', 'data-emode="topics"');
+      chips.querySelectorAll('[data-emode]').forEach(b => b.onclick = () => {
+        f.mode = b.dataset.emode;
+        englishSaveFilter(f);
+        englishTopicNav = { ch: null, tp: null };
+        renderEnglishPriorityBody(scope);
+      });
+    }
+    const chipsEl = document.getElementById('englishChips');
+    if (f.mode === 'priority' || f.mode === 'topics') { if (chipsEl) chipsEl.innerHTML = ''; }
+    if (f.mode === 'topics') { renderEnglishTopicTree(scope); return; }
+    if (f.mode === 'chapters' || f.mode === 'papers') {
+      ensureEnglishBankFull().then(() => renderEnglishPracticePage(scope, f))
+        .catch(e => { const l = document.getElementById('engPriorityList'); if (l) l.innerHTML = '<div class="empty">English bank could not load: ' + esc(e.message || e) + '</div>'; });
+      return;
+    }
+    const D = window.MMH_ENGLISH_PRIORITY;
+    let bank, topics;
+    if (scope === 'combined') {
+      bank = D.combinedQbank || {};
+      topics = D.combinedTopics || [];
+    } else {
+      const source = D[scope] || {};
+      bank = source.qbank || {};
+      topics = source.topics || [];
+    }
+    const rows = topics.map(t => Object.assign({}, t));
+    const total = { name: scope === 'combined' ? 'All English · Railway + SSC' : scope === 'ssc' ? 'All SSC English' : 'All Railway English',
+      all: rows.flatMap(t => t.all || []), unique: rows.flatMap(t => t.unique || []), collapsed: rows.flatMap(t => t.collapsed || []) };
+    total.n = total.all.length; total.u = total.unique.length; total.x = total.collapsed.length;
+    rows.unshift(total);
+    renderPriorityCards(document.getElementById('engPriorityList'), rows, {
+      keyPrefix: t => 'englishpriority:' + scope + ':' + t.name.replace(/\s+/g, '_'),
+      qidExtractor: (t, mode) => t[mode] || [],
+      showCounts: t => scope === 'combined' && t !== total,
+      onOpen: (t, mode) => {
+        const qs = (t[mode] || []).map(id => bank[id]).filter(Boolean);
+        if (!qs.length) return;
+        const title = t.name + ' · ' + mode;
+        const attKey = 'englishpriority:' + scope + ':' + t.name.replace(/\s+/g, '_') + ':' + mode;
+        promptStartTest(attKey, 'EN_' + mode, title, qs, () => openEnglishPriority(scope),
+          { kind: 'englishpriority', board: scope, topic: t.name, setMode: mode });
+      },
+    });
+  }
+
 
   /* ── GK Practice: Railway / SSC / Combined chapter GK banks ─────────── */
   function gkBanksReady(scope) {
