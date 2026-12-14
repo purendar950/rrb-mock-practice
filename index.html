@@ -8573,58 +8573,137 @@ function __parseJsonLike(src) {
       return { name, n: all.length, u: unique.length, x: collapsed.length, all, unique, collapsed, mode: 'all' };
     }).sort((a, b) => a.name.localeCompare(b.name));
   }
-  function gkRowsForScope(scope) {
+  function gkDataForScope(scope) {
     if (scope === 'combined') {
-      const qb = gkBankForScope('combined');
-      const toObjs = D => gkTopicRowsForBank(D).map(t => Object.assign({}, t, {
-        all: t.all.map(id => qb[id] ? { ...qb[id], qid: id } : null).filter(Boolean),
-      }));
-      return mpMergeTopics(toObjs(window.MMH_CHAPTER_GK || {}), toObjs(window.MMH_SSC_CHAPTER_GK || {})).map(t => ({
-        name: t.name, n: t.n, u: t.u, x: t.x, ra: t.ra, sc: t.sc, mode: 'all',
-        all: t.all.map(q => q.qid), unique: t.unique.map(q => q.qid), collapsed: t.collapsed.map(q => q.qid),
-      }));
+      const r = window.MMH_CHAPTER_GK || {}, s = window.MMH_SSC_CHAPTER_GK || {};
+      return { quizzes: [...(r.quizzes || []), ...(s.quizzes || [])], qbank: { ...(r.qbank || {}), ...(s.qbank || {}) } };
     }
-    return gkTopicRowsForBank(scope === 'ssc' ? (window.MMH_SSC_CHAPTER_GK || {}) : (window.MMH_CHAPTER_GK || {}));
+    return scope === 'ssc' ? (window.MMH_SSC_CHAPTER_GK || {}) : (window.MMH_CHAPTER_GK || {});
   }
-  function gkRowsWithTotal(scope) {
-    const rows = gkRowsForScope(scope);
-    const total = {
-      name: scope === 'combined' ? 'All GK · Railway + SSC' : scope === 'ssc' ? 'All SSC GK' : 'All Railway GK',
-      all: [...new Set(rows.flatMap(t => t.all || []))],
-      unique: [...new Set(rows.flatMap(t => t.unique || []))],
-      collapsed: [...new Set(rows.flatMap(t => t.collapsed || []))],
-    };
-    total.n = total.all.length; total.u = total.unique.length; total.x = total.collapsed.length;
+  const GK_FILTER_KEY = 'mmh_gk_filter_v1';
+  function gkTestbook() { return window.MMH_SSC_CHAPTER_GK_TESTBOOK || {}; }
+  function gkFilterState() {
+    let f = null;
+    try { f = JSON.parse(localStorage.getItem(GK_FILTER_KEY) || 'null'); } catch (_) {}
+    return Object.assign({ ex: 'ALL', y: 'ALL', mode: 'chapters' }, f || {});
+  }
+  function gkSaveFilter(f) { try { localStorage.setItem(GK_FILTER_KEY, JSON.stringify(f)); } catch (_) {} }
+  function gkQuizQids(qz, QB) {
+    const out = [];
+    for (const part of qz.parts || []) for (const id of part.qids || []) if (QB[id]) out.push(id);
+    return out;
+  }
+  function gkMatchQuiz(qz, f) {
+    if (f.ex !== 'ALL' && (qz.ex || '') !== f.ex) return false;
+    if (f.y !== 'ALL' && String(qz.y || '') !== f.y) return false;
+    return true;
+  }
+  function gkFacetCounts(D, f) {
+    const QB = D.qbank || {};
+    const examSets = new Map(), yearSets = new Map();
+    for (const qz of D.quizzes || []) {
+      const ex = qz.ex || '', y = String(qz.y || '');
+      const ids = gkQuizQids(qz, QB);
+      if (!ids.length) continue;
+      if (ex && (f.y === 'ALL' || y === f.y)) {
+        if (!examSets.has(ex)) examSets.set(ex, new Set());
+        const set = examSets.get(ex); ids.forEach(i => set.add(i));
+      }
+      if (y && (f.ex === 'ALL' || ex === f.ex)) {
+        if (!yearSets.has(y)) yearSets.set(y, new Set());
+        const set = yearSets.get(y); ids.forEach(i => set.add(i));
+      }
+    }
+    const examCounts = {}, yearCounts = {};
+    for (const [k, set] of examSets) examCounts[k] = set.size;
+    for (const [k, set] of yearSets) yearCounts[k] = set.size;
+    return { examCounts, yearCounts };
+  }
+  function gkRowFromIds(name, ids, QB) {
+    const seen = new Set(), unique = [], collapsed = [];
+    for (const id of ids) {
+      const sig = mpSig((QB[id] && QB[id].q) || id);
+      if (seen.has(sig)) collapsed.push(id); else { seen.add(sig); unique.push(id); }
+    }
+    return { name, n: ids.length, u: unique.length, x: collapsed.length, all: ids, unique, collapsed, mode: 'all' };
+  }
+  function gkRowsForScopeFiltered(scope, f) {
+    const D = gkDataForScope(scope);
+    const QB = D.qbank || {};
+    const hasPapers = scope !== 'railway' && Array.isArray(gkTestbook().papers) && gkTestbook().papers.length;
+    let rows;
+    if (f.mode === 'papers' && hasPapers) {
+      rows = gkTestbook().papers
+        .filter(p => (f.ex === 'ALL' || p.ex === f.ex) && (f.y === 'ALL' || String(p.y) === f.y))
+        .map(p => gkRowFromIds(p.t, (p.qids || []).filter(id => QB[id]), QB))
+        .filter(r => r.n);
+    } else {
+      rows = gkTopicRowsForBank({ quizzes: (D.quizzes || []).filter(qz => gkMatchQuiz(qz, f)), qbank: QB });
+    }
+    const total = gkRowFromIds(
+      scope === 'combined' ? 'All GK · Railway + SSC' : scope === 'ssc' ? 'All SSC GK' : 'All Railway GK',
+      [...new Set(rows.flatMap(r => r.all))], QB);
     return [total, ...rows];
+  }
+  function renderGkPractice(scope) {
+    const f = gkFilterState();
+    const D = gkDataForScope(scope);
+    const { examCounts, yearCounts } = gkFacetCounts(D, f);
+    const exams = Object.keys(examCounts).sort((a, b) => examCounts[b] - examCounts[a]);
+    const years = Object.keys(yearCounts).filter(y => /\d{4}/.test(y)).sort((a, b) => b.localeCompare(a));
+    const chip = (label, count, active, attr) =>
+      `<button type="button" class="ma-chip${active ? ' active' : ''}" ${attr}>${esc(label)}${count != null ? ` <span class="cnt">${count}</span>` : ''}</button>`;
+    let html = '';
+    if (exams.length) {
+      html += '<div class="ma-chips">' + chip('All Exams', null, f.ex === 'ALL', 'data-ex="ALL"') +
+        exams.map(e => chip(e, examCounts[e], f.ex === e, `data-ex="${esc(e)}"`)).join('') + '</div>';
+    }
+    if (years.length) {
+      html += '<div class="ma-chips">' + chip('All Years', null, f.y === 'ALL', 'data-y="ALL"') +
+        years.map(y => chip(y, yearCounts[y], f.y === y, `data-y="${esc(y)}"`)).join('') + '</div>';
+    }
+    const hasPapers = scope !== 'railway' && Array.isArray(gkTestbook().papers) && gkTestbook().papers.length;
+    html += '<div class="ma-chips" style="margin-bottom:4px">' +
+      chip('📖 Chapters', null, f.mode !== 'papers' || !hasPapers, 'data-mode="chapters"') +
+      (hasPapers ? chip('📄 Papers', null, f.mode === 'papers', 'data-mode="papers"') : '') + '</div>';
+    const fEl = document.getElementById('gkFilters');
+    if (fEl) {
+      fEl.innerHTML = html;
+      fEl.querySelectorAll('[data-ex]').forEach(b => b.onclick = () => { f.ex = b.dataset.ex; gkSaveFilter(f); renderGkPractice(scope); });
+      fEl.querySelectorAll('[data-y]').forEach(b => b.onclick = () => { f.y = b.dataset.y; gkSaveFilter(f); renderGkPractice(scope); });
+      fEl.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { f.mode = b.dataset.mode; gkSaveFilter(f); renderGkPractice(scope); });
+    }
+    const bank = D.qbank || {};
+    const rows = gkRowsForScopeFiltered(scope, f);
+    const total = rows[0];
+    renderPriorityCards(document.getElementById('gkList'), rows, {
+      keyPrefix: t => 'gkpractice:' + scope + ':' + t.name.replace(/\s+/g, '_'),
+      qidExtractor: (t, mode) => t[mode] || [],
+      showCounts: t => scope === 'combined' && t !== total,
+      onOpen: (t, mode) => {
+        const qs = (t[mode] || []).map(id => bank[id] ? { ...bank[id], qid: id } : null).filter(Boolean);
+        if (!qs.length) return;
+        const title = t.name + ' · ' + mode;
+        const attKey = 'gkpractice:' + scope + ':' + t.name.replace(/\s+/g, '_') + ':' + mode;
+        promptStartTest(attKey, 'GK_' + mode, title, qs, () => openGkPractice(scope),
+          { kind: 'gkpractice', board: scope, topic: t.name, setMode: mode });
+      },
+    });
   }
   function openGkPractice(scope) {
     scope = scope || (spNavKey === 'tabGkSsc' ? 'ssc' : spNavKey === 'tabGkCombined' ? 'combined' : (activeBoard === 'ssc' ? 'ssc' : 'railway'));
     preparePriorityView('tabGk', 'gkpractice', scope, 'GK question bank', 'gkpractice', gkBanksReady(scope));
     prefetchScriptFiles(scope === 'ssc' ? ['chunks/chapterwise/ssc/gk/index.js', 'data-ssc-chapter-gk-testbook.js'] : scope === 'railway' ? ['chunks/chapterwise/rrb/gk/index.js'] : ['chunks/chapterwise/rrb/gk/index.js', 'chunks/chapterwise/ssc/gk/index.js', 'data-ssc-chapter-gk-testbook.js']);
     ensureGkBanks(scope).then(() => {
-      const bank = gkBankForScope(scope);
-      const rows = gkRowsWithTotal(scope);
-      const total = rows[0];
       currentBrowseRender = () => openGkPractice(scope);
       browseShell(`
         <div class="toprow"><button class="back" id="gkBackBtn">← Back</button><div class="where">🌐 GK Practice · ${esc(scope === 'combined' ? 'Combined (RRB + SSC)' : scope === 'ssc' ? 'SSC' : 'Railway / NTPC')}</div></div>
-        <div class="rev-card" style="margin-bottom:12px"><b>Chapter-wise GK PYQs from the Railway and SSC banks</b><br><span class="mut">All = every question · Unique = exact duplicate removed · Collapsed = repeated question patterns. Boxes start blank and fill as you attempt.</span></div>
+        <div class="rev-card" style="margin-bottom:10px"><b>Chapter-wise GK PYQs from the Railway and SSC banks</b><br><span class="mut">Filter by exam or year, then pick a chapter (or a full paper). All = every question · Unique = exact duplicate removed · Collapsed = repeated question patterns.</span></div>
+        <div id="gkFilters"></div>
         <div class="list" id="gkList"></div>
       `);
       document.getElementById('gkBackBtn').onclick = () => goBackOr(() => goHomeHub());
-      renderPriorityCards(document.getElementById('gkList'), rows, {
-        keyPrefix: t => 'gkpractice:' + scope + ':' + t.name.replace(/\s+/g, '_'),
-        qidExtractor: (t, mode) => t[mode] || [],
-        showCounts: t => scope === 'combined' && t !== total,
-        onOpen: (t, mode) => {
-          const qs = (t[mode] || []).map(id => bank[id] ? { ...bank[id], qid: id } : null).filter(Boolean);
-          if (!qs.length) return;
-          const title = t.name + ' · ' + mode;
-          const attKey = 'gkpractice:' + scope + ':' + t.name.replace(/\s+/g, '_') + ':' + mode;
-          promptStartTest(attKey, 'GK_' + mode, title, qs, () => openGkPractice(scope),
-            { kind: 'gkpractice', board: scope, topic: t.name, setMode: mode });
-        },
-      });
+      renderGkPractice(scope);
     }).catch(e => browseShell('<div class="empty">GK question bank could not load: ' + esc(e.message || e) + '</div>'));
   }
 
