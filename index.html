@@ -8588,7 +8588,11 @@ function __parseJsonLike(src) {
     for (const qz of D.quizzes || []) {
       const c = String(qz.c || 'General GK').trim();
       if (!byCh.has(c)) byCh.set(c, new Set());
-      for (const part of qz.parts || []) for (const id of part.qids || []) if (QB[id]) byCh.get(c).add(id);
+      const alias = qz && qz.src === 'testbook-pyq' ? (gkTestbook()._alias || {}) : null;
+      for (const part of qz.parts || []) for (const id of part.qids || []) {
+        const rid = alias ? (alias[id] || id) : id;
+        if (QB[rid]) byCh.get(c).add(rid);
+      }
     }
     return [...byCh.entries()].map(([name, ids]) => {
       const all = [...ids], seen = new Set(), unique = [], collapsed = [];
@@ -8615,8 +8619,12 @@ function __parseJsonLike(src) {
   }
   function gkSaveFilter(f) { try { localStorage.setItem(GK_FILTER_KEY, JSON.stringify(f)); } catch (_) {} }
   function gkQuizQids(qz, QB) {
+    const alias = qz && qz.src === 'testbook-pyq' ? (gkTestbook()._alias || {}) : null;
     const out = [];
-    for (const part of qz.parts || []) for (const id of part.qids || []) if (QB[id]) out.push(id);
+    for (const part of qz.parts || []) for (const id of part.qids || []) {
+      const rid = alias ? (alias[id] || id) : id;
+      if (QB[rid]) out.push(rid);
+    }
     return out;
   }
   function gkMatchQuiz(qz, f) {
