@@ -8545,17 +8545,23 @@ function __parseJsonLike(src) {
     const src = window.MMH_SSC_CHAPTER_GK_TESTBOOK || {};
     const dst = (window.MMH_SSC_CHAPTER_GK = window.MMH_SSC_CHAPTER_GK || {});
     const base = dst.qbank || {};
-    // Skip Testbook questions the MockMatrixHub bank already has (same text, e.g. year 2025/2026 repeats).
-    const seen = new Set();
-    for (const id in base) seen.add(gkDupSig(base[id].q || ''));
+    // Skip Testbook questions the MockMatrixHub bank already has (same text, e.g. year 2025/2026 repeats),
+    // but remember an alias tbQid -> mmhQid so full papers still resolve all their questions.
+    const bySig = new Map();
+    for (const id in base) {
+      const sig = gkDupSig(base[id].q || '');
+      if (sig && !bySig.has(sig)) bySig.set(sig, id);
+    }
+    const alias = {};
     const add = {};
     for (const id in (src.qbank || {})) {
       const q = src.qbank[id];
       const sig = gkDupSig(q.q || '');
-      if (sig && seen.has(sig)) continue;
-      seen.add(sig);
+      if (sig && bySig.has(sig)) { alias[id] = bySig.get(sig); continue; }
+      if (sig) bySig.set(sig, id);
       add[id] = q;
     }
+    src._alias = alias;
     dst.qbank = Object.assign(base, add);
     const seenQ = new Set((dst.quizzes || []).map(q => q && q.id));
     dst.quizzes = (dst.quizzes || []).concat((src.quizzes || []).filter(q => q && !seenQ.has(q.id)));
@@ -8653,9 +8659,10 @@ function __parseJsonLike(src) {
     const hasPapers = scope !== 'railway' && Array.isArray(gkTestbook().papers) && gkTestbook().papers.length;
     let rows;
     if (f.mode === 'papers' && hasPapers) {
+      const alias = gkTestbook()._alias || {};
       rows = gkTestbook().papers
         .filter(p => (f.ex === 'ALL' || p.ex === f.ex) && (f.y === 'ALL' || String(p.y) === f.y))
-        .map(p => gkRowFromIds(p.t, (p.qids || []).filter(id => QB[id]), QB))
+        .map(p => gkRowFromIds(p.t, [...new Set((p.qids || []).map(id => alias[id] || id))].filter(id => QB[id]), QB))
         .filter(r => r.n);
     } else {
       rows = gkTopicRowsForBank({ quizzes: (D.quizzes || []).filter(qz => gkMatchQuiz(qz, f)), qbank: QB });
