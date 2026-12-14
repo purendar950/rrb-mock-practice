@@ -1,0 +1,34 @@
+{
+  "version": 3,
+  "updated": "2026-12-14T00:00:00Z",
+  "items": {
+    "Q1000068628": {
+      "hide": true,
+      "reason": "NTPC G 24 Jun 2025 S1: all four options are empty (icon images were dropped by the scrape). Solution says option 2 = Save icon. Needs the original option images before it can be shown again.",
+      "by": "purendar950",
+      "at": "2026-12-14",
+      "base_hash": ""
+    },
+    "Q1000011500": {
+      "hide": true,
+      "reason": "CHSL 18 Nov 2025 S1: options B-D are blank (only 'Ravi' survived).",
+      "by": "purendar950",
+      "at": "2026-12-14",
+      "base_hash": ""
+    },
+    "Q1000011700": {
+      "hide": true,
+      "reason": "CHSL 18 Nov 2025 S3: option D is blank.",
+      "by": "purendar950",
+      "at": "2026-12-14",
+      "base_hash": ""
+    },
+    "Q1000028313": {
+      "set": {},
+      "reason": "SSC MTS 06 Feb 2026 S2: options A and B are both '10'; keyed answer (1000) is unambiguous. Needs original option text from the source — edit in the admin panel rather than inventing options.",
+      "by": "purendar950",
+      "at": "2026-12-14",
+      "base_hash": ""
+    }
+  }
+}
