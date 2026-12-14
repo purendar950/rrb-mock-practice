@@ -8533,12 +8533,32 @@ function __parseJsonLike(src) {
     return loadCatalogIndexCached(bk.chunkIndex, bk.globalKey, () => isBankIndexLoaded(bk))
       .then(() => loadBankViaChunks(bk));
   }
+  function gkDupSig(s) {
+    return String(s || '').toLowerCase()
+      .replace(/<[^>]*>/g, ' ')
+      .replace(/\[[^\]]*\]/g, ' ')
+      .replace(/&[a-z#0-9]+;/g, ' ')
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
+  }
   function mergeGkTestbookBank() {
     const src = window.MMH_SSC_CHAPTER_GK_TESTBOOK || {};
     const dst = (window.MMH_SSC_CHAPTER_GK = window.MMH_SSC_CHAPTER_GK || {});
-    dst.qbank = Object.assign(dst.qbank || {}, src.qbank || {});
-    const seen = new Set((dst.quizzes || []).map(q => q && q.id));
-    dst.quizzes = (dst.quizzes || []).concat((src.quizzes || []).filter(q => q && !seen.has(q.id)));
+    const base = dst.qbank || {};
+    // Skip Testbook questions the MockMatrixHub bank already has (same text, e.g. year 2025/2026 repeats).
+    const seen = new Set();
+    for (const id in base) seen.add(gkDupSig(base[id].q || ''));
+    const add = {};
+    for (const id in (src.qbank || {})) {
+      const q = src.qbank[id];
+      const sig = gkDupSig(q.q || '');
+      if (sig && seen.has(sig)) continue;
+      seen.add(sig);
+      add[id] = q;
+    }
+    dst.qbank = Object.assign(base, add);
+    const seenQ = new Set((dst.quizzes || []).map(q => q && q.id));
+    dst.quizzes = (dst.quizzes || []).concat((src.quizzes || []).filter(q => q && !seenQ.has(q.id)));
     invalidateCorpusCaches();
   }
   function ensureGkBanks(scope) {
