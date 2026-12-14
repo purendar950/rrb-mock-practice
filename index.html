@@ -8392,12 +8392,145 @@ function __parseJsonLike(src) {
 
   let mathsViewMode = 'priority';
   let mathsTopicNav = { ch: null, tp: null };
+  const MATH_FILTER_KEY = 'mmh_math_filter_v1';
   function ensureMathBankFull() {
     const bk = (boardCfg('ssc').chBanks || []).find(x => x.sb === 'Math');
     if (!bk) return Promise.resolve();
     return ensureChapterIndexes('ssc', 'Math')
       .then(() => isBankFullLoaded(bk) ? null : loadBankViaChunks(bk))
       .then(() => ensureMathTestbookMerged());
+  }
+  function mathTestbook() { return window.MMH_SSC_CHAPTER_MATH_TESTBOOK || {}; }
+  function mathDataForScope(scope) {
+    if (scope === 'combined') {
+      const r = window.MMH_CHAPTER_MATH || {}, s = window.MMH_SSC_CHAPTER_MATH || {};
+      return { quizzes: [...(r.quizzes || []), ...(s.quizzes || [])], qbank: { ...(r.qbank || {}), ...(s.qbank || {}) } };
+    }
+    return scope === 'ssc' ? (window.MMH_SSC_CHAPTER_MATH || {}) : (window.MMH_CHAPTER_MATH || {});
+  }
+  function mathFilterState() {
+    let f = null;
+    try { f = JSON.parse(localStorage.getItem(MATH_FILTER_KEY) || 'null'); } catch (_) {}
+    return Object.assign({ ex: 'ALL', y: 'ALL', mode: 'priority' }, f || {});
+  }
+  function mathSaveFilter(f) { try { localStorage.setItem(MATH_FILTER_KEY, JSON.stringify(f)); } catch (_) {} }
+  function mathQuizQids(qz, QB) {
+    const alias = qz && qz.src === 'testbook-pyq' ? (mathTestbook()._alias || {}) : null;
+    const out = [];
+    for (const part of qz.parts || []) for (const id of part.qids || []) {
+      const rid = alias ? (alias[id] || id) : id;
+      if (QB[rid]) out.push(rid);
+    }
+    return out;
+  }
+  function mathMatchQuiz(qz, f) {
+    if (f.ex !== 'ALL' && (qz.ex || '') !== f.ex) return false;
+    if (f.y !== 'ALL' && String(qz.y || '') !== f.y) return false;
+    return true;
+  }
+  function mathFacetCounts(D, f) {
+    const QB = D.qbank || {};
+    const examSets = new Map(), yearSets = new Map();
+    for (const qz of D.quizzes || []) {
+      const ex = qz.ex || '', y = String(qz.y || '');
+      const ids = mathQuizQids(qz, QB);
+      if (!ids.length) continue;
+      if (ex && (f.y === 'ALL' || y === f.y)) {
+        if (!examSets.has(ex)) examSets.set(ex, new Set());
+        const set = examSets.get(ex); ids.forEach(i => set.add(i));
+      }
+      if (y && (f.ex === 'ALL' || ex === f.ex)) {
+        if (!yearSets.has(y)) yearSets.set(y, new Set());
+        const set = yearSets.get(y); ids.forEach(i => set.add(i));
+      }
+    }
+    const examCounts = {}, yearCounts = {};
+    for (const [k, set] of examSets) examCounts[k] = set.size;
+    for (const [k, set] of yearSets) yearCounts[k] = set.size;
+    return { examCounts, yearCounts };
+  }
+  function mathTopicRowsForBank(D) {
+    const QB = D.qbank || {};
+    const byCh = new Map();
+    for (const qz of D.quizzes || []) {
+      const c = String(qz.c || 'General Maths').trim();
+      const ck = c.toUpperCase();
+      if (!byCh.has(ck)) byCh.set(ck, { label: c, ids: new Set() });
+      const rec = byCh.get(ck);
+      if (rec.label === rec.label.toUpperCase() && /[A-Z][a-z]/.test(c) && c !== c.toUpperCase()) rec.label = c;
+      const alias = qz && qz.src === 'testbook-pyq' ? (mathTestbook()._alias || {}) : null;
+      for (const part of qz.parts || []) for (const id of part.qids || []) {
+        const rid = alias ? (alias[id] || id) : id;
+        if (QB[rid]) rec.ids.add(rid);
+      }
+    }
+    return [...byCh.values()].map(({ label: name, ids }) => {
+      const all = [...ids], seen = new Set(), unique = [], collapsed = [];
+      for (const id of all) {
+        const sig = mpSig((QB[id] && QB[id].q) || '');
+        if (seen.has(sig)) collapsed.push(id); else { seen.add(sig); unique.push(id); }
+      }
+      return { name, n: all.length, u: unique.length, x: collapsed.length, all, unique, collapsed, mode: 'all' };
+    }).sort((a, b) => a.name.localeCompare(b.name));
+  }
+  function mathRowsForScopeFiltered(scope, f) {
+    const D = mathDataForScope(scope);
+    const QB = D.qbank || {};
+    const hasPapers = scope !== 'railway' && Array.isArray(mathTestbook().papers) && mathTestbook().papers.length;
+    let rows;
+    if (f.mode === 'papers' && hasPapers) {
+      const alias = mathTestbook()._alias || {};
+      rows = mathTestbook().papers
+        .filter(p => (f.ex === 'ALL' || p.ex === f.ex) && (f.y === 'ALL' || String(p.y) === f.y))
+        .map(p => gkRowFromIds(p.t, [...new Set((p.qids || []).map(id => alias[id] || id))].filter(id => QB[id]), QB))
+        .filter(r => r.n);
+    } else {
+      rows = mathTopicRowsForBank({ quizzes: (D.quizzes || []).filter(qz => mathMatchQuiz(qz, f)), qbank: QB });
+    }
+    const total = gkRowFromIds(
+      scope === 'combined' ? 'All Maths · Railway + SSC' : scope === 'ssc' ? 'All SSC Maths' : 'All Railway Maths',
+      [...new Set(rows.flatMap(r => r.all))], QB);
+    return [total, ...rows];
+  }
+  function startMathRow(scope, t, mode) {
+    const bank = mathDataForScope(scope).qbank || {};
+    const qs = (t[mode] || []).map(id => bank[id] ? { ...bank[id], qid: id } : null).filter(Boolean);
+    if (!qs.length) return;
+    const title = t.name + ' · ' + mode;
+    const attKey = 'mathpractice:' + scope + ':' + t.name.replace(/\s+/g, '_') + ':' + mode;
+    promptStartTest(attKey, 'MATH_' + mode, title, qs, () => openMathsPriority(scope),
+      { kind: 'mathspriority', board: scope, topic: t.name, setMode: mode });
+  }
+  function renderMathsPracticePage(scope, f) {
+    const D = mathDataForScope(scope);
+    const { examCounts, yearCounts } = mathFacetCounts(D, f);
+    const exams = Object.keys(examCounts).sort((a, b) => examCounts[b] - examCounts[a]);
+    const years = Object.keys(yearCounts).filter(y => /\d{4}/.test(y)).sort((a, b) => b.localeCompare(a));
+    const chip = (label, count, active, attr) =>
+      `<button type="button" class="ma-chip${active ? ' active' : ''}" ${attr}>${esc(label)}${count != null ? ` <span class="cnt">${count}</span>` : ''}</button>`;
+    let html = '';
+    if (exams.length) {
+      html += '<div class="ma-chips">' + chip('All Exams', null, f.ex === 'ALL', 'data-mex="ALL"') +
+        exams.map(e => chip(e, examCounts[e], f.ex === e, `data-mex="${esc(e)}"`)).join('') + '</div>';
+    }
+    if (years.length) {
+      html += '<div class="ma-chips">' + chip('All Years', null, f.y === 'ALL', 'data-my="ALL"') +
+        years.map(y => chip(y, yearCounts[y], f.y === y, `data-my="${esc(y)}"`)).join('') + '</div>';
+    }
+    const fEl = document.getElementById('mathsChips');
+    if (fEl) {
+      fEl.innerHTML = html;
+      fEl.querySelectorAll('[data-mex]').forEach(b => b.onclick = () => { f.ex = b.dataset.mex; mathSaveFilter(f); renderMathsPriorityBody(scope); });
+      fEl.querySelectorAll('[data-my]').forEach(b => b.onclick = () => { f.y = b.dataset.my; mathSaveFilter(f); renderMathsPriorityBody(scope); });
+    }
+    const rows = mathRowsForScopeFiltered(scope, f);
+    const total = rows[0];
+    renderPriorityCards(document.getElementById('mpList'), rows, {
+      keyPrefix: t => 'mathpractice:' + scope + ':' + t.name.replace(/\s+/g, '_'),
+      qidExtractor: (t, mode) => t[mode] || [],
+      showCounts: t => scope === 'combined' && t !== total,
+      onOpen: (t, mode) => startMathRow(scope, t, mode),
+    });
   }
   function openMathsPriority(scope) {
     scope = scope || (spNavKey === 'tabMathsSsc' ? 'ssc' : spNavKey === 'tabMathsCombined' ? 'combined' : (activeBoard === 'ssc' ? 'ssc' : 'railway'));
@@ -8408,8 +8541,9 @@ function __parseJsonLike(src) {
       browseShell(`
         <div class="toprow"><button class="back" id="backBtn">← Back</button><div class="where">🎯 Maths Priority · ${esc(scope === 'combined' ? 'Combined (RRB + SSC)' : scope === 'ssc' ? 'SSC' : 'Railway / NTPC')}</div></div>
         <div class="rev-card" style="margin-bottom:10px"><b>One question per concept + solution type</b><br>
-          <span class="mut">Priority = concept sets · Topics = every question grouped by chapter → topic → subtopic (same step/formula with different numbers collapses into one). Boxes start blank and fill as you attempt.</span></div>
+          <span class="mut">Priority = concept sets · Chapters/Papers = filter by exam or year · Topics = every question grouped by chapter → topic → subtopic (same step/formula with different numbers collapses into one). Boxes start blank and fill as you attempt.</span></div>
         <div class="ma-chips" id="mathsModeChips" style="margin-bottom:8px"></div>
+        <div id="mathsChips"></div>
         <div class="list" id="mpList"></div>
       `);
       document.getElementById('backBtn').onclick = () => goBackOr(() => goHomeHub());
@@ -8419,19 +8553,32 @@ function __parseJsonLike(src) {
     });
   }
   function renderMathsPriorityBody(scope) {
+    const f = mathFilterState();
     const chips = document.getElementById('mathsModeChips');
     const chip = (label, active, attr) =>
       `<button type="button" class="ma-chip${active ? ' active' : ''}" ${attr}>${esc(label)}</button>`;
     if (chips) {
-      chips.innerHTML = chip('🎯 Priority', mathsViewMode !== 'topics', 'data-mmode="priority"') +
-        chip('🗂 Topics', mathsViewMode === 'topics', 'data-mmode="topics"');
+      const hasPapers = scope !== 'railway';
+      chips.innerHTML = chip('🎯 Priority', f.mode === 'priority', 'data-mmode="priority"') +
+        chip('📖 Chapters', f.mode === 'chapters', 'data-mmode="chapters"') +
+        (hasPapers ? chip('📄 Papers', f.mode === 'papers', 'data-mmode="papers"') : '') +
+        chip('🗂 Topics', f.mode === 'topics', 'data-mmode="topics"');
       chips.querySelectorAll('[data-mmode]').forEach(b => b.onclick = () => {
-        mathsViewMode = b.dataset.mmode;
+        f.mode = b.dataset.mmode;
+        mathSaveFilter(f);
         mathsTopicNav = { ch: null, tp: null };
         renderMathsPriorityBody(scope);
       });
     }
-    if (mathsViewMode === 'topics') { renderMathsTopics(scope); return; }
+    const chipsEl = document.getElementById('mathsChips');
+    if (f.mode === 'priority' || f.mode === 'topics') { if (chipsEl) chipsEl.innerHTML = ''; }
+    if (f.mode === 'topics') { renderMathsTopicTree(scope); return; }
+    if (f.mode === 'chapters' || f.mode === 'papers') {
+      ensureMathBankFull().then(() => renderMathsPracticePage(scope, f))
+        .catch(e => { const l = document.getElementById('mpList'); if (l) l.innerHTML = '<div class="empty">Maths bank could not load: ' + esc(e.message || e) + '</div>'; });
+      return;
+    }
+    // Priority (one question per concept + solution type)
     const D = window.MMH_MATHS_PRIORITY;
     const board = scope === 'combined' ? 'all' : scope;
     const topics = scope === 'combined'
@@ -8453,7 +8600,7 @@ function __parseJsonLike(src) {
       },
     });
   }
-  function renderMathsTopics(scope) {
+  function renderMathsTopicTree(scope) {
     const list = document.getElementById('mpList');
     if (!list) return;
     list.innerHTML = '<div class="panel loading">Loading maths topics…</div>';
@@ -8520,10 +8667,10 @@ function __parseJsonLike(src) {
           if (v === 'root') mathsTopicNav = { ch: null, tp: null };
           else if (v === 'ch') mathsTopicNav = { ch: nav.ch, tp: null };
           else if (v === 'tp') mathsTopicNav = { ch: nav.ch, tp: nav.tp };
-          renderMathsTopics(scope);
+          renderMathsTopicTree(scope);
         });
-        list.querySelectorAll('[data-mgo-ch]').forEach(b => b.onclick = () => { mathsTopicNav = { ch: b.dataset.mgoCh, tp: null }; renderMathsTopics(scope); });
-        list.querySelectorAll('[data-mgo-tp]').forEach(b => b.onclick = () => { mathsTopicNav = { ch: nav.ch, tp: b.dataset.mgoTp }; renderMathsTopics(scope); });
+        list.querySelectorAll('[data-mgo-ch]').forEach(b => b.onclick = () => { mathsTopicNav = { ch: b.dataset.mgoCh, tp: null }; renderMathsTopicTree(scope); });
+        list.querySelectorAll('[data-mgo-tp]').forEach(b => b.onclick = () => { mathsTopicNav = { ch: nav.ch, tp: b.dataset.mgoTp }; renderMathsTopicTree(scope); });
         list.querySelectorAll('[data-mstart-sb]').forEach(b => b.onclick = () => {
           const arr = ((tree[nav.ch] || {})[nav.tp] || {})[b.dataset.mstartSb] || [];
           const qs = [];
@@ -8543,6 +8690,7 @@ function __parseJsonLike(src) {
       })
       .catch(e => { list.innerHTML = '<div class="empty">Maths topics could not load: ' + esc(e.message || e) + '</div>'; });
   }
+
 
 
   /* ── Reasoning Priority Sets: same 3 modes, same EDIQUITY / TCS engines ── */
