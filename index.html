@@ -6225,7 +6225,7 @@ body.dark .cs-item{background:#11192c;border-color:#28354e;color:#e8edf7}
     extraQidIndexCache = null;
   }
   // Bump a file's revision when its data changes without an updates.json version change.
-  const DATA_FILE_REV = { 'data-maths-priority.js': '3', 'data-rrb-gc-maths.js': '2', 'data-current-affairs.js': '1', 'data-ssc-chapter-gk-testbook.js': '1' };
+  const DATA_FILE_REV = { 'data-maths-priority.js': '3', 'data-rrb-gc-maths.js': '2', 'data-current-affairs.js': '1', 'data-ssc-chapter-gk-testbook.js': '1', 'data-ssc-chapter-math-testbook.js': '1' };
   function versionedFileUrl(file) {
     // Deploy stamps updates.json with { files: { path: [hash, bytes] } } so a data file's URL only
     // changes when that file changes (unchanged bundles stay cached across data syncs).
@@ -6258,7 +6258,7 @@ body.dark .cs-item{background:#11192c;border-color:#28354e;color:#e8edf7}
     if (key === 'tabExamwise' || key === 'examwise') ids.forEach(addExam);
     else if (key === 'tabChapterwise' || key === 'tabMerged') ids.forEach(addNonLazyCh);
     else if (key === 'tabMathsRrb26') files.push('data-rrb-gc-maths.js');
-    else if (key && key.startsWith('tabMaths')) files.push('data-maths-priority.js');
+    else if (key && key.startsWith('tabMaths')) files.push('data-maths-priority.js', 'data-ssc-chapter-math-testbook.js');
     else if (key && key.startsWith('tabReasoning')) files.push('data-reasoning-priority.js');
     else if (key && key.startsWith('tabEnglish')) files.push('data-english-priority.js');
     else if (key === 'tabGkRailway') files.push('chunks/chapterwise/rrb/gk/index.js');
@@ -7166,12 +7166,16 @@ function __parseJsonLike(src) {
     if (!c.chBanks || !c.chBanks.length) return Promise.resolve();
     const want = normalizeWantSubjs(subjsArg);
     const targetBanks = c.chBanks.filter(bk => !bk.lazy || want.has(bk.sb) || isBankIndexLoaded(bk));
+    const mathMerge = () => (b === 'ssc' && window.MMH_SSC_CHAPTER_MATH && !window.MMH_SSC_CHAPTER_MATH._tbMerged)
+      ? ensureMathTestbookMerged() : Promise.resolve();
     return Promise.all(targetBanks.map(bk => {
-      if (isBankIndexLoaded(bk)) return Promise.resolve();
+      const isMath = bk.globalKey === 'MMH_SSC_CHAPTER_MATH';
+      if (isBankIndexLoaded(bk)) return isMath ? mathMerge() : Promise.resolve();
       const p = bk.chunkIndex
         ? loadCatalogIndexCached(bk.chunkIndex, bk.globalKey, () => isBankIndexLoaded(bk))
         : loadChapterFull(bk, !!bk.lazy);
-      return bk.lazy ? p.catch(() => {}) : p;
+      const p2 = isMath ? p.then(mathMerge) : p;
+      return bk.lazy ? p2.catch(() => {}) : p2;
     }));
   };
   async function ensureChapterChunk(board, sb, chapName, qzId) {
@@ -8566,6 +8570,41 @@ function __parseJsonLike(src) {
     const seenQ = new Set((dst.quizzes || []).map(q => q && q.id));
     dst.quizzes = (dst.quizzes || []).concat((src.quizzes || []).filter(q => q && !seenQ.has(q.id)));
     invalidateCorpusCaches();
+  }
+  let mathTestbookPromise = null;
+  function ensureMathTestbookMerged() {
+    const cur = window.MMH_SSC_CHAPTER_MATH;
+    if (cur && cur._tbMerged) return Promise.resolve();
+    if (mathTestbookPromise) return mathTestbookPromise;
+    mathTestbookPromise = loadScript('data-ssc-chapter-math-testbook.js', () => !!window.MMH_SSC_CHAPTER_MATH_TESTBOOK)
+      .then(() => {
+        const src = window.MMH_SSC_CHAPTER_MATH_TESTBOOK || {};
+        const dst = (window.MMH_SSC_CHAPTER_MATH = window.MMH_SSC_CHAPTER_MATH || {});
+        const base = dst.qbank || {};
+        const bySig = new Map();
+        for (const id in base) {
+          const sig = gkDupSig(base[id].q || '');
+          if (sig && !bySig.has(sig)) bySig.set(sig, id);
+        }
+        const alias = {};
+        const add = {};
+        for (const id in (src.qbank || {})) {
+          const q = src.qbank[id];
+          const sig = gkDupSig(q.q || '');
+          if (sig && bySig.has(sig)) { alias[id] = bySig.get(sig); continue; }
+          if (sig) bySig.set(sig, id);
+          add[id] = q;
+        }
+        src._alias = alias;
+        dst.qbank = Object.assign(base, add);
+        const seenQ = new Set((dst.quizzes || []).map(q => q && q.id));
+        dst.quizzes = (dst.quizzes || []).concat((src.quizzes || []).filter(q => q && !seenQ.has(q.id)));
+        dst._tbMerged = true;
+        invalidateCorpusCaches();
+        mathTestbookPromise = null;
+      })
+      .catch(() => { mathTestbookPromise = null; });
+    return mathTestbookPromise;
   }
   function ensureGkBanks(scope) {
     const jobs = [];
