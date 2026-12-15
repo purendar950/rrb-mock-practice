@@ -6261,6 +6261,7 @@ body.dark .cs-item{background:#11192c;border-color:#28354e;color:#e8edf7}
     else if (key && key.startsWith('tabMaths')) files.push('data-maths-priority.js', 'data-ssc-chapter-math-testbook.js');
     else if (key && key.startsWith('tabReasoning')) files.push('data-reasoning-priority.js');
     else if (key && key.startsWith('tabEnglish')) files.push('data-english-priority.js');
+    else if (key === 'tabScienceRailway') files.push('data-science-priority.js', 'data-rrb-chapter-sci-testbook.js', 'data-rrb-sci-unique-index.js', 'chunks/chapterwise/rrb/sci/index.js');
     else if (key === 'tabGkRailway') files.push('chunks/chapterwise/rrb/gk/index.js');
     else if (key === 'tabGkSsc') files.push('chunks/chapterwise/ssc/gk/index.js', 'data-ssc-chapter-gk-testbook.js', 'data-gk-unique-index.js');
     else if (key === 'tabGkCombined') files.push('chunks/chapterwise/rrb/gk/index.js', 'chunks/chapterwise/ssc/gk/index.js', 'data-ssc-chapter-gk-testbook.js', 'data-gk-unique-index.js');
@@ -7707,6 +7708,13 @@ function __parseJsonLike(src) {
       ],
     },
     {
+      id: 'generalscience',
+      label: 'General Science practice',
+      items: [
+        { key: 'tabScienceRailway', icon: '🔬', label: 'Railway GS PYQ' },
+      ],
+    },
+    {
       id: 'currentaffairs',
       label: 'Current Affairs',
       items: [
@@ -7863,6 +7871,7 @@ function __parseJsonLike(src) {
         if (key.startsWith('tabMaths')) { activeMode = 'mathspriority'; showSectionLoading('Maths question bank'); openMathsPriority(key === 'tabMathsRailway' ? 'railway' : key === 'tabMathsSsc' ? 'ssc' : 'combined'); return; }
         if (key.startsWith('tabReasoning')) { activeMode = 'reasoningpriority'; showSectionLoading('Reasoning question bank'); openReasoningPriority(key === 'tabReasoningRailway' ? 'railway' : key === 'tabReasoningSsc' ? 'ssc' : 'combined'); return; }
         if (key.startsWith('tabEnglish')) { activeMode = 'englishpriority'; showSectionLoading('English question bank'); openEnglishPriority(key === 'tabEnglishRailway' ? 'railway' : key === 'tabEnglishSsc' ? 'ssc' : 'combined'); return; }
+        if (key === 'tabScienceRailway') { activeMode = 'sciencepriority'; showSectionLoading('Railway General Science question bank'); openSciencePractice('railway'); return; }
         if (key.startsWith('tabGk')) { activeMode = 'gkpractice'; showSectionLoading('GK question bank'); openGkPractice(key === 'tabGkRailway' ? 'railway' : key === 'tabGkSsc' ? 'ssc' : 'combined'); return; }
         if (key === 'tabVocabHub' || key === 'tabVocabAz' || key === 'tabVocabStar' || key === 'tabVocabFlash' || key === 'tabVocabQuiz') {
           activeMode = 'vocab';
@@ -8700,20 +8709,21 @@ function __parseJsonLike(src) {
 
 
 
-  /* ── Reasoning Priority Sets: same 3 modes, same EDIQUITY / TCS engines ── */
-  let reasoningViewMode = 'priority';
-  let reasoningTopicNav = { ch: null, tp: null };
-  let reasoningTestbookPromise = null;
-  const REASONING_FILTER_KEY = 'mmh_reasoning_filter_v1';
-  function reasoningTestbook() { return window.MMH_SSC_CHAPTER_REASONING_TESTBOOK || {}; }
-  function ensureReasoningTestbookMerged() {
-    const cur = window.MMH_SSC_CHAPTER_REASONING;
+  /* ── Railway General Science PYQs (Testbook PYP) ── */
+  /* ── Railway GS PYQ Sets: same 3 modes, same EDIQUITY / TCS engines ── */
+  let scienceViewMode = 'priority';
+  let scienceTopicNav = { ch: null, tp: null };
+  let scienceTestbookPromise = null;
+  const SCIENCE_FILTER_KEY = 'mmh_science_filter_v1';
+  function scienceTestbook() { return window.MMH_RRB_CHAPTER_SCI_TESTBOOK || {}; }
+  function ensureScienceTestbookMerged() {
+    const cur = window.MMH_CHAPTER_SCI;
     if (cur && cur._tbMerged) return Promise.resolve();
-    if (reasoningTestbookPromise) return reasoningTestbookPromise;
-    reasoningTestbookPromise = loadScript('data-ssc-chapter-reasoning-testbook.js', () => !!window.MMH_SSC_CHAPTER_REASONING_TESTBOOK)
+    if (scienceTestbookPromise) return scienceTestbookPromise;
+    scienceTestbookPromise = loadScript('data-rrb-chapter-sci-testbook.js', () => !!window.MMH_RRB_CHAPTER_SCI_TESTBOOK)
       .then(() => {
-        const src = window.MMH_SSC_CHAPTER_REASONING_TESTBOOK || {};
-        const dst = (window.MMH_SSC_CHAPTER_REASONING = window.MMH_SSC_CHAPTER_REASONING || {});
+        const src = window.MMH_RRB_CHAPTER_SCI_TESTBOOK || {};
+        const dst = (window.MMH_CHAPTER_SCI = window.MMH_CHAPTER_SCI || {});
         const base = dst.qbank || {};
         const bySig = new Map();
         for (const id in base) { const sig = gkDupSig(base[id].q || ''); if (sig && !bySig.has(sig)) bySig.set(sig, id); }
@@ -8731,33 +8741,27 @@ function __parseJsonLike(src) {
         dst.quizzes = (dst.quizzes || []).concat((src.quizzes || []).filter(q => q && !seenQ.has(q.id)));
         dst._tbMerged = true;
         invalidateCorpusCaches();
-        reasoningTestbookPromise = null;
+        scienceTestbookPromise = null;
       })
-      .catch(() => { reasoningTestbookPromise = null; });
-    return reasoningTestbookPromise;
+      .catch(() => { scienceTestbookPromise = null; });
+    return scienceTestbookPromise;
   }
-  function ensureReasoningBankFull() {
-    const bk = (boardCfg('ssc').chBanks || []).find(x => x.sb === 'Reasoning');
+  function ensureScienceBankFull() {
+    const bk = (boardCfg('rrb').chBanks || []).find(x => x.sb === 'Science');
     if (!bk) return Promise.resolve();
-    return ensureChapterIndexes('ssc', 'Reasoning')
+    return ensureChapterIndexes('rrb', 'Science')
       .then(() => isBankFullLoaded(bk) ? null : loadBankViaChunks(bk))
-      .then(() => ensureReasoningTestbookMerged());
+      .then(() => ensureScienceTestbookMerged());
   }
-  function reasoningDataForScope(scope) {
-    if (scope === 'combined') {
-      const r = window.MMH_CHAPTER_REASONING || {}, s = window.MMH_SSC_CHAPTER_REASONING || {};
-      return { quizzes: [...(r.quizzes || []), ...(s.quizzes || [])], qbank: { ...(r.qbank || {}), ...(s.qbank || {}) } };
-    }
-    return scope === 'ssc' ? (window.MMH_SSC_CHAPTER_REASONING || {}) : (window.MMH_CHAPTER_REASONING || {});
-  }
-  function reasoningFilterState() {
+  function scienceDataForScope(scope) { return window.MMH_CHAPTER_SCI || {}; }
+  function scienceFilterState() {
     let f = null;
-    try { f = JSON.parse(localStorage.getItem(REASONING_FILTER_KEY) || 'null'); } catch (_) {}
+    try { f = JSON.parse(localStorage.getItem(SCIENCE_FILTER_KEY) || 'null'); } catch (_) {}
     return Object.assign({ ex: 'ALL', y: 'ALL', mode: 'priority' }, f || {});
   }
-  function reasoningSaveFilter(f) { try { localStorage.setItem(REASONING_FILTER_KEY, JSON.stringify(f)); } catch (_) {} }
-  function reasoningQuizQids(qz, QB) {
-    const alias = qz && qz.src === 'testbook-pyq' ? (reasoningTestbook()._alias || {}) : null;
+  function scienceSaveFilter(f) { try { localStorage.setItem(SCIENCE_FILTER_KEY, JSON.stringify(f)); } catch (_) {} }
+  function scienceQuizQids(qz, QB) {
+    const alias = qz && qz.src === 'testbook-pyq' ? (scienceTestbook()._alias || {}) : null;
     const out = [];
     for (const part of qz.parts || []) for (const id of part.qids || []) {
       const rid = alias ? (alias[id] || id) : id;
@@ -8765,17 +8769,17 @@ function __parseJsonLike(src) {
     }
     return out;
   }
-  function reasoningMatchQuiz(qz, f) {
+  function scienceMatchQuiz(qz, f) {
     if (f.ex !== 'ALL' && (qz.ex || '') !== f.ex) return false;
     if (f.y !== 'ALL' && String(qz.y || '') !== f.y) return false;
     return true;
   }
-  function reasoningFacetCounts(D, f) {
+  function scienceFacetCounts(D, f) {
     const QB = D.qbank || {};
     const examSets = new Map(), yearSets = new Map();
     for (const qz of D.quizzes || []) {
       const ex = qz.ex || '', y = String(qz.y || '');
-      const ids = reasoningQuizQids(qz, QB);
+      const ids = scienceQuizQids(qz, QB);
       if (!ids.length) continue;
       if (ex && (f.y === 'ALL' || y === f.y)) {
         if (!examSets.has(ex)) examSets.set(ex, new Set());
@@ -8791,16 +8795,16 @@ function __parseJsonLike(src) {
     for (const [k, set] of yearSets) yearCounts[k] = set.size;
     return { examCounts, yearCounts };
   }
-  function reasoningTopicRowsForBank(D) {
+  function scienceTopicRowsForBank(D) {
     const QB = D.qbank || {};
     const byCh = new Map();
     for (const qz of D.quizzes || []) {
-      const c = String(qz.c || 'General Reasoning').trim();
+      const c = String(qz.c || 'General Science').trim();
       const ck = c.toUpperCase();
       if (!byCh.has(ck)) byCh.set(ck, { label: c, ids: new Set() });
       const rec = byCh.get(ck);
       if (rec.label === rec.label.toUpperCase() && /[A-Z][a-z]/.test(c) && c !== c.toUpperCase()) rec.label = c;
-      const alias = qz && qz.src === 'testbook-pyq' ? (reasoningTestbook()._alias || {}) : null;
+      const alias = qz && qz.src === 'testbook-pyq' ? (scienceTestbook()._alias || {}) : null;
       for (const part of qz.parts || []) for (const id of part.qids || []) {
         const rid = alias ? (alias[id] || id) : id;
         if (QB[rid]) rec.ids.add(rid);
@@ -8815,83 +8819,83 @@ function __parseJsonLike(src) {
       return { name, n: all.length, u: unique.length, x: collapsed.length, all, unique, collapsed, mode: 'all' };
     }).sort((a, b) => a.name.localeCompare(b.name));
   }
-  function reasoningRowsForScopeFiltered(scope, f) {
-    const D = reasoningDataForScope(scope);
+  function scienceRowsForScopeFiltered(scope, f) {
+    const D = scienceDataForScope(scope);
     const QB = D.qbank || {};
-    const hasPapers = Array.isArray(reasoningTestbook().papers) && reasoningTestbook().papers.length;
+    const hasPapers = Array.isArray(scienceTestbook().papers) && scienceTestbook().papers.length;
     let rows;
     if (f.mode === 'papers' && hasPapers) {
-      const alias = reasoningTestbook()._alias || {};
-      rows = reasoningTestbook().papers
+      const alias = scienceTestbook()._alias || {};
+      rows = scienceTestbook().papers
         .filter(p => (f.ex === 'ALL' || p.ex === f.ex) && (f.y === 'ALL' || String(p.y) === f.y))
         .map(p => gkRowFromIds(p.t, [...new Set((p.qids || []).map(id => alias[id] || id))].filter(id => QB[id]), QB))
         .filter(r => r.n);
     } else {
-      rows = reasoningTopicRowsForBank({ quizzes: (D.quizzes || []).filter(qz => reasoningMatchQuiz(qz, f)), qbank: QB });
+      rows = scienceTopicRowsForBank({ quizzes: (D.quizzes || []).filter(qz => scienceMatchQuiz(qz, f)), qbank: QB });
     }
     const total = gkRowFromIds(
-      scope === 'combined' ? 'All Reasoning · RRB + SSC' : scope === 'ssc' ? 'All SSC Reasoning' : 'All Railway Reasoning',
+      scope === 'combined' ? 'All Reasoning · RRB + SSC' : scope === 'ssc' ? 'All Railway GS' : 'All Railway GS',
       [...new Set(rows.flatMap(r => r.all))], QB);
     return [total, ...rows];
   }
-  function startReasoningRow(scope, t, mode) {
-    const bank = reasoningDataForScope(scope).qbank || {};
+  function startScienceRow(scope, t, mode) {
+    const bank = scienceDataForScope(scope).qbank || {};
     const qs = (t[mode] || []).map(id => bank[id] ? { ...bank[id], qid: id } : null).filter(Boolean);
     if (!qs.length) return;
     const title = t.name + ' · ' + mode;
     const attKey = 'reasoningpractice:' + scope + ':' + t.name.replace(/\s+/g, '_') + ':' + mode;
-    promptStartTest(attKey, 'RP_' + mode, title, qs, () => openReasoningPriority(scope),
-      { kind: 'reasoningpriority', board: scope, topic: t.name, setMode: mode });
+    promptStartTest(attKey, 'SCI_' + mode, title, qs, () => openSciencePractice(scope),
+      { kind: 'sciencepriority', board: scope, topic: t.name, setMode: mode });
   }
-  function renderReasoningPracticePage(scope, f) {
-    const D = reasoningDataForScope(scope);
-    const { examCounts, yearCounts } = reasoningFacetCounts(D, f);
+  function renderSciencePracticePage(scope, f) {
+    const D = scienceDataForScope(scope);
+    const { examCounts, yearCounts } = scienceFacetCounts(D, f);
     const exams = Object.keys(examCounts).sort((a, b) => examCounts[b] - examCounts[a]);
     const years = Object.keys(yearCounts).filter(y => /\d{4}/.test(y)).sort((a, b) => b.localeCompare(a));
     const chip = (label, count, active, attr) =>
       `<button type="button" class="ma-chip${active ? ' active' : ''}" ${attr}>${esc(label)}${count != null ? ` <span class="cnt">${count}</span>` : ''}</button>`;
     let html = '';
     if (exams.length) {
-      html += '<div class="ma-chips">' + chip('All Exams', null, f.ex === 'ALL', 'data-rex="ALL"') +
-        exams.map(e => chip(e, examCounts[e], f.ex === e, `data-rex="${esc(e)}"`)).join('') + '</div>';
+      html += '<div class="ma-chips">' + chip('All Exams', null, f.ex === 'ALL', 'data-scex="ALL"') +
+        exams.map(e => chip(e, examCounts[e], f.ex === e, `data-scex="${esc(e)}"`)).join('') + '</div>';
     }
     if (years.length) {
-      html += '<div class="ma-chips">' + chip('All Years', null, f.y === 'ALL', 'data-ry="ALL"') +
-        years.map(y => chip(y, yearCounts[y], f.y === y, `data-ry="${esc(y)}"`)).join('') + '</div>';
+      html += '<div class="ma-chips">' + chip('All Years', null, f.y === 'ALL', 'data-sy="ALL"') +
+        years.map(y => chip(y, yearCounts[y], f.y === y, `data-sy="${esc(y)}"`)).join('') + '</div>';
     }
-    const fEl = document.getElementById('reasoningChips');
+    const fEl = document.getElementById('scienceChips');
     if (fEl) {
       fEl.innerHTML = html;
-      fEl.querySelectorAll('[data-rex]').forEach(b => b.onclick = () => { f.ex = b.dataset.eex; reasoningSaveFilter(f); renderReasoningPriorityBody(scope); });
-      fEl.querySelectorAll('[data-ry]').forEach(b => b.onclick = () => { f.y = b.dataset.ey; reasoningSaveFilter(f); renderReasoningPriorityBody(scope); });
+      fEl.querySelectorAll('[data-scex]').forEach(b => b.onclick = () => { f.ex = b.dataset.scex; scienceSaveFilter(f); renderSciencePriorityBody(scope); });
+      fEl.querySelectorAll('[data-sy]').forEach(b => b.onclick = () => { f.y = b.dataset.sy; scienceSaveFilter(f); renderSciencePriorityBody(scope); });
     }
-    const rows = reasoningRowsForScopeFiltered(scope, f);
+    const rows = scienceRowsForScopeFiltered(scope, f);
     const total = rows[0];
-    renderPriorityCards(document.getElementById('rpList'), rows, {
+    renderPriorityCards(document.getElementById('sciList'), rows, {
       keyPrefix: t => 'reasoningpractice:' + scope + ':' + t.name.replace(/\s+/g, '_'),
       qidExtractor: (t, mode) => t[mode] || [],
       showCounts: t => scope === 'combined' && t !== total,
-      onOpen: (t, mode) => startReasoningRow(scope, t, mode),
+      onOpen: (t, mode) => startScienceRow(scope, t, mode),
     });
   }
-  function renderReasoningTopicTree(scope) {
-    const list = document.getElementById('rpList');
+  function renderScienceTopicTree(scope) {
+    const list = document.getElementById('sciList');
     if (!list) return;
-    list.innerHTML = '<div class="panel loading">Loading Reasoning topics…</div>';
-    ensureReasoningBankFull()
-      .then(() => loadScript('data-reasoning-unique-index.js', () => !!window.MMH_REASONING_UNIQUE_INDEX))
+    list.innerHTML = '<div class="panel loading">Loading Science topics…</div>';
+    ensureScienceBankFull()
+      .then(() => loadScript('data-rrb-sci-unique-index.js', () => !!window.MMH_RRB_SCI_UNIQUE_INDEX))
       .then(() => {
-        const idx = window.MMH_REASONING_UNIQUE_INDEX;
-        const QB = (window.MMH_SSC_CHAPTER_REASONING || {}).qbank || {};
-        const nav = reasoningTopicNav;
+        const idx = window.MMH_RRB_SCI_UNIQUE_INDEX;
+        const QB = (window.MMH_CHAPTER_SCI || {}).qbank || {};
+        const nav = scienceTopicNav;
         const tree = idx.tree || {};
         const label = k => (idx.labels && idx.labels[k]) || k;
         const crumb = (txt, attr, active) =>
           `<button type="button" class="ma-chip${active ? ' active' : ''}" ${attr} style="font-weight:800">${esc(txt)}</button>`;
         let head = '<div class="ma-chips" style="margin-bottom:8px">' +
-          crumb('All', 'data-rnav=root', !nav.ch) +
-          (nav.ch ? crumb(label(nav.ch), 'data-rnav=ch', !nav.tp) : '') +
-          (nav.ch && nav.tp ? crumb(nav.tp, 'data-rnav=tp', true) : '') + '</div>';
+          crumb('All', 'data-snav=root', !nav.ch) +
+          (nav.ch ? crumb(label(nav.ch), 'data-snav=ch', !nav.tp) : '') +
+          (nav.ch && nav.tp ? crumb(nav.tp, 'data-snav=tp', true) : '') + '</div>';
         const counts = arr => {
           let u = 0, merged = 0;
           for (let i = 0; i + 1 < (arr || []).length; i += 2) { u++; if (arr[i + 1] > 1) merged += arr[i + 1] - 1; }
@@ -8914,7 +8918,7 @@ function __parseJsonLike(src) {
             let u = 0, merged = 0, nt = 0;
             for (const t in subs) { nt++; const c = counts([].concat(...Object.values(subs[t]))); u += c.u; merged += c.merged; }
             return card(label(k), `🗂 ${nt} topics · ${u.toLocaleString()} unique · 🔁 ${merged.toLocaleString()} merged variants`,
-              `<button type="button" class="ma-chip" data-rgo-ch="${esc(k)}">Open ▸</button>`);
+              `<button type="button" class="ma-chip" data-sgo-ch="${esc(k)}">Open ▸</button>`);
           }).join('');
         } else if (!nav.tp) {
           const subs = tree[nav.ch] || {};
@@ -8923,7 +8927,7 @@ function __parseJsonLike(src) {
             const c = counts([].concat(...Object.values(subs[tp])));
             const nsub = Object.keys(subs[tp]).length;
             return card(tp, `📑 ${nsub} subtopics · ${c.u.toLocaleString()} unique · 🔁 ${c.merged.toLocaleString()} merged`,
-              `<button type="button" class="ma-chip" data-rgo-tp="${esc(tp)}">Open ▸</button>`);
+              `<button type="button" class="ma-chip" data-sgo-tp="${esc(tp)}">Open ▸</button>`);
           }).join('');
         } else {
           const subs = (tree[nav.ch] || {})[nav.tp] || {};
@@ -8932,85 +8936,85 @@ function __parseJsonLike(src) {
             const arr = subs[sb] || [];
             const c = counts(arr);
             return card(sb || 'All', `${c.u.toLocaleString()} unique · 🔁 ${c.merged.toLocaleString()} merged variants`,
-              `<button type="button" class="ma-chip" data-rstart-sb="${esc(sb)}">▶ Practice (${c.u})</button>`);
+              `<button type="button" class="ma-chip" data-sstart-sb="${esc(sb)}">▶ Practice (${c.u})</button>`);
           }).join('');
         }
         list.innerHTML = head + body;
-        list.querySelectorAll('[data-rnav]').forEach(b => b.onclick = () => {
-          const v = b.dataset.enav;
-          if (v === 'root') reasoningTopicNav = { ch: null, tp: null };
-          else if (v === 'ch') reasoningTopicNav = { ch: nav.ch, tp: null };
-          else if (v === 'tp') reasoningTopicNav = { ch: nav.ch, tp: nav.tp };
-          renderReasoningTopicTree(scope);
+        list.querySelectorAll('[data-snav]').forEach(b => b.onclick = () => {
+          const v = b.dataset.snav;
+          if (v === 'root') scienceTopicNav = { ch: null, tp: null };
+          else if (v === 'ch') scienceTopicNav = { ch: nav.ch, tp: null };
+          else if (v === 'tp') scienceTopicNav = { ch: nav.ch, tp: nav.tp };
+          renderScienceTopicTree(scope);
         });
-        list.querySelectorAll('[data-rgo-ch]').forEach(b => b.onclick = () => { reasoningTopicNav = { ch: b.dataset.rgoCh, tp: null }; renderReasoningTopicTree(scope); });
-        list.querySelectorAll('[data-rgo-tp]').forEach(b => b.onclick = () => { reasoningTopicNav = { ch: nav.ch, tp: b.dataset.rgoTp }; renderReasoningTopicTree(scope); });
-        list.querySelectorAll('[data-rstart-sb]').forEach(b => b.onclick = () => {
-          const arr = ((tree[nav.ch] || {})[nav.tp] || {})[b.dataset.estartSb] || [];
+        list.querySelectorAll('[data-sgo-ch]').forEach(b => b.onclick = () => { scienceTopicNav = { ch: b.dataset.sgoCh, tp: null }; renderScienceTopicTree(scope); });
+        list.querySelectorAll('[data-sgo-tp]').forEach(b => b.onclick = () => { scienceTopicNav = { ch: nav.ch, tp: b.dataset.sgoTp }; renderScienceTopicTree(scope); });
+        list.querySelectorAll('[data-sstart-sb]').forEach(b => b.onclick = () => {
+          const arr = ((tree[nav.ch] || {})[nav.tp] || {})[b.dataset.sstartSb] || [];
           const qs = [];
           for (let i = 0; i + 1 < arr.length; i += 2) {
             const id = arr[i], size = arr[i + 1];
             const q = QB[id];
             if (!q) continue;
             const note = size > 1 ? `<p><b>🔁 Same concept asked ${size} times with different wording.</b></p>` : '';
-            qs.push({ ...q, qid: id, s: (q.s || '') + note, __ctx: `Reasoning · ${label(nav.ch)} · ${nav.tp} · ${b.dataset.estartSb}` });
+            qs.push({ ...q, qid: id, s: (q.s || '') + note, __ctx: `Railway GS · ${label(nav.ch)} · ${nav.tp} · ${b.dataset.sstartSb}` });
           }
           if (!qs.length) return;
-          const title = `${label(nav.ch)} · ${nav.tp} · ${b.dataset.estartSb || 'All'}`;
-          const attKey = 'reasoningtopic:' + title.replace(/\s+/g, '_');
-          promptStartTest(attKey, 'RP_unique', title, qs, () => openReasoningPriority(scope),
-            { kind: 'reasoningpriority', board: 'ssc', topic: nav.tp, setMode: 'unique' });
+          const title = `${label(nav.ch)} · ${nav.tp} · ${b.dataset.sstartSb || 'All'}`;
+          const attKey = 'sciencetopic:' + title.replace(/\s+/g, '_');
+          promptStartTest(attKey, 'SCI_unique', title, qs, () => openSciencePractice(scope),
+            { kind: 'sciencepriority', board: 'ssc', topic: nav.tp, setMode: 'unique' });
         });
       })
-      .catch(e => { list.innerHTML = '<div class="empty">Reasoning topics could not load: ' + esc(e.message || e) + '</div>'; });
+      .catch(e => { list.innerHTML = '<div class="empty">Science topics could not load: ' + esc(e.message || e) + '</div>'; });
   }
-  function openReasoningPriority(scope) {
-    scope = scope || (spNavKey === 'tabReasoningSsc' ? 'ssc' : spNavKey === 'tabReasoningCombined' ? 'combined' : (activeBoard === 'ssc' ? 'ssc' : 'railway'));
-    preparePriorityView('tabReasoning', 'reasoningpriority', scope, 'Reasoning question bank', 'reasoningpriority', !!window.MMH_REASONING_PRIORITY);
-    prefetchScriptFiles(['data-reasoning-priority.js']);
-    loadScript('data-reasoning-priority.js', () => !!window.MMH_REASONING_PRIORITY).then(() => {
-      currentBrowseRender = () => openReasoningPriority(scope);
+  function openSciencePractice(scope) {
+    scope = 'railway';
+    preparePriorityView('tabScienceRailway', 'sciencepriority', 'railway', 'Railway General Science question bank', 'sciencepriority', !!window.MMH_SCIENCE_PRIORITY);
+    prefetchScriptFiles(['data-science-priority.js', 'data-rrb-chapter-sci-testbook.js', 'data-rrb-sci-unique-index.js']);
+    loadScript('data-science-priority.js', () => !!window.MMH_SCIENCE_PRIORITY).then(() => {
+      currentBrowseRender = () => openSciencePractice(scope);
       browseShell(`
-        <div class="toprow"><button class="back" id="backBtn">← Back</button><div class="where">🧠 Reasoning Priority · ${esc(scope === 'combined' ? 'Combined (RRB + SSC)' : scope === 'ssc' ? 'SSC' : 'Railway / NTPC')}</div></div>
+        <div class="toprow"><button class="back" id="backBtn">← Back</button><div class="where">🧠 Railway GS PYQ · ${esc('Railway (RRB)')}</div></div>
         <div class="rev-card" style="margin-bottom:10px"><b>One question per concept + solution type</b><br>
           <span class="mut">Priority = concept sets · Chapters/Papers = filter by exam or year · Topics = every question grouped by chapter → topic → subtopic. Boxes start blank and fill as you attempt.</span></div>
-        <div class="ma-chips" id="reasoningModeChips" style="margin-bottom:8px"></div>
-        <div id="reasoningChips"></div>
-        <div class="list" id="rpList"></div>
+        <div class="ma-chips" id="scienceModeChips" style="margin-bottom:8px"></div>
+        <div id="scienceChips"></div>
+        <div class="list" id="sciList"></div>
       `);
       document.getElementById('backBtn').onclick = () => goBackOr(() => goHomeHub());
-      renderReasoningPriorityBody(scope);
+      renderSciencePriorityBody(scope);
     }).catch(e => {
-      browseShell('<div class="empty">Reasoning priority data could not load: '+esc(e.message||e)+'</div>');
+      browseShell('<div class="empty">Science priority data could not load: '+esc(e.message||e)+'</div>');
     });
   }
-  function renderReasoningPriorityBody(scope) {
-    const f = reasoningFilterState();
-    const chips = document.getElementById('reasoningModeChips');
+  function renderSciencePriorityBody(scope) {
+    const f = scienceFilterState();
+    const chips = document.getElementById('scienceModeChips');
     const chip = (label, active, attr) =>
       `<button type="button" class="ma-chip${active ? ' active' : ''}" ${attr}>${esc(label)}</button>`;
     if (chips) {
-      chips.innerHTML = chip('🎯 Priority', f.mode === 'priority', 'data-rmode="priority"') +
-        chip('📖 Chapters', f.mode === 'chapters', 'data-rmode="chapters"') +
-        chip('📄 Papers', f.mode === 'papers', 'data-rmode="papers"') +
-        chip('🗂 Topics', f.mode === 'topics', 'data-rmode="topics"');
-      chips.querySelectorAll('[data-rmode]').forEach(b => b.onclick = () => {
-        f.mode = b.dataset.rmode;
-        reasoningSaveFilter(f);
-        reasoningTopicNav = { ch: null, tp: null };
-        renderReasoningPriorityBody(scope);
+      chips.innerHTML = chip('🎯 Priority', f.mode === 'priority', 'data-smode="priority"') +
+        chip('📖 Chapters', f.mode === 'chapters', 'data-smode="chapters"') +
+        chip('📄 Papers', f.mode === 'papers', 'data-smode="papers"') +
+        chip('🗂 Topics', f.mode === 'topics', 'data-smode="topics"');
+      chips.querySelectorAll('[data-smode]').forEach(b => b.onclick = () => {
+        f.mode = b.dataset.smode;
+        scienceSaveFilter(f);
+        scienceTopicNav = { ch: null, tp: null };
+        renderSciencePriorityBody(scope);
       });
     }
-    const chipsEl = document.getElementById('reasoningChips');
+    const chipsEl = document.getElementById('scienceChips');
     if (f.mode === 'priority' || f.mode === 'topics') { if (chipsEl) chipsEl.innerHTML = ''; }
-    if (f.mode === 'topics') { renderReasoningTopicTree(scope); return; }
+    if (f.mode === 'topics') { renderScienceTopicTree(scope); return; }
     if (f.mode === 'chapters' || f.mode === 'papers') {
-      ensureReasoningBankFull().then(() => renderReasoningPracticePage(scope, f))
-        .catch(e => { const l = document.getElementById('rpList'); if (l) l.innerHTML = '<div class="empty">Reasoning bank could not load: ' + esc(e.message || e) + '</div>'; });
+      ensureScienceBankFull().then(() => renderSciencePracticePage(scope, f))
+        .catch(e => { const l = document.getElementById('sciList'); if (l) l.innerHTML = '<div class="empty">Science bank could not load: ' + esc(e.message || e) + '</div>'; });
       return;
     }
-      const D = window.MMH_REASONING_PRIORITY, QB = D.qbank || {};
-      const board = scope === 'combined' ? 'all' : scope;
+      const D = window.MMH_SCIENCE_PRIORITY, QB = D.qbank || {};
+      const board = 'railway';
       let rows;
       if (scope === 'combined') {
         const toObjs = list => (list || []).map(t => ({ name: t.name, all: (t.all || []).map(id => QB[id]).filter(Boolean) }));
@@ -9023,20 +9027,21 @@ function __parseJsonLike(src) {
       } else {
         rows = ((D[board] && D[board].topics) || []).map(t => Object.assign({}, t, { mode: board }));
       }
-      renderPriorityCards(document.getElementById('rpList'), rows, {
-        keyPrefix: t => 'reasoningpriority:' + t.mode + ':' + t.name.replace(/\s+/g, '_'),
+      renderPriorityCards(document.getElementById('sciList'), rows, {
+        keyPrefix: t => 'sciencepriority:' + t.mode + ':' + t.name.replace(/\s+/g, '_'),
         qidExtractor: (t, mode) => t[mode] || [],
         showCounts: t => t.ra !== undefined || t.sc !== undefined,
         onOpen: (t, mode) => {
           const qs = (t[mode] || []).map(id => QB[id]).filter(Boolean);
           if (!qs.length) return;
           const title = t.name + ' · ' + mode;
-          const attKey = 'reasoningpriority:' + t.mode + ':' + t.name.replace(/\s+/g, '_') + ':' + mode;
-          promptStartTest(attKey, 'RP_' + mode, title, qs, () => openReasoningPriority(scope),
-            { kind: 'reasoningpriority', board: t.mode, topic: t.name, setMode: mode });
+          const attKey = 'sciencepriority:' + t.mode + ':' + t.name.replace(/\s+/g, '_') + ':' + mode;
+          promptStartTest(attKey, 'SCI_' + mode, title, qs, () => openSciencePractice(scope),
+            { kind: 'sciencepriority', board: t.mode, topic: t.name, setMode: mode });
         },
       });
   }
+
 
 
   /* ── English PYQs from the original Railway + SSC question banks ── */
@@ -11636,6 +11641,7 @@ function __parseJsonLike(src) {
     document.getElementById('tabEnglishRailway').onclick = () => { spNavKey = 'tabEnglishRailway'; spCompactView = true; activeMode = 'englishpriority'; openEnglishPriority('railway'); };
     document.getElementById('tabEnglishSsc').onclick = () => { spNavKey = 'tabEnglishSsc'; spCompactView = true; activeMode = 'englishpriority'; openEnglishPriority('ssc'); };
     document.getElementById('tabEnglishCombined').onclick = () => { spNavKey = 'tabEnglishCombined'; spCompactView = true; activeMode = 'englishpriority'; openEnglishPriority('combined'); };
+    document.getElementById('tabScienceRailway').onclick = () => { spNavKey = 'tabScienceRailway'; spCompactView = true; activeMode = 'sciencepriority'; openSciencePractice('railway'); };
     document.getElementById('tabGkRailway').onclick = () => { spNavKey = 'tabGkRailway'; spCompactView = true; activeMode = 'gkpractice'; openGkPractice('railway'); };
     document.getElementById('tabGkSsc').onclick = () => { spNavKey = 'tabGkSsc'; spCompactView = true; activeMode = 'gkpractice'; openGkPractice('ssc'); };
     document.getElementById('tabGkCombined').onclick = () => { spNavKey = 'tabGkCombined'; spCompactView = true; activeMode = 'gkpractice'; openGkPractice('combined'); };
@@ -17389,6 +17395,7 @@ function __parseJsonLike(src) {
       if (nav.v === 'mathspriority') { openMathsPriority(nav.scope || 'railway'); return; }
       if (nav.v === 'reasoningpriority') { openReasoningPriority(nav.scope || 'railway'); return; }
       if (nav.v === 'englishpriority') { openEnglishPriority(nav.scope || 'railway'); return; }
+      if (nav.v === 'sciencepriority') { openSciencePractice(nav.scope || 'railway'); return; }
       if (nav.v === 'gkpractice') { openGkPractice(nav.scope || 'railway'); return; }
       if (nav.v === 'attempted') { openAttemptedTestsPage(nav.filter); return; }
       if (nav.v === 'home' || nav.v === 'workspace') {
