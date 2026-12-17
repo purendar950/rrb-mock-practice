@@ -6,3 +6,8 @@ __pycache__/
 
 # generated at deploy time (copy of index.html, keeps old links working)
 /quiz.html
+
+# React/TypeScript migration build output
+node_modules/
+apps/*/dist/
+*.tsbuildinfo
