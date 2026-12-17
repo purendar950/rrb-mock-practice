@@ -397,12 +397,12 @@ function renderPopup() {
     if (o.sel) tag += ' <b class="tag-you">← Your response</b>';
     opts += '<div class="' + cls + '"><span class="ol">' + o.n + '</span><div>' + o.h + tag + '</div></div>';
   }
-  const yourResp = q.sel ? ('Option ' + q.sel) : 'Not attempted';
+  const yourResp = q.sel ? ('Option ' + q.sel) : '⏭ Skipped (not attempted)';
   document.getElementById('pbody').innerHTML =
     '<div class="cardhead"><span class="qno">Q' + q.n + '</span><span class="badge ' + st[2] + '">' + st[0] + ' ' + st[1] + '</span><span class="badge">' + esc(curTopic) + '</span><span class="time">time ' + q.tm + 's</span></div>' +
     '<div class="q">' + q.q + '</div>' +
     '<div class="opts">' + opts + '</div>' +
-    '<div class="badge">Your response: <b class="' + (q.st === 'correct' ? 'tag-right' : 'tag-you') + '">' + yourResp + '</b>' + (q.st !== 'unattempted' && q.sel !== q.a ? ' · Correct: <b class="tag-right">Option ' + q.a + '</b>' : '') + '</div>' +
+    '<div class="badge">Your response: <b class="' + (q.st === 'correct' ? 'tag-right' : 'tag-you') + '">' + yourResp + '</b> · Correct answer: <b class="tag-right">Option ' + q.a + '</b></div>' +
     '<div class="solhead">📘 Full Solution</div><div class="sol">' + (q.sol || '<i>No solution text provided by the source.</i>') + '</div>';
   document.getElementById('pprev').disabled = curIdx === 0;
   document.getElementById('pnext').disabled = curIdx >= list.length - 1;
