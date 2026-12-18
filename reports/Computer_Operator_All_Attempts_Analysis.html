@@ -26,6 +26,11 @@ footer{color:var(--mut);text-align:center;padding:24px}
 #ptitle{font-weight:800;font-size:17px}#pcount{color:var(--mut);font-size:13px}#pclose{margin-left:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
 #pnav{display:flex;gap:8px;align-items:center;margin-top:14px;border-top:1px solid var(--line);padding-top:12px}#pnav button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 14px;cursor:pointer}
 #pnext{margin-left:auto}
+#pfs{margin-left:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+#pclose{margin-left:0}
+#pov.full{padding:0}#pov.full #pbox{max-width:none;width:100%;height:100vh;margin:0;border-radius:0;display:flex;flex-direction:column}
+#pov.full #pbody{flex:1;overflow-y:auto}
+#pbody{touch-action:pan-y}
 .badge{display:inline-block;font-size:12px;padding:1px 8px;border-radius:20px;border:1px solid var(--line);margin-right:6px}
 .badge.ok{color:var(--green);border-color:var(--green)}.badge.bad{color:var(--red);border-color:var(--red)}.badge.skip{color:var(--amber);border-color:var(--amber)}
 .opt{display:flex;gap:10px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;margin:4px 0;background:#10141c}
@@ -77,7 +82,7 @@ footer{color:var(--mut);text-align:center;padding:24px}
 <div class="attblock"><h3>2026-10-18 · Computer Operator 18 OCT 2026</h3><div class="sec"><span>Computer</span><span class="g">27 ✓</span><span class="r">39 ✗</span><span class="y">14 ⏭</span><span class="sm">33.75 pts · 28:02</span></div><div class="sec"><span>General Awareness</span><span class="g">11 ✓</span><span class="r">17 ✗</span><span class="y">12 ⏭</span><span class="sm">13.75 pts · 6:21</span></div><div class="sec"><span>Mental Reasoning and Intelligence</span><span class="g">35 ✓</span><span class="r">5 ✗</span><span class="y">0 ⏭</span><span class="sm">43.75 pts · 23:45</span></div></div><div class="attblock"><h3>2026-10-25 · Computer Operator 25 OCT 2026</h3><div class="sec"><span>Computer</span><span class="g">50 ✓</span><span class="r">21 ✗</span><span class="y">9 ⏭</span><span class="sm">62.50 pts · 42:11</span></div><div class="sec"><span>General Awareness</span><span class="g">0 ✓</span><span class="r">0 ✗</span><span class="y">40 ⏭</span><span class="sm">0.00 pts · 0:24</span></div><div class="sec"><span>Mental Reasoning and Intelligence</span><span class="g">0 ✓</span><span class="r">0 ✗</span><span class="y">40 ⏭</span><span class="sm">0.00 pts · 0:24</span></div></div><div class="attblock"><h3>2026-11-01 · Computer Operator 01 NOV 2026</h3><div class="sec"><span>Computer</span><span class="g">31 ✓</span><span class="r">34 ✗</span><span class="y">15 ⏭</span><span class="sm">38.75 pts · 33:20</span></div><div class="sec"><span>General Awareness</span><span class="g">0 ✓</span><span class="r">0 ✗</span><span class="y">40 ⏭</span><span class="sm">0.00 pts · 0:25</span></div><div class="sec"><span>Mental Reasoning and Intelligence</span><span class="g">0 ✓</span><span class="r">0 ✗</span><span class="y">40 ⏭</span><span class="sm">0.00 pts · 0:25</span></div></div><div class="attblock"><h3>2026-11-22 · Computer Operator 22 NOV 2026</h3><div class="sec"><span>Computer</span><span class="g">31 ✓</span><span class="r">26 ✗</span><span class="y">23 ⏭</span><span class="sm">38.75 pts · 32:33</span></div><div class="sec"><span>General Awareness</span><span class="g">0 ✓</span><span class="r">0 ✗</span><span class="y">40 ⏭</span><span class="sm">0.00 pts · 0:26</span></div><div class="sec"><span>Mental Reasoning and Intelligence</span><span class="g">0 ✓</span><span class="r">0 ✗</span><span class="y">40 ⏭</span><span class="sm">0.00 pts · 0:26</span></div></div><div class="attblock"><h3>2026-12-06 · Computer Operator 06 DEC 2026</h3><div class="sec"><span>Computer</span><span class="g">35 ✓</span><span class="r">24 ✗</span><span class="y">21 ⏭</span><span class="sm">43.75 pts · 26:14</span></div><div class="sec"><span>General Awareness</span><span class="g">0 ✓</span><span class="r">0 ✗</span><span class="y">40 ⏭</span><span class="sm">0.00 pts · 0:23</span></div><div class="sec"><span>Mental Reasoning and Intelligence</span><span class="g">0 ✓</span><span class="r">0 ✗</span><span class="y">40 ⏭</span><span class="sm">0.00 pts · 0:23</span></div></div><div class="attblock"><h3>2026-12-13 · Computer Operator 13 DEC 2026</h3><div class="sec"><span>Computer</span><span class="g">29 ✓</span><span class="r">32 ✗</span><span class="y">19 ⏭</span><span class="sm">36.25 pts · 44:14</span></div><div class="sec"><span>General Awareness</span><span class="g">0 ✓</span><span class="r">0 ✗</span><span class="y">40 ⏭</span><span class="sm">0.00 pts · 0:36</span></div><div class="sec"><span>Mental Reasoning and Intelligence</span><span class="g">0 ✓</span><span class="r">0 ✗</span><span class="y">40 ⏭</span><span class="sm">0.00 pts · 0:36</span></div></div>
 </div>
 <div id="pov" role="dialog" aria-modal="true"><div id="pbox">
-<div id="phead"><span id="ptitle"></span><span id="pcount"></span><button id="pclose">✕ Close</button></div>
+<div id="phead"><span id="ptitle"></span><span id="pcount"></span><button id="pfs">⛶ Full screen</button><button id="pclose">✕ Close</button></div>
 <div id="pbody"></div>
 <div id="pnav"><button id="pprev">← Previous</button><button id="pnext">Next question →</button></div>
 </div></div>
@@ -116,4 +121,24 @@ document.getElementById('pov').addEventListener('click', e => { if (e.target.id 
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closePopup(); if (!document.getElementById('pov').classList.contains('open')) return; if (e.key === 'ArrowRight') { curIdx = Math.min(curIdx + 1, (PQ[curTopic]||[]).length - 1); renderPopup(); } if (e.key === 'ArrowLeft') { curIdx = Math.max(curIdx - 1, 0); renderPopup(); } });
 document.getElementById('pnext').onclick = () => { curIdx++; renderPopup(); };
 document.getElementById('pprev').onclick = () => { curIdx--; renderPopup(); };
+// full screen toggle
+const fsBtn = document.getElementById('pfs');
+fsBtn.onclick = () => {
+  const on = document.getElementById('pov').classList.toggle('full');
+  fsBtn.textContent = on ? '✕ Exit full screen' : '⛶ Full screen';
+};
+// swipe left/right to go next/previous
+let tx0 = null, ty0 = null;
+const body = document.getElementById('pbody');
+body.addEventListener('touchstart', e => { const t = e.changedTouches[0]; tx0 = t.clientX; ty0 = t.clientY; }, { passive: true });
+body.addEventListener('touchend', e => {
+  if (tx0 === null) return;
+  const t = e.changedTouches[0];
+  const dx = t.clientX - tx0, dy = t.clientY - ty0;
+  tx0 = ty0 = null;
+  if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;   // vertical scroll, not a swipe
+  const len = (PQ[curTopic] || []).length;
+  if (dx < 0 && curIdx < len - 1) { curIdx++; renderPopup(); body.scrollTop = 0; }
+  else if (dx > 0 && curIdx > 0) { curIdx--; renderPopup(); body.scrollTop = 0; }
+}, { passive: true });
 </script></body></html>
