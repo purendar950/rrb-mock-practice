@@ -32,7 +32,12 @@ footer{color:var(--mut);text-align:center;padding:24px}
 .opt.right{border-color:var(--green);background:#12251b}.opt.wrongpick{border-color:var(--red);background:#2a1519}
 .tag-right{color:var(--green)}.tag-you{color:var(--red)}
 .solbox{background:#10141c;border:1px solid var(--line);border-radius:8px;padding:10px;color:#d7dbe3;margin-top:6px}
-.q img,.solbox img,.opt img{max-width:100%}</style></head><body>
+.q img,.solbox img,.opt img{max-width:100%}
+/* normalize the oversized inline font sizes coming from the source HTML */
+#pbody .q, #pbody .q * {font-size:15px !important; line-height:1.55 !important}
+#pbody .opt, #pbody .opt * {font-size:14.5px !important; line-height:1.5 !important}
+#pbody .solbox, #pbody .solbox * {font-size:14px !important; line-height:1.55 !important}
+#pbody .q img, #pbody .opt img {max-height:260px;width:auto}</style></head><body>
 <header><h1>Computer Operator · All Attempts · Date-wise Analysis</h1>
 <div class="sub">6 attempts · 18 Oct → 13 Dec 2026 · Computer section topic-mapped to the official UP Police CO syllabus</div></header>
 <div class="wrap">
